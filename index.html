@@ -2205,7 +2205,13 @@ function speak(text, rate){
       base * asked / SPEECH_RATE_DEFAULT));
     const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("pl"));
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    /* "To jest dom." only: replace the space before "dom" with a
+       zero-width space (U+200B) in the text sent to the synthesizer,
+       giving the smallest possible word boundary — no comma, no
+       split utterance, normal slider rate. On-screen text unchanged. */
+    const spokenText = (typeof text === "string" && text.trim() === "To jest dom.")
+      ? "To jest\u200Bdom." : text;
+    const u = new SpeechSynthesisUtterance(spokenText);
     u.lang = "pl-PL";
     u.rate = rateValue;
     if (v) u.voice = v;
