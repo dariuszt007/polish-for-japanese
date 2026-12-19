@@ -117,7 +117,8 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .grid2{display:grid;gap:14px}
 @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
 .grid4{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(min-width:900px){.grid4{grid-template-columns:repeat(4,1fr)}}
+.grid4 .modecard:last-child{grid-column:span 2}
+@media(min-width:900px){.grid4{grid-template-columns:repeat(5,1fr)}.grid4 .modecard:last-child{grid-column:auto}}
 /* hero */
 .hero{position:relative;overflow:hidden;border-radius:26px;background:linear-gradient(120deg,var(--navy2),var(--navy) 55%,#3a2a7a);color:#fff;padding:26px 24px;box-shadow:var(--shadow)}
 .hero::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(230,57,80,.5)}
@@ -138,6 +139,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .mc-purple{background:linear-gradient(140deg,#6847c4,#8a6ae0)}
 .mc-amber{background:linear-gradient(140deg,#e08e00,#f5b53f)}
 .mc-blue{background:linear-gradient(140deg,#1f6ac4,#3f97ec)}
+.mc-red{background:linear-gradient(140deg,#c21847,#e63950)}
 /* level chips */
 .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .levelbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
@@ -227,6 +229,37 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .listenbtn{width:110px;height:110px;border-radius:50%;background:var(--blue);box-shadow:0 6px 0 var(--blue-d);color:#fff;display:grid;place-items:center;margin:6px auto 8px}
 .listenbtn svg{width:48px;height:48px}
 .listenbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--blue-d)}
+/* speaking mode */
+.speakcard{max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:28px 24px;text-align:center}
+.speak-q{color:var(--muted);font-weight:800;margin:0 0 14px}
+.speak-target{font-size:clamp(24px,6vw,36px);font-weight:900;font-family:Sora,"Noto Sans JP",sans-serif;line-height:1.45}
+.speak-kana{color:var(--muted);margin-top:10px;line-height:1.7}
+.speak-ja{font-weight:800;margin-top:8px;line-height:1.7}
+.speak-word{display:inline-block;margin-top:12px;font-size:13px;font-weight:900;color:var(--purple);background:color-mix(in srgb,var(--purple) 12%,var(--card));border-radius:99px;padding:4px 14px}
+.speak-listen{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
+.speak-listen .btn svg{width:20px;height:20px}
+.micbtn{width:110px;height:110px;border-radius:50%;background:var(--red);box-shadow:0 6px 0 var(--red-d);color:#fff;display:grid;place-items:center;margin:18px auto 8px}
+.micbtn svg{width:48px;height:48px}
+.micbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red-d)}
+.micbtn.listening{animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{50%{box-shadow:0 6px 0 var(--red-d),0 0 0 18px color-mix(in srgb,var(--red) 22%,transparent)}}
+@media(prefers-reduced-motion:reduce){.micbtn.listening{animation:none}}
+.speak-hint{color:var(--muted);font-weight:800;margin:6px 0 0}
+.speak-live{min-height:30px;font-size:19px;font-weight:800;margin-top:14px;line-height:1.6}
+.speak-msg{margin:18px auto 0;background:var(--card2);border-radius:14px;padding:14px 16px;line-height:1.75;font-weight:700;text-align:left}
+.speak-msg.warn{background:#fff8e6;color:#6b4a00;border:2px solid var(--amber)}
+@media(prefers-color-scheme:dark){.speak-msg.warn{background:#3d2f0e;color:#ffe1a1;border-color:#8a6a14}}
+.speak-score{font-family:Sora;font-size:56px;font-weight:800;margin-top:16px}
+.speak-score.ok{color:var(--green-d)} .speak-score.mid{color:var(--amber-d)} .speak-score.ng{color:var(--red-d)}
+@media(prefers-color-scheme:dark){.speak-score.ok{color:#5fd68f}.speak-score.mid{color:#ffd166}.speak-score.ng{color:#ff8fa3}}
+.speak-band{font-weight:900;margin:2px 0 0}
+.speak-heard{margin:14px 0 0;line-height:1.7;font-size:17px}
+.speak-heard span{color:var(--muted);font-weight:800;font-size:13px;display:block}
+.speak-best{color:var(--muted);font-weight:800;margin:8px 0 0}
+.sw-hit{color:var(--green-d)}
+.sw-part{color:var(--amber-d);text-decoration:underline dotted 3px;text-underline-offset:5px}
+.sw-miss{color:var(--red-d);text-decoration:underline wavy 2px;text-underline-offset:5px}
+@media(prefers-color-scheme:dark){.sw-hit{color:#5fd68f}.sw-part{color:#ffd166}.sw-miss{color:#ff8fa3}}
 .result{text-align:center;padding:36px 22px}
 .result .bigscore{font-family:Sora;font-size:56px;font-weight:800;margin:8px 0}
 /* teacher */
@@ -548,6 +581,17 @@ ja:{
   saveFailed:"クラウドに保存できませんでした。接続を確認してください。",
   teacherSaveNote:"セットとセッションはFirestoreに保存されます。",
   pinTaken:"このPINはすでに使われています。別のPINを生成してください。",
+  modeSpeaking:"スピーキング", modeSpeakingSub:"聞いて、声に出して繰り返す", typeSpeaking:"スピーキング",
+  speakQ:"聞いて、同じように言ってみましょう", speakTapMic:"マイクをタップして話す",
+  speakListening:"聞き取り中…ポーランド語で話してください",
+  speakHeard:"聞こえたのは", speakRetry:"もう一度挑戦", speakSlow:"ゆっくり聞く", speakBest:"ベスト",
+  speakExcellent:"すばらしい！とても自然です", speakGood:"よくできました！",
+  speakAlmost:"あと少し！もう一度聞いてみましょう", speakKeepTrying:"大丈夫、もう一度挑戦しましょう",
+  speakUnsupported:"このブラウザでは音声認識が使えません",
+  speakUnsupportedHint:"Chrome、Edge、Safariで開くと、マイクで発音練習ができます。",
+  speakDenied:"マイクが使えませんでした。ブラウザの設定でこのサイトのマイクを許可してから、もう一度お試しください。",
+  speakNoSpeech:"声が聞こえませんでした。マイクに近づいて、もう一度言ってみましょう。",
+  speakError:"音声認識でエラーが起きました。もう一度お試しください。",
 },
 en:{
   appTitle:"Polish for Japanese Learners Dashboard", brandName:"Polish", listenWord:"Listen to pronunciation", qrCode:"QR code", copyFailed:"Could not copy. PIN: ", appSub:"Learn Polish", guest:"Guest", login:"Log in", hello:"Hello",
@@ -655,6 +699,17 @@ en:{
   saveFailed:"Could not save to the cloud. Check your connection.",
   teacherSaveNote:"Sets and sessions are saved to Firestore.",
   pinTaken:"This PIN is already in use. Please generate a different PIN.",
+  modeSpeaking:"Speaking", modeSpeakingSub:"Listen and repeat aloud", typeSpeaking:"Speaking",
+  speakQ:"Listen, then say it out loud", speakTapMic:"Tap the microphone and speak",
+  speakListening:"Listening… speak in Polish",
+  speakHeard:"I heard", speakRetry:"Try again", speakSlow:"Listen slowly", speakBest:"Best",
+  speakExcellent:"Excellent! That sounded natural", speakGood:"Well done!",
+  speakAlmost:"Almost there — listen once more", speakKeepTrying:"Keep going, try once more",
+  speakUnsupported:"Speech recognition is not available in this browser",
+  speakUnsupportedHint:"Open this page in Chrome, Edge or Safari to practise pronunciation with the microphone.",
+  speakDenied:"The microphone is blocked. Allow microphone access for this site in your browser settings, then try again.",
+  speakNoSpeech:"I couldn't hear you. Move closer to the microphone and say it once more.",
+  speakError:"Speech recognition hit an error. Please try again.",
 },
 pl:{
   appTitle:"Panel nauki polskiego", brandName:"Polski", listenWord:"Posłuchaj wymowy", qrCode:"Kod QR", copyFailed:"Nie udało się skopiować. PIN: ", appSub:"Nauka polskiego", guest:"Gość", login:"Zaloguj", hello:"Cześć",
@@ -762,6 +817,17 @@ pl:{
   saveFailed:"Nie udało się zapisać w chmurze. Sprawdź połączenie.",
   teacherSaveNote:"Zestawy i sesje zapisują się w Firestore.",
   pinTaken:"Ten PIN jest już zajęty. Wygeneruj inny PIN.",
+  modeSpeaking:"Mówienie", modeSpeakingSub:"Posłuchaj i powtórz na głos", typeSpeaking:"Mówienie",
+  speakQ:"Posłuchaj i powtórz na głos", speakTapMic:"Dotknij mikrofonu i mów",
+  speakListening:"Słucham… mów po polsku",
+  speakHeard:"Usłyszałem", speakRetry:"Spróbuj jeszcze raz", speakSlow:"Posłuchaj wolniej", speakBest:"Najlepszy wynik",
+  speakExcellent:"Świetnie! Brzmi naturalnie", speakGood:"Dobrze!",
+  speakAlmost:"Prawie! Posłuchaj jeszcze raz", speakKeepTrying:"Nie poddawaj się, spróbuj jeszcze raz",
+  speakUnsupported:"Rozpoznawanie mowy nie działa w tej przeglądarce",
+  speakUnsupportedHint:"Otwórz stronę w Chrome, Edge lub Safari, aby ćwiczyć wymowę z mikrofonem.",
+  speakDenied:"Mikrofon jest zablokowany. Zezwól na dostęp do mikrofonu dla tej strony w ustawieniach przeglądarki i spróbuj ponownie.",
+  speakNoSpeech:"Nic nie usłyszałem. Przybliż się do mikrofonu i powiedz jeszcze raz.",
+  speakError:"Wystąpił błąd rozpoznawania mowy. Spróbuj ponownie.",
 }};
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.ja[k] || k;
 document.title = t("appTitle");
@@ -1956,7 +2022,7 @@ const state = {
   srs: {},                 // wordId -> {box, due, seen, correct}
   completedUnits: new Set(), completedLessons: new Set(), currentLessonId: null,
   exSetup: null, exPlay: null, vocabLimit: 60,
-  stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0 },
+  stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0 },
   vocabFilter: "all", vocabQuery: "", grammarQuery: "",
   setup: { mode:"study", setId:"all" },
   teacher: { id:"", pin:"", selected:new Set(DB.publicSets.map(s=>s.id)),
@@ -2047,10 +2113,10 @@ function unitState(u){
   if (state.completedUnits.has(u.id)) return "done";
   return u.id === currentUnit().id ? "current" : "open";
 }
-function speak(text){
+function speak(text, rate){
   try{
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "pl-PL"; u.rate = 0.85;
+    u.lang = "pl-PL"; u.rate = rate || 0.85;
     const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("pl"));
     if (v) u.voice = v;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -2085,6 +2151,7 @@ const ICONS = {
   medal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="12" cy="14" r="6"/><path d="M8.5 9 5 3h5l2 4 2-4h5l-3.5 6"/></svg>',
   google:'<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.8z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.8c.9-2.8 3.6-4.9 6.8-4.9z"/></svg>',
   trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v4M8.5 21h7M12 18v3"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>',
 };
 const NAV = [
   ["home","navHome","home"],["path","navPath","path"],["vocab","navVocab","book"],
@@ -2095,6 +2162,7 @@ const MODES = [
   { id:"quiz",     key:"modeQuiz",      sub:"modeQuizSub",      icon:"zap",        cls:"mc-purple", btn:"purple" },
   { id:"typing",   key:"modeTyping",    sub:"modeTypingSub",    icon:"keyboard",   cls:"mc-amber",  btn:"amber" },
   { id:"listening",key:"modeListening", sub:"modeListeningSub", icon:"headphones", cls:"mc-blue",   btn:"blue" },
+  { id:"speaking", key:"modeSpeaking",  sub:"modeSpeakingSub",  icon:"mic",        cls:"mc-red",    btn:"red" },
 ];
 /* ---------------- chrome: nav + top bar ---------------- */
 function visibleNav(){
@@ -2132,7 +2200,7 @@ function renderChrome(){
 }
 function switchView(v){
   if (v === "teacher" && state.auth.role !== "teacher") v = "home";
-  stopTimer();
+  stopTimer(); stopSpeaking();
   if (v !== "play"){ state.play = null; state.exPlay = null; $("#view-play").innerHTML = ""; }
   state.view = v;
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-" + v));
@@ -2586,15 +2654,33 @@ function renderAchievements(){
 /* ---------------- mode setup (set list = single public-set registry) ---------------- */
 function renderModes(){
   const m = MODES.find(x => x.id === state.setup.mode) || MODES[0];
+  const speaking = m.id === "speaking";
+  /* Speaking repeats example sentences, so besides the theme sets from
+     the single registry it also offers lesson vocabulary per level
+     (guests: A1 only, A2-C1 stay behind the login lock). */
+  if (!speaking && ["a1","a2","b1","b2","c1"].includes(state.setup.setId))
+    state.setup.setId = "all";
+  let allCount = allSets().reduce((n,x)=>n+x.words.length,0), levelChips = "";
+  if (speaking){
+    const counts = {};
+    lessonWordsAll().forEach(w => counts[w.setId] = (counts[w.setId] || 0) + 1);
+    allCount = speakingPool("all").length;
+    levelChips = ["A1","A2","B1","B2","C1"].map(lv =>
+      '<button class="chip' + (state.setup.setId===lv.toLowerCase()?" active":"") +
+      '" data-level-set="' + lv + '">' + lv +
+      (canAccessLevel(lv) ? "" : " 🔒") + "（" + (counts[lv.toLowerCase()] || 0) +
+      "）</button>").join("");
+  }
   $("#view-modes").innerHTML =
     "<h1>" + t("modes") + "</h1>" +
     "<h2>" + t("chooseMode") + "</h2>" + modeCards() +
     "<h2>" + t("chooseSet") + "</h2>" +
     '<div class="chiprow">' +
       '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
-        t("allSets") + "（" + allSets().reduce((n,x)=>n+x.words.length,0) + "）</button>" +
+        t("allSets") + "（" + allCount + "）</button>" +
       allSets().map(s => '<button class="chip' + (state.setup.setId===s.id?" active":"") +
         '" data-set="' + s.id + '">' + esc(setName(s)) + "（" + s.words.length + "）</button>").join("") +
+      levelChips +
     "</div>" +
     '<button class="btn block ' + m.btn + '" id="startModeBtn" style="margin-top:10px">' +
       t(m.key) + " · " + t("start") + "</button>";
@@ -2602,12 +2688,25 @@ function renderModes(){
   $$("#view-modes [data-set]").forEach(b => b.addEventListener("click", () => {
     state.setup.setId = b.dataset.set; renderModes();
   }));
+  $$("#view-modes [data-level-set]").forEach(b => b.addEventListener("click", () => {
+    const lv = b.dataset.levelSet;
+    if (!canAccessLevel(lv)){ openLoginLock(lv); return; }
+    state.setup.setId = lv.toLowerCase(); renderModes();
+  }));
   $("#startModeBtn").addEventListener("click", () => {
+    if (speaking){
+      const lv = ["a1","a2","b1","b2","c1"].includes(state.setup.setId)
+        ? state.setup.setId.toUpperCase() : null;
+      if (lv && !canAccessLevel(lv)){ openLoginLock(lv); return; }
+      startPlay("speaking", [state.setup.setId],
+        {order:"random", words:speakingPool(state.setup.setId)});
+      return;
+    }
     const ids = state.setup.setId === "all" ? allSets().map(s=>s.id) : [state.setup.setId];
     startPlay(state.setup.mode, ids, {order:"random"});
   });
 }
-/* ---------------- play engine: study / quiz / typing / listening ---------------- */
+/* ---------------- play engine: study / quiz / typing / listening / speaking ---------------- */
 let playTimer = null;
 function stopTimer(){ if (playTimer){ clearInterval(playTimer); playTimer = null; } }
 const SESSION_SIZE = 10;
@@ -2635,10 +2734,99 @@ function playHead(){
   return '<div class="playhead"><button class="iconbtn" id="quitPlay" aria-label="' + t("close") + '">✕</button>' +
     '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
     '<span class="scorepill">' + (p.i+1) + " / " + p.words.length + "</span>" +
-    (p.mode === "quiz" ? '<span class="scorepill">' + p.score + "</span>" : "") + "</div>";
+    (p.mode === "quiz" || p.mode === "speaking"
+      ? '<span class="scorepill">' + p.score + "</span>" : "") + "</div>";
 }
 function bindQuit(){
-  $("#quitPlay").addEventListener("click", () => { stopTimer(); state.play = null; switchView("home"); });
+  $("#quitPlay").addEventListener("click", () => { stopTimer(); stopSpeaking(); state.play = null; switchView("home"); });
+}
+/* ---------------- speaking mode ----------------
+   The student hears a Polish word or example sentence, repeats it into
+   the microphone, and the browser recognises Polish speech (Web Speech
+   API, pl-PL). The transcript is scored word by word against the target:
+   an exact word earns full credit, a very similar word (small edit
+   distance, diacritics ignored) partial credit. Score = earned credit /
+   target words, in percent. */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let activeRec = null;
+function stopSpeaking(){
+  if (!activeRec) return;
+  const rec = activeRec; activeRec = null;
+  rec.onresult = rec.onerror = rec.onend = null;
+  try{ rec.abort(); }catch(e){}
+}
+/* Lesson vocabulary carries an example sentence — repeat that; theme and
+   teacher sets have no sentences, so the word (or phrase) itself is the
+   target. */
+function speakingPrompt(w){
+  if (w.examplePl)
+    return { text:w.examplePl, ja:w.exampleJa || w.ja, kana:kanaFor(w.examplePl) };
+  return { text:w.pl, ja:w.ja, kana:w.kana || kanaFor(w.pl) };
+}
+/* Same registry as every mode (8 public theme sets + the teacher's own
+   sets for the teacher) plus lesson vocabulary the role may access:
+   guests get A1 sentences only. "all" mixes everything accessible. */
+function speakingPool(setId){
+  let words;
+  if (setId === "all")
+    words = visibleWords().concat(state.auth.role === "teacher"
+      ? wordsForSets(DB.teacherSets.map(s => s.id)) : []);
+  else if (["a1","a2","b1","b2","c1"].includes(setId))
+    words = lessonWordsAll().filter(w => w.setId === setId);
+  else
+    words = wordsForSets([setId]);
+  const seen = new Set();
+  return words.filter(w => {
+    const k = (w.examplePl || w.pl).toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+}
+const normSpeakWord = s => String(s).toLowerCase()
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l")
+  .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+function speakWordSim(a, b){
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const m = a.length, n = b.length;
+  if (Math.abs(m - n) > 2) return 0;
+  let prev = Array.from({length:n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++){
+    const cur = [i];
+    for (let j = 1; j <= n; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  const sim = 1 - prev[n] / Math.max(m, n);
+  return sim >= 0.65 ? sim : 0;
+}
+/* Best word alignment (dynamic programming): heard words may be skipped
+   for free, each target word earns its similarity credit. */
+function scoreSpeaking(target, heard){
+  const pairs = String(target).split(/\s+/)
+    .map(text => ({ text, norm: normSpeakWord(text) }))
+    .filter(x => x.norm);
+  const hNorm = normSpeakWord(heard).split(" ").filter(Boolean);
+  const T = pairs.length, H = hNorm.length;
+  const dp = Array.from({length:T + 1}, () => new Array(H + 1).fill(0));
+  for (let i = 1; i <= T; i++)
+    for (let j = 1; j <= H; j++)
+      dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1],
+        dp[i - 1][j - 1] + speakWordSim(pairs[i - 1].norm, hNorm[j - 1]));
+  const credit = new Array(T).fill(0);
+  let i = T, j = H;
+  while (i > 0 && j > 0){
+    const sim = speakWordSim(pairs[i - 1].norm, hNorm[j - 1]);
+    if (sim > 0 && Math.abs(dp[i][j] - (dp[i - 1][j - 1] + sim)) < 1e-9){
+      credit[i - 1] = sim; i--; j--;
+    }
+    else if (dp[i - 1][j] >= dp[i][j - 1]) i--;
+    else j--;
+  }
+  const total = credit.reduce((a, b) => a + b, 0);
+  return { score: T ? Math.round(100 * total / T) : 0,
+           words: pairs.map((x, k) => ({ text:x.text, credit:credit[k] })) };
 }
 function choicesFor(word){
   const seenJa = new Set([word.ja]), seenPl = new Set([word.pl.toLowerCase()]);
@@ -2651,7 +2839,7 @@ function choicesFor(word){
   return shuffle([word].concat(pool));
 }
 function renderQuestion(){
-  stopTimer();
+  stopTimer(); stopSpeaking();
   const p = state.play; if (!p) return;
   if (p.i >= p.words.length) return finishPlay();
   const w = p.words[p.i];
@@ -2751,6 +2939,158 @@ function renderQuestion(){
     };
     $("#checkBtn").addEventListener("click", submit);
     input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+  }
+  else if (p.mode === "speaking"){
+    const prompt = speakingPrompt(w);
+    /* Best attempt counts; points, SRS and stats are settled once, when
+       the student moves on — retrying can only improve the result. */
+    p.speakBest = null; p.speakFinalized = false;
+    el.innerHTML = playHead() +
+      '<div class="speakcard">' +
+        '<p class="speak-q">' + t("speakQ") + '</p>' +
+        '<div class="speak-target" id="speakTarget">' + esc(prompt.text) + '</div>' +
+        '<div class="speak-kana">' + esc(prompt.kana) + '</div>' +
+        '<div class="speak-ja">' + esc(prompt.ja) + '</div>' +
+        (prompt.text !== w.pl
+          ? '<div class="speak-word">' + esc(w.pl) + " · " + esc(w.ja) + '</div>' : "") +
+        '<div class="speak-listen">' +
+          '<button class="btn ghost" id="speakListenBtn">' + ICONS.speaker +
+            "<span>" + t("listenWord") + "</span></button>" +
+          '<button class="btn ghost" id="speakSlowBtn">' + ICONS.speaker +
+            "<span>" + t("speakSlow") + "</span></button>" +
+        '</div><div id="speakArea"></div></div>';
+    $("#speakListenBtn").addEventListener("click", () => speak(prompt.text));
+    $("#speakSlowBtn").addEventListener("click", () => speak(prompt.text, 0.55));
+
+    const area = () => $("#speakArea");
+    const stillHere = () =>
+      state.play === p && p.words[p.i] === w && !!area();
+    const finalizeSpeak = () => {
+      if (p.speakFinalized) return;
+      p.speakFinalized = true;
+      stopSpeaking();
+      if (p.speakBest === null) return;   /* skipped: no points, no SRS */
+      const best = p.speakBest, ok = best >= 70;
+      p.score += best;
+      if (ok){ p.correct++; state.stats.speakingCorrect++; }
+      gradeSrsSilent(w, ok);              /* saves progress like other modes */
+    };
+    const goNext = () => { finalizeSpeak(); nextQuestion(); };
+
+    const renderIdle = msg => {
+      if (!stillHere()) return;
+      area().innerHTML =
+        (msg ? '<div class="speak-msg">' + esc(msg) + '</div>' : "") +
+        (SpeechRec
+          ? '<button class="micbtn" id="micBtn" aria-label="' + t("speakTapMic") +
+            '">' + ICONS.mic + '</button>' +
+            '<p class="speak-hint">' + t("speakTapMic") + '</p>'
+          : '<div class="speak-msg warn"><b>' + t("speakUnsupported") + "</b><br>" +
+            t("speakUnsupportedHint") + '</div>') +
+        '<div style="margin-top:20px"><button class="btn ghost" id="speakNextBtn">' +
+          t("next") + '</button></div>';
+      const mic = $("#micBtn");
+      if (mic) mic.addEventListener("click", startRec);
+      $("#speakNextBtn").addEventListener("click", goNext);
+    };
+
+    const showResult = alternatives => {
+      if (!stillHere()) return;
+      const scored = alternatives
+        .map(heard => Object.assign({ heard }, scoreSpeaking(prompt.text, heard)))
+        .sort((a, b) => b.score - a.score)[0];
+      if (!scored || !normSpeakWord(scored.heard)){
+        renderIdle(t("speakNoSpeech")); return;
+      }
+      if (p.speakBest === null || scored.score > p.speakBest)
+        p.speakBest = scored.score;
+      const band = scored.score >= 90 ? t("speakExcellent")
+        : scored.score >= 70 ? t("speakGood")
+        : scored.score >= 40 ? t("speakAlmost") : t("speakKeepTrying");
+      const bandCls = scored.score >= 70 ? "ok" : scored.score >= 40 ? "mid" : "ng";
+      const quote = LANG === "ja" ? ["「", "」"]
+        : LANG === "pl" ? ["„", "”"] : ["“", "”"];
+      $("#speakTarget").innerHTML = scored.words.map(x =>
+        '<span class="' + (x.credit >= 1 ? "sw-hit"
+          : x.credit > 0 ? "sw-part" : "sw-miss") + '">' +
+        esc(x.text) + '</span>').join(" ");
+      area().innerHTML =
+        '<div class="speak-score ' + bandCls + '">' + scored.score + '%</div>' +
+        '<p class="speak-band">' + band + '</p>' +
+        '<p class="speak-heard"><span>' + t("speakHeard") + '</span>' +
+          quote[0] + esc(scored.heard.trim()) + quote[1] + '</p>' +
+        (p.speakBest > scored.score
+          ? '<p class="speak-best">' + t("speakBest") + " " + p.speakBest + '%</p>'
+          : "") +
+        '<div class="playbtns" style="margin-top:20px">' +
+          '<button class="btn ghost" id="speakRetryBtn">' + t("speakRetry") + '</button>' +
+          '<button class="btn red" id="speakNextBtn">' + t("next") + '</button></div>';
+      $("#speakRetryBtn").addEventListener("click", () => {
+        $("#speakTarget").textContent = prompt.text;
+        renderIdle("");
+      });
+      $("#speakNextBtn").addEventListener("click", goNext);
+    };
+
+    const startRec = () => {
+      if (!SpeechRec || !stillHere()) return;
+      stopSpeaking();
+      try{ speechSynthesis.cancel(); }catch(e){}
+      const rec = new SpeechRec();
+      activeRec = rec;
+      rec.lang = "pl-PL";
+      rec.interimResults = true;
+      rec.maxAlternatives = 3;
+      rec.continuous = false;
+      let handled = false, interimText = "";
+      area().innerHTML =
+        '<button class="micbtn listening" id="micBtn" aria-label="' +
+          t("speakListening") + '">' + ICONS.mic + '</button>' +
+        '<p class="speak-hint">' + t("speakListening") + '</p>' +
+        '<div class="speak-live" id="speakLive" aria-live="polite"></div>';
+      $("#micBtn").addEventListener("click", () => {
+        try{ rec.stop(); }catch(e){}
+      });
+      rec.onresult = e => {
+        if (handled || !stillHere()) return;
+        interimText = "";
+        for (let k = e.resultIndex; k < e.results.length; k++){
+          const r = e.results[k];
+          if (r.isFinal){
+            handled = true;
+            if (activeRec === rec) activeRec = null;
+            try{ rec.stop(); }catch(err){}
+            showResult(Array.from(r).map(a => a.transcript));
+            return;
+          }
+          interimText += r[0].transcript;
+        }
+        const live = $("#speakLive");
+        if (live) live.textContent = interimText;
+      };
+      rec.onerror = e => {
+        if (activeRec === rec) activeRec = null;
+        if (handled || !stillHere()) return;
+        handled = true;
+        if (e.error === "aborted") renderIdle("");
+        else if (e.error === "not-allowed" || e.error === "service-not-allowed")
+          renderIdle(t("speakDenied"));
+        else if (e.error === "no-speech") renderIdle(t("speakNoSpeech"));
+        else renderIdle(t("speakError"));
+      };
+      rec.onend = () => {
+        if (activeRec === rec) activeRec = null;
+        if (handled || !stillHere()) return;
+        handled = true;
+        if (interimText.trim()) showResult([interimText]);
+        else renderIdle(t("speakNoSpeech"));
+      };
+      try{ rec.start(); }
+      catch(e){ if (activeRec === rec) activeRec = null; renderIdle(t("speakError")); }
+    };
+
+    renderIdle("");
+    speak(prompt.text);
   }
   bindQuit();
 }
@@ -3223,7 +3563,7 @@ function finishExercises(){
 const HIRAGANA = /[\u3040-\u309f]/;
 function renderTeacher(){
   const th = state.teacher;
-  const typeDefs = [["flash","typeFlash"],["quiz","typeQuiz"],["typing","typeTyping"],["listening","typeListening"]];
+  const typeDefs = [["flash","typeFlash"],["quiz","typeQuiz"],["typing","typeTyping"],["listening","typeListening"],["speaking","typeSpeaking"]];
   $("#view-teacher").innerHTML =
     "<h1>" + t("teacherTitle") + '</h1><p class="sub">' + t("teacherSub") +
     (firebaseReady() ? " " + t("teacherSaveNote") : "") + "</p>" +
@@ -3438,7 +3778,7 @@ async function generateSession(){
 }
 function renderSession(){
   const s = state.teacher.session; if (!s) return;
-  const typeLabel = {flash:t("typeFlash"), quiz:t("typeQuiz"), typing:t("typeTyping"), listening:t("typeListening")};
+  const typeLabel = {flash:t("typeFlash"), quiz:t("typeQuiz"), typing:t("typeTyping"), listening:t("typeListening"), speaking:t("typeSpeaking")};
   $("#sessionOut").innerHTML =
     '<div class="card" style="text-align:center"><h3 style="margin:0 0 4px;font-size:20px">' +
       t("sessionReady") + "</h3>" +
@@ -3492,7 +3832,7 @@ function renderResultRows(rows){
   const box = $("#sessionResults");
   if (!box) return;
   const modeLabel = {study:t("typeFlash"), quiz:t("typeQuiz"),
-    typing:t("typeTyping"), listening:t("typeListening")};
+    typing:t("typeTyping"), listening:t("typeListening"), speaking:t("typeSpeaking")};
   box.innerHTML = rows.map(r => {
     const when = r.createdAt && r.createdAt.toDate
       ? r.createdAt.toDate().toLocaleString() : "";
@@ -3572,7 +3912,7 @@ function openJoin(session){
     toast(t("welcome") + (LANG==="ja"?"、":", ") + nick);
     saveProgress();
     const first = session.types[0];
-    const modeMap = {flash:"study", quiz:"quiz", typing:"typing", listening:"listening"};
+    const modeMap = {flash:"study", quiz:"quiz", typing:"typing", listening:"listening", speaking:"speaking"};
     /* Prefer the session word snapshot (includes teacher custom sets);
        fall back to registry sets in preview mode. */
     let words = null;
@@ -3822,7 +4162,7 @@ function resetSessionState(){
   state.completedUnits = new Set();
   state.completedLessons = new Set();
   state.currentLessonId = null;
-  state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0 };
+  state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0 };
   state.vocabFilter = "all"; state.vocabQuery = ""; state.grammarQuery = "";
   state.setup = { mode:"study", setId:"all" };
   state.teacher = { id:"", pin:"",
