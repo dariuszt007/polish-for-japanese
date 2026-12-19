@@ -246,11 +246,12 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .micbtn{width:110px;height:110px;border-radius:50%;background:var(--red);box-shadow:0 6px 0 var(--red-d);color:#fff;display:grid;place-items:center;margin:18px auto 8px}
 .micbtn svg{width:48px;height:48px}
 .micbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red-d)}
-.micbtn.listening{animation:micpulse 1.2s ease-in-out infinite}
+.micbtn.listening{animation:micpulse 1.2s ease-in-out infinite;width:88px;height:88px;margin-top:12px}
 @keyframes micpulse{50%{box-shadow:0 6px 0 var(--red-d),0 0 0 18px color-mix(in srgb,var(--red) 22%,transparent)}}
 @media(prefers-reduced-motion:reduce){.micbtn.listening{animation:none}}
 .speak-hint{color:var(--muted);font-weight:800;margin:6px 0 0}
 .speak-live{min-height:30px;font-size:19px;font-weight:800;margin-top:14px;line-height:1.6}
+.speak-stopbtn{margin-top:16px;min-width:170px}
 .speak-msg{margin:18px auto 0;background:var(--card2);border-radius:14px;padding:14px 16px;line-height:1.75;font-weight:700;text-align:left}
 .speak-msg.warn{background:#fff8e6;color:#6b4a00;border:2px solid var(--amber)}
 @media(prefers-color-scheme:dark){.speak-msg.warn{background:#3d2f0e;color:#ffe1a1;border-color:#8a6a14}}
@@ -592,8 +593,9 @@ ja:{
   teacherSaveNote:"セットとセッションはFirestoreに保存されます。",
   pinTaken:"このPINはすでに使われています。別のPINを生成してください。",
   modeSpeaking:"スピーキング", modeSpeakingSub:"聞いて、声に出して繰り返す", typeSpeaking:"スピーキング",
-  speakQ:"聞いて、同じように言ってみましょう", speakTapMic:"マイクをタップして話す",
+  speakQ:"聞いて、同じように言ってみましょう", speakTapMic:"マイクをタップして話す（話し終わると自動で結果が出ます）",
   speakListening:"聞き取り中…ポーランド語で話してください",
+  speakRecording:"録音中…話し終わると自動で終わります", speakStop:"終了する",
   speakHeard:"聞こえたのは", speakRetry:"もう一度挑戦", speakSlow:"ゆっくり聞く", speakBest:"ベスト",
   speakExcellent:"すばらしい！とても自然です", speakGood:"よくできました！",
   speakAlmost:"あと少し！もう一度聞いてみましょう", speakKeepTrying:"大丈夫、もう一度挑戦しましょう",
@@ -715,8 +717,9 @@ en:{
   teacherSaveNote:"Sets and sessions are saved to Firestore.",
   pinTaken:"This PIN is already in use. Please generate a different PIN.",
   modeSpeaking:"Speaking", modeSpeakingSub:"Listen and repeat aloud", typeSpeaking:"Speaking",
-  speakQ:"Listen, then say it out loud", speakTapMic:"Tap the microphone and speak",
+  speakQ:"Listen, then say it out loud", speakTapMic:"Tap the microphone and speak — the result appears automatically",
   speakListening:"Listening… speak in Polish",
+  speakRecording:"Recording… it finishes automatically when you stop speaking", speakStop:"Finish",
   speakHeard:"I heard", speakRetry:"Try again", speakSlow:"Listen slowly", speakBest:"Best",
   speakExcellent:"Excellent! That sounded natural", speakGood:"Well done!",
   speakAlmost:"Almost there — listen once more", speakKeepTrying:"Keep going, try once more",
@@ -838,8 +841,9 @@ pl:{
   teacherSaveNote:"Zestawy i sesje zapisują się w Firestore.",
   pinTaken:"Ten PIN jest już zajęty. Wygeneruj inny PIN.",
   modeSpeaking:"Mówienie", modeSpeakingSub:"Posłuchaj i powtórz na głos", typeSpeaking:"Mówienie",
-  speakQ:"Posłuchaj i powtórz na głos", speakTapMic:"Dotknij mikrofonu i mów",
+  speakQ:"Posłuchaj i powtórz na głos", speakTapMic:"Dotknij mikrofonu i mów — wynik pokaże się sam",
   speakListening:"Słucham… mów po polsku",
+  speakRecording:"Nagrywam… po skończeniu mówienia wynik pokaże się sam", speakStop:"Zakończ",
   speakHeard:"Usłyszałem", speakRetry:"Spróbuj jeszcze raz", speakSlow:"Posłuchaj wolniej", speakBest:"Najlepszy wynik",
   speakExcellent:"Świetnie! Brzmi naturalnie", speakGood:"Dobrze!",
   speakAlmost:"Prawie! Posłuchaj jeszcze raz", speakKeepTrying:"Nie poddawaj się, spróbuj jeszcze raz",
@@ -3133,36 +3137,82 @@ function renderQuestion(){
       rec.interimResults = true;
       rec.maxAlternatives = 3;
       rec.continuous = false;
-      let handled = false, interimText = "";
+      /* One tap starts; the attempt ends by itself. Chrome ends a
+         non-continuous recognition after a pause and delivers a final
+         result, but Safari on iOS keeps listening until stop() — so a
+         silence timer watches the interim transcript: 1.8 s without new
+         recognised text after speech has begun requests the stop, and
+         the final result (or, failing that, the interim text) is scored
+         without a second tap. Manual finish does the same on demand. */
+      let handled = false, interimText = "", stopRequested = false;
+      let silenceTimer = null, noSpeechTimer = null, fallbackTimer = null;
+      const clearTimers = () => {
+        clearTimeout(silenceTimer); clearTimeout(noSpeechTimer);
+        clearTimeout(fallbackTimer);
+        silenceTimer = noSpeechTimer = fallbackTimer = null;
+      };
+      const finishFromInterim = () => {
+        if (handled || !stillHere()) return;
+        handled = true; clearTimers();
+        if (activeRec === rec) activeRec = null;
+        try{ rec.abort(); }catch(e){}
+        if (interimText.trim()) showResult([interimText]);
+        else renderIdle(t("speakNoSpeech"));
+      };
+      const requestStop = () => {
+        if (handled || stopRequested || activeRec !== rec || !stillHere())
+          return;
+        stopRequested = true;
+        clearTimeout(silenceTimer); clearTimeout(noSpeechTimer);
+        const stopBtn = $("#micStopBtn");
+        if (stopBtn) stopBtn.disabled = true;
+        /* stop() lets the browser deliver its final result first; if
+           neither a final result nor onend arrives promptly, score the
+           interim transcript so the button never sits dead. */
+        fallbackTimer = setTimeout(finishFromInterim, 1200);
+        try{ rec.stop(); }catch(e){ finishFromInterim(); }
+      };
       area().innerHTML =
         '<button class="micbtn listening" id="micBtn" aria-label="' +
-          t("speakListening") + '">' + ICONS.mic + '</button>' +
-        '<p class="speak-hint">' + t("speakListening") + '</p>' +
+          t("speakStop") + '">' + ICONS.mic + '</button>' +
+        '<p class="speak-hint">' + t("speakRecording") + '</p>' +
+        '<button class="btn red speak-stopbtn" id="micStopBtn">' +
+          t("speakStop") + '</button>' +
         '<div class="speak-live" id="speakLive" aria-live="polite"></div>';
-      $("#micBtn").addEventListener("click", () => {
-        try{ rec.stop(); }catch(e){}
-      });
+      $("#micBtn").addEventListener("click", requestStop);
+      $("#micStopBtn").addEventListener("click", requestStop);
       rec.onresult = e => {
         if (handled || !stillHere()) return;
-        interimText = "";
-        for (let k = e.resultIndex; k < e.results.length; k++){
+        let text = "";
+        for (let k = 0; k < e.results.length; k++){
           const r = e.results[k];
           if (r.isFinal){
-            handled = true;
+            handled = true; clearTimers();
             if (activeRec === rec) activeRec = null;
             try{ rec.stop(); }catch(err){}
             showResult(Array.from(r).map(a => a.transcript));
             return;
           }
-          interimText += r[0].transcript;
+          text += r[0].transcript;
         }
         const live = $("#speakLive");
-        if (live) live.textContent = interimText;
+        if (live) live.textContent = text;
+        if (text.trim() && text !== interimText && !stopRequested){
+          interimText = text;
+          clearTimeout(noSpeechTimer); noSpeechTimer = null;
+          clearTimeout(silenceTimer);
+          silenceTimer = setTimeout(requestStop, 1800);
+        } else if (text.trim()){
+          interimText = text;
+        }
       };
       rec.onerror = e => {
-        if (activeRec === rec) activeRec = null;
         if (handled || !stillHere()) return;
-        handled = true;
+        /* A stop we requested can surface as aborted/no-speech on some
+           browsers — score what was heard instead of losing it. */
+        if (stopRequested && interimText.trim()){ finishFromInterim(); return; }
+        handled = true; clearTimers();
+        if (activeRec === rec) activeRec = null;
         if (e.error === "aborted") renderIdle("");
         else if (e.error === "not-allowed" || e.error === "service-not-allowed")
           renderIdle(t("speakDenied"));
@@ -3170,14 +3220,24 @@ function renderQuestion(){
         else renderIdle(t("speakError"));
       };
       rec.onend = () => {
-        if (activeRec === rec) activeRec = null;
         if (handled || !stillHere()) return;
-        handled = true;
+        handled = true; clearTimers();
+        if (activeRec === rec) activeRec = null;
         if (interimText.trim()) showResult([interimText]);
         else renderIdle(t("speakNoSpeech"));
       };
-      try{ rec.start(); }
-      catch(e){ if (activeRec === rec) activeRec = null; renderIdle(t("speakError")); }
+      try{
+        rec.start();
+        /* No speech at all: browsers that never fire no-speech (Safari)
+           would otherwise listen forever — end into the usual
+           "couldn't hear you" message, ready to retry. */
+        noSpeechTimer = setTimeout(requestStop, 10000);
+      }
+      catch(e){
+        clearTimers();
+        if (activeRec === rec) activeRec = null;
+        renderIdle(t("speakError"));
+      }
     };
 
     renderIdle("");
