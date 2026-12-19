@@ -2205,12 +2205,12 @@ function speak(text, rate){
       base * asked / SPEECH_RATE_DEFAULT));
     const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("pl"));
     speechSynthesis.cancel();
-    /* "To jest dom." only: replace the space before "dom" with a
-       thin space (U+2009) in the text sent to the synthesizer,
-       giving a slightly larger pause than a zero-width space — no comma,
+    /* "To jest dom." only: replace the space before "dom" with two
+       thin spaces (U+2009) in the text sent to the synthesizer,
+       giving a slightly larger pause than one thin space — no comma,
        no split utterance, normal slider rate. On-screen text unchanged. */
     const spokenText = (typeof text === "string" && text.trim() === "To jest dom.")
-      ? "To jest\u2009dom." : text;
+      ? "To jest\u2009\u2009dom." : text;
     const u = new SpeechSynthesisUtterance(spokenText);
     u.lang = "pl-PL";
     u.rate = rateValue;
