@@ -2195,31 +2195,17 @@ function unitState(u){
 }
 function speak(text, rate){
   try{
-    /* Pronunciation fix for this one sentence only: without a break the
-       pl-PL voice runs "jest dom" together and an extra "w" is heard
-       ("To jest w dom"). It is spoken as ONE utterance with the smallest
-       boundary that still keeps the words apart — a comma with no space
-       after it, so the synthesizer receives exactly "To jest,dom.".
-       That gap is shorter than the two-utterance version used before
-       ("To jest" + "dom.", whose inter-utterance latency was still too
-       long) and much shorter than the original "To jest, dom." comma
-       pause. The text shown on screen stays "To jest dom.". No other
-       sentence is affected. */
-    const clean = String(text).replace(/\*/g, "").trim();
-    const isDomSentence = clean === "To jest dom.";
-    const spokenText = isDomSentence ? "To jest,dom." : text;
     /* Global speed setting: plain calls use it directly. Calls that
-       ask for a specific slower rate (slow replay in Speaking, the
-       "To jest dom." fix at 0.75) keep their proportion to the old
-       0.85 default, so they scale with the setting instead of
-       ignoring it. */
+       ask for a specific slower rate (slow replay in Speaking) keep
+       their proportion to the old 0.85 default, so they scale with
+       the setting instead of ignoring it. */
     const base = clampSpeechRate(state.settings.speechRate);
-    const asked = rate || (isDomSentence ? 0.75 : SPEECH_RATE_DEFAULT);
+    const asked = rate || SPEECH_RATE_DEFAULT;
     const rateValue = Math.min(2, Math.max(0.1,
       base * asked / SPEECH_RATE_DEFAULT));
     const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("pl"));
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(spokenText);
+    const u = new SpeechSynthesisUtterance(text);
     u.lang = "pl-PL";
     u.rate = rateValue;
     if (v) u.voice = v;
