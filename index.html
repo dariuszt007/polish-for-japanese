@@ -499,6 +499,8 @@ ja:{
   searchVocab:"単語を検索（ポーランド語・日本語・カタカナ）", all:"すべて", myOnly:"マイ単語",
   filterLevelGroup:"レッスンのレベル", filterThemeGroup:"テーマ別セット",
   addWord:"単語を追加", addWordTitle:"新しい単語を追加", polishWord:"ポーランド語", japaneseMeaning:"日本語の意味",
+  addWordLoginMsg:"自分の単語を追加するにはログインしてください",
+  addWordLoginSub:"追加した単語はアカウントに保存されるので、ページを閉じても消えず、どの端末でも使えます。",
   katakana:"カタカナ（読み方）", theme:"テーマ", save:"保存する", cancel:"キャンセル", close:"閉じる",
   noResults:"見つかりませんでした。検索条件を変えてみてください。",
   searchGrammar:"文法を検索（例：格、przypadki、過去形）", comingSoon:"コンテンツは準備中です",
@@ -618,6 +620,8 @@ en:{
   searchVocab:"Search words (Polish, Japanese, katakana)", all:"All", myOnly:"My words",
   filterLevelGroup:"Level (lessons)", filterThemeGroup:"Themes (sets)",
   addWord:"Add a word", addWordTitle:"Add a new word", polishWord:"Polish word", japaneseMeaning:"Japanese meaning",
+  addWordLoginMsg:"Log in to add your own words",
+  addWordLoginSub:"Your own words are saved to your account, so they will not disappear when you close the page and will be available on every device.",
   katakana:"Katakana reading", theme:"Theme", save:"Save", cancel:"Cancel", close:"Close",
   noResults:"Nothing found. Try different search terms.",
   searchGrammar:"Search grammar (e.g. cases, przypadki)", comingSoon:"Content coming soon",
@@ -737,6 +741,8 @@ pl:{
   searchVocab:"Szukaj słów (polski, japoński, katakana)", all:"Wszystkie", myOnly:"Moje słowa",
   filterLevelGroup:"Poziom (lekcje)", filterThemeGroup:"Tematy (zestawy)",
   addWord:"Dodaj słowo", addWordTitle:"Dodaj nowe słowo", polishWord:"Polskie słowo", japaneseMeaning:"Znaczenie po japońsku",
+  addWordLoginMsg:"Zaloguj się, aby dodawać własne słowa",
+  addWordLoginSub:"Własne słowa zapisują się na Twoim koncie, więc nie zginą po zamknięciu strony i będą dostępne na każdym urządzeniu.",
   katakana:"Zapis katakaną", theme:"Temat", save:"Zapisz", cancel:"Anuluj", close:"Zamknij",
   noResults:"Nic nie znaleziono. Spróbuj inaczej.",
   searchGrammar:"Szukaj gramatyki (np. przypadki, 格)", comingSoon:"Treść wkrótce",
@@ -2077,6 +2083,11 @@ const allWords = () => DB.publicSets.flatMap(s => s.words.map(w => ({...w, setId
 const wordsForSets = ids => ids.flatMap(id => { const s=getSet(id); return s ? s.words.map(w=>({...w,setId:id,set:s})) : []; });
 /* ---- roles & level access: guest = A1 only; student/teacher = A1-C1 ---- */
 const isGuest = () => state.auth.role === "guest";
+/* Adding an own word needs a real account (student/teacher): a guest
+   (signed out or anonymous) has nowhere permanent to save it. In
+   preview mode the student/teacher preview roles pass this check,
+   the guest preview does not. Starring lesson words is unaffected. */
+const canAddOwnWord = () => !isGuest();
 const canAccessLevel = level => level === "A1" || !isGuest();
 const wordLevel = w => ["a1","a2","b1","b2","c1"].includes(w.setId)
   ? w.setId.toUpperCase() : null;
@@ -2247,6 +2258,16 @@ function lockCardHtml(level){
 function bindLockCard(root){
   bindStatusBanners(root);
   root.querySelectorAll("[data-open-auth]").forEach(b =>
+    b.addEventListener("click", openAuth));
+}
+function addWordLockHtml(){
+  return '<div class="lockcard"><div class="lockicon">' + ICONS.lock + "</div>" +
+    "<h3>" + t("addWordLoginMsg") + "</h3><p>" + t("addWordLoginSub") + "</p>" +
+    '<button class="googlebtn" data-addword-login style="max-width:380px;margin:0 auto">' +
+    ICONS.google + "<span>" + t("googleLogin") + "</span></button></div>";
+}
+function bindAddWordLock(root){
+  root.querySelectorAll("[data-addword-login]").forEach(b =>
     b.addEventListener("click", openAuth));
 }
 function openLoginLock(level){
@@ -2530,7 +2551,9 @@ function renderVocab(){
           ? '<div style="text-align:center;margin-top:18px"><button class="btn ghost" id="vocabMoreBtn">' +
             t("seeAll") + "（" + shownWords.length + " / " + totalWords + "）</button></div>" : "")
       : '<div class="card empty"><b>' + t("noResults") + "</b></div>") +
-    '<div style="margin-top:22px"><button class="btn navy" id="addWordBtn">＋ ' + t("addWord") + "</button></div>";
+    (canAddOwnWord()
+      ? '<div style="margin-top:22px"><button class="btn navy" id="addWordBtn">＋ ' + t("addWord") + "</button></div>"
+      : addWordLockHtml());
   const search = $("#vocabSearch");
   search.addEventListener("input", () => {
     state.vocabQuery = search.value; state.vocabLimit = 60;
@@ -2542,11 +2565,20 @@ function renderVocab(){
   }));
   const moreBtn = $("#vocabMoreBtn");
   if (moreBtn) moreBtn.addEventListener("click", () => { state.vocabLimit += 120; renderVocab(); });
-  $("#addWordBtn").addEventListener("click", openAddWord);
+  const addWordBtn = $("#addWordBtn");
+  if (addWordBtn) addWordBtn.addEventListener("click", openAddWord);
+  bindAddWordLock($("#view-vocab"));
   bindWordCards($("#view-vocab"));
   bindLockCard($("#view-vocab"));
 }
 function openAddWord(){
+  if (!canAddOwnWord()){
+    openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
+      addWordLockHtml());
+    bindClose();
+    bindAddWordLock($("#sheet"));
+    return;
+  }
   openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
     "<h3>" + t("addWordTitle") + "</h3>" +
     '<label class="flabel">' + t("polishWord") + '</label><input class="field" id="awPl" aria-label="' + t("polishWord") + '">' +
