@@ -501,6 +501,8 @@ ja:{
   addWord:"単語を追加", addWordTitle:"新しい単語を追加", polishWord:"ポーランド語", japaneseMeaning:"日本語の意味",
   addWordLoginMsg:"自分の単語を追加するにはログインしてください",
   addWordLoginSub:"追加した単語はアカウントに保存されるので、ページを閉じても消えず、どの端末でも使えます。",
+  saveWordLoginMsg:"単語を保存するにはログインしてください",
+  saveWordLoginSub:"保存した単語はアカウントに保存されるので、ページを閉じても消えず、どの端末でも使えます。",
   katakana:"カタカナ（読み方）", theme:"テーマ", save:"保存する", cancel:"キャンセル", close:"閉じる",
   noResults:"見つかりませんでした。検索条件を変えてみてください。",
   searchGrammar:"文法を検索（例：格、przypadki、過去形）", comingSoon:"コンテンツは準備中です",
@@ -622,6 +624,8 @@ en:{
   addWord:"Add a word", addWordTitle:"Add a new word", polishWord:"Polish word", japaneseMeaning:"Japanese meaning",
   addWordLoginMsg:"Log in to add your own words",
   addWordLoginSub:"Your own words are saved to your account, so they will not disappear when you close the page and will be available on every device.",
+  saveWordLoginMsg:"Log in to save words",
+  saveWordLoginSub:"Saved words are stored on your account, so they will not disappear when you close the page and will be available on every device.",
   katakana:"Katakana reading", theme:"Theme", save:"Save", cancel:"Cancel", close:"Close",
   noResults:"Nothing found. Try different search terms.",
   searchGrammar:"Search grammar (e.g. cases, przypadki)", comingSoon:"Content coming soon",
@@ -743,6 +747,8 @@ pl:{
   addWord:"Dodaj słowo", addWordTitle:"Dodaj nowe słowo", polishWord:"Polskie słowo", japaneseMeaning:"Znaczenie po japońsku",
   addWordLoginMsg:"Zaloguj się, aby dodawać własne słowa",
   addWordLoginSub:"Własne słowa zapisują się na Twoim koncie, więc nie zginą po zamknięciu strony i będą dostępne na każdym urządzeniu.",
+  saveWordLoginMsg:"Zaloguj się, aby zapisywać słowa",
+  saveWordLoginSub:"Zapisane słowa zapisują się na Twoim koncie, więc nie zginą po zamknięciu strony i będą dostępne na każdym urządzeniu.",
   katakana:"Zapis katakaną", theme:"Temat", save:"Zapisz", cancel:"Anuluj", close:"Zamknij",
   noResults:"Nic nie znaleziono. Spróbuj inaczej.",
   searchGrammar:"Szukaj gramatyki (np. przypadki, 格)", comingSoon:"Treść wkrótce",
@@ -2083,11 +2089,13 @@ const allWords = () => DB.publicSets.flatMap(s => s.words.map(w => ({...w, setId
 const wordsForSets = ids => ids.flatMap(id => { const s=getSet(id); return s ? s.words.map(w=>({...w,setId:id,set:s})) : []; });
 /* ---- roles & level access: guest = A1 only; student/teacher = A1-C1 ---- */
 const isGuest = () => state.auth.role === "guest";
-/* Adding an own word needs a real account (student/teacher): a guest
-   (signed out or anonymous) has nowhere permanent to save it. In
-   preview mode the student/teacher preview roles pass this check,
-   the guest preview does not. Starring lesson words is unaffected. */
+/* Adding an own word and starring a word into "My words" both need a
+   real account (student/teacher): a guest (signed out or anonymous)
+   has nowhere permanent to save them. In preview mode the
+   student/teacher preview roles pass these checks, the guest
+   preview does not. */
 const canAddOwnWord = () => !isGuest();
+const canSaveWord = () => !isGuest();
 const canAccessLevel = level => level === "A1" || !isGuest();
 const wordLevel = w => ["a1","a2","b1","b2","c1"].includes(w.setId)
   ? w.setId.toUpperCase() : null;
@@ -2269,6 +2277,22 @@ function addWordLockHtml(){
 function bindAddWordLock(root){
   root.querySelectorAll("[data-addword-login]").forEach(b =>
     b.addEventListener("click", openAuth));
+}
+function starLockHtml(){
+  return '<div class="lockcard"><div class="lockicon">' + ICONS.lock + "</div>" +
+    "<h3>" + t("saveWordLoginMsg") + "</h3><p>" + t("saveWordLoginSub") + "</p>" +
+    '<button class="googlebtn" data-star-login style="max-width:380px;margin:0 auto">' +
+    ICONS.google + "<span>" + t("googleLogin") + "</span></button></div>";
+}
+function bindStarLock(root){
+  root.querySelectorAll("[data-star-login]").forEach(b =>
+    b.addEventListener("click", openAuth));
+}
+function openStarLock(){
+  openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
+    starLockHtml());
+  bindClose();
+  bindStarLock($("#sheet"));
 }
 function openLoginLock(level){
   openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
@@ -2482,6 +2506,9 @@ function bindWordCards(root){
     b.addEventListener("click", () => speak(b.dataset.speak)));
   root.querySelectorAll("[data-star]").forEach(b =>
     b.addEventListener("click", () => {
+      /* Guests cannot save words: show the login prompt instead and
+         leave "My words" untouched. */
+      if (!canSaveWord()){ openStarLock(); return; }
       const id = b.dataset.star;
       if (state.myVocab.has(id)){ state.myVocab.delete(id); toast(t("removedWord")); }
       else {
