@@ -2195,24 +2195,35 @@ function unitState(u){
 }
 function speak(text, rate){
   try{
-    /* Pronunciation fix for this one sentence only: without a pause the
+    /* Pronunciation fix for this one sentence only: without a break the
        pl-PL voice runs "jest dom" together and an extra "w" is heard
-       ("To jest w dom"). The comma gives a short pause; the text shown
-       on screen stays "To jest dom.". No other sentence is affected. */
+       ("To jest w dom"). Queueing it as two utterances ("To jest" then
+       "dom.") keeps the words apart with a much shorter gap than the
+       fixed-length comma pause used before — that pause did not scale
+       with the speed setting and dominated this short sentence, so the
+       slider seemed to have no effect on it. The text shown on screen
+       stays "To jest dom.". No other sentence is affected. */
     const clean = String(text).replace(/\*/g, "").trim();
     const isDomSentence = clean === "To jest dom.";
-    const u = new SpeechSynthesisUtterance(isDomSentence ? "To jest, dom." : text);
+    const parts = isDomSentence ? ["To jest", "dom."] : [text];
     /* Global speed setting: plain calls use it directly. Calls that
        ask for a specific slower rate (slow replay in Speaking, the
-       "To jest dom." fix) keep their proportion to the old 0.85
-       default, so they scale with the setting instead of ignoring it. */
+       "To jest dom." fix at 0.75) keep their proportion to the old
+       0.85 default, so they scale with the setting instead of
+       ignoring it. Both parts of the split sentence get this rate. */
     const base = clampSpeechRate(state.settings.speechRate);
     const asked = rate || (isDomSentence ? 0.75 : SPEECH_RATE_DEFAULT);
-    u.lang = "pl-PL";
-    u.rate = Math.min(2, Math.max(0.1, base * asked / SPEECH_RATE_DEFAULT));
+    const rateValue = Math.min(2, Math.max(0.1,
+      base * asked / SPEECH_RATE_DEFAULT));
     const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("pl"));
-    if (v) u.voice = v;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    speechSynthesis.cancel();
+    parts.forEach(part => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = "pl-PL";
+      u.rate = rateValue;
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    });
   }catch(e){}
 }
 let toastTimer = null;
