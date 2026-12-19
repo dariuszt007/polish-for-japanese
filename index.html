@@ -107,8 +107,13 @@ h2 .more{margin-left:auto;font-size:13px;color:var(--blue);font-weight:800;paddi
 .btn.block{width:100%}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;min-height:42px}
+.chip{display:inline-flex;align-items:center;max-width:100%;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;min-height:42px;text-align:left}
 .chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.chipcount{background:var(--card2);color:var(--ink);border-radius:999px;padding:1px 8px;margin-left:8px;font-size:12.5px;font-weight:900;white-space:nowrap}
+.chip.active .chipcount{background:rgba(255,255,255,.26);color:#fff}
+.filtergroup .chiprow{margin:8px 0 6px}
+.grouphead{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:900;color:var(--ink);margin:18px 0 2px}
+.grouphead::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}
 @media(prefers-color-scheme:dark){.chip.active{background:var(--purple);border-color:var(--purple)}}
 .field{width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;font-size:16px}
 .field:focus{border-color:var(--blue);outline:none}
@@ -492,6 +497,7 @@ ja:{
   browseVocab:"単語を見る", grammarLib:"文法ライブラリ", grammarSub:"日本語でもポーランド語でも検索できます",
   achievements:"実績", vocabTitle:"単語帳", vocabSub:"テーマ別の公開セットは、すべてのモードで使えます。",
   searchVocab:"単語を検索（ポーランド語・日本語・カタカナ）", all:"すべて", myOnly:"マイ単語",
+  filterLevelGroup:"レッスンのレベル", filterThemeGroup:"テーマ別セット",
   addWord:"単語を追加", addWordTitle:"新しい単語を追加", polishWord:"ポーランド語", japaneseMeaning:"日本語の意味",
   katakana:"カタカナ（読み方）", theme:"テーマ", save:"保存する", cancel:"キャンセル", close:"閉じる",
   noResults:"見つかりませんでした。検索条件を変えてみてください。",
@@ -610,6 +616,7 @@ en:{
   browseVocab:"Browse words", grammarLib:"Grammar library", grammarSub:"Search in Japanese or Polish",
   achievements:"Achievements", vocabTitle:"Vocabulary", vocabSub:"Public theme sets are available in every mode.",
   searchVocab:"Search words (Polish, Japanese, katakana)", all:"All", myOnly:"My words",
+  filterLevelGroup:"Level (lessons)", filterThemeGroup:"Themes (sets)",
   addWord:"Add a word", addWordTitle:"Add a new word", polishWord:"Polish word", japaneseMeaning:"Japanese meaning",
   katakana:"Katakana reading", theme:"Theme", save:"Save", cancel:"Cancel", close:"Close",
   noResults:"Nothing found. Try different search terms.",
@@ -728,6 +735,7 @@ pl:{
   browseVocab:"Przeglądaj słowa", grammarLib:"Biblioteka gramatyki", grammarSub:"Szukaj po japońsku lub po polsku",
   achievements:"Osiągnięcia", vocabTitle:"Słownictwo", vocabSub:"Publiczne zestawy tematyczne działają we wszystkich trybach.",
   searchVocab:"Szukaj słów (polski, japoński, katakana)", all:"Wszystkie", myOnly:"Moje słowa",
+  filterLevelGroup:"Poziom (lekcje)", filterThemeGroup:"Tematy (zestawy)",
   addWord:"Dodaj słowo", addWordTitle:"Dodaj nowe słowo", polishWord:"Polskie słowo", japaneseMeaning:"Znaczenie po japońsku",
   katakana:"Zapis katakaną", theme:"Temat", save:"Zapisz", cancel:"Anuluj", close:"Zamknij",
   noResults:"Nic nie znaleziono. Spróbuj inaczej.",
@@ -2470,6 +2478,15 @@ function bindWordCards(root){
       }
     }));
 }
+/* Two labelled filter groups wherever lesson levels (A1-C1) and theme
+   sets appear together: level group first, theme sets second, every
+   chip carrying its word count. Presentation only; ids and behaviour
+   of the chips are unchanged. */
+const countBadge = n => '<span class="chipcount">' +
+  Number(n || 0).toLocaleString(LANG === "pl" ? "pl-PL" : LANG === "ja" ? "ja-JP" : "en-US") + "</span>";
+const filterGroupHtml = (title, chipsHtml) =>
+  '<div class="filtergroup"><h3 class="grouphead">' + esc(title) + "</h3>" +
+  '<div class="chiprow">' + chipsHtml + "</div></div>";
 function renderVocab(){
   const q = state.vocabQuery.trim().toLowerCase();
   const filterLevel = ["a2","b1","b2","c1"].includes(state.vocabFilter)
@@ -2486,18 +2503,25 @@ function renderVocab(){
     if (seenPl.has(k)) return false; seenPl.add(k); return true; });
   const totalWords = words.length;
   const shownWords = words.slice(0, state.vocabLimit);
+  const levelCounts = {};
+  lessonWordsAll().forEach(w => levelCounts[w.setId] = (levelCounts[w.setId] || 0) + 1);
   const levelChip = lv => ({ id: lv.toLowerCase(),
-    label: lv + (canAccessLevel(lv) ? "" : " 🔒") });
-  const chips = [{id:"all",label:t("all")},{id:"my",label:t("myOnly")},
-    levelChip("A1"),levelChip("A2"),levelChip("B1"),levelChip("B2"),levelChip("C1")]
-    .concat(DB.publicSets.map(s => ({id:s.id, label:setName(s)})));
+    label: lv + (canAccessLevel(lv) ? "" : " 🔒"),
+    count: levelCounts[lv.toLowerCase()] || 0 });
+  const levelChips = [{id:"all",label:t("all"),count:visibleWords().length},
+    {id:"my",label:t("myOnly"),count:state.myVocab.size},
+    levelChip("A1"),levelChip("A2"),levelChip("B1"),levelChip("B2"),levelChip("C1")];
+  const themeChips = DB.publicSets.map(s =>
+    ({id:s.id, label:setName(s), count:s.words.length}));
+  const chipBtn = c =>
+    '<button class="chip' + (state.vocabFilter===c.id?" active":"") + '" data-filter="' + c.id + '">' +
+    esc(c.label) + countBadge(c.count) + "</button>";
   $("#view-vocab").innerHTML =
     "<h1>" + t("vocabTitle") + '</h1><p class="sub">' + t("vocabSub") + "</p>" +
     '<input class="field" id="vocabSearch" aria-label="' + t("searchVocab") + '" type="search" placeholder="' + t("searchVocab") +
       '" value="' + esc(state.vocabQuery) + '">' +
-    '<div class="chiprow">' + chips.map(c =>
-      '<button class="chip' + (state.vocabFilter===c.id?" active":"") + '" data-filter="' + c.id + '">' +
-      esc(c.label) + "</button>").join("") + "</div>" +
+    filterGroupHtml(t("filterLevelGroup"), levelChips.map(chipBtn).join("")) +
+    filterGroupHtml(t("filterThemeGroup"), themeChips.map(chipBtn).join("")) +
     (filterLocked
       ? lockCardHtml(filterLevel)
       : shownWords.length
@@ -2664,24 +2688,32 @@ function renderModes(){
   if (speaking){
     const counts = {};
     lessonWordsAll().forEach(w => counts[w.setId] = (counts[w.setId] || 0) + 1);
-    allCount = speakingPool("all").length;
+    /* word count, same basis as the Words screen (the speaking pool
+       itself de-duplicates repeated example sentences) */
+    allCount = visibleWords().length + (state.auth.role === "teacher"
+      ? DB.teacherSets.reduce((n,x)=>n+x.words.length,0) : 0);
     levelChips = ["A1","A2","B1","B2","C1"].map(lv =>
       '<button class="chip' + (state.setup.setId===lv.toLowerCase()?" active":"") +
       '" data-level-set="' + lv + '">' + lv +
-      (canAccessLevel(lv) ? "" : " 🔒") + "（" + (counts[lv.toLowerCase()] || 0) +
-      "）</button>").join("");
+      (canAccessLevel(lv) ? "" : " 🔒") + countBadge(counts[lv.toLowerCase()] || 0) +
+      "</button>").join("");
   }
+  const themeSetChips = allSets().map(s =>
+    '<button class="chip' + (state.setup.setId===s.id?" active":"") +
+    '" data-set="' + s.id + '">' + esc(setName(s)) + countBadge(s.words.length) +
+    "</button>").join("");
   $("#view-modes").innerHTML =
     "<h1>" + t("modes") + "</h1>" +
     "<h2>" + t("chooseMode") + "</h2>" + modeCards() +
     "<h2>" + t("chooseSet") + "</h2>" +
-    '<div class="chiprow">' +
-      '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
-        t("allSets") + "（" + allCount + "）</button>" +
-      allSets().map(s => '<button class="chip' + (state.setup.setId===s.id?" active":"") +
-        '" data-set="' + s.id + '">' + esc(setName(s)) + "（" + s.words.length + "）</button>").join("") +
-      levelChips +
-    "</div>" +
+    (speaking
+      ? filterGroupHtml(t("filterLevelGroup"),
+          '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
+            t("all") + countBadge(allCount) + "</button>" + levelChips) +
+        filterGroupHtml(t("filterThemeGroup"), themeSetChips)
+      : filterGroupHtml(t("filterThemeGroup"),
+          '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
+            t("allSets") + countBadge(allCount) + "</button>" + themeSetChips)) +
     '<button class="btn block ' + m.btn + '" id="startModeBtn" style="margin-top:10px">' +
       t(m.key) + " · " + t("start") + "</button>";
   bindModeCards($("#view-modes"));
