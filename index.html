@@ -167,6 +167,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .mc-red{background:linear-gradient(140deg,#c21847,#e63950)}
 .mc-teal{background:linear-gradient(140deg,#0b7a75,#12a5a0)}
 .mc-indigo{background:linear-gradient(140deg,#3b3f9e,#5b5fd6)}
+.mc-rose{background:linear-gradient(140deg,#b8326e,#e7548c)}
 /* writing */
 .writeprompt h2{margin:18px 0 8px}
 .writepl{font-size:16.5px;font-weight:700;line-height:1.65;margin:0 0 6px}
@@ -460,6 +461,29 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .thead .iconbtn{margin-left:auto;width:38px;height:38px}
 .tpl{font-size:16.5px;font-weight:700;line-height:1.6;margin:4px 0 2px}
 .tja{color:var(--muted);font-weight:600;line-height:1.6;margin:0;font-size:14.5px}
+/* conversation: situational dialogues */
+.chat{display:grid;gap:12px;margin:16px 0}
+.bubble{max-width:92%;border-radius:20px;padding:14px 16px;line-height:1.65;box-shadow:var(--shadow)}
+@media(min-width:700px){.bubble{max-width:78%}}
+.bubble .who{font-size:12px;font-weight:900;color:var(--muted);display:flex;align-items:center;gap:8px}
+.bubble .who .iconbtn{width:34px;height:34px;margin-left:auto}
+.bubble p{margin:4px 0 0;font-size:16.5px;font-weight:700;overflow-wrap:anywhere}
+.bubble .bja{color:var(--muted);font-weight:600;font-size:14.5px}
+.bubble.npc{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;justify-self:start;width:100%}
+.bubble.user{background:color-mix(in srgb,var(--green) 16%,var(--card));border:1px solid var(--green);justify-self:end;border-bottom-right-radius:6px}
+.bubble.user.mid{background:color-mix(in srgb,var(--amber) 18%,var(--card));border-color:var(--amber)}
+.bubble.user.bad{background:color-mix(in srgb,var(--red) 13%,var(--card));border-color:var(--red)}
+.bubble.react{background:var(--card2);border:1px dashed var(--line);justify-self:start}
+.convopts{display:grid;gap:10px}
+.convopt{display:flex;gap:10px;align-items:stretch}
+.convopt .optbtn{flex:1;min-width:0}
+.convopt-speak{height:auto;min-height:52px}
+.convtools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.convtools .btn{flex:1;min-width:140px}
+.convtools .btn svg{width:20px;height:20px}
+.btn>svg{width:20px;height:20px;flex:none}
+.hintbox{background:#fff8e6;color:#6b4a00;border:2px solid var(--amber);border-radius:14px;padding:13px 16px;line-height:1.7;font-weight:700;margin:0 0 14px}
+@media(prefers-color-scheme:dark){.hintbox{background:#3d2f0e;color:#ffe1a1;border-color:#8a6a14}}
 </style>
 </head>
 <body>
@@ -475,6 +499,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
     <section class="view" id="view-modes"></section>
     <section class="view" id="view-listen"></section>
     <section class="view" id="view-write"></section>
+    <section class="view" id="view-conv"></section>
     <section class="view" id="view-teacher"></section>
     <section class="view" id="view-achievements"></section>
     <section class="view" id="view-play"></section>
@@ -737,6 +762,18 @@ ja:{
   speechRateReset:"標準（0.85）に戻す",
   speechRateAccount:"アカウントに保存されます。次回ログインしたときも同じ速さです。",
   speechRateSession:"このセッション内だけ有効です。ログインするとアカウントに保存されます。",
+  modeConv:"会話", modeConvSub:"場面ごとに会話する",
+  convSub:"相手の言葉を聞いて、選んで答えるか、マイクで話して答えましょう。答えによって相手の反応が変わります。",
+  convGoal:"目標", convExchanges:"回のやり取り", convStepOf:"{cur} / {tot}", convYou:"あなた",
+  convShowJa:"日本語訳を見る", convHideJa:"日本語訳を隠す",
+  convHint:"ヒント", convHintPenalty:"ヒントを使うと、この問題は−10点です。",
+  convChoose:"答えを選ぶ", convOrSpeak:"または声で答える", convSpeakBtn:"マイクで答える",
+  convUseAnswer:"この答えで進む", convChooseInstead:"選んで答える",
+  convGood:"いい答えです！", convMid:"通じますが、もっと自然に言えます。", convBad:"相手に通じませんでした。",
+  convModel:"自然な答え", convPhrases:"この会話の便利な表現", convReview:"あなたの答え",
+  convNextScenario:"次の場面へ", convVoiceMatch:"聞き取り結果",
+  convNoMatch:"候補の答えと合いませんでした。もう一度話すか、選んで答えてください。",
+  achConv:"会話上手", achConvSub:"会話シナリオを3つ終える",
 },
 en:{
   appTitle:"Polish for Japanese Learners Dashboard", brandName:"Polish", listenWord:"Listen to pronunciation", qrCode:"QR code", copyFailed:"Could not copy. PIN: ", appSub:"Learn Polish", guest:"Guest", login:"Log in", hello:"Hello",
@@ -908,6 +945,18 @@ en:{
   speechRateReset:"Reset to default (0.85)",
   speechRateAccount:"Saved to your account, so the same speed is used next time you log in.",
   speechRateSession:"Applies for this session only. Log in to save it to your account.",
+  modeConv:"Conversation", modeConvSub:"Talk through real-life situations",
+  convSub:"Listen to your partner, then answer by choosing a reply or speaking into the microphone. Your answer changes how they react.",
+  convGoal:"Goal", convExchanges:"exchanges", convStepOf:"{cur} / {tot}", convYou:"You",
+  convShowJa:"Show Japanese translation", convHideJa:"Hide Japanese translation",
+  convHint:"Hint", convHintPenalty:"Using the hint costs 10 points on this step.",
+  convChoose:"Choose your reply", convOrSpeak:"Or answer by voice", convSpeakBtn:"Answer with the microphone",
+  convUseAnswer:"Use this answer", convChooseInstead:"Choose instead",
+  convGood:"Great answer!", convMid:"Understandable, but there is a more natural way.", convBad:"Your partner did not understand.",
+  convModel:"Natural answer", convPhrases:"Useful phrases from this conversation", convReview:"Your answers",
+  convNextScenario:"Next scenario", convVoiceMatch:"Recognition result",
+  convNoMatch:"That did not match any expected reply. Speak again, or choose a reply instead.",
+  achConv:"Conversationalist", achConvSub:"Finish 3 conversation scenarios",
 },
 pl:{
   appTitle:"Panel nauki polskiego", brandName:"Polski", listenWord:"Posłuchaj wymowy", qrCode:"Kod QR", copyFailed:"Nie udało się skopiować. PIN: ", appSub:"Nauka polskiego", guest:"Gość", login:"Zaloguj", hello:"Cześć",
@@ -1079,6 +1128,18 @@ pl:{
   speechRateReset:"Przywróć domyślną (0,85)",
   speechRateAccount:"Zapisywane na Twoim koncie — po ponownym zalogowaniu szybkość będzie taka sama.",
   speechRateSession:"Działa tylko w tej sesji. Zaloguj się, aby zapisać na koncie.",
+  modeConv:"Rozmowa", modeConvSub:"Rozmawiaj w sytuacjach z życia",
+  convSub:"Posłuchaj rozmówcy i odpowiedz: wybierz odpowiedź albo powiedz ją do mikrofonu. Twoja odpowiedź zmienia reakcję rozmówcy.",
+  convGoal:"Cel", convExchanges:"wymian", convStepOf:"{cur} / {tot}", convYou:"Ty",
+  convShowJa:"Pokaż tłumaczenie japońskie", convHideJa:"Ukryj tłumaczenie japońskie",
+  convHint:"Podpowiedź", convHintPenalty:"Podpowiedź kosztuje 10 punktów w tym kroku.",
+  convChoose:"Wybierz odpowiedź", convOrSpeak:"Albo odpowiedz głosem", convSpeakBtn:"Odpowiedz mikrofonem",
+  convUseAnswer:"Użyj tej odpowiedzi", convChooseInstead:"Wybierz zamiast tego",
+  convGood:"Świetna odpowiedź!", convMid:"Zrozumiałe, ale można powiedzieć naturalniej.", convBad:"Rozmówca nie zrozumiał.",
+  convModel:"Naturalna odpowiedź", convPhrases:"Przydatne zwroty z tej rozmowy", convReview:"Twoje odpowiedzi",
+  convNextScenario:"Następny scenariusz", convVoiceMatch:"Wynik rozpoznawania",
+  convNoMatch:"To nie pasuje do żadnej oczekiwanej odpowiedzi. Powiedz jeszcze raz albo wybierz odpowiedź.",
+  achConv:"Rozmówca", achConvSub:"Ukończ 3 scenariusze rozmowy",
 }};
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.ja[k] || k;
 document.title = APP_NAME;
@@ -4409,11 +4470,16 @@ const state = {
   completedUnits: new Set(), completedLessons: new Set(), currentLessonId: null,
   completedListening: new Set(), listeningScores: {},
   completedWriting: new Set(), writingScores: {},
+  completedConversations: new Set(), conversationScores: {},
+  conv: { level:"A1", id:null, phase:"list", step:0, history:[],
+          order:[0,1,2], showJa:false, hint:false, feedback:null,
+          pendingVoice:null, micState:"idle", micMsg:"",
+          earned:0, percent:0, good:0 },
   write: { level:"A1", id:null, phase:"list", text:"", result:null, earned:0 },
   listen: { level:"A1", id:null, phase:"list", answers:{},
             listened:false, playing:false, line:-1, earned:0, correct:0 },
   exSetup: null, exPlay: null, vocabLimit: 60,
-  stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0 },
+  stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0 },
   vocabFilter: "all", vocabQuery: "", grammarQuery: "",
   setup: { mode:"study", setId:"all" },
   settings: { speechRate: SPEECH_RATE_DEFAULT },
@@ -4588,6 +4654,7 @@ const ICONS = {
   trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v4M8.5 21h7M12 18v3"/></svg>',
   pen:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12.5 10.5h.01M16.5 10.5h.01"/></svg>',
 };
 const NAV = [
   ["home","navHome","home"],["path","navPath","path"],["vocab","navVocab","book"],
@@ -4646,7 +4713,7 @@ function switchView(v){
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-" + v));
   renderChrome();
   ({home:renderHome, path:renderPath, vocab:renderVocab, grammar:renderGrammar,
-    review:renderReview, modes:renderModes, listen:renderListen, write:renderWrite, teacher:renderTeacher, lesson:renderLesson,
+    review:renderReview, modes:renderModes, listen:renderListen, write:renderWrite, conv:renderConv, teacher:renderTeacher, lesson:renderLesson,
     achievements:renderAchievements}[v] || (()=>{}))();
   window.scrollTo({top:0});
 }
@@ -4775,6 +4842,9 @@ function modeCards(){
     "</span></button>" +
     '<button class="modecard mc-indigo" data-write-open>' + ICONS.pen +
     "<b>" + t("modeWriting") + "</b><span>" + t("modeWritingSub") +
+    "</span></button>" +
+    '<button class="modecard mc-rose" data-conv-open>' + ICONS.chat +
+    "<b>" + t("modeConv") + "</b><span>" + t("modeConvSub") +
     "</span></button></div>";
 }
 function bindModeCards(root){
@@ -4789,6 +4859,10 @@ function bindModeCards(root){
     b.addEventListener("click", () => {
       state.write.phase = "list"; switchView("write");
     }));
+  root.querySelectorAll("[data-conv-open]").forEach(b =>
+    b.addEventListener("click", () => {
+      state.conv.phase = "list"; switchView("conv");
+    }));
 }
 function achievementsData(){
   const s = state.stats;
@@ -4802,6 +4876,7 @@ function achievementsData(){
     {icon:"check",  name:t("achUnit"),   sub:t("achUnitSub"),   got:state.completedUnits.size >= 1},
     {icon:"trophy", name:t("achXp"),     sub:t("achXpSub"),     got:state.user.xp >= 300},
     {icon:"pen",    name:t("achWrite"),  sub:t("achWriteSub"),  got:(s.writingTasks || 0) >= 3},
+    {icon:"chat",   name:t("achConv"),   sub:t("achConvSub"),   got:(s.conversationScenarios || 0) >= 3},
   ];
 }
 function achGrid(limit){
@@ -7420,6 +7495,894 @@ function renderWriteResult(){
   });
 }
 
+/* ---------------- conversation data: scenarios A1-C1 ----------------
+   Stage 4. 8 scenarios per level (40 total), 6 exchanges each.
+   Step: n = interlocutor [PL, JA], h = Japanese hint,
+   o = replies [text, quality 2 good / 1 partial / 0 off, JA of the
+   good reply for feedback and the phrase summary]. */
+const CONVERSATIONS = {
+A1: [
+{id:"cv-a1-01",pl:"W kawiarni",ja:"カフェで",en:"At a café",who:"Kelner",whoJa:"ウェイター",tone:"service",goal:["Zamów kawę i ciasto, potem zapłać.","コーヒーとケーキを注文して、支払いましょう。","Order coffee and cake, then pay."],steps:[
+{n:["Dzień dobry! Co podać?","こんにちは！何になさいますか？"],h:"Poproszę＋対格で注文します。",o:[["Poproszę kawę z mlekiem.",2,"ミルク入りコーヒーをお願いします。"],["Kawa, proszę.",1,""],["Jestem z Japonii.",0,""]]},
+{n:["Czy kawa ma być z cukrem?","コーヒーに砂糖は入れますか？"],h:"bez cukru＝砂糖なし。",o:[["Bez cukru, dziękuję.",2,"砂糖なしでお願いします。"],["Tak, cukier.",1,""],["Kawa jest gorąca.",0,""]]},
+{n:["Coś jeszcze?","ほかに何かありますか？"],h:"jeszcze＝もう一つ／さらに。",o:[["Poproszę jeszcze ciasto czekoladowe.",2,"チョコレートケーキもお願いします。"],["Ciasto.",1,""],["Nie lubię ciasta.",0,""]]},
+{n:["Czy ciasto podać teraz, czy po kawie?","ケーキは今お持ちしますか、それともコーヒーの後ですか？"],h:"teraz＝今、po kawie＝コーヒーの後。",o:[["Teraz, proszę.",2,"今お願いします。"],["Po kawa.",1,""],["Ciasto jest słodkie.",0,""]]},
+{n:["Czy to wszystko?","以上でよろしいですか？"],h:"To wszystko＝以上です。",o:[["Tak, to wszystko. Dziękuję.",2,"はい、以上です。ありがとうございます。"],["Tak.",1,""],["Wszystko jest dobre.",0,""]]},
+{n:["Razem osiemnaście złotych. Gotówka czy karta?","合計18ズウォティです。現金ですか、カードですか？"],h:"Płacę kartą＝カードで払います。",o:[["Płacę kartą, proszę.",2,"カードで払います。"],["Karta.",1,""],["Mam osiemnaście lat.",0,""]]},
+]},
+{id:"cv-a1-02",pl:"W sklepie spożywczym",ja:"食料品店で",en:"At a grocery shop",who:"Sprzedawczyni",whoJa:"店員",tone:"service",goal:["Znajdź mleko, kup jabłka i chleb.","牛乳を探して、りんごとパンを買いましょう。","Find milk, buy apples and bread."],steps:[
+{n:["Dzień dobry, w czym mogę pomóc?","こんにちは、何かお手伝いしましょうか？"],h:"Szukam＋生格＝〜を探しています。",o:[["Dzień dobry, szukam mleka.",2,"こんにちは、牛乳を探しています。"],["Mleko, proszę.",1,""],["Mieszkam w Warszawie.",0,""]]},
+{n:["Mleko jest przy chlebie. Czy potrzebuje Pan/Pani czegoś jeszcze?","牛乳はパンのそばにあります。ほかに何か必要ですか？"],h:"Poproszę jeszcze…＝さらに…をお願いします。",o:[["Poproszę jeszcze kilogram jabłek.",2,"りんごを1キロください。"],["Jabłka.",1,""],["Jabłko jest czerwone.",0,""]]},
+{n:["Czy jabłka mają być słodkie, czy kwaśne?","りんごは甘いのがいいですか、酸っぱいのがいいですか？"],h:"słodkie＝甘い、kwaśne＝酸っぱい。",o:[["Słodkie, proszę.",2,"甘いものをお願いします。"],["Tak, słodkie jabłko.",1,""],["Jabłka są drogie.",0,""]]},
+{n:["Czy wziąć też chleb?","パンもいかがですか？"],h:"Wezmę＝いただきます／買います。",o:[["Tak, wezmę jeden chleb.",2,"はい、パンを一つ買います。"],["Chleb, tak.",1,""],["Chleb jest świeży.",0,""]]},
+{n:["Czy to wszystko?","以上ですか？"],h:"To wszystko＝以上です。",o:[["Tak, to wszystko, dziękuję.",2,"はい、以上です。ありがとうございます。"],["Wszystko.",1,""],["Mam torbę.",0,""]]},
+{n:["Dziesięć złotych. Czy ma Pan/Pani drobne?","10ズウォティです。小銭はありますか？"],h:"drobne＝小銭。Nie mam＝持っていません。",o:[["Niestety nie mam drobnych.",2,"すみません、小銭がありません。"],["Nie.",1,""],["Mam dziesięć lat.",0,""]]},
+]},
+{id:"cv-a1-03",pl:"Poznajemy się",ja:"自己紹介",en:"Getting to know each other",who:"Marek",whoJa:"マレク",tone:"chat",goal:["Przedstaw się i porozmawiaj o sobie.","自己紹介をして、自分のことを話しましょう。","Introduce yourself and talk about yourself."],steps:[
+{n:["Cześć! Jestem Marek. A ty?","やあ！僕はマレク。君は？"],h:"Mam na imię…＝私の名前は…です。",o:[["Cześć, mam na imię Yuki.",2,"やあ、私はユキといいます。"],["Yuki.",1,""],["Cześć, Marek jest miły.",0,""]]},
+{n:["Skąd jesteś?","どこから来たの？"],h:"Jestem z＋生格＝〜から来ました。",o:[["Jestem z Japonii, z Tokio.",2,"日本の東京から来ました。"],["Japonia.",1,""],["Jestem studentką.",0,""]]},
+{n:["Mieszkasz teraz w Warszawie?","今はワルシャワに住んでいるの？"],h:"Mieszkam tu od roku＝1年前からここに住んでいます。",o:[["Tak, mieszkam tu od roku.",2,"はい、1年前からここに住んでいます。"],["Tak, Warszawa.",1,""],["Mieszkam z kotem.",0,""]]},
+{n:["Co robisz w Warszawie?","ワルシャワでは何をしているの？"],h:"Uczę się polskiego＝ポーランド語を勉強しています（sięを忘れずに）。",o:[["Uczę się polskiego i pracuję.",2,"ポーランド語を勉強して、働いています。"],["Polski język.",1,""],["Warszawa jest duża.",0,""]]},
+{n:["Świetnie mówisz po polsku! Czy polski jest trudny?","ポーランド語が上手だね！難しい？"],h:"Trochę＝少し、ale＝でも。",o:[["Trochę trudny, ale bardzo ciekawy.",2,"少し難しいけど、とても面白いです。"],["Tak, trudny.",1,""],["Polski jest językiem.",0,""]]},
+{n:["Może pójdziemy na kawę w sobotę?","土曜日にコーヒーに行かない？"],h:"Chętnie＝ぜひ。O której?＝何時に？",o:[["Chętnie! O której godzinie?",2,"ぜひ！何時にしますか？"],["Sobota, kawa.",1,""],["W sobotę jest zimno.",0,""]]},
+]},
+{id:"cv-a1-04",pl:"Na dworcu",ja:"駅で",en:"At the station",who:"Kasjerka",whoJa:"窓口の係員",tone:"service",goal:["Kup bilet do Krakowa.","クラクフ行きの切符を買いましょう。","Buy a ticket to Kraków."],steps:[
+{n:["Dzień dobry, dokąd jedziemy?","こんにちは、どちらまでですか？"],h:"Poproszę bilet do＋生格＝〜行きの切符をください。",o:[["Poproszę bilet do Krakowa.",2,"クラクフ行きの切符をください。"],["Kraków, bilet.",1,""],["Jadę pociągiem.",0,""]]},
+{n:["Na dziś czy na jutro?","今日ですか、明日ですか？"],h:"na dziś＝今日の、na jutro＝明日の。",o:[["Na dziś, proszę.",2,"今日のをお願いします。"],["Dziś.",1,""],["Dziś jest poniedziałek.",0,""]]},
+{n:["O której godzinie? Pociąg jest o dziesiątej i o dwunastej.","何時のですか？10時と12時があります。"],h:"o dziesiątej＝10時に。",o:[["O dziesiątej, proszę.",2,"10時のをお願いします。"],["Dziesiąta.",1,""],["Mam dziesięć złotych.",0,""]]},
+{n:["Bilet normalny czy ulgowy?","通常料金ですか、割引ですか？"],h:"normalny＝通常、ulgowy＝割引。",o:[["Normalny, proszę.",2,"通常料金でお願いします。"],["Normalny bilet.",1,""],["Bilet jest drogi.",0,""]]},
+{n:["Czy ma być miejsce przy oknie?","窓側の席にしますか？"],h:"przy oknie＝窓側。",o:[["Tak, przy oknie, proszę.",2,"はい、窓側をお願いします。"],["Okno, tak.",1,""],["Okno jest duże.",0,""]]},
+{n:["Proszę bardzo, peron drugi. Miłej podróży!","どうぞ、2番ホームです。よい旅を！"],h:"Dziękuję bardzo＝ありがとうございます。",o:[["Dziękuję bardzo, do widzenia!",2,"ありがとうございます、さようなら！"],["Dziękuję.",1,""],["Peron jest długi.",0,""]]},
+]},
+{id:"cv-a1-05",pl:"W hotelu",ja:"ホテルで",en:"At a hotel",who:"Recepcjonista",whoJa:"フロント係",tone:"service",goal:["Zamelduj się w hotelu.","ホテルにチェックインしましょう。","Check in at the hotel."],steps:[
+{n:["Dzień dobry, witamy w hotelu. Czy ma Pan/Pani rezerwację?","こんにちは、ようこそ。ご予約はありますか？"],h:"Mam rezerwację na nazwisko…＝…の名前で予約しています。",o:[["Tak, mam rezerwację na nazwisko Tanaka.",2,"はい、タナカの名前で予約しています。"],["Tak, rezerwacja.",1,""],["Hotel jest duży.",0,""]]},
+{n:["Na ile nocy?","何泊ですか？"],h:"na dwie noce＝2泊。",o:[["Na dwie noce.",2,"2泊です。"],["Dwie noce hotel.",1,""],["Noc jest cicha.",0,""]]},
+{n:["Czy pokój ma być z łazienką?","バスルーム付きの部屋にしますか？"],h:"z łazienką＝バスルーム付き。",o:[["Tak, z łazienką, proszę.",2,"はい、バスルーム付きでお願いします。"],["Łazienka, tak.",1,""],["Łazienka jest mała.",0,""]]},
+{n:["Śniadanie jest od siódmej do dziesiątej. Czy będzie Pan/Pani na śniadaniu?","朝食は7時から10時です。朝食はいかがですか？"],h:"Chętnie＝ぜひいただきます。",o:[["Tak, chętnie zjem śniadanie.",2,"はい、朝食をいただきます。"],["Śniadanie, tak.",1,""],["Śniadam o ósmej.",0,""]]},
+{n:["Czy potrzebuje Pan/Pani hasła do Wi-Fi?","Wi-Fiのパスワードは必要ですか？"],h:"Poproszę＝お願いします。",o:[["Tak, poproszę hasło do Wi-Fi.",2,"はい、Wi-Fiのパスワードをお願いします。"],["Wi-Fi, proszę.",1,""],["Telefon jest nowy.",0,""]]},
+{n:["Pokój numer dwadzieścia. Winda jest tam. Miłego pobytu!","20号室です。エレベーターはあちらです。よい滞在を！"],h:"Dziękuję＝ありがとうございます。",o:[["Dziękuję bardzo!",2,"ありがとうございます！"],["Dziękuję, pokój.",1,""],["Winda jest szybka.",0,""]]},
+]},
+{id:"cv-a1-06",pl:"U lekarza",ja:"病院で",en:"At the doctor's",who:"Lekarka",whoJa:"医師",tone:"formal",goal:["Powiedz, co cię boli.","どこが痛いか伝えましょう。","Say what hurts."],steps:[
+{n:["Dzień dobry, co Pana/Panią boli?","こんにちは、どこが痛みますか？"],h:"Boli mnie＋主格＝〜が痛いです。",o:[["Boli mnie głowa i gardło.",2,"頭と喉が痛いです。"],["Głowa boli.",1,""],["Jestem lekarzem.",0,""]]},
+{n:["Od kiedy Pan/Pani źle się czuje?","いつから体調が悪いのですか？"],h:"od wczoraj＝昨日から。",o:[["Od wczoraj wieczorem.",2,"昨日の夜からです。"],["Wczoraj.",1,""],["Wczoraj była niedziela.",0,""]]},
+{n:["Czy ma Pan/Pani gorączkę?","熱はありますか？"],h:"Mam gorączkę＝熱があります。38 stopni＝38度。",o:[["Tak, mam trzydzieści osiem stopni.",2,"はい、38度あります。"],["Tak, gorączka.",1,""],["Gorączka jest wysoka.",0,""]]},
+{n:["Czy kaszle Pan/Pani?","咳は出ますか？"],h:"Trochę＝少し。",o:[["Tak, trochę kaszlę.",2,"はい、少し咳が出ます。"],["Kaszlę.",1,""],["Kaszel jest głośny.",0,""]]},
+{n:["Proszę pić dużo wody i odpoczywać. Czy ma Pan/Pani leki w domu?","水をたくさん飲んで休んでください。家に薬はありますか？"],h:"Nie mam＝持っていません。",o:[["Nie mam leków w domu.",2,"家に薬がありません。"],["Nie, leki.",1,""],["Leki są w aptece.",0,""]]},
+{n:["Przepiszę lek. Proszę brać go dwa razy dziennie.","薬を処方します。1日2回飲んでください。"],h:"Rozumiem＝わかりました。",o:[["Rozumiem, dziękuję bardzo.",2,"わかりました、ありがとうございます。"],["Dziękuję, lek.",1,""],["Lek jest biały.",0,""]]},
+]},
+{id:"cv-a1-07",pl:"Rozmowa telefoniczna",ja:"電話で",en:"On the phone",who:"Anna",whoJa:"アンナ",tone:"chat",goal:["Umów się z Anną na spotkanie.","アンナと会う約束をしましょう。","Arrange to meet Anna."],steps:[
+{n:["Halo, tu Anna. Czy to ty?","もしもし、アンナよ。あなた？"],h:"Tak, to ja＝うん、私だよ。",o:[["Tak, to ja. Cześć, Anna!",2,"うん、私だよ。やあ、アンナ！"],["Tak, Anna.",1,""],["Telefon dzwoni.",0,""]]},
+{n:["Czy masz czas w piątek wieczorem?","金曜日の夜、時間ある？"],h:"Mam czas＝時間があります。",o:[["Tak, mam czas w piątek.",2,"うん、金曜日は時間があるよ。"],["Piątek, tak.",1,""],["Piątek jest jutro.",0,""]]},
+{n:["Może pójdziemy do kina?","映画に行かない？"],h:"Chętnie＝ぜひ。Na jaki film?＝何の映画？",o:[["Chętnie! Na jaki film?",2,"ぜひ！何の映画？"],["Kino, dobrze.",1,""],["Film jest długi.",0,""]]},
+{n:["Na polski film o Warszawie. Pasuje ci siódma?","ワルシャワについてのポーランド映画。7時でいい？"],h:"Pasuje mi＝都合がいいです。",o:[["Tak, siódma mi pasuje.",2,"うん、7時で大丈夫だよ。"],["Siódma, tak.",1,""],["Jest siódma.",0,""]]},
+{n:["Gdzie się spotykamy?","どこで会う？"],h:"przed kinem＝映画館の前で。",o:[["Spotkajmy się przed kinem.",2,"映画館の前で会おう。"],["Przed kino.",1,""],["Kino jest w centrum.",0,""]]},
+{n:["Świetnie! Do piątku!","いいね！金曜日にね！"],h:"Do zobaczenia＝またね。",o:[["Do zobaczenia w piątek!",2,"金曜日に会おうね！"],["Do piątku.",1,""],["Piątek jest dobry.",0,""]]},
+]},
+{id:"cv-a1-08",pl:"Pytanie o drogę",ja:"道を聞く",en:"Asking the way",who:"Przechodzień",whoJa:"通行人",tone:"chat",goal:["Zapytaj o drogę do muzeum.","博物館への道を聞きましょう。","Ask the way to the museum."],steps:[
+{n:["Przepraszam, czy mogę pomóc? Wygląda Pan/Pani na zagubionego/zagubioną.","すみません、お手伝いしましょうか？道に迷っているようですね。"],h:"Szukam muzeum＝博物館を探しています。",o:[["Tak, szukam muzeum narodowego.",2,"はい、国立博物館を探しています。"],["Muzeum, proszę.",1,""],["Muzeum jest ciekawe.",0,""]]},
+{n:["Muzeum jest blisko. Czy idzie Pan/Pani pieszo?","博物館は近いです。歩いて行きますか？"],h:"pieszo＝歩いて。",o:[["Tak, idę pieszo.",2,"はい、歩いて行きます。"],["Pieszo, tak.",1,""],["Idę do domu.",0,""]]},
+{n:["Proszę iść prosto, a potem w lewo. Czy to jasne?","まっすぐ行って、それから左です。わかりますか？"],h:"prosto＝まっすぐ、w lewo＝左へ。",o:[["Tak: prosto, potem w lewo.",2,"はい、まっすぐ行って左ですね。"],["Prosto i lewo.",1,""],["Lewo jest trudne.",0,""]]},
+{n:["Muzeum jest przy parku, naprzeciwko poczty. Widzi Pan/Pani park?","博物館は公園のそば、郵便局の向かいです。公園が見えますか？"],h:"Widzę＝見えます。",o:[["Tak, widzę park. Dziękuję!",2,"はい、公園が見えます。ありがとうございます！"],["Park, tak.",1,""],["Park jest zielony.",0,""]]},
+{n:["Czy potrzebuje Pan/Pani jeszcze pomocy?","ほかに何かお手伝いしましょうか？"],h:"To wszystko＝以上です。",o:[["Nie, to wszystko. Bardzo dziękuję!",2,"いいえ、大丈夫です。ありがとうございました！"],["Nie, dziękuję.",1,""],["Pomoc jest miła.",0,""]]},
+{n:["Miłego zwiedzania!","楽しい見学を！"],h:"Dziękuję, do widzenia＝ありがとう、さようなら。",o:[["Dziękuję, do widzenia!",2,"ありがとうございます、さようなら！"],["Dziękuję.",1,""],["Zwiedzanie jest ciekawe.",0,""]]},
+]},
+],
+A2: [
+{id:"cv-a2-01",pl:"W sklepie odzieżowym",ja:"洋服店で",en:"In a clothes shop",who:"Sprzedawca",whoJa:"店員",tone:"service",goal:["Kup kurtkę w dobrym rozmiarze.","合うサイズのジャケットを買いましょう。","Buy a jacket in the right size."],steps:[
+{n:["Dzień dobry, czego Pan/Pani szuka?","こんにちは、何をお探しですか？"],h:"Szukam kurtki＝ジャケットを探しています（生格）。",o:[["Szukam ciepłej kurtki na zimę.",2,"冬用の暖かいジャケットを探しています。"],["Kurtka zimowa.",1,""],["Kurtka jest ciepła.",0,""]]},
+{n:["Jaki rozmiar Pan/Pani nosi?","サイズはいくつですか？"],h:"Noszę rozmiar M＝Mサイズを着ています。",o:[["Zwykle noszę rozmiar M.",2,"普段はMサイズです。"],["Rozmiar M.",1,""],["Rozmiar jest duży.",0,""]]},
+{n:["Ta kurtka jest w rozmiarze M. Czy chce Pan/Pani przymierzyć?","こちらがMサイズです。試着しますか？"],h:"przymierzyć＝試着する。Przymierzalnia＝試着室。",o:[["Tak, chętnie przymierzę. Gdzie jest przymierzalnia?",2,"はい、試着します。試着室はどこですか？"],["Tak, przymierzę.",1,""],["Kurtka jest nowa.",0,""]]},
+{n:["Jak leży? Czy nie jest za mała?","着心地はどうですか？小さすぎませんか？"],h:"za mała＝小さすぎる、za duża＝大きすぎる。",o:[["Jest trochę za mała. Czy jest rozmiar L?",2,"少し小さいです。Lサイズはありますか？"],["Trochę mała.",1,""],["Mała kurtka jest ładna.",0,""]]},
+{n:["Proszę, rozmiar L. Czy ten kolor się podoba?","Lサイズです。この色は気に入りましたか？"],h:"Podoba mi się＝気に入っています。",o:[["Tak, kolor bardzo mi się podoba. Wezmę tę kurtkę.",2,"はい、色がとても気に入りました。これを買います。"],["Tak, wezmę.",1,""],["Kolor jest niebieski.",0,""]]},
+{n:["Czy płaci Pan/Pani kartą, czy gotówką?","カードですか、現金ですか？"],h:"Płacę kartą＝カードで払います。",o:[["Kartą, proszę. Czy mogę dostać paragon?",2,"カードでお願いします。レシートをもらえますか？"],["Kartą.",1,""],["Paragon jest w torbie.",0,""]]},
+]},
+{id:"cv-a2-02",pl:"Wizyta u lekarza",ja:"医師の診察",en:"A visit to the doctor",who:"Lekarz",whoJa:"医師",tone:"formal",goal:["Opisz objawy i zrozum zalecenia.","症状を説明して、指示を理解しましょう。","Describe symptoms and understand advice."],steps:[
+{n:["Dzień dobry, co Panu/Pani dolega?","こんにちは、どうしましたか？"],h:"Od kilku dni…＝数日前から…。",o:[["Od kilku dni boli mnie brzuch i źle śpię.",2,"数日前からお腹が痛くて、よく眠れません。"],["Brzuch mnie boli.",1,""],["Brzuch jest duży.",0,""]]},
+{n:["Czy ból jest silny? Kiedy się pojawia?","痛みは強いですか？いつ出ますか？"],h:"po jedzeniu＝食後に。",o:[["Ból pojawia się po jedzeniu i trwa godzinę.",2,"痛みは食後に出て、1時間続きます。"],["Po jedzeniu boli.",1,""],["Jedzenie jest dobre.",0,""]]},
+{n:["Czy ma Pan/Pani apetyt?","食欲はありますか？"],h:"Nie mam apetytu＝食欲がありません。",o:[["Nie, prawie nie mam apetytu.",2,"いいえ、ほとんど食欲がありません。"],["Apetyt mały.",1,""],["Apetyt jest ważny.",0,""]]},
+{n:["Czy brał Pan / brała Pani jakieś leki?","何か薬を飲みましたか？"],h:"Brałem/Brałam＝飲みました。性別で形が変わります。",o:[["Brałem/Brałam tylko lek na ból głowy.",2,"頭痛薬だけ飲みました。"],["Lek na ból.",1,""],["Leki są drogie.",0,""]]},
+{n:["Zrobię badanie krwi. Czy może Pan/Pani przyjść jutro rano?","血液検査をします。明日の朝来られますか？"],h:"na czczo＝空腹で。",o:[["Tak, przyjdę jutro rano na czczo.",2,"はい、明日の朝、空腹で来ます。"],["Jutro rano, tak.",1,""],["Rano jest zimno.",0,""]]},
+{n:["Proszę jeść lekkie posiłki i pić dużo wody. Czy wszystko jasne?","軽い食事をして、水をたくさん飲んでください。わかりましたか？"],h:"Rozumiem＝わかりました。",o:[["Tak, rozumiem. Dziękuję, panie doktorze / pani doktor.",2,"はい、わかりました。ありがとうございます、先生。"],["Rozumiem, dziękuję.",1,""],["Woda jest zimna.",0,""]]},
+]},
+{id:"cv-a2-03",pl:"Opóźniony pociąg",ja:"列車の遅延",en:"A delayed train",who:"Pracownik dworca",whoJa:"駅員",tone:"service",goal:["Dowiedz się o opóźnieniu i zmień bilet.","遅延を確認して切符を変更しましょう。","Ask about the delay and change your ticket."],steps:[
+{n:["Dzień dobry, w czym mogę pomóc?","こんにちは、何かお手伝いしましょうか？"],h:"Czy pociąg do… jest opóźniony?＝〜行きは遅れていますか？",o:[["Czy pociąg do Gdańska o dziewiątej jest opóźniony?",2,"9時のグダンスク行きは遅れていますか？"],["Pociąg do Gdańska?",1,""],["Gdańsk jest nad morzem.",0,""]]},
+{n:["Tak, niestety ma godzinę opóźnienia. Czy spieszy się Pan/Pani?","はい、残念ながら1時間遅れています。お急ぎですか？"],h:"Mam przesiadkę＝乗り換えがあります。",o:[["Tak, mam przesiadkę i boję się, że nie zdążę.",2,"はい、乗り換えがあって間に合わないか心配です。"],["Tak, przesiadka.",1,""],["Przesiadka jest trudna.",0,""]]},
+{n:["Następny pociąg jest o dziesiątej trzydzieści. Czy zmienić bilet?","次の列車は10時30分です。切符を変更しますか？"],h:"Chciałbym/Chciałabym zmienić＝変更したいです。",o:[["Tak, chciałbym/chciałabym zmienić bilet na ten pociąg.",2,"はい、その列車に変更したいです。"],["Tak, zmienić bilet.",1,""],["Bilet jest w kieszeni.",0,""]]},
+{n:["Czy ma Pan/Pani bilet przy sobie?","切符はお持ちですか？"],h:"przy sobie＝手元に。",o:[["Tak, proszę bardzo, oto mój bilet.",2,"はい、どうぞ、こちらが切符です。"],["Tak, bilet.",1,""],["Bilet jest papierowy.",0,""]]},
+{n:["Nowy bilet jest bez dopłaty. Peron trzeci. Czy coś jeszcze?","新しい切符は追加料金なしです。3番ホームです。ほかに何か？"],h:"To wszystko＝以上です。",o:[["Nie, to wszystko. Dziękuję za pomoc.",2,"いいえ、以上です。ありがとうございました。"],["Nie, dziękuję.",1,""],["Peron trzeci jest długi.",0,""]]},
+{n:["Miłej podróży i przepraszamy za opóźnienie.","よい旅を。遅延して申し訳ありません。"],h:"Nic nie szkodzi＝大丈夫です。",o:[["Nic nie szkodzi, dziękuję bardzo.",2,"大丈夫です、ありがとうございます。"],["Dziękuję.",1,""],["Podróż jest długa.",0,""]]},
+]},
+{id:"cv-a2-04",pl:"Problem w hotelu",ja:"ホテルでの問題",en:"A problem at the hotel",who:"Recepcjonistka",whoJa:"フロント係",tone:"service",goal:["Zgłoś problem z pokojem.","部屋の問題を伝えましょう。","Report a problem with your room."],steps:[
+{n:["Dobry wieczór, czy wszystko w porządku?","こんばんは、何かございましたか？"],h:"Niestety nie＝残念ながら違います。",o:[["Niestety nie. W moim pokoju nie ma ciepłej wody.",2,"残念ながら違います。部屋に温水が出ません。"],["Nie ma wody.",1,""],["Woda jest ciepła.",0,""]]},
+{n:["Bardzo przepraszam. Czy sprawdził Pan / sprawdziła Pani kran w łazience?","申し訳ありません。バスルームの蛇口を確認しましたか？"],h:"Sprawdziłem/Sprawdziłam＝確認しました。",o:[["Tak, sprawdziłem/sprawdziłam dwa razy. Woda jest zimna.",2,"はい、2回確認しました。水は冷たいです。"],["Tak, zimna woda.",1,""],["Kran jest nowy.",0,""]]},
+{n:["Czy mogę przenieść Pana/Panią do innego pokoju?","別の部屋へお移りいただけますか？"],h:"Chętnie＝ぜひ。Na którym piętrze?＝何階ですか？",o:[["Tak, chętnie. Na którym piętrze jest nowy pokój?",2,"はい、お願いします。新しい部屋は何階ですか？"],["Tak, inny pokój.",1,""],["Pokój jest mały.",0,""]]},
+{n:["Na trzecim piętrze, pokój numer trzydzieści pięć. Czy pomóc z walizką?","3階の35号室です。スーツケースをお手伝いしましょうか？"],h:"Poradzę sobie＝大丈夫です／自分でできます。",o:[["Dziękuję, poradzę sobie sam/sama.",2,"ありがとうございます、自分で大丈夫です。"],["Nie, dziękuję.",1,""],["Walizka jest ciężka.",0,""]]},
+{n:["Czy nowy pokój jest w porządku?","新しい部屋は大丈夫ですか？"],h:"Wszystko działa＝すべて正常です。",o:[["Tak, teraz wszystko działa. Dziękuję!",2,"はい、今はすべて大丈夫です。ありがとうございます！"],["Tak, w porządku.",1,""],["Pokój jest jasny.",0,""]]},
+{n:["Jeszcze raz przepraszamy. Czy mogę zaproponować darmowe śniadanie?","改めて申し訳ありません。無料の朝食はいかがですか？"],h:"Bardzo miło＝とてもありがたいです。",o:[["To bardzo miło, chętnie skorzystam.",2,"ありがとうございます、ぜひいただきます。"],["Tak, śniadanie.",1,""],["Śniadanie jest smaczne.",0,""]]},
+]},
+{id:"cv-a2-05",pl:"Pierwszy dzień w pracy",ja:"仕事の初日",en:"First day at work",who:"Kierowniczka",whoJa:"マネージャー",tone:"formal",goal:["Poznaj zespół i swoje zadania.","チームと自分の仕事を知りましょう。","Meet the team and your tasks."],steps:[
+{n:["Dzień dobry, witamy w zespole! Czy podróż do biura była łatwa?","こんにちは、チームへようこそ！通勤は大丈夫でしたか？"],h:"Dojechałem/Dojechałam metrem＝地下鉄で来ました。",o:[["Dzień dobry! Tak, dojechałem/dojechałam metrem bez problemu.",2,"こんにちは！はい、地下鉄で問題なく来られました。"],["Tak, metrem.",1,""],["Biuro jest w centrum.",0,""]]},
+{n:["To jest Pana/Pani biurko. Czy ma Pan/Pani laptop?","こちらがあなたの机です。ノートパソコンはありますか？"],h:"Dostałem/Dostałam wczoraj＝昨日受け取りました。",o:[["Tak, dostałem/dostałam laptop wczoraj.",2,"はい、昨日受け取りました。"],["Tak, mam laptop.",1,""],["Laptop jest nowy.",0,""]]},
+{n:["Dziś pokażę Panu/Pani nasze projekty. Czy ma Pan/Pani pytania?","今日はプロジェクトをご紹介します。質問はありますか？"],h:"Na razie nie＝今のところありません。",o:[["Na razie nie, ale na pewno będę pytać.",2,"今のところありませんが、きっと質問します。"],["Nie, dziękuję.",1,""],["Projekty są ciekawe.",0,""]]},
+{n:["Spotkanie zespołu jest o dziesiątej. Czy może Pan/Pani się przedstawić?","チーム会議は10時です。自己紹介できますか？"],h:"Nazywam się… i będę pracować jako…＝…といいます、…として働きます。",o:[["Oczywiście. Nazywam się Yuki i będę pracować w dziale IT.",2,"もちろんです。ユキといいます、IT部門で働きます。"],["Tak, przedstawię się.",1,""],["Zespół jest miły.",0,""]]},
+{n:["Czy woli Pan/Pani pracować rano, czy po południu?","朝と午後、どちらで働くのが好きですか？"],h:"Wolę…＝…の方が好きです。",o:[["Wolę zaczynać rano, o ósmej.",2,"朝8時に始めるのが好きです。"],["Rano.",1,""],["Rano piję kawę.",0,""]]},
+{n:["Świetnie. Czy zje Pan/Pani z nami obiad?","いいですね。私たちと昼食を食べますか？"],h:"Z przyjemnością＝喜んで。",o:[["Z przyjemnością, dziękuję za zaproszenie.",2,"喜んで。お誘いありがとうございます。"],["Tak, obiad.",1,""],["Obiad jest o trzynastej.",0,""]]},
+]},
+{id:"cv-a2-06",pl:"Na poczcie",ja:"郵便局で",en:"At the post office",who:"Pracownica poczty",whoJa:"郵便局員",tone:"service",goal:["Wyślij paczkę do Japonii.","日本へ荷物を送りましょう。","Send a parcel to Japan."],steps:[
+{n:["Dzień dobry, co mogę dla Pana/Pani zrobić?","こんにちは、どのようなご用件ですか？"],h:"Chcę wysłać paczkę do…＝〜へ荷物を送りたいです。",o:[["Chcę wysłać paczkę do Japonii.",2,"日本へ荷物を送りたいです。"],["Paczka do Japonii.",1,""],["Japonia jest daleko.",0,""]]},
+{n:["Co jest w paczce?","中身は何ですか？"],h:"książki i słodycze＝本とお菓子。",o:[["W paczce są książki i polskie słodycze.",2,"本とポーランドのお菓子が入っています。"],["Książki i słodycze.",1,""],["Słodycze są słodkie.",0,""]]},
+{n:["Paczka waży trzy kilogramy. Czy ma być priorytetowa?","3キロです。速達にしますか？"],h:"Ile kosztuje…?＝いくらですか？",o:[["Ile kosztuje paczka priorytetowa, a ile zwykła?",2,"速達と通常はいくらですか？"],["Priorytetowa, proszę.",1,""],["Paczka jest ciężka.",0,""]]},
+{n:["Priorytetowa sto dwadzieścia złotych, zwykła osiemdziesiąt. Którą Pan/Pani wybiera?","速達は120ズウォティ、通常は80です。どちらにしますか？"],h:"Wybieram zwykłą＝通常を選びます。",o:[["Wybieram zwykłą, nie spieszy mi się.",2,"通常にします。急いでいません。"],["Zwykła paczka.",1,""],["Zwykła jest tańsza.",0,""]]},
+{n:["Proszę wypełnić ten formularz. Czy ma Pan/Pani długopis?","この用紙に記入してください。ペンはありますか？"],h:"Mam własny＝自分のを持っています。",o:[["Tak, mam własny długopis, dziękuję.",2,"はい、自分のペンがあります。ありがとうございます。"],["Tak, mam.",1,""],["Formularz jest długi.",0,""]]},
+{n:["Paczka dojdzie za dwa tygodnie. Oto potwierdzenie.","荷物は2週間で届きます。こちらが受領証です。"],h:"Dziękuję za pomoc＝ありがとうございました。",o:[["Dziękuję bardzo za pomoc, do widzenia!",2,"ありがとうございました、さようなら！"],["Dziękuję.",1,""],["Potwierdzenie jest ważne.",0,""]]},
+]},
+{id:"cv-a2-07",pl:"Rezerwacja stolika",ja:"テーブルの予約",en:"Booking a table",who:"Kelnerka",whoJa:"ウェイトレス",tone:"service",goal:["Zarezerwuj stolik przez telefon.","電話でテーブルを予約しましょう。","Book a table by phone."],steps:[
+{n:["Restauracja Smak, słucham?","レストラン「スマク」です。"],h:"Chciałbym/Chciałabym zarezerwować stolik＝テーブルを予約したいです。",o:[["Dzień dobry, chciałbym/chciałabym zarezerwować stolik.",2,"こんにちは、テーブルを予約したいです。"],["Stolik, proszę.",1,""],["Restauracja jest dobra.",0,""]]},
+{n:["Na kiedy i dla ilu osób?","いつ、何名様ですか？"],h:"na sobotę, dla czterech osób＝土曜日、4名。",o:[["Na sobotę wieczorem, dla czterech osób.",2,"土曜日の夜、4名です。"],["Sobota, cztery osoby.",1,""],["Cztery osoby to dużo.",0,""]]},
+{n:["O której godzinie? Wolne są osiemnasta i dwudziesta.","何時ですか？18時と20時が空いています。"],h:"o osiemnastej＝18時に。",o:[["O osiemnastej, proszę.",2,"18時にお願いします。"],["Osiemnasta.",1,""],["Jest osiemnasta.",0,""]]},
+{n:["Czy stolik ma być przy oknie, czy w środku sali?","窓側ですか、店内中央ですか？"],h:"przy oknie＝窓側。",o:[["Przy oknie, jeśli to możliwe.",2,"できれば窓側でお願いします。"],["Przy oknie.",1,""],["Okno jest czyste.",0,""]]},
+{n:["Na jakie nazwisko?","お名前は？"],h:"na nazwisko…＝…の名前で。",o:[["Na nazwisko Kowalski. Numer telefonu to sześćset…",2,"コヴァルスキです。電話番号は600…です。"],["Kowalski.",1,""],["Nazwisko jest polskie.",0,""]]},
+{n:["Zarezerwowane. Czy coś jeszcze?","予約できました。ほかに何かありますか？"],h:"To wszystko＝以上です。",o:[["Nie, to wszystko. Dziękuję i do soboty!",2,"いいえ、以上です。ありがとうございます、土曜日に！"],["Nie, dziękuję.",1,""],["Sobota jest wolna.",0,""]]},
+]},
+{id:"cv-a2-08",pl:"Wynajem mieszkania",ja:"部屋を借りる",en:"Renting a flat",who:"Właścicielka",whoJa:"大家",tone:"formal",goal:["Obejrzyj mieszkanie i zapytaj o cenę.","部屋を見て、家賃を聞きましょう。","View a flat and ask about the price."],steps:[
+{n:["Dzień dobry, zapraszam do środka. Czy szuka Pan/Pani mieszkania dla siebie?","こんにちは、どうぞ中へ。ご自分用の部屋をお探しですか？"],h:"dla siebie＝自分用に。",o:[["Tak, szukam mieszkania dla siebie, blisko centrum.",2,"はい、中心部近くで自分用の部屋を探しています。"],["Tak, dla siebie.",1,""],["Mieszkanie jest jasne.",0,""]]},
+{n:["Mieszkanie ma dwa pokoje i balkon. Czy to wystarczy?","2部屋とバルコニーがあります。十分ですか？"],h:"wystarczy＝十分です。",o:[["Tak, dwa pokoje mi wystarczą.",2,"はい、2部屋で十分です。"],["Tak, wystarczy.",1,""],["Balkon jest mały.",0,""]]},
+{n:["Czy kuchnia jest wyposażona? Pewnie chce Pan/Pani wiedzieć.","キッチンに設備があるか気になりますよね。"],h:"Czy jest lodówka i pralka?＝冷蔵庫と洗濯機はありますか？",o:[["Tak, czy w kuchni jest lodówka, a w łazience pralka?",2,"はい、キッチンに冷蔵庫、バスルームに洗濯機はありますか？"],["Tak, kuchnia.",1,""],["Kuchnia jest nowa.",0,""]]},
+{n:["Tak, wszystko jest. Czynsz to dwa tysiące złotych. Czy cena pasuje?","はい、すべてあります。家賃は2000ズウォティです。価格は合いますか？"],h:"Czy rachunki są w cenie?＝光熱費は含まれますか？",o:[["Czy rachunki za wodę i prąd są w cenie?",2,"水道と電気代は含まれますか？"],["Cena pasuje.",1,""],["Czynsz jest wysoki.",0,""]]},
+{n:["Rachunki płaci Pan/Pani osobno, około trzystu złotych. Od kiedy chce Pan/Pani mieszkać?","光熱費は別で約300ズウォティです。いつから住みたいですか？"],h:"od pierwszego września＝9月1日から。",o:[["Chciałbym/Chciałabym wprowadzić się pierwszego września.",2,"9月1日に引っ越したいです。"],["Od września.",1,""],["Wrzesień jest ciepły.",0,""]]},
+{n:["Dobrze, przygotuję umowę. Czy ma Pan/Pani pytania?","わかりました、契約書を用意します。質問はありますか？"],h:"Kiedy mogę podpisać umowę?＝いつ契約書に署名できますか？",o:[["Tak, kiedy mogę podpisać umowę?",2,"はい、いつ契約書に署名できますか？"],["Nie, dziękuję.",1,""],["Umowa jest długa.",0,""]]},
+]},
+],
+B1: [
+{id:"cv-b1-01",pl:"Rozmowa kwalifikacyjna",ja:"就職面接",en:"Job interview",who:"Rekruterka",whoJa:"採用担当者",tone:"formal",goal:["Opowiedz o doświadczeniu i motywacji.","経験と志望動機を話しましょう。","Talk about experience and motivation."],steps:[
+{n:["Dzień dobry, proszę usiąść. Dlaczego chce Pan/Pani pracować w naszej firmie?","こんにちは、どうぞお座りください。なぜ当社で働きたいのですか？"],h:"ponieważ＝なぜなら。rozwijać się＝成長する。",o:[["Ponieważ Państwa firma łączy technologię z edukacją, a ja chcę rozwijać się właśnie w tej dziedzinie.",2,"御社はテクノロジーと教育を結びつけていて、私はまさにその分野で成長したいからです。"],["Firma jest znana i duża.",1,""],["Chcę pracować, bo potrzebuję pieniędzy.",0,""]]},
+{n:["Jakie ma Pan/Pani doświadczenie zawodowe?","どのような職務経験がありますか？"],h:"przez trzy lata pracowałem/pracowałam jako…＝3年間…として働きました。",o:[["Przez trzy lata pracowałem/pracowałam jako nauczyciel/nauczycielka języka i prowadziłem/prowadziłam kursy online.",2,"3年間語学教師として働き、オンラインコースを担当しました。"],["Pracowałem/Pracowałam w szkole.",1,""],["Doświadczenie jest ważne w pracy.",0,""]]},
+{n:["Co uważa Pan/Pani za swoją mocną stronę?","自分の強みは何だと思いますか？"],h:"jestem dobrze zorganizowany/zorganizowana＝計画的です。",o:[["Jestem dobrze zorganizowany/zorganizowana i potrafię pracować pod presją czasu.",2,"計画的で、時間のプレッシャーの中でも働けます。"],["Jestem miły/miła dla ludzi.",1,""],["Nie mam mocnych stron.",0,""]]},
+{n:["A słaba strona?","弱みは？"],h:"czasami＝時々。uczę się delegować＝任せることを学んでいます。",o:[["Czasami biorę na siebie za dużo zadań, dlatego uczę się delegować pracę.",2,"時々仕事を抱え込みすぎるので、任せることを学んでいます。"],["Jestem perfekcjonistą/perfekcjonistką.",1,""],["Słaba strona to moja pensja.",0,""]]},
+{n:["Czy może Pan/Pani zacząć pracę od przyszłego miesiąca?","来月から働き始められますか？"],h:"okres wypowiedzenia＝退職予告期間。",o:[["Tak, mój okres wypowiedzenia kończy się w tym miesiącu.",2,"はい、退職予告期間は今月で終わります。"],["Może tak, jeszcze nie wiem.",1,""],["Zacznę pracę jutro rano.",0,""]]},
+{n:["Czy ma Pan/Pani pytania do nas?","私たちへの質問はありますか？"],h:"jak wygląda typowy dzień pracy?＝典型的な1日は？",o:[["Tak, jak wygląda typowy dzień pracy na tym stanowisku?",2,"はい、この職位の典型的な1日はどのようなものですか？"],["Nie, wszystko jest jasne.",1,""],["Ile dni urlopu dostanę na start?",0,""]]},
+]},
+{id:"cv-b1-02",pl:"W urzędzie",ja:"役所で",en:"At the office",who:"Urzędniczka",whoJa:"職員",tone:"formal",goal:["Załatw meldunek i dokumenty.","住民登録と書類を済ませましょう。","Register your address and sort documents."],steps:[
+{n:["Dzień dobry, w jakiej sprawie Pan/Pani przychodzi?","こんにちは、どのようなご用件ですか？"],h:"chciałbym/chciałabym się zameldować＝住民登録したいです。",o:[["Dzień dobry, chciałbym/chciałabym zameldować się pod nowym adresem.",2,"こんにちは、新しい住所で住民登録をしたいです。"],["Sprawa meldunku.",1,""],["Przychodzę, bo mieszkam w Polsce.",0,""]]},
+{n:["Czy ma Pan/Pani umowę najmu i paszport?","賃貸契約書とパスポートはありますか？"],h:"przy sobie＝手元に。",o:[["Tak, mam przy sobie umowę najmu i paszport.",2,"はい、賃貸契約書とパスポートを持っています。"],["Tak, mam dokumenty.",1,""],["Umowa jest w domu.",0,""]]},
+{n:["Proszę wypełnić ten wniosek. Czy adres jest aktualny?","この申請書に記入してください。住所は最新ですか？"],h:"wprowadziłem/wprowadziłam się w zeszłym tygodniu＝先週引っ越しました。",o:[["Tak, wprowadziłem/wprowadziłam się tam w zeszłym tygodniu.",2,"はい、先週そこに引っ越しました。"],["Tak, adres jest nowy.",1,""],["Adres jest długi.",0,""]]},
+{n:["Czy mieszka Pan/Pani sam/sama, czy z rodziną?","一人で住んでいますか、家族とですか？"],h:"mieszkam sam/sama＝一人で住んでいます。",o:[["Mieszkam sam/sama, rodzina została w Japonii.",2,"一人で住んでいて、家族は日本にいます。"],["Sam/Sama.",1,""],["Rodzina jest duża.",0,""]]},
+{n:["Zaświadczenie będzie gotowe za trzy dni. Czy odebrać osobiście?","証明書は3日でできます。直接受け取りますか？"],h:"osobiście＝直接。pocztą＝郵送で。",o:[["Odbiorę osobiście, tak będzie szybciej.",2,"直接受け取ります。その方が早いです。"],["Osobiście, proszę.",1,""],["Zaświadczenie jest papierowe.",0,""]]},
+{n:["Czy potrzebuje Pan/Pani jeszcze numeru PESEL?","PESEL番号も必要ですか？"],h:"tak, będzie mi potrzebny do pracy＝仕事に必要です。",o:[["Tak, numer PESEL będzie mi potrzebny do pracy.",2,"はい、PESEL番号は仕事に必要です。"],["Może się przyda.",1,""],["PESEL to numer.",0,""]]},
+]},
+{id:"cv-b1-03",pl:"U lekarza specjalisty",ja:"専門医で",en:"At a specialist",who:"Lekarz",whoJa:"医師",tone:"formal",goal:["Opisz objawy i ustal leczenie.","症状を説明して治療を決めましょう。","Describe symptoms and agree treatment."],steps:[
+{n:["Dzień dobry, z czym Pan/Pani do mnie przychodzi?","こんにちは、どうされましたか？"],h:"od miesiąca＝1か月前から。",o:[["Od miesiąca często boli mnie kręgosłup, zwłaszcza po pracy przy komputerze.",2,"1か月前から背骨がよく痛みます。特にパソコン作業の後です。"],["Boli mnie kręgosłup.",1,""],["Przychodzę na wizytę.",0,""]]},
+{n:["Czy ból promieniuje do nogi?","痛みは脚に広がりますか？"],h:"promieniować＝広がる／放散する。",o:[["Czasami tak, szczególnie do prawej nogi.",2,"時々はい、特に右脚に広がります。"],["Czasami boli noga.",1,""],["Noga jest prawa.",0,""]]},
+{n:["Czy uprawia Pan/Pani sport?","スポーツをしていますか？"],h:"regularnie＝定期的に。",o:[["Staram się biegać dwa razy w tygodniu, ale ostatnio rzadziej.",2,"週2回走るようにしていますが、最近は減っています。"],["Biegam czasem.",1,""],["Sport jest zdrowy.",0,""]]},
+{n:["Zlecę rezonans i fizjoterapię. Czy zgadza się Pan/Pani na takie leczenie?","MRIと理学療法を指示します。この治療に同意しますか？"],h:"zgadzam się＝同意します。",o:[["Tak, zgadzam się. Czy fizjoterapia będzie raz w tygodniu?",2,"はい、同意します。理学療法は週1回ですか？"],["Tak, zgadzam się.",1,""],["Leczenie jest drogie.",0,""]]},
+{n:["Tak, przez sześć tygodni. Czy przyjmuje Pan/Pani stałe leki?","はい、6週間です。常用薬はありますか？"],h:"nie przyjmuję żadnych leków＝薬は飲んでいません。",o:[["Nie, nie przyjmuję żadnych stałych leków.",2,"いいえ、常用薬はありません。"],["Nie biorę leków.",1,""],["Leki są w aptece.",0,""]]},
+{n:["Proszę też robić przerwy w pracy. Czy ma Pan/Pani pytania?","仕事中も休憩を取ってください。質問はありますか？"],h:"kiedy mam zgłosić się na kontrolę?＝いつ再診に来ればいいですか？",o:[["Tak, kiedy mam zgłosić się na kontrolę?",2,"はい、いつ再診に来ればいいですか？"],["Nie, dziękuję.",1,""],["Kontrola jest ważna.",0,""]]},
+]},
+{id:"cv-b1-04",pl:"W banku",ja:"銀行で",en:"At the bank",who:"Doradca",whoJa:"アドバイザー",tone:"formal",goal:["Otwórz konto bankowe.","銀行口座を開設しましょう。","Open a bank account."],steps:[
+{n:["Dzień dobry, w czym mogę pomóc?","こんにちは、何かお手伝いしましょうか？"],h:"chciałbym/chciałabym otworzyć konto＝口座を開設したいです。",o:[["Dzień dobry, chciałbym/chciałabym otworzyć konto osobiste.",2,"こんにちは、個人口座を開設したいです。"],["Konto, proszę.",1,""],["Bank jest otwarty.",0,""]]},
+{n:["Czy ma Pan/Pani dowód osobisty lub paszport?","身分証かパスポートはありますか？"],h:"mam paszport i kartę pobytu＝パスポートと在留カードがあります。",o:[["Mam paszport i kartę pobytu.",2,"パスポートと在留カードがあります。"],["Tak, mam paszport.",1,""],["Paszport jest japoński.",0,""]]},
+{n:["Czy konto ma być w złotych, czy też walutowe?","ズウォティ口座ですか、外貨口座もですか？"],h:"na razie tylko w złotych＝今のところズウォティだけ。",o:[["Na razie tylko w złotych, walutowe może później.",2,"今のところズウォティだけで、外貨は後で考えます。"],["W złotych.",1,""],["Złoty to polska waluta.",0,""]]},
+{n:["Czy chce Pan/Pani kartę debetową i bankowość internetową?","デビットカードとインターネットバンキングは必要ですか？"],h:"obie usługi＝両方のサービス。",o:[["Tak, poproszę kartę i dostęp do bankowości internetowej.",2,"はい、カードとインターネットバンキングをお願いします。"],["Tak, kartę proszę.",1,""],["Internet jest szybki.",0,""]]},
+{n:["Karta przyjdzie pocztą za tydzień. Czy adres korespondencyjny jest aktualny?","カードは1週間で郵送されます。郵送先住所は最新ですか？"],h:"tak, to mój nowy adres＝新しい住所です。",o:[["Tak, to mój nowy adres, mieszkam tam od miesiąca.",2,"はい、新しい住所で、1か月前から住んでいます。"],["Tak, aktualny.",1,""],["Adres jest w Warszawie.",0,""]]},
+{n:["Czy ma Pan/Pani jeszcze jakieś pytania?","ほかに質問はありますか？"],h:"jakie są opłaty za prowadzenie konta?＝口座維持手数料は？",o:[["Tak, jakie są opłaty za prowadzenie konta?",2,"はい、口座維持手数料はいくらですか？"],["Nie, dziękuję.",1,""],["Opłaty są w banku.",0,""]]},
+]},
+{id:"cv-b1-05",pl:"Reklamacja w hotelu",ja:"ホテルへの苦情",en:"Complaint at a hotel",who:"Kierownik hotelu",whoJa:"ホテルマネージャー",tone:"formal",goal:["Złóż reklamację spokojnie i konkretnie.","落ち着いて具体的に苦情を伝えましょう。","Make a calm, specific complaint."],steps:[
+{n:["Dzień dobry, słyszałem, że ma Pan/Pani uwagi do pobytu.","こんにちは、滞在についてご意見があると伺いました。"],h:"niestety tak＝残念ながらそうです。",o:[["Niestety tak. Przez dwie noce w pokoju obok było bardzo głośno.",2,"残念ながらそうです。2晩、隣の部屋がとてもうるさかったです。"],["Tak, było głośno.",1,""],["Hotel jest w centrum.",0,""]]},
+{n:["Bardzo mi przykro. Czy zgłaszał Pan / zgłaszała Pani to recepcji?","申し訳ありません。フロントに伝えましたか？"],h:"zgłaszałem/zgłaszałam każdej nocy＝毎晩伝えました。",o:[["Tak, zgłaszałem/zgłaszałam to recepcji każdej nocy, ale nic się nie zmieniło.",2,"はい、毎晩フロントに伝えましたが、何も変わりませんでした。"],["Tak, zgłaszałem/zgłaszałam.",1,""],["Recepcja jest na dole.",0,""]]},
+{n:["Czy mogę zaproponować zwrot części kosztów?","費用の一部返金をご提案できますか？"],h:"to uczciwe rozwiązanie＝公平な解決策です。",o:[["Tak, zwrot części kosztów będzie uczciwym rozwiązaniem.",2,"はい、一部返金が公平な解決策だと思います。"],["Tak, zwrot proszę.",1,""],["Koszty są wysokie.",0,""]]},
+{n:["Zwrócimy trzydzieści procent ceny. Czy to Pana/Panią satysfakcjonuje?","料金の30％を返金します。ご満足いただけますか？"],h:"satysfakcjonuje mnie＝満足です。",o:[["Tak, taka propozycja mnie satysfakcjonuje.",2,"はい、その提案で満足です。"],["Tak, dobrze.",1,""],["Procent to dużo.",0,""]]},
+{n:["Czy życzy Pan/Pani sobie zwrotu na kartę, czy gotówką?","カードへの返金ですか、現金ですか？"],h:"na kartę, którą płaciłem/płaciłam＝支払ったカードへ。",o:[["Proszę zwrócić pieniądze na kartę, którą płaciłem/płaciłam.",2,"支払ったカードへ返金してください。"],["Na kartę.",1,""],["Karta jest w portfelu.",0,""]]},
+{n:["Jeszcze raz przepraszamy. Czy mogę coś jeszcze dla Pana/Pani zrobić?","改めて申し訳ありません。ほかに何かできますか？"],h:"to wszystko, dziękuję za zrozumienie＝以上です、ご理解ありがとうございます。",o:[["To wszystko, dziękuję za zrozumienie i szybką reakcję.",2,"以上です。ご理解と早い対応ありがとうございます。"],["Nie, dziękuję.",1,""],["Reakcja była szybka.",0,""]]},
+]},
+{id:"cv-b1-06",pl:"Prośba o urlop",ja:"休暇の申請",en:"Asking for leave",who:"Szefowa",whoJa:"上司",tone:"formal",goal:["Poproś o urlop i ustal zastępstwo.","休暇を申請して、代わりを決めましょう。","Ask for leave and arrange cover."],steps:[
+{n:["Dzień dobry, chciał Pan / chciała Pani porozmawiać?","こんにちは、お話があるそうですね。"],h:"chciałbym/chciałabym poprosić o urlop＝休暇をお願いしたいです。",o:[["Tak, chciałbym/chciałabym poprosić o tydzień urlopu w sierpniu.",2,"はい、8月に1週間の休暇をお願いしたいです。"],["Tak, urlop w sierpniu.",1,""],["Sierpień jest ciepły.",0,""]]},
+{n:["Czy w tym czasie kończymy ważny projekt?","その時期に重要なプロジェクトが終わりますか？"],h:"projekt kończymy pod koniec lipca＝7月末に終わります。",o:[["Projekt kończymy pod koniec lipca, więc sierpień powinien być spokojny.",2,"プロジェクトは7月末に終わるので、8月は落ち着いているはずです。"],["Projekt kończy się wcześniej.",1,""],["Projekt jest ważny.",0,""]]},
+{n:["Kto może Pana/Panią zastąpić?","誰が代わりをできますか？"],h:"zastąpić＝代わりをする。",o:[["Anna zna moje zadania i zgodziła się mnie zastąpić.",2,"アンナは私の仕事を知っていて、代わりをしてくれるそうです。"],["Anna może pomóc.",1,""],["Anna jest koleżanką.",0,""]]},
+{n:["Czy przygotuje Pan/Pani listę zadań przed wyjazdem?","出発前にタスクリストを用意しますか？"],h:"oczywiście, przygotuję wszystko wcześniej＝もちろんです、事前に用意します。",o:[["Oczywiście, przygotuję listę zadań i instrukcje wcześniej.",2,"もちろんです、タスクリストと手順を事前に用意します。"],["Tak, przygotuję listę.",1,""],["Lista jest długa.",0,""]]},
+{n:["W takim razie zgadzam się. Czy urlop ma być od piątego sierpnia?","それなら同意します。8月5日からですか？"],h:"od piątego do dwunastego＝5日から12日まで。",o:[["Tak, od piątego do dwunastego sierpnia.",2,"はい、8月5日から12日までです。"],["Tak, od piątego.",1,""],["Sierpień ma 31 dni.",0,""]]},
+{n:["Proszę złożyć wniosek w systemie. Miłego wypoczynku!","システムで申請してください。よい休暇を！"],h:"dziękuję za zgodę＝同意ありがとうございます。",o:[["Dziękuję bardzo za zgodę, złożę wniosek dziś.",2,"同意ありがとうございます。今日申請します。"],["Dziękuję.",1,""],["Wypoczynek jest ważny.",0,""]]},
+]},
+{id:"cv-b1-07",pl:"Awaria internetu",ja:"インターネットの故障",en:"Internet failure",who:"Konsultant",whoJa:"サポート担当",tone:"service",goal:["Zgłoś awarię przez telefon.","電話で故障を報告しましょう。","Report a failure by phone."],steps:[
+{n:["Dzień dobry, dział techniczny, słucham?","こんにちは、技術サポートです。"],h:"od rana nie działa mi internet＝朝からインターネットが使えません。",o:[["Dzień dobry, od rana nie działa mi internet w domu.",2,"こんにちは、朝から自宅のインターネットが使えません。"],["Internet nie działa.",1,""],["Internet jest potrzebny.",0,""]]},
+{n:["Czy restartował Pan / restartowała Pani router?","ルーターを再起動しましたか？"],h:"dwa razy＝2回。",o:[["Tak, restartowałem/restartowałam router dwa razy, bez efektu.",2,"はい、2回再起動しましたが効果がありません。"],["Tak, restartowałem/restartowałam.",1,""],["Router jest czarny.",0,""]]},
+{n:["Czy na routerze świeci się czerwona lampka?","ルーターに赤いランプが点いていますか？"],h:"świeci się＝点灯しています。",o:[["Tak, czerwona lampka świeci się cały czas.",2,"はい、赤いランプがずっと点いています。"],["Tak, czerwona lampka.",1,""],["Lampka jest mała.",0,""]]},
+{n:["W Pana/Pani dzielnicy jest awaria sieci. Czy może Pan/Pani pracować z biura?","お住まいの地区でネットワーク障害があります。オフィスで働けますか？"],h:"dziś pracuję zdalnie＝今日はリモートワークです。",o:[["Dziś pracuję zdalnie, więc internet jest mi bardzo potrzebny.",2,"今日はリモートワークなので、インターネットがとても必要です。"],["Pracuję w domu.",1,""],["Biuro jest daleko.",0,""]]},
+{n:["Technicy naprawią awarię do godziny osiemnastej. Czy wyślemy SMS z informacją?","技術者が18時までに修理します。SMSでお知らせしましょうか？"],h:"tak, proszę o SMS＝SMSをお願いします。",o:[["Tak, proszę o SMS, gdy internet zacznie działać.",2,"はい、インターネットが復旧したらSMSをお願いします。"],["Tak, SMS proszę.",1,""],["SMS jest krótki.",0,""]]},
+{n:["Czy mogę jeszcze w czymś pomóc?","ほかに何かお手伝いできますか？"],h:"to wszystko, dziękuję za informacje＝以上です、情報ありがとうございます。",o:[["To wszystko, dziękuję za informacje.",2,"以上です、情報ありがとうございます。"],["Nie, dziękuję.",1,""],["Informacje są ważne.",0,""]]},
+]},
+{id:"cv-b1-08",pl:"Miasto czy wieś?",ja:"都会か田舎か",en:"City or countryside?",who:"Kolega",whoJa:"友人",tone:"chat",goal:["Wyraź opinię i uzasadnij ją.","意見を述べて理由を説明しましょう。","Give and justify your opinion."],steps:[
+{n:["Jak myślisz, lepiej mieszkać w mieście czy na wsi?","都会と田舎、どちらに住む方がいいと思う？"],h:"moim zdaniem＝私の意見では。",o:[["Moim zdaniem miasto jest wygodniejsze, bo wszystko jest blisko.",2,"私の意見では、すべてが近いので都会の方が便利です。"],["Miasto jest lepsze.",1,""],["Miasto jest duże.",0,""]]},
+{n:["Ale na wsi jest cisza i czyste powietrze. Nie tęsknisz za tym?","でも田舎は静かで空気がきれいだよ。恋しくない？"],h:"tęsknić za＝〜が恋しい。",o:[["Czasami tęsknię za ciszą, dlatego w weekendy wyjeżdżam za miasto.",2,"時々静けさが恋しいので、週末は郊外へ出かけます。"],["Tak, tęsknię czasem.",1,""],["Powietrze jest czyste.",0,""]]},
+{n:["Czy w mieście nie jest za głośno i za drogo?","都会はうるさくて高すぎない？"],h:"to prawda, ale…＝確かに、でも…。",o:[["To prawda, mieszkania są drogie, ale łatwiej znaleźć pracę.",2,"確かに住居は高いですが、仕事は見つけやすいです。"],["Tak, jest drogo.",1,""],["Mieszkania są drogie.",0,""]]},
+{n:["A co z dziećmi? Gdzie lepiej rosnąć?","子どもはどう？どこで育つのがいい？"],h:"bezpieczniej＝より安全に。",o:[["Dzieciom na wsi jest chyba bezpieczniej i mają więcej miejsca do zabawy.",2,"子どもには田舎の方が安全で、遊ぶ場所も多いと思います。"],["Na wsi lepiej dla dzieci.",1,""],["Dzieci lubią zabawę.",0,""]]},
+{n:["Czy planujesz kiedyś przeprowadzkę na wieś?","いつか田舎へ引っ越す予定はある？"],h:"może na emeryturze＝退職後かもしれません。",o:[["Może na emeryturze, teraz praca trzyma mnie w mieście.",2,"退職後かもしれません。今は仕事で都会にいます。"],["Może kiedyś.",1,""],["Przeprowadzka jest trudna.",0,""]]},
+{n:["Czyli miasto teraz, wieś później?","つまり今は都会、後で田舎？"],h:"dokładnie tak＝まさにそうです。",o:[["Dokładnie tak. Każde miejsce ma swoje zalety.",2,"まさにそうです。どちらにも良い点があります。"],["Tak, dokładnie.",1,""],["Miejsce jest ważne.",0,""]]},
+]},
+],
+B2: [
+{id:"cv-b2-01",pl:"Dyskusja o pracy zdalnej",ja:"リモートワーク討論",en:"Discussing remote work",who:"Koleżanka z pracy",whoJa:"同僚",tone:"debate",goal:["Broń swojego zdania o pracy zdalnej.","リモートワークについて自分の意見を守りましょう。","Defend your view on remote work."],steps:[
+{n:["Uważasz, że praca zdalna powinna zostać na stałe?","リモートワークは恒常化すべきだと思う？"],h:"pod warunkiem, że…＝〜という条件で。",o:[["Tak, pod warunkiem, że zespół spotyka się regularnie w biurze.",2,"はい、チームが定期的にオフィスで会うという条件で賛成です。"],["Tak, praca zdalna jest wygodna.",1,""],["Praca zdalna jest w domu.",0,""]]},
+{n:["Ale czy nie tracimy wtedy kontaktu z ludźmi?","でも人との接触を失わない？"],h:"to zależy od osoby＝人によります。",o:[["To zależy od osoby; introwertykom zdalna praca często pomaga się skupić.",2,"人によります。内向的な人にはリモートワークが集中の助けになることが多いです。"],["Niektórzy tracą kontakt.",1,""],["Kontakt z ludźmi jest ważny.",0,""]]},
+{n:["A co z nowymi pracownikami? Trudniej im się wdrożyć.","新入社員はどう？慣れるのが難しいよ。"],h:"wdrożyć się＝慣れる／順応する。",o:[["Zgadzam się, dlatego nowi pracownicy powinni zaczynać od pracy stacjonarnej.",2,"同感です。だから新入社員は対面勤務から始めるべきです。"],["Nowym jest trudniej.",1,""],["Nowi pracownicy są młodzi.",0,""]]},
+{n:["Czy firmy oszczędzają na biurach, czy raczej tracą?","企業はオフィス代を節約する？それとも損する？"],h:"z jednej strony… z drugiej strony…＝一方では…他方では…。",o:[["Z jednej strony oszczędzają na wynajmie, z drugiej muszą inwestować w sprzęt i bezpieczeństwo danych.",2,"一方では賃料を節約しますが、他方では機器とデータセキュリティに投資が必要です。"],["Firmy oszczędzają pieniądze.",1,""],["Biura są drogie.",0,""]]},
+{n:["Czy menedżerowie potrafią oceniać efekty, a nie godziny?","マネージャーは時間ではなく成果を評価できる？"],h:"wymaga to zmiany myślenia＝考え方の転換が必要です。",o:[["Nie wszyscy, ale ocena efektów jest uczciwsza niż kontrola godzin.",2,"全員ではありませんが、成果の評価は時間の管理より公平です。"],["Niektórzy potrafią.",1,""],["Godziny są ważne.",0,""]]},
+{n:["Czyli model hybrydowy to najlepszy kompromis?","つまりハイブリッド型が最良の妥協案？"],h:"kompromis＝妥協案。",o:[["Tak, model hybrydowy łączy elastyczność z kontaktem osobistym.",2,"はい、ハイブリッド型は柔軟さと対面の接触を両立します。"],["Tak, hybrydowy jest dobry.",1,""],["Kompromis jest trudny.",0,""]]},
+]},
+{id:"cv-b2-02",pl:"Negocjacje warunków pracy",ja:"労働条件の交渉",en:"Negotiating job terms",who:"Dyrektor HR",whoJa:"人事部長",tone:"formal",goal:["Negocjuj wynagrodzenie i warunki.","給与と条件を交渉しましょう。","Negotiate salary and terms."],steps:[
+{n:["Chcielibyśmy zaproponować Panu/Pani stanowisko. Czy wynagrodzenie w ofercie jest satysfakcjonujące?","この職位をご提案したいです。提示した給与にご満足いただけますか？"],h:"doceniam ofertę, jednak…＝提案に感謝しますが…。",o:[["Doceniam ofertę, jednak wynagrodzenie jest niższe od moich oczekiwań.",2,"ご提案に感謝しますが、給与は私の期待より低いです。"],["Wynagrodzenie jest trochę niskie.",1,""],["Oferta jest na stole.",0,""]]},
+{n:["Jakiej kwoty Pan/Pani oczekuje?","いくらを希望しますか？"],h:"biorąc pod uwagę doświadczenie＝経験を考慮して。",o:[["Biorąc pod uwagę moje doświadczenie, oczekuję kwoty o piętnaście procent wyższej.",2,"私の経験を考慮して、15％高い金額を希望します。"],["Więcej niż w ofercie.",1,""],["Kwota jest duża.",0,""]]},
+{n:["Możemy zaproponować dziesięć procent więcej i premię roczną. Czy to wystarczy?","10％増と年次ボーナスをご提案できます。十分ですか？"],h:"premia uzależniona od wyników＝成果連動ボーナス。",o:[["To dobry kierunek, zwłaszcza jeśli premia będzie jasno uzależniona od wyników.",2,"良い方向です。特にボーナスが成果に明確に連動していれば。"],["Dziesięć procent może wystarczyć.",1,""],["Premia jest roczna.",0,""]]},
+{n:["Czy zależy Panu/Pani na pracy hybrydowej?","ハイブリッド勤務を希望しますか？"],h:"dwa dni zdalnie w tygodniu＝週2日リモート。",o:[["Tak, dwa dni pracy zdalnej w tygodniu bardzo by mi pomogły.",2,"はい、週2日のリモートワークがあると大変助かります。"],["Tak, hybrydowa praca.",1,""],["Praca jest w biurze.",0,""]]},
+{n:["Czy może Pan/Pani zacząć za miesiąc?","1か月後に始められますか？"],h:"okres wypowiedzenia wynosi miesiąc＝退職予告期間は1か月です。",o:[["Tak, mój okres wypowiedzenia wynosi dokładnie miesiąc.",2,"はい、退職予告期間はちょうど1か月です。"],["Za miesiąc, tak.",1,""],["Miesiąc jest długi.",0,""]]},
+{n:["W takim razie przygotujemy umowę. Czy ma Pan/Pani jeszcze warunki?","では契約書を用意します。ほかに条件はありますか？"],h:"proszę o zapis o szkoleniach＝研修についての条項をお願いします。",o:[["Proszę jeszcze o zapis o budżecie na szkolenia zawodowe.",2,"職業研修の予算についての条項もお願いします。"],["Nie, to wszystko.",1,""],["Umowa jest gotowa.",0,""]]},
+]},
+{id:"cv-b2-03",pl:"Odwołanie w urzędzie",ja:"役所への不服申立て",en:"An appeal at the office",who:"Urzędnik",whoJa:"職員",tone:"formal",goal:["Złóż odwołanie od decyzji.","決定への不服申立てをしましょう。","Appeal against a decision."],steps:[
+{n:["Dzień dobry, w jakiej sprawie Pan/Pani przychodzi?","こんにちは、どのようなご用件ですか？"],h:"odwołanie od decyzji＝決定への不服申立て。",o:[["Dzień dobry, chciałbym/chciałabym złożyć odwołanie od decyzji w sprawie mojego wniosku.",2,"こんにちは、私の申請に関する決定への不服申立てをしたいです。"],["Sprawa decyzji.",1,""],["Decyzja jest w kopercie.",0,""]]},
+{n:["Czy ma Pan/Pani decyzję przy sobie?","決定書はお持ちですか？"],h:"przy sobie＝手元に。sygnatura＝事件番号。",o:[["Tak, mam decyzję wraz z sygnaturą sprawy.",2,"はい、事件番号付きの決定書を持っています。"],["Tak, mam decyzję.",1,""],["Decyzja jest papierowa.",0,""]]},
+{n:["Dlaczego nie zgadza się Pan/Pani z decyzją?","なぜ決定に同意できないのですか？"],h:"nie uwzględniono moich dokumentów＝私の書類が考慮されませんでした。",o:[["Ponieważ nie uwzględniono dokumentów, które złożyłem/złożyłam w terminie.",2,"期限内に提出した書類が考慮されなかったからです。"],["Decyzja jest niesprawiedliwa.",1,""],["Dokumenty są ważne.",0,""]]},
+{n:["Czy ma Pan/Pani potwierdzenie złożenia dokumentów?","書類提出の確認書はありますか？"],h:"potwierdzenie z datą＝日付入りの確認書。",o:[["Tak, mam potwierdzenie z datą i pieczęcią urzędu.",2,"はい、日付と役所の印のある確認書があります。"],["Tak, mam potwierdzenie.",1,""],["Pieczęć jest czerwona.",0,""]]},
+{n:["Odwołanie należy złożyć w ciągu czternastu dni. Czy mieści się Pan/Pani w terminie?","不服申立ては14日以内です。期限内ですか？"],h:"decyzję odebrałem/odebrałam tydzień temu＝1週間前に受け取りました。",o:[["Tak, decyzję odebrałem/odebrałam tydzień temu, więc jestem w terminie.",2,"はい、決定は1週間前に受け取ったので期限内です。"],["Tak, w terminie.",1,""],["Termin jest krótki.",0,""]]},
+{n:["Proszę podpisać odwołanie. Odpowiedź przyjdzie pocztą. Czy coś jeszcze?","不服申立てに署名してください。回答は郵送されます。ほかに何か？"],h:"kiedy mogę spodziewać się odpowiedzi?＝いつ回答を期待できますか？",o:[["Tak, kiedy mogę spodziewać się odpowiedzi?",2,"はい、いつ回答をいただけますか？"],["Nie, dziękuję.",1,""],["Odpowiedź jest ważna.",0,""]]},
+]},
+{id:"cv-b2-04",pl:"Decyzja o leczeniu",ja:"治療の決定",en:"Treatment decision",who:"Lekarka specjalistka",whoJa:"専門医",tone:"formal",goal:["Omów opcje leczenia i ryzyka.","治療の選択肢とリスクを話し合いましょう。","Discuss treatment options and risks."],steps:[
+{n:["Wyniki badań są gotowe. Czy chce Pan/Pani omówić opcje leczenia?","検査結果が出ました。治療の選択肢を話し合いますか？"],h:"jakie są możliwości?＝どのような可能性がありますか？",o:[["Tak, proszę wyjaśnić, jakie są możliwości i czym się różnią.",2,"はい、どのような選択肢があり、どう違うか説明してください。"],["Tak, opcje leczenia.",1,""],["Wyniki są na papierze.",0,""]]},
+{n:["Możemy zacząć od leków albo od razu zaplanować zabieg. Co Pana/Panią bardziej przekonuje?","薬から始めるか、すぐに処置を計画できます。どちらが納得できますか？"],h:"przekonywać＝納得させる。",o:[["Wolałbym/Wolałabym zacząć od leków, jeśli to bezpieczne.",2,"安全であれば、薬から始めたいです。"],["Leki są lepsze.",1,""],["Zabieg jest w szpitalu.",0,""]]},
+{n:["Leki działają wolniej, ale mają mniej skutków ubocznych. Czy to akceptowalne?","薬は効果が遅いですが副作用は少ないです。受け入れられますか？"],h:"skutki uboczne＝副作用。",o:[["Tak, wolniejsze działanie jest dla mnie akceptowalne, jeśli uniknę zabiegu.",2,"処置を避けられるなら、効果が遅くても受け入れられます。"],["Tak, akceptowalne.",1,""],["Skutki są uboczne.",0,""]]},
+{n:["Czy przyjmuje Pan/Pani leki, które mogą wchodzić w interakcje?","相互作用の可能性がある薬を飲んでいますか？"],h:"interakcje＝相互作用。",o:[["Przyjmuję tylko witaminę D i lek na alergię wiosną.",2,"ビタミンDと、春にアレルギーの薬だけです。"],["Tylko witaminę D.",1,""],["Witamina jest zdrowa.",0,""]]},
+{n:["Po trzech miesiącach ocenimy efekty. Czy zgadza się Pan/Pani na taki plan?","3か月後に効果を評価します。この計画に同意しますか？"],h:"zgadzam się, pod warunkiem kontroli＝経過観察を条件に同意します。",o:[["Zgadzam się, pod warunkiem regularnych kontroli.",2,"定期的な経過観察を条件に同意します。"],["Tak, zgadzam się.",1,""],["Plan jest dobry.",0,""]]},
+{n:["Czy ma Pan/Pani pytania o dawkowanie?","服用量について質問はありますか？"],h:"dawkowanie＝服用量／投与量。",o:[["Tak, czy lek mam brać rano, czy wieczorem?",2,"はい、薬は朝と夜、どちらに飲めばいいですか？"],["Nie, wszystko jasne.",1,""],["Dawkowanie jest ważne.",0,""]]},
+]},
+{id:"cv-b2-05",pl:"Debata: media społecznościowe",ja:"討論：SNS",en:"Debate: social media",who:"Dziennikarz",whoJa:"ジャーナリスト",tone:"debate",goal:["Zajmij stanowisko w debacie.","討論で立場を表明しましょう。","Take a stance in the debate."],steps:[
+{n:["Czy media społecznościowe bardziej łączą, czy dzielą ludzi?","SNSは人々をつなぎますか、それとも分断しますか？"],h:"zależy od sposobu używania＝使い方によります。",o:[["To zależy od sposobu używania: mogą łączyć rodziny, ale algorytmy często wzmacniają konflikty.",2,"使い方によります。家族をつなぐこともありますが、アルゴリズムはしばしば対立を強めます。"],["Czasem łączą, czasem dzielą.",1,""],["Media są w telefonie.",0,""]]},
+{n:["Czy państwo powinno regulować platformy?","国はプラットフォームを規制すべきですか？"],h:"regulować＝規制する。przejrzystość＝透明性。",o:[["Tak, ale regulacje powinny dotyczyć przejrzystości algorytmów, a nie cenzury opinii.",2,"はい。ただし規制は意見の検閲ではなく、アルゴリズムの透明性に関するべきです。"],["Tak, państwo powinno regulować.",1,""],["Państwo jest duże.",0,""]]},
+{n:["A wolność słowa? Czy nie ucierpi?","言論の自由はどうですか？損なわれませんか？"],h:"wolność słowa kończy się tam, gdzie zaczyna się krzywda innych＝言論の自由は他者への害が始まるところで終わります。",o:[["Wolność słowa kończy się tam, gdzie zaczyna się celowa dezinformacja i krzywda innych.",2,"言論の自由は、意図的な偽情報と他者への害が始まるところで終わります。"],["Wolność słowa jest ważna.",1,""],["Słowo jest wolne.",0,""]]},
+{n:["Czy młodzież powinna mieć zakaz korzystania z mediów do szesnastego roku życia?","若者は16歳までSNS禁止にすべきですか？"],h:"zakaz＝禁止。edukacja medialna＝メディア教育。",o:[["Zakaz byłby trudny do egzekwowania; skuteczniejsza jest edukacja medialna w szkołach.",2,"禁止は執行が難しいです。学校でのメディア教育の方が効果的です。"],["Zakaz to zły pomysł.",1,""],["Młodzież lubi telefony.",0,""]]},
+{n:["Czy sam Pan / sama Pani ogranicza czas w sieci?","ご自身はネットの時間を制限していますか？"],h:"wyłączam powiadomienia wieczorem＝夜は通知を切ります。",o:[["Tak, wieczorem wyłączam powiadomienia i nie biorę telefonu do sypialni.",2,"はい、夜は通知を切り、寝室に電話を持ち込みません。"],["Staram się ograniczać.",1,""],["Czas w sieci jest długi.",0,""]]},
+{n:["Podsumowując: technologia jest narzędziem czy zagrożeniem?","まとめると、テクノロジーは道具ですか、脅威ですか？"],h:"narzędzie, które wymaga zasad＝ルールを必要とする道具。",o:[["To narzędzie, które bez zasad łatwo zamienia się w zagrożenie.",2,"ルールがなければ容易に脅威に変わる道具です。"],["To narzędzie i zagrożenie.",1,""],["Technologia jest nowa.",0,""]]},
+]},
+{id:"cv-b2-06",pl:"Rozmowa o książce",ja:"本について語る",en:"Talking about a book",who:"Przyjaciółka",whoJa:"友人",tone:"chat",goal:["Poleć książkę i uzasadnij wybór.","本を薦めて理由を説明しましょう。","Recommend a book and justify it."],steps:[
+{n:["Przeczytałeś/Przeczytałaś ostatnio coś dobrego?","最近何か良い本を読んだ？"],h:"zrobiła na mnie wrażenie＝印象に残りました。",o:[["Tak, powieść o historii jednej rodziny zrobiła na mnie ogromne wrażenie.",2,"うん、ある家族の歴史についての小説がとても印象に残ったよ。"],["Tak, dobrą powieść.",1,""],["Książka jest gruba.",0,""]]},
+{n:["Co w niej było najciekawsze?","何が一番面白かった？"],h:"bohaterowie＝登場人物。",o:[["Bohaterowie byli wiarygodni, a ich decyzje miały prawdziwe konsekwencje.",2,"登場人物に説得力があり、彼らの決断には本当の結果があったよ。"],["Bohaterowie byli ciekawi.",1,""],["Bohaterowie są w książce.",0,""]]},
+{n:["Czy zakończenie cię zaskoczyło?","結末に驚いた？"],h:"zaskoczyć＝驚かせる。przewidywalne＝予測可能。",o:[["Tak, zakończenie było zaskakujące, choć po namyśle logiczne.",2,"うん、結末は驚きだったけど、考えてみれば論理的だったよ。"],["Tak, trochę zaskoczyło.",1,""],["Zakończenie jest na końcu.",0,""]]},
+{n:["Czy polecasz ją każdemu?","誰にでも薦める？"],h:"miłośnikom historii＝歴史好きに。",o:[["Polecam ją zwłaszcza miłośnikom historii i długich, spokojnych opowieści.",2,"特に歴史好きと、長く穏やかな物語が好きな人に薦めるよ。"],["Tak, polecam każdemu.",1,""],["Każdy lubi książki.",0,""]]},
+{n:["Czy język był trudny?","言葉は難しかった？"],h:"wymaga skupienia＝集中が必要です。",o:[["Język był bogaty i wymagał skupienia, ale warto było.",2,"言葉は豊かで集中が必要だったけど、読む価値があったよ。"],["Trochę trudny język.",1,""],["Język jest polski.",0,""]]},
+{n:["Pożyczysz mi ją?","貸してくれる？"],h:"chętnie, tylko oddaj za miesiąc＝ぜひ、1か月で返してね。",o:[["Chętnie, tylko oddaj ją za miesiąc, bo chcę przeczytać jeszcze raz.",2,"ぜひ。もう一度読みたいから、1か月で返してね。"],["Tak, pożyczę.",1,""],["Książka jest moja.",0,""]]},
+]},
+{id:"cv-b2-07",pl:"Reklamacja usługi",ja:"サービスへの苦情",en:"Service complaint",who:"Kierownik serwisu",whoJa:"サービス責任者",tone:"formal",goal:["Złóż reklamację naprawy.","修理への苦情を伝えましょう。","Complain about a repair."],steps:[
+{n:["Dzień dobry, w czym mogę pomóc?","こんにちは、何かお手伝いしましょうか？"],h:"zgłaszam reklamację naprawy＝修理の苦情を申し立てます。",o:[["Dzień dobry, zgłaszam reklamację naprawy pralki z zeszłego tygodnia.",2,"こんにちは、先週の洗濯機修理について苦情を申し立てます。"],["Reklamacja pralki.",1,""],["Pralka jest w łazience.",0,""]]},
+{n:["Co się dzieje z pralką po naprawie?","修理後、洗濯機はどうですか？"],h:"wciąż cieknie＝まだ漏れています。",o:[["Pralka wciąż cieknie, dokładnie tak jak przed naprawą.",2,"洗濯機は修理前とまったく同じように、まだ漏れています。"],["Pralka cieknie.",1,""],["Woda jest na podłodze.",0,""]]},
+{n:["Czy technik zostawił protokół naprawy?","技術者は修理記録を残しましたか？"],h:"protokół＝記録書。",o:[["Tak, mam protokół i rachunek za usługę.",2,"はい、記録書とサービスの領収書があります。"],["Tak, mam protokół.",1,""],["Protokół jest papierowy.",0,""]]},
+{n:["Możemy wysłać technika ponownie bez opłat. Czy termin jutro pasuje?","技術者を無料で再派遣できます。明日で都合はいいですか？"],h:"po południu＝午後に。",o:[["Tak, jutro po południu będę w domu.",2,"はい、明日の午後は家にいます。"],["Jutro pasuje.",1,""],["Jutro jest piątek.",0,""]]},
+{n:["Jeśli naprawa się nie uda, zwrócimy koszty. Czy to uczciwe?","修理が成功しなければ費用を返金します。公平ですか？"],h:"uczciwe rozwiązanie＝公平な解決策。",o:[["Tak, to uczciwe rozwiązanie, dziękuję.",2,"はい、公平な解決策です。ありがとうございます。"],["Tak, uczciwe.",1,""],["Koszty są wysokie.",0,""]]},
+{n:["Czy otrzyma Pan/Pani potwierdzenie zgłoszenia mailem?","申立ての確認をメールで受け取りますか？"],h:"tak, proszę o potwierdzenie＝確認をお願いします。",o:[["Tak, proszę o potwierdzenie zgłoszenia mailem.",2,"はい、申立ての確認をメールでお願いします。"],["Tak, mailem.",1,""],["Mail jest szybki.",0,""]]},
+]},
+{id:"cv-b2-08",pl:"Spotkanie projektowe",ja:"プロジェクト会議",en:"Project meeting",who:"Kierownik projektu",whoJa:"プロジェクトマネージャー",tone:"formal",goal:["Przedstaw postęp prac i ryzyka.","進捗とリスクを報告しましょう。","Present progress and risks."],steps:[
+{n:["Zacznijmy od statusu projektu. Na jakim etapie jesteśmy?","プロジェクトの状況から始めましょう。どの段階ですか？"],h:"ukończyliśmy pierwszą fazę＝第一段階を終えました。",o:[["Ukończyliśmy pierwszą fazę zgodnie z planem i zaczynamy testy.",2,"計画通り第一段階を終え、テストを始めます。"],["Pierwsza faza jest gotowa.",1,""],["Projekt jest duży.",0,""]]},
+{n:["Czy są jakieś opóźnienia?","遅延はありますか？"],h:"jednodniowe opóźnienie＝1日の遅延。",o:[["Mamy jednodniowe opóźnienie w integracji, ale nadrobimy je w tym tygodniu.",2,"統合で1日の遅延がありますが、今週取り戻します。"],["Małe opóźnienie.",1,""],["Opóźnienie jest problemem.",0,""]]},
+{n:["Jakie jest największe ryzyko?","最大のリスクは何ですか？"],h:"ryzyko＝リスク。dostępność klienta＝クライアントの対応可能性。",o:[["Największym ryzykiem jest ograniczona dostępność klienta do testów.",2,"最大のリスクは、テストに対するクライアントの対応が限られていることです。"],["Ryzykiem jest klient.",1,""],["Ryzyko jest duże.",0,""]]},
+{n:["Czy potrzebujemy dodatkowych zasobów?","追加のリソースが必要ですか？"],h:"jeden tester na dwa tygodnie＝2週間テスター1名。",o:[["Przydałby się jeden tester na dwa tygodnie w fazie testów.",2,"テスト段階で2週間、テスターが1名いると助かります。"],["Tester by się przydał.",1,""],["Zasoby są w firmie.",0,""]]},
+{n:["Czy budżet jest pod kontrolą?","予算は管理できていますか？"],h:"wydaliśmy osiemdziesiąt procent budżetu＝予算の80％を使いました。",o:[["Tak, wydaliśmy osiemdziesiąt procent budżetu, zgodnie z harmonogramem.",2,"はい、スケジュール通り予算の80％を使いました。"],["Tak, budżet jest OK.",1,""],["Budżet jest duży.",0,""]]},
+{n:["Co proponuje Pan/Pani na następny tydzień?","来週は何を提案しますか？"],h:"skupić się na testach z użytkownikami＝ユーザーテストに集中する。",o:[["Proponuję skupić się na testach z użytkownikami i codziennych krótkich spotkaniach.",2,"ユーザーテストと毎日の短い会議に集中することを提案します。"],["Testy z użytkownikami.",1,""],["Tydzień jest krótki.",0,""]]},
+]},
+],
+C1: [
+{id:"cv-c1-01",pl:"Debata o sztucznej inteligencji",ja:"AI討論",en:"Debate on artificial intelligence",who:"Moderator debaty",whoJa:"討論の司会者",tone:"debate",goal:["Zajmij wyważone stanowisko o AI.","AIについてバランスの取れた立場を取りましょう。","Take a balanced stance on AI."],steps:[
+{n:["Czy sztuczna inteligencja zagrozi ludzkiej kreatywności?","人工知能は人間の創造性を脅かしますか？"],h:"zagrozić＝脅かす。przesunąć akcent＝重点を移す。",o:[["Nie tyle zagrozi, ile przesunie akcent z wykonania na koncepcję i odpowiedzialność za wybór.",2,"脅かすというより、実行から構想と選択への責任へ重点を移すでしょう。"],["Może trochę zagrozi.",1,""],["Kreatywność jest ludzka.",0,""]]},
+{n:["Czy prace stworzone przez AI można nazwać sztuką?","AIが作った作品を芸術と呼べますか？"],h:"intencja twórcy＝作者の意図。",o:[["Sztuką staje się dopiero wtedy, gdy człowiek nadaje jej intencję i kontekst.",2,"人間が意図と文脈を与えて初めて芸術になります。"],["Chyba można nazwać sztuką.",1,""],["Sztuka jest piękna.",0,""]]},
+{n:["Kto powinien odpowiadać za błędy systemów AI?","AIシステムの誤りには誰が責任を負うべきですか？"],h:"producent i użytkownik＝製造者と利用者。",o:[["Odpowiedzialność powinna spoczywać na producencie i użytkowniku, a nie na samym modelu.",2,"責任はモデル自体ではなく、製造者と利用者が負うべきです。"],["Producent powinien odpowiadać.",1,""],["Błędy są w systemie.",0,""]]},
+{n:["Czy regulacje nadążają za technologią?","規制はテクノロジーに追いついていますか？"],h:"nadążać za＝追いつく。",o:[["Regulacje zawsze będą krok z tyłu, dlatego potrzebne są zasady, a nie tylko zakazy.",2,"規制は常に一歩遅れるため、禁止だけでなく原則が必要です。"],["Regulacje są wolne.",1,""],["Technologia jest szybka.",0,""]]},
+{n:["Czy edukacja powinna uczyć korzystania z AI, czy przed nią chronić?","教育はAIの使い方を教えるべきですか、それとも守るべきですか？"],h:"krytyczne myślenie＝批判的思考。",o:[["Powinna uczyć korzystania z AI wraz z krytycznym myśleniem o jej ograniczeniach.",2,"AIの使い方と、その限界への批判的思考を一緒に教えるべきです。"],["Uczyć korzystania z AI.",1,""],["Edukacja jest ważna.",0,""]]},
+{n:["Podsumowując: AI to partner czy rywal człowieka?","まとめると、AIは人間のパートナーですか、ライバルですか？"],h:"narzędzie o ogromnej sile＝巨大な力を持つ道具。",o:[["To narzędzie o ogromnej sile; partnerem lub rywalem uczynią je nasze decyzje.",2,"巨大な力を持つ道具です。パートナーにするかライバルにするかは私たちの決断次第です。"],["Partner człowieka.",1,""],["Rywal jest silny.",0,""]]},
+]},
+{id:"cv-c1-02",pl:"Dyskusja akademicka",ja:"学術討論",en:"Academic discussion",who:"Profesor",whoJa:"教授",tone:"debate",goal:["Broń tezy w dyskusji naukowej.","学術討論で自分の主張を守りましょう。","Defend a thesis in academic discussion."],steps:[
+{n:["Jaką tezę stawia Pan/Pani w swojej pracy?","論文ではどのような主張を立てていますか？"],h:"teza＝主張。wpływa na＝〜に影響する。",o:[["Stawiam tezę, że język kształtuje sposób, w jaki postrzegamy czas.",2,"言語が時間の捉え方を形作るという主張を立てています。"],["Teza jest o języku i czasie.",1,""],["Praca jest długa.",0,""]]},
+{n:["Na jakich badaniach opiera Pan/Pani tę tezę?","その主張はどのような研究に基づいていますか？"],h:"opierać się na＝〜に基づく。",o:[["Opieram się na badaniach porównawczych języków europejskich i azjatyckich.",2,"ヨーロッパとアジアの言語の比較研究に基づいています。"],["Na badaniach porównawczych.",1,""],["Badania są naukowe.",0,""]]},
+{n:["Czy nie jest to zbyt daleko idący wniosek?","結論が行き過ぎではありませんか？"],h:"daleko idący wniosek＝行き過ぎた結論。",o:[["Wniosek jest ostrożny: mówię o wpływie, a nie o determinizmie językowym.",2,"結論は慎重です。言語決定論ではなく影響について述べています。"],["Może trochę daleko idący.",1,""],["Wniosek jest na końcu.",0,""]]},
+{n:["Jak odpowiada Pan/Pani na krytykę metodologii?","方法論への批判にどう答えますか？"],h:"przyznaję ograniczenia＝限界を認めます。",o:[["Przyznaję ograniczenia próby, dlatego proponuję dalsze badania na większej grupie.",2,"標本の限界を認めるため、より大きな集団での追加研究を提案します。"],["Krytyka jest częściowo słuszna.",1,""],["Metodologia jest trudna.",0,""]]},
+{n:["Co wnosi Pana/Pani praca do dziedziny?","あなたの研究は分野に何をもたらしますか？"],h:"wnosić＝もたらす。perspektywa＝視点。",o:[["Wnosi perspektywę japońską, rzadko obecną w europejskich badaniach.",2,"ヨーロッパの研究ではまれな日本的視点をもたらします。"],["Nową perspektywę.",1,""],["Dziedzina jest szeroka.",0,""]]},
+{n:["Czy planuje Pan/Pani kontynuować ten temat?","このテーマを続ける予定ですか？"],h:"w ramach doktoratu＝博士課程で。",o:[["Tak, chcę rozwinąć go w ramach doktoratu.",2,"はい、博士課程で発展させたいです。"],["Tak, planuję kontynuować.",1,""],["Temat jest ciekawy.",0,""]]},
+]},
+{id:"cv-c1-03",pl:"Negocjacje biznesowe",ja:"ビジネス交渉",en:"Business negotiation",who:"Partner biznesowy",whoJa:"ビジネスパートナー",tone:"formal",goal:["Negocjuj warunki współpracy.","協力条件を交渉しましょう。","Negotiate terms of cooperation."],steps:[
+{n:["Cieszę się, że możemy porozmawiać o współpracy. Jakie są Państwa oczekiwania?","協力について話し合えて嬉しいです。御社の期待は何ですか？"],h:"długoterminowa współpraca＝長期的な協力。",o:[["Zależy nam na długoterminowej współpracy opartej na przewidywalnych warunkach.",2,"予測可能な条件に基づく長期的な協力を希望します。"],["Dobra współpraca.",1,""],["Współpraca jest ważna.",0,""]]},
+{n:["Nasza oferta cenowa jest ostateczna. Czy mogą Państwo ją przyjąć?","価格提示は最終です。受け入れられますか？"],h:"przy większym wolumenie＝より大きな量で。",o:[["Przy większym wolumenie zamówień oczekiwalibyśmy rabatu, który zrekompensuje wzrost kosztów.",2,"注文量が増える場合は、コスト増を補う割引を期待します。"],["Cena jest trochę wysoka.",1,""],["Oferta jest ostateczna.",0,""]]},
+{n:["Możemy zagwarantować stałą cenę przez rok. Czy to przekonuje?","1年間固定価格を保証できます。納得できますか？"],h:"gwarancja ceny zmniejsza ryzyko＝価格保証はリスクを減らします。",o:[["Gwarancja ceny istotnie zmniejsza nasze ryzyko i jest dla nas cenna.",2,"価格保証は私たちのリスクを大きく減らし、価値があります。"],["Tak, stała cena przekonuje.",1,""],["Cena jest stała.",0,""]]},
+{n:["Jak wyglądałyby terminy płatności?","支払い条件はどうなりますか？"],h:"trzydzieści dni od faktury＝請求書から30日。",o:[["Proponujemy trzydzieści dni od daty faktury, jak w dotychczasowych umowach.",2,"従来の契約と同様、請求日から30日を提案します。"],["Trzydzieści dni.",1,""],["Płatność jest w banku.",0,""]]},
+{n:["Czy zależy Państwu na wyłączności na rynku japońskim?","日本市場での独占権を希望しますか？"],h:"wyłączność＝独占権。",o:[["Wyłączność miałaby sens tylko przy minimalnym poziomie zamówień z Państwa strony.",2,"独占権は、御社側の最低注文水準がある場合にのみ意味があります。"],["Może wyłączność.",1,""],["Rynek jest japoński.",0,""]]},
+{n:["Czy możemy podpisać list intencyjny w tym tygodniu?","今週、意向書に署名できますか？"],h:"list intencyjny＝意向書。",o:[["Tak, po akceptacji zarządu podpiszemy list intencyjny jeszcze w tym tygodniu.",2,"はい、取締役会の承認後、今週中に意向書に署名します。"],["Tak, w tym tygodniu.",1,""],["List jest papierowy.",0,""]]},
+]},
+{id:"cv-c1-04",pl:"Wywiad prasowy",ja:"新聞インタビュー",en:"Press interview",who:"Dziennikarka",whoJa:"記者",tone:"formal",goal:["Odpowiadaj na pytania dziennikarki.","記者の質問に答えましょう。","Answer a journalist's questions."],steps:[
+{n:["Skąd wzięła się idea Pana/Pani projektu?","プロジェクトのアイデアはどこから来ましたか？"],h:"zrodziła się z obserwacji＝観察から生まれました。",o:[["Idea zrodziła się z obserwacji, jak trudno Japończykom uczyć się polskich przypadków.",2,"日本人がポーランド語の格を学ぶ難しさの観察から生まれました。"],["Z własnego doświadczenia.",1,""],["Projekt jest nowy.",0,""]]},
+{n:["Co było najtrudniejsze w realizacji?","実現で最も難しかったことは？"],h:"utrzymać motywację użytkowników＝利用者の意欲を保つこと。",o:[["Najtrudniejsze było utrzymanie motywacji użytkowników przez dłuższy czas.",2,"最も難しかったのは、利用者の意欲を長く保つことでした。"],["Motywacja użytkowników.",1,""],["Realizacja jest trudna.",0,""]]},
+{n:["Czy krytycy mają rację, że technologia zastąpi nauczycieli?","テクノロジーが教師に取って代わるという批判者は正しいですか？"],h:"wspierać, a nie zastępować＝支援するのであって置き換えるのではない。",o:[["Technologia ma wspierać nauczycieli, a nie ich zastępować; relacja z człowiekiem jest niezastąpiona.",2,"テクノロジーは教師を支援するもので、置き換えるものではありません。人との関係はかけがえがありません。"],["Nie, nauczyciele są potrzebni.",1,""],["Nauczyciele są w szkole.",0,""]]},
+{n:["Jakie są Pana/Pani plany na przyszłość?","将来の計画は？"],h:"rozszerzyć projekt o kolejne języki＝プロジェクトを他の言語へ広げる。",o:[["Planuję rozszerzyć projekt o kolejne języki i współpracę ze szkołami.",2,"プロジェクトを他の言語へ広げ、学校との協力を計画しています。"],["Kolejne języki.",1,""],["Przyszłość jest daleka.",0,""]]},
+{n:["Co poradziłby Pan / poradziłaby Pani początkującym?","初心者に何を助言しますか？"],h:"regularność ważniejsza niż intensywność＝継続は強さより重要。",o:[["Regularność jest ważniejsza niż intensywność: piętnaście minut dziennie zmienia więcej niż maraton raz w miesiącu.",2,"継続は強さより重要です。1日15分は月1回のマラソンより多くを変えます。"],["Uczyć się regularnie.",1,""],["Początkujący są pilni.",0,""]]},
+{n:["Czy jest coś, co chciałby Pan / chciałaby Pani dodać?","付け加えたいことはありますか？"],h:"język to most między kulturami＝言語は文化の架け橋。",o:[["Tak: język to most między kulturami, warto go budować cierpliwie.",2,"はい。言語は文化の架け橋です。忍耐強く築く価値があります。"],["Nie, dziękuję.",1,""],["Most jest długi.",0,""]]},
+]},
+{id:"cv-c1-05",pl:"Krytyka literatury",ja:"文学批評",en:"Literary criticism",who:"Krytyk literacki",whoJa:"文学批評家",tone:"debate",goal:["Oceń powieść jak krytyk.","批評家のように小説を評価しましょう。","Assess a novel like a critic."],steps:[
+{n:["Jak ocenia Pan/Pani najnowszą powieść autorki?","作家の最新小説をどう評価しますか？"],h:"dojrzała, choć nierówna＝成熟しているが不均一。",o:[["To powieść dojrzała, choć nierówna: świetny początek słabnie w połowie.",2,"成熟しているが不均一な小説です。素晴らしい始まりが中盤で弱まります。"],["Powieść jest dobra.",1,""],["Powieść jest nowa.",0,""]]},
+{n:["Czy bohaterowie są przekonujący?","登場人物は説得力がありますか？"],h:"przekonujący＝説得力のある。jednowymiarowy＝一面的。",o:[["Główna bohaterka jest przekonująca, postaci drugoplanowe pozostają jednowymiarowe.",2,"主人公は説得力がありますが、脇役は一面的なままです。"],["Bohaterka jest przekonująca.",1,""],["Bohaterowie są w powieści.",0,""]]},
+{n:["Co sądzi Pan/Pani o języku powieści?","小説の言語についてどう思いますか？"],h:"oszczędny i precyzyjny＝簡潔で正確。",o:[["Język jest oszczędny i precyzyjny, co wzmacnia emocjonalny wydźwięk scen.",2,"言語は簡潔で正確で、場面の感情的な響きを強めています。"],["Język jest precyzyjny.",1,""],["Język jest polski.",0,""]]},
+{n:["Czy temat pamięci został ujęty nowatorsko?","記憶というテーマは新しく捉えられていますか？"],h:"nowatorsko＝革新的に。",o:[["Nowatorstwo polega nie na temacie, lecz na perspektywie dziecka jako narratora.",2,"新しさはテーマではなく、語り手としての子どもの視点にあります。"],["Tak, dość nowatorsko.",1,""],["Pamięć jest ważna.",0,""]]},
+{n:["Czy poleciłby Pan / poleciłaby Pani tę książkę czytelnikom?","読者にこの本を薦めますか？"],h:"wymagającym czytelnikom＝要求の高い読者に。",o:[["Polecam ją wymagającym czytelnikom, którzy cenią literaturę psychologiczną.",2,"心理小説を好む要求の高い読者に薦めます。"],["Tak, polecam czytelnikom.",1,""],["Czytelnicy lubią książki.",0,""]]},
+{n:["Czy autorka ma szansę na nagrodę literacką?","作家は文学賞の可能性がありますか？"],h:"mocna kandydatka＝有力候補。",o:[["Jest mocną kandydatką, choć konkurencja w tym roku jest wyjątkowo silna.",2,"有力候補ですが、今年の競争は例外的に激しいです。"],["Może ma szansę.",1,""],["Nagroda jest złota.",0,""]]},
+]},
+{id:"cv-c1-06",pl:"Polityka klimatyczna",ja:"気候政策",en:"Climate policy",who:"Ekspertka",whoJa:"専門家",tone:"debate",goal:["Dyskutuj o polityce klimatycznej.","気候政策について議論しましょう。","Discuss climate policy."],steps:[
+{n:["Czy Polska robi wystarczająco dużo dla klimatu?","ポーランドは気候のために十分なことをしていますか？"],h:"postęp jest, ale tempo za wolne＝進歩はあるが速度が遅い。",o:[["Postęp jest widoczny, lecz tempo zmian pozostaje zbyt wolne wobec skali wyzwania.",2,"進歩は見えますが、課題の規模に対して変化の速度は遅すぎます。"],["Robi trochę, ale za mało.",1,""],["Klimat się zmienia.",0,""]]},
+{n:["Czy transformacja energetyczna nie zaszkodzi gospodarce?","エネルギー転換は経済に害を与えませんか？"],h:"transformacja energetyczna＝エネルギー転換。",o:[["Krótkoterminowo podnosi koszty, długoterminowo buduje konkurencyjność i bezpieczeństwo.",2,"短期的にはコストを上げますが、長期的には競争力と安全を築きます。"],["Może trochę zaszkodzić.",1,""],["Gospodarka jest duża.",0,""]]},
+{n:["Kto powinien ponosić koszty transformacji?","転換のコストは誰が負うべきですか？"],h:"ponosić koszty＝コストを負う。sprawiedliwie＝公平に。",o:[["Koszty powinny być dzielone sprawiedliwie, z ochroną najuboższych gospodarstw.",2,"コストは公平に分担し、最も貧しい家庭を守るべきです。"],["Państwo i firmy.",1,""],["Koszty są wysokie.",0,""]]},
+{n:["Czy energia jądrowa jest częścią rozwiązania?","原子力は解決策の一部ですか？"],h:"stabilne źródło＝安定した供給源。",o:[["Tak, jako stabilne źródło energii przy rosnącym udziale odnawialnych.",2,"はい、再生可能エネルギーの割合が増える中での安定した供給源として。"],["Tak, częściowo.",1,""],["Energia jest potrzebna.",0,""]]},
+{n:["Jak przekonać sceptyków?","懐疑派をどう説得しますか？"],h:"sceptycy＝懐疑派。konkretne korzyści＝具体的な利益。",o:[["Pokazując konkretne korzyści: niższe rachunki, czystsze powietrze i nowe miejsca pracy.",2,"低い請求額、きれいな空気、新しい雇用という具体的な利益を示すことです。"],["Pokazać korzyści.",1,""],["Sceptycy są trudni.",0,""]]},
+{n:["Czy cel neutralności klimatycznej jest realny?","気候中立の目標は現実的ですか？"],h:"realny pod warunkiem konsekwencji＝一貫性があれば現実的。",o:[["Jest realny pod warunkiem konsekwentnej polityki przez kolejne dekady.",2,"今後数十年にわたる一貫した政策があれば現実的です。"],["Może jest realny.",1,""],["Cel jest daleki.",0,""]]},
+]},
+{id:"cv-c1-07",pl:"Sens pracy",ja:"仕事の意味",en:"The meaning of work",who:"Filozof",whoJa:"哲学者",tone:"debate",goal:["Rozmawiaj o sensie pracy.","仕事の意味について話しましょう。","Talk about the meaning of work."],steps:[
+{n:["Czy praca nadaje życiu sens, czy tylko je wypełnia?","仕事は人生に意味を与えますか、それとも満たすだけですか？"],h:"nadawać sens＝意味を与える。",o:[["Praca może nadawać sens, jeśli łączy się z wartościami i relacjami z ludźmi.",2,"価値観や人との関係と結びつけば、仕事は意味を与え得ます。"],["Czasem nadaje sens.",1,""],["Praca jest codzienna.",0,""]]},
+{n:["Czy człowiek pracowałby bez przymusu ekonomicznego?","経済的強制がなくても人は働きますか？"],h:"przymus ekonomiczny＝経済的強制。",o:[["Większość ludzi szukałaby zajęcia dającego poczucie sprawczości, nawet bez przymusu.",2,"大半の人は強制がなくても、主体感を与える活動を探すでしょう。"],["Chyba tak, pracowałby.",1,""],["Przymus jest zły.",0,""]]},
+{n:["Czy automatyzacja uwolni nas, czy zniewoli?","自動化は私たちを解放しますか、奴隷化しますか？"],h:"uwolnić＝解放する。zniewolić＝奴隷化する。",o:[["Uwolni nas od rutyny, lecz może zniewolić, jeśli zyski trafią tylko do nielicznych.",2,"日常業務からは解放しますが、利益が少数にだけ行けば奴隷化し得ます。"],["Może uwolni od rutyny.",1,""],["Automatyzacja jest nowa.",0,""]]},
+{n:["Jaką rolę odgrywa odpoczynek?","休息はどのような役割を果たしますか？"],h:"odpoczynek nie jest nagrodą, lecz warunkiem＝休息は報酬ではなく条件。",o:[["Odpoczynek nie jest nagrodą za pracę, lecz warunkiem twórczego myślenia.",2,"休息は仕事の報酬ではなく、創造的思考の条件です。"],["Odpoczynek jest ważny.",1,""],["Odpoczynek jest miły.",0,""]]},
+{n:["Czy kariera powinna być centrum tożsamości?","キャリアはアイデンティティの中心であるべきですか？"],h:"tożsamość＝アイデンティティ。",o:[["Nie, tożsamość oparta wyłącznie na karierze jest krucha wobec zmian.",2,"いいえ、キャリアだけに基づくアイデンティティは変化に対して脆いです。"],["Nie powinna być centrum.",1,""],["Kariera jest długa.",0,""]]},
+{n:["Czym więc jest dobra praca?","では良い仕事とは何ですか？"],h:"daje poczucie wpływu i nie niszczy zdrowia＝影響感を与え健康を壊さない。",o:[["Dobra praca daje poczucie wpływu, rozwija człowieka i nie niszczy jego zdrowia.",2,"良い仕事は影響感を与え、人を成長させ、健康を壊しません。"],["Praca, która rozwija.",1,""],["Dobra praca jest rzadka.",0,""]]},
+]},
+{id:"cv-c1-08",pl:"Mediacja w zespole",ja:"チームの調停",en:"Team mediation",who:"Mediator",whoJa:"調停者",tone:"formal",goal:["Rozwiąż konflikt w zespole.","チームの対立を解決しましょう。","Resolve a team conflict."],steps:[
+{n:["Dziękuję za przybycie. Jak Pan/Pani widzi przyczynę konfliktu?","お越しいただきありがとうございます。対立の原因をどう見ますか？"],h:"nieporozumienie co do podziału zadań＝役割分担の誤解。",o:[["Przyczyną jest nieporozumienie co do podziału zadań i terminów.",2,"原因は役割分担と期限についての誤解です。"],["Podział zadań jest problemem.",1,""],["Konflikt jest w zespole.",0,""]]},
+{n:["Czy druga strona widzi to podobnie?","相手側も同じように見ていますか？"],h:"czuje się pomijana＝軽視されていると感じている。",o:[["Druga strona czuje się pomijana przy podejmowaniu decyzji.",2,"相手側は意思決定で軽視されていると感じています。"],["Nie, widzi inaczej.",1,""],["Strona jest druga.",0,""]]},
+{n:["Czego Pan/Pani najbardziej potrzebuje, by współpraca działała?","協力が機能するために最も必要なことは？"],h:"jasne zasady komunikacji＝明確なコミュニケーションルール。",o:[["Potrzebuję jasnych zasad komunikacji i cotygodniowych podsumowań.",2,"明確なコミュニケーションルールと毎週のまとめが必要です。"],["Jasnych zasad.",1,""],["Współpraca jest ważna.",0,""]]},
+{n:["Czy jest Pan/Pani gotów/gotowa ustąpić w jakiejś kwestii?","何かで譲歩する用意がありますか？"],h:"ustąpić＝譲歩する。",o:[["Jestem gotów/gotowa ustąpić w kwestii terminów, jeśli podział zadań będzie jasny.",2,"役割分担が明確であれば、期限については譲歩する用意があります。"],["Może w terminach.",1,""],["Kwestia jest trudna.",0,""]]},
+{n:["Czy wspólne spotkanie z zespołem pomoże?","チームとの共同会議は助けになりますか？"],h:"pod warunkiem moderacji＝司会がある条件で。",o:[["Tak, pod warunkiem, że spotkanie będzie moderowane i zakończy się ustaleniami na piśmie.",2,"はい、会議が司会され、書面の合意で終わる条件で。"],["Tak, spotkanie pomoże.",1,""],["Spotkanie jest jutro.",0,""]]},
+{n:["Czy możemy zapisać te ustalenia jako porozumienie?","これらの合意を協定として記録できますか？"],h:"porozumienie＝合意／協定。",o:[["Tak, zapisanie ustaleń pomoże uniknąć kolejnych nieporozumień.",2,"はい、合意を記録すれば今後の誤解を避けられます。"],["Tak, zapiszmy ustalenia.",1,""],["Porozumienie jest ważne.",0,""]]},
+]},
+],
+};
+/* ---------------- conversation: situational dialogues A1-C1 ----------
+   Stage 4 of the expansion plan. 8 scenarios per level (40 total), 6
+   exchanges each. The interlocutor speaks first (PL text, JA translation
+   on demand, pl-PL TTS); the student answers by choosing one of 3 replies
+   or by voice (same pl-PL recognition with auto-finish as Speaking,
+   matched against the expected replies). The quality of the answer
+   (good / partial / off) changes the interlocutor's reaction, so the
+   conversation branches. A Japanese hint costs 10 points on that step.
+   Guests get A1 only; XP/progress work like the other modes. */
+const CONV_REACTIONS = {
+  service:{
+    good:[["Świetnie, dziękuję.","いいですね、ありがとうございます。"],
+          ["Doskonale.","完璧です。"],
+          ["Bardzo dobrze, dziękuję.","とてもいいです、ありがとうございます。"]],
+    mid:[["Rozumiem.","わかりました。"],
+         ["Dobrze, rozumiem.","はい、わかりました。"],
+         ["Rozumiem, dziękuję.","わかりました、ありがとうございます。"]],
+    bad:[["Przepraszam, niezupełnie rozumiem.","すみません、よくわかりません。"],
+         ["Hmm, chyba się nie zrozumieliśmy.","うーん、話が噛み合っていないようです。"],
+         ["Przepraszam, to nie odpowiada na moje pytanie.","すみません、それは私の質問への答えではありません。"]]},
+  chat:{
+    good:[["Świetnie!","いいね！"],
+          ["Super, dzięki!","すごい、ありがとう！"],
+          ["Brzmi dobrze!","いい感じだね！"]],
+    mid:[["Rozumiem.","なるほど。"],
+         ["Jasne.","わかった。"],
+         ["OK, rozumiem.","OK、わかったよ。"]],
+    bad:[["Hmm, nie rozumiem.","うーん、わからない。"],
+         ["Chyba mówimy o czymś innym.","別の話をしているみたいだね。"],
+         ["Przepraszam, co masz na myśli?","ごめん、どういう意味？"]]},
+  formal:{
+    good:[["Dziękuję, to jasne.","ありがとうございます、明確です。"],
+          ["Rozumiem, dziękuję.","わかりました、ありがとうございます。"],
+          ["Bardzo dobrze.","とても良いです。"]],
+    mid:[["Rozumiem.","わかりました。"],
+         ["Dziękuję za informację.","情報ありがとうございます。"],
+         ["Jasne, dziękuję.","はい、ありがとうございます。"]],
+    bad:[["Przepraszam, chyba się nie zrozumieliśmy.","すみません、話が噛み合っていないようです。"],
+         ["To nie odpowiada na moje pytanie.","それは私の質問への答えではありません。"],
+         ["Proszę doprecyzować.","もう少し具体的にお願いします。"]]},
+  debate:{
+    good:[["Ciekawy punkt widzenia.","興味深い視点です。"],
+          ["To przekonujący argument.","説得力のある主張です。"],
+          ["Zgadzam się z tym ujęciem.","その捉え方に同意します。"]],
+    mid:[["Rozumiem ten argument, choć mam wątpliwości.","その主張はわかりますが、疑問もあります。"],
+         ["Częściowo się zgadzam.","部分的に同意します。"],
+         ["To jeden z punktów widzenia.","それも一つの視点です。"]],
+    bad:[["Ten argument mnie nie przekonuje.","その主張には納得できません。"],
+         ["To nie odpowiada na postawione pytanie.","それは提示された質問への答えではありません。"],
+         ["Chyba odbiegamy od tematu.","テーマから外れているようです。"]]}
+};
+/* Display keeps both gender forms (Pan/Pani, chciałbym/chciałabym) so the
+   learner sees them; TTS reads only the first form. */
+function convSpeakText(text){
+  return String(text)
+    .replace(/\s+\/\s+[A-Za-zÀ-ž]+\s+(?:Pan|Pani|pani|doktor)\b/g, "")
+    .replace(/([A-Za-zÀ-ž]+)\/[A-Za-zÀ-ž]+/g, "$1");
+}
+function convSpeak(text, rate){ speak(convSpeakText(text), rate); }
+const convScenario = () =>
+  (CONVERSATIONS[state.conv.level] || []).find(s => s.id === state.conv.id) || null;
+function convTitle(s){ return LANG === "pl" ? s.pl : LANG === "en" ? s.en : s.ja; }
+function convGoal(s){ return LANG === "pl" ? s.goal[0] : LANG === "en" ? s.goal[2] : s.goal[1]; }
+function convWho(s){ return LANG === "pl" ? s.who : s.who + "（" + s.whoJa + "）"; }
+function openConversation(level, id){
+  if (!canAccessLevel(level)){ openLoginLock(level); return; }
+  stopSpeaking(); stopListening();
+  state.conv = { level, id, phase:"play", step:0, history:[],
+                 order:shuffle([0,1,2]), showJa:false, hint:false,
+                 feedback:null, pendingVoice:null, micState:"idle",
+                 micMsg:"", earned:0, percent:0, good:0 };
+  if (state.view !== "conv") switchView("conv"); else renderConv();
+  window.scrollTo({top:0});
+  const s = convScenario();
+  if (s) convSpeak(s.steps[0].n[0]);
+}
+function renderConv(){
+  const C = state.conv;
+  if (!canAccessLevel(C.level)) C.level = "A1";
+  if (C.phase === "play" && convScenario()) return renderConvPlay();
+  if (C.phase === "result" && convScenario()) return renderConvResult();
+  C.phase = "list";
+  const levels = ["A1","A2","B1","B2","C1"];
+  const list = CONVERSATIONS[C.level] || [];
+  const doneCount = list.filter(s => state.completedConversations.has(s.id)).length;
+  $("#view-conv").innerHTML =
+    "<h1>" + t("modeConv") + "</h1>" +
+    '<p class="sub">' + t("convSub") + "</p>" +
+    "<h2>" + t("listenChooseLevel") + "</h2>" +
+    '<div class="chiprow">' + levels.map(lv => {
+      const locked = !canAccessLevel(lv);
+      const done = (CONVERSATIONS[lv] || [])
+        .filter(s => state.completedConversations.has(s.id)).length;
+      return '<button class="chip' + (C.level===lv ? " active" : "") +
+        '" data-conv-level="' + lv + '">' + lv + (locked ? " 🔒" : "") +
+        '<span class="chipcount">' + done + "/" +
+        (CONVERSATIONS[lv] || []).length + "</span></button>";
+    }).join("") + "</div>" +
+    '<p class="sub">' + C.level + " · " +
+      t("listenDoneCount").replace("{n}", doneCount)
+        .replace("{tot}", list.length) + "</p>" +
+    '<div class="dlggrid">' + list.map(s => {
+      const done = state.completedConversations.has(s.id);
+      const best = state.conversationScores[s.id];
+      return '<button class="dlgcard" data-conv-scenario="' + s.id + '">' +
+        '<span class="dlghead"><b>' + esc(s.pl) + "</b>" +
+        (done ? '<span class="dlgdone">' + ICONS.check + "</span>" : "") +
+        "</span>" +
+        '<span class="dlgsub">' + esc(LANG === "pl" ? s.ja : convTitle(s)) +
+        "</span>" +
+        '<span class="dlgmeta">' + esc(convWho(s)) + " · " +
+        s.steps.length + " " + t("convExchanges") +
+        (best != null ? " · " + t("speakBest") + " " + best + "%" : "") +
+        "</span></button>";
+    }).join("") + "</div>";
+  $$("#view-conv [data-conv-level]").forEach(b =>
+    b.addEventListener("click", () => {
+      const lv = b.dataset.convLevel;
+      if (!canAccessLevel(lv)){ openLoginLock(lv); return; }
+      stopSpeaking(); stopListening();
+      state.conv.level = lv;
+      renderConv();
+    }));
+  $$("#view-conv [data-conv-scenario]").forEach(b =>
+    b.addEventListener("click", () =>
+      openConversation(state.conv.level, b.dataset.convScenario)));
+}
+function convHead(s){
+  const C = state.conv;
+  const cur = Math.min(C.step + 1, s.steps.length);
+  return '<button class="btn ghost" id="convBackBtn">← ' +
+    t("listenBackList") + "</button>" +
+    "<h1 style=\"margin-top:14px\">" + esc(s.pl) + "</h1>" +
+    '<p class="sub">' + esc(LANG === "pl" ? s.ja : convTitle(s)) +
+    " · " + C.level + " · " + esc(convWho(s)) + "</p>" +
+    '<div class="card" style="padding:14px 18px"><b>' + t("convGoal") +
+    ":</b> " + esc(convGoal(s)) +
+    (LANG !== "pl" ? '<br><span class="sub">' + esc(s.goal[0]) + "</span>" : "") +
+    "</div>" +
+    '<div class="playhead"><div class="bar"><i style="width:' +
+    Math.round(C.history.length / s.steps.length * 100) + '%"></i></div>' +
+    '<span class="scorepill">' +
+    t("convStepOf").replace("{cur}", cur).replace("{tot}", s.steps.length) +
+    "</span></div>";
+}
+function convBubbleNpc(s, npc, withTools){
+  const C = state.conv;
+  return '<div class="bubble npc"' + (withTools ? ' id="convCurrent"' : "") + ">" +
+    '<div class="who"><span>' + esc(convWho(s)) + "</span>" +
+    (withTools
+      ? '<button class="iconbtn" id="convNpcSpeak" aria-label="' +
+        t("listenWord") + '">' + ICONS.speaker + "</button>"
+      : "") +
+    "</div><p>" + esc(npc[0]) + "</p>" +
+    ((!withTools || C.showJa)
+      ? '<p class="bja">' + esc(npc[1]) + "</p>" : "") +
+    "</div>";
+}
+function convHistoryHtml(s){
+  return state.conv.history.map(h =>
+    convBubbleNpc(s, h.npc, false) +
+    '<div class="bubble user' +
+      (h.quality === 2 ? "" : h.quality === 1 ? " mid" : " bad") + '">' +
+      '<div class="who"><span>' + t("convYou") + " · " +
+      (h.quality === 2 ? "✓" : h.quality === 1 ? "△" : "✕") +
+      " " + h.points + '</span></div><p>' + esc(h.answer) + "</p>" +
+      (h.heard
+        ? '<p class="bja">' + t("speakHeard") + ": " + esc(h.heard) +
+          (h.speakScore != null ? " · " + h.speakScore + "%" : "") + "</p>"
+        : "") +
+    "</div>" +
+    '<div class="bubble react"><div class="who"><span>' +
+      esc(convWho(s)) + "</span></div><p>" + esc(h.reaction[0]) + "</p>" +
+      '<p class="bja">' + esc(h.reaction[1]) + "</p></div>"
+  ).join("");
+}
+function renderConvPlay(){
+  const s = convScenario(), C = state.conv;
+  const step = s.steps[C.step];
+  const fb = C.feedback;
+  let actionHtml = "";
+  if (fb){
+    actionHtml =
+      '<div class="card qblock"><p class="qtext">' +
+        (fb.quality === 2 ? "✓ " + t("convGood")
+          : fb.quality === 1 ? "△ " + t("convMid")
+          : "✕ " + t("convBad")) +
+        " · " + fb.points + "</p>" +
+        (fb.quality < 2
+          ? '<p class="qexplain"><b>' + t("convModel") + ":</b> " +
+            esc(fb.model[0]) + "<br>" + esc(fb.model[1]) + "</p>"
+          : "") +
+        '<div class="convtools">' +
+          '<button class="btn ghost" id="convModelSpeak">' + ICONS.speaker +
+            "<span>" + t("listenWord") + "</span></button>" +
+          '<button class="btn" id="convContinueBtn">' +
+            (C.step + 1 >= s.steps.length ? t("finish") : t("next")) +
+            "</button></div></div>";
+  } else if (C.pendingVoice){
+    const pv = C.pendingVoice;
+    actionHtml =
+      '<div class="card qblock"><p class="qtext">' + t("convVoiceMatch") +
+        " · " + pv.speakScore + '%</p><p class="speak-heard"><span>' +
+        t("speakHeard") + "</span>" + esc(pv.heard) + "</p>" +
+        (pv.matched
+          ? '<p class="qexplain">' + esc(step.o[pv.optIdx][0]) + "</p>"
+          : '<p class="qexplain">' + t("convNoMatch") + "</p>") +
+        '<div class="convtools">' +
+          '<button class="btn" id="convUseVoiceBtn">' + t("convUseAnswer") +
+          "</button>" +
+          (SpeechRec
+            ? '<button class="btn ghost" id="convRetryVoiceBtn">' +
+              t("speakRetry") + "</button>"
+            : "") +
+          '<button class="btn ghost" id="convChooseBtn">' +
+            t("convChooseInstead") + "</button></div></div>";
+  } else {
+    actionHtml =
+      '<div class="convtools">' +
+        '<button class="btn ghost" id="convJaBtn">' +
+          t(C.showJa ? "convHideJa" : "convShowJa") + "</button>" +
+        '<button class="btn ghost" id="convSlowBtn">' + ICONS.speaker +
+          "<span>" + t("speakSlow") + "</span></button>" +
+        '<button class="btn ghost" id="convHintBtn">💡 ' + t("convHint") +
+          "</button></div>" +
+      (C.hint
+        ? '<div class="hintbox">💡 ' + esc(step.h) + "<br><small>" +
+          t("convHintPenalty") + "</small></div>"
+        : "") +
+      "<h2>" + t("convChoose") + "</h2>" +
+      '<div class="convopts">' + C.order.map(oi =>
+        '<div class="convopt"><button class="optbtn" data-conv-opt="' + oi +
+        '">' + esc(step.o[oi][0]) + "</button>" +
+        '<button class="iconbtn convopt-speak" data-conv-opt-speak="' + oi +
+        '" aria-label="' + t("listenWord") + '">' + ICONS.speaker +
+        "</button></div>").join("") + "</div>" +
+      "<h2>" + t("convOrSpeak") + "</h2>" +
+      (C.micMsg ? '<div class="speak-msg">' + esc(C.micMsg) + "</div>" : "") +
+      (C.micState === "recording"
+        ? '<div style="text-align:center">' +
+          '<button class="micbtn listening" id="convMicBtn" aria-label="' +
+            t("speakStop") + '">' + ICONS.mic + "</button>" +
+          '<p class="speak-hint">' + t("speakRecording") + "</p>" +
+          '<button class="btn red speak-stopbtn" id="convMicStopBtn">' +
+            t("speakStop") + "</button>" +
+          '<div class="speak-live" id="convLive" aria-live="polite"></div></div>'
+        : SpeechRec
+          ? '<button class="btn red block" id="convMicBtn">' + ICONS.mic +
+            "<span>" + t("convSpeakBtn") + "</span></button>" +
+            '<p class="speak-hint" style="text-align:center">' +
+            t("speakTapMic") + "</p>"
+          : '<div class="speak-msg warn"><b>' + t("speakUnsupported") +
+            "</b><br>" + t("speakUnsupportedHint") + "</div>");
+  }
+  $("#view-conv").innerHTML =
+    convHead(s) +
+    '<div class="chat">' + convHistoryHtml(s) +
+      (fb ? "" : convBubbleNpc(s, step.n, true)) + "</div>" +
+    actionHtml;
+  $("#convBackBtn").addEventListener("click", () => {
+    stopSpeaking(); stopListening();
+    state.conv.phase = "list"; renderConv();
+    window.scrollTo({top:0});
+  });
+  const npcSpeak = $("#convNpcSpeak");
+  if (npcSpeak) npcSpeak.addEventListener("click", () => convSpeak(step.n[0]));
+  const jaBtn = $("#convJaBtn");
+  if (jaBtn) jaBtn.addEventListener("click", () => {
+    C.showJa = !C.showJa; renderConv();
+  });
+  const slowBtn = $("#convSlowBtn");
+  if (slowBtn) slowBtn.addEventListener("click", () => convSpeak(step.n[0], 0.55));
+  const hintBtn = $("#convHintBtn");
+  if (hintBtn) hintBtn.addEventListener("click", () => {
+    C.hint = true; renderConv();
+  });
+  $$("#view-conv [data-conv-opt]").forEach(b =>
+    b.addEventListener("click", () => answerConv(Number(b.dataset.convOpt), null)));
+  $$("#view-conv [data-conv-opt-speak]").forEach(b =>
+    b.addEventListener("click", () =>
+      convSpeak(step.o[Number(b.dataset.convOptSpeak)][0])));
+  const micBtn = $("#convMicBtn");
+  if (micBtn) micBtn.addEventListener("click", () => {
+    if (C.micState === "recording"){ if (convRecStop) convRecStop(); }
+    else startConvRec();
+  });
+  const micStop = $("#convMicStopBtn");
+  if (micStop) micStop.addEventListener("click", () => {
+    if (convRecStop) convRecStop();
+  });
+  const useVoice = $("#convUseVoiceBtn");
+  if (useVoice) useVoice.addEventListener("click", () => {
+    const pv = C.pendingVoice;
+    answerConv(pv.optIdx, pv);
+  });
+  const retryVoice = $("#convRetryVoiceBtn");
+  if (retryVoice) retryVoice.addEventListener("click", () => {
+    C.pendingVoice = null; C.micMsg = ""; renderConv(); startConvRec();
+  });
+  const chooseBtn = $("#convChooseBtn");
+  if (chooseBtn) chooseBtn.addEventListener("click", () => {
+    C.pendingVoice = null; renderConv();
+  });
+  const modelSpeak = $("#convModelSpeak");
+  if (modelSpeak) modelSpeak.addEventListener("click", () =>
+    convSpeak(fb.model[0]));
+  const contBtn = $("#convContinueBtn");
+  if (contBtn) contBtn.addEventListener("click", () => {
+    if (C.step + 1 >= s.steps.length){ finishConversation(); return; }
+    C.step++; C.order = shuffle([0,1,2]); C.showJa = false; C.hint = false;
+    C.feedback = null; C.pendingVoice = null; C.micMsg = "";
+    C.micState = "idle";
+    renderConv();
+    convSpeak(s.steps[C.step].n[0]);
+    const cur = $("#convCurrent");
+    if (cur) cur.scrollIntoView({block:"center"});
+  });
+}
+function answerConv(optIdx, voice){
+  const s = convScenario(), C = state.conv;
+  if (!s || C.feedback) return;
+  stopSpeaking();
+  const step = s.steps[C.step];
+  const opt = step.o[optIdx];
+  const quality = voice && !voice.matched ? 0 : opt[1];
+  let points = quality === 2 ? 100 : quality === 1 ? 50 : 0;
+  if (voice){
+    points = voice.matched
+      ? Math.round(points * voice.speakScore / 100)
+      : Math.min(20, Math.round(voice.speakScore / 5));
+  }
+  if (C.hint) points = Math.max(0, points - 10);
+  const pool = (CONV_REACTIONS[s.tone] || CONV_REACTIONS.chat)[
+    quality === 2 ? "good" : quality === 1 ? "mid" : "bad"];
+  const reaction = pool[(C.step + s.id.length) % pool.length];
+  const model = [step.o[0][0], step.o[0][2]];
+  C.history.push({ npc:step.n, answer:opt[0], quality, points, reaction,
+                   heard:voice ? voice.heard : null,
+                   speakScore:voice ? voice.speakScore : null });
+  C.feedback = { quality, points, model };
+  C.pendingVoice = null; C.micState = "idle"; C.micMsg = "";
+  renderConv();
+  convSpeak(reaction[0]);
+  const fbEl = $("#convContinueBtn");
+  if (fbEl) fbEl.scrollIntoView({block:"center"});
+}
+function finishConversation(){
+  const s = convScenario(), C = state.conv;
+  stopSpeaking(); stopListening();
+  const total = C.history.reduce((n, h) => n + h.points, 0);
+  const percent = Math.round(total / (s.steps.length * 100) * 100);
+  const earned = 10 + Math.round(percent * 0.5);
+  C.percent = percent; C.earned = earned;
+  C.good = C.history.filter(h => h.quality === 2).length;
+  C.phase = "result"; C.feedback = null;
+  state.user.xp += earned;
+  syncUserLevel();
+  touchStudyDay();
+  state.stats.sessions++;
+  if (!state.completedConversations.has(s.id))
+    state.stats.conversationScenarios =
+      (state.stats.conversationScenarios || 0) + 1;
+  state.completedConversations.add(s.id);
+  state.conversationScores[s.id] =
+    Math.max(state.conversationScores[s.id] || 0, percent);
+  saveProgress(true);
+  renderChrome();
+  renderConv();
+  window.scrollTo({top:0});
+}
+function renderConvResult(){
+  const s = convScenario(), C = state.conv;
+  const list = CONVERSATIONS[C.level] || [];
+  const idx = list.findIndex(x => x.id === s.id);
+  const next = list[(idx + 1) % list.length];
+  const phrases = s.steps.map(st => [st.o[0][0], st.o[0][2]]);
+  $("#view-conv").innerHTML =
+    convHead(s) +
+    '<div class="card result"><div class="medal" style="width:72px;height:72px;margin:0 auto;border-radius:50%;background:linear-gradient(140deg,#f5b53f,#e08e00);color:#fff;display:grid;place-items:center">' +
+      '<span style="width:36px;height:36px;display:block">' + ICONS.trophy +
+      "</span></div>" +
+      "<h1>" + t("finish") + "</h1>" +
+      '<div class="bigscore">' + C.percent + "%</div>" +
+      '<p class="sub">' + t("correctCount") + " " + C.good + " / " +
+        s.steps.length + "<br>" + t("earnedXp") + " +" + C.earned + " " +
+        t("xp") + "</p>" +
+      '<div class="listenbtns" style="justify-content:center">' +
+        '<button class="btn ghost" id="convRetryBtn">' + t("playAgain") +
+        "</button></div></div>" +
+    "<h2>" + t("convPhrases") + '</h2><div class="transcript">' +
+    phrases.map((p, i) =>
+      '<div class="tline"><div class="thead"><b>' + (i + 1) + "</b>" +
+      '<button class="iconbtn" data-conv-phrase="' + i +
+        '" aria-label="' + t("listenWord") + '">' + ICONS.speaker +
+        "</button></div>" +
+      '<p class="tpl">' + esc(p[0]) + '</p><p class="tja">' + esc(p[1]) +
+      "</p></div>").join("") + "</div>" +
+    "<h2>" + t("convReview") + "</h2>" +
+    '<div class="chat">' + convHistoryHtml(s) + "</div>" +
+    '<div class="grid2" style="margin-top:18px">' +
+      '<button class="btn ghost" id="convListBtn">' + t("listenBackList") +
+      "</button>" +
+      '<button class="btn" id="convNextBtn">' + t("convNextScenario") +
+      "</button></div>";
+  $("#convBackBtn").addEventListener("click", () => {
+    state.conv.phase = "list"; renderConv();
+    window.scrollTo({top:0});
+  });
+  $("#convRetryBtn").addEventListener("click", () =>
+    openConversation(C.level, s.id));
+  $("#convListBtn").addEventListener("click", () => {
+    state.conv.phase = "list"; renderConv();
+    window.scrollTo({top:0});
+  });
+  $("#convNextBtn").addEventListener("click", () =>
+    openConversation(C.level, next.id));
+  $$("#view-conv [data-conv-phrase]").forEach(b =>
+    b.addEventListener("click", () =>
+      convSpeak(phrases[Number(b.dataset.convPhrase)][0])));
+}
+/* Voice answer: same recognition flow as Speaking (pl-PL, interim results,
+   1.8 s silence auto-finish, manual finish, same error messages), but the
+   transcript is matched against the 3 expected replies of this step. */
+let convRecStop = null;
+function startConvRec(){
+  const s = convScenario(), C = state.conv;
+  if (!SpeechRec || !s || C.feedback) return;
+  stopSpeaking();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const stepIdx = C.step, scenId = C.id;
+  const stillHere = () => state.view === "conv" &&
+    state.conv.id === scenId && state.conv.step === stepIdx &&
+    state.conv.phase === "play" && !state.conv.feedback;
+  const rec = new SpeechRec();
+  activeRec = rec;
+  rec.lang = "pl-PL";
+  rec.interimResults = true;
+  rec.maxAlternatives = 3;
+  rec.continuous = false;
+  let handled = false, interimText = "", stopRequested = false;
+  let silenceTimer = null, noSpeechTimer = null, fallbackTimer = null;
+  const clearTimers = () => {
+    clearTimeout(silenceTimer); clearTimeout(noSpeechTimer);
+    clearTimeout(fallbackTimer);
+    silenceTimer = noSpeechTimer = fallbackTimer = null;
+  };
+  const finishIdle = msg => {
+    if (!stillHere()) return;
+    C.micState = "idle"; C.micMsg = msg; convRecStop = null;
+    renderConv();
+  };
+  const evaluate = alternatives => {
+    if (!stillHere()) return;
+    const step = s.steps[stepIdx];
+    let best = null;
+    for (const heard of alternatives){
+      if (!normSpeakWord(heard)) continue;
+      step.o.forEach((opt, oi) => {
+        /* Symmetric match (F1 of both coverages): scoreSpeaking alone
+           would give a short partial reply ("Ciasto.") full marks when
+           the student actually said the whole good reply, because extra
+           heard words are skipped for free. */
+        const a = scoreSpeaking(convSpeakText(opt[0]), heard).score;
+        const b = scoreSpeaking(heard, convSpeakText(opt[0])).score;
+        const sc = (a + b) ? Math.round(2 * a * b / (a + b)) : 0;
+        if (!best || sc > best.speakScore)
+          best = { heard:heard.trim(), optIdx:oi, speakScore:sc,
+                   matched:sc >= 40 };
+      });
+    }
+    if (!best){ finishIdle(t("speakNoSpeech")); return; }
+    C.micState = "idle"; C.micMsg = ""; convRecStop = null;
+    C.pendingVoice = best;
+    renderConv();
+    const useBtn = $("#convUseVoiceBtn");
+    if (useBtn) useBtn.scrollIntoView({block:"center"});
+  };
+  const finishFromInterim = () => {
+    if (handled || !stillHere()) return;
+    handled = true; clearTimers();
+    if (activeRec === rec) activeRec = null;
+    try{ rec.abort(); }catch(e){}
+    if (interimText.trim()) evaluate([interimText]);
+    else finishIdle(t("speakNoSpeech"));
+  };
+  const requestStop = () => {
+    if (handled || stopRequested || activeRec !== rec || !stillHere())
+      return;
+    stopRequested = true;
+    clearTimeout(silenceTimer); clearTimeout(noSpeechTimer);
+    const stopBtn = $("#convMicStopBtn");
+    if (stopBtn) stopBtn.disabled = true;
+    fallbackTimer = setTimeout(finishFromInterim, 1200);
+    try{ rec.stop(); }catch(e){ finishFromInterim(); }
+  };
+  convRecStop = requestStop;
+  C.micState = "recording"; C.micMsg = ""; C.pendingVoice = null;
+  renderConv();
+  rec.onresult = e => {
+    if (handled || !stillHere()) return;
+    let text = "";
+    for (let k = 0; k < e.results.length; k++){
+      const r = e.results[k];
+      if (r.isFinal){
+        handled = true; clearTimers();
+        if (activeRec === rec) activeRec = null;
+        try{ rec.stop(); }catch(err){}
+        evaluate(Array.from(r).map(a => a.transcript));
+        return;
+      }
+      text += r[0].transcript;
+    }
+    const live = $("#convLive");
+    if (live) live.textContent = text;
+    if (text.trim() && text !== interimText && !stopRequested){
+      interimText = text;
+      clearTimeout(noSpeechTimer); noSpeechTimer = null;
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(requestStop, 1800);
+    } else if (text.trim()){
+      interimText = text;
+    }
+  };
+  rec.onerror = e => {
+    if (handled || !stillHere()) return;
+    if (stopRequested && interimText.trim()){ finishFromInterim(); return; }
+    handled = true; clearTimers();
+    if (activeRec === rec) activeRec = null;
+    if (e.error === "aborted") finishIdle("");
+    else if (e.error === "not-allowed" || e.error === "service-not-allowed")
+      finishIdle(t("speakDenied"));
+    else if (e.error === "no-speech") finishIdle(t("speakNoSpeech"));
+    else finishIdle(t("speakError"));
+  };
+  rec.onend = () => {
+    if (handled || !stillHere()) return;
+    handled = true; clearTimers();
+    if (activeRec === rec) activeRec = null;
+    if (interimText.trim()) evaluate([interimText]);
+    else finishIdle(t("speakNoSpeech"));
+  };
+  try{
+    rec.start();
+    noSpeechTimer = setTimeout(requestStop, 10000);
+  }catch(e){
+    clearTimers();
+    if (activeRec === rec) activeRec = null;
+    finishIdle(t("speakError"));
+  }
+}
+
 /* ---------------- teacher panel ---------------- */
 const HIRAGANA = /[\u3040-\u309f]/;
 function renderTeacher(){
@@ -7837,6 +8800,8 @@ function serializeProgress(){
     listeningScores: state.listeningScores,
     completedWriting: Array.from(state.completedWriting),
     writingScores: state.writingScores,
+    completedConversations: Array.from(state.completedConversations),
+    conversationScores: state.conversationScores,
     savedWords: Array.from(state.myVocab),
     customWords: state.customWords,
     srs, stats: state.stats,
@@ -7869,6 +8834,9 @@ function applyUserData(data, fbUser){
   (data.completedWriting || []).forEach(id => state.completedWriting.add(id));
   for (const [id, sc] of Object.entries(data.writingScores || {}))
     state.writingScores[id] = Math.max(state.writingScores[id] || 0, sc || 0);
+  (data.completedConversations || []).forEach(id => state.completedConversations.add(id));
+  for (const [id, sc] of Object.entries(data.conversationScores || {}))
+    state.conversationScores[id] = Math.max(state.conversationScores[id] || 0, sc || 0);
   (data.savedWords || []).forEach(id => state.myVocab.add(id));
   const cloudDate = data.lastStudyDate || null;
   if (cloudDate && (!state.user.lastStudyDate ||
@@ -8043,11 +9011,17 @@ function resetSessionState(){
   state.listeningScores = {};
   state.completedWriting = new Set();
   state.writingScores = {};
+  state.completedConversations = new Set();
+  state.conversationScores = {};
+  state.conv = { level:"A1", id:null, phase:"list", step:0, history:[],
+                 order:[0,1,2], showJa:false, hint:false, feedback:null,
+                 pendingVoice:null, micState:"idle", micMsg:"",
+                 earned:0, percent:0, good:0 };
   state.write = { level:"A1", id:null, phase:"list", text:"", result:null, earned:0 };
   state.listen = { level:"A1", id:null, phase:"list", answers:{},
                    listened:false, playing:false, line:-1, earned:0, correct:0 };
   state.currentLessonId = null;
-  state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0 };
+  state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0 };
   state.vocabFilter = "all"; state.vocabQuery = ""; state.grammarQuery = "";
   state.setup = { mode:"study", setId:"all" };
   state.settings = { speechRate: SPEECH_RATE_DEFAULT };
