@@ -166,6 +166,23 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .mc-blue{background:linear-gradient(140deg,#1f6ac4,#3f97ec)}
 .mc-red{background:linear-gradient(140deg,#c21847,#e63950)}
 .mc-teal{background:linear-gradient(140deg,#0b7a75,#12a5a0)}
+.mc-indigo{background:linear-gradient(140deg,#3b3f9e,#5b5fd6)}
+/* writing */
+.writeprompt h2{margin:18px 0 8px}
+.writepl{font-size:16.5px;font-weight:700;line-height:1.65;margin:0 0 6px}
+.reqlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.reqlist li{display:flex;gap:10px;align-items:flex-start;font-weight:700;line-height:1.55}
+.reqlist li small{color:var(--muted);font-weight:700}
+.reqmark{flex:none;width:24px;height:24px;border-radius:50%;background:var(--card2);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:900}
+.reqlist li.ok .reqmark{background:var(--green);color:#fff}
+.reqmark.bad{background:var(--red);color:#fff}
+.phrasechip{font-size:13.5px;padding:7px 12px;min-height:38px}
+.writeta{min-height:260px;line-height:1.7;resize:vertical}
+.writemeta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-weight:800;color:var(--muted)}
+.scorerow{display:flex;align-items:center;gap:14px;padding:8px 0;font-weight:800}
+.scorerow span{flex:0 0 38%}
+.scorerow .bar{flex:1}
+.modeltext{white-space:pre-wrap;line-height:1.8;font-size:16px;margin:0}
 /* level chips */
 .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .levelbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
@@ -457,6 +474,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
     <section class="view" id="view-review"></section>
     <section class="view" id="view-modes"></section>
     <section class="view" id="view-listen"></section>
+    <section class="view" id="view-write"></section>
     <section class="view" id="view-teacher"></section>
     <section class="view" id="view-achievements"></section>
     <section class="view" id="view-play"></section>
@@ -573,6 +591,35 @@ ja:{
   listenBackList:"一覧に戻る", listenNextDlg:"次の会話へ",
   listenDoneCount:"完了 {n} / {tot}",
   listenNoTts:"このブラウザでは音声再生が使えません。スクリプトを読んで質問に答えてください。",
+  modeWriting:"ライティング", modeWritingSub:"書いて、自動チェックで直す",
+  writeSub:"課題を選んでポーランド語で書きましょう。チェックはルールに基づく「予備評価」です。先生の添削ではありませんが、長さ・必須要素・接続詞・よくある間違いをすぐに確認できます。",
+  writeWords:"語", writeTask:"課題", writeRequired:"必須要素",
+  writePhrases:"使える表現・接続詞", writePhrasesHint:"タップすると本文に入ります。",
+  writeYourText:"あなたの文章", writePlaceholder:"ここにポーランド語で書きましょう…",
+  writeCheck:"チェックする", writePrelim:"予備評価",
+  writePrelimSub:"※これはルールに基づく予備評価です。文法のすべてを先生のように直すことはできません。模範解答と比べてみましょう。",
+  writeParts:"評価の内訳", writeMistakes:"気をつけたい点", writeTips:"アドバイス",
+  writeModel:"模範解答", writeCompare:"模範解答との比較（あなた / 模範）",
+  writeUnique:"使った異なる単語", writeConnectorsFound:"使えた接続詞",
+  writeImprove:"直してもう一度チェック", writeNext:"次の課題へ",
+  writeGreat:"よく書けています！模範解答と比べて、表現をさらに増やしましょう。",
+  achWrite:"書き手", achWriteSub:"ライティング課題を3つ終える",
+  writePart_length:"長さ", writePart_elements:"必須要素", writePart_connectors:"接続詞",
+  writePart_vocab:"語彙の多様さ", writePart_structure:"段落・構成", writePart_accuracy:"正確さ",
+  writeTip_tooShort:"文章が短すぎます。もう少し詳しく書きましょう。",
+  writeTip_tooLong:"文章が長すぎます。要点を絞りましょう。",
+  writeTip_missingElements:"必須要素がまだ足りません。チェックリストを確認しましょう。",
+  writeTip_moreConnectors:"接続詞をもっと使いましょう（jednak, ponieważ, na przykład など）。",
+  writeTip_moreVocab:"同じ単語の繰り返しが多いです。類義語を使ってみましょう。",
+  writeTip_moreParas:"段落に分けましょう（導入・本論・結論）。",
+  writeTip_diacritics:"ポーランド語の記号（ą, ć, ę, ł, ń, ó, ś, ź, ż）を忘れています。",
+  writeTip_jaOveruse:"「Ja jestem…」の繰り返しが多いです。ポーランド語では主語を省略できます。",
+  writeTip_doubleNeg:"二重否定を忘れています（Nikt nie przyszedł のように nie が必要です）。",
+  writeTip_missingSie:"再帰動詞の się が抜けています（Uczę się polskiego）。",
+  writeTip_preposition:"前置詞の使い方を確認しましょう。",
+  writeTip_tense:"時制を確認しましょう（wczoraj＝過去、jutro＝未来）。",
+  writeTip_repeat:"同じ単語が連続しています。",
+  writeTip_punct:"文の最初は大文字、最後はピリオドで終わりましょう。",
   learningPath:"学習パス", seeAll:"すべて見る", locked:"ロック中", completed:"完了", current:"学習中",
   myVocab:"マイ単語帳", myVocabEmpty:"まだ単語が保存されていません。単語帳で星をタップして追加しましょう。",
   browseVocab:"単語を見る", grammarLib:"文法ライブラリ", grammarSub:"日本語でもポーランド語でも検索できます",
@@ -715,6 +762,35 @@ en:{
   listenBackList:"Back to the list", listenNextDlg:"Next dialogue",
   listenDoneCount:"Completed {n} / {tot}",
   listenNoTts:"Audio is not available in this browser. Read the transcript and answer the questions.",
+  modeWriting:"Writing", modeWritingSub:"Write and get instant feedback",
+  writeSub:"Choose a task and write in Polish. The check is a rule-based preliminary assessment, not a teacher's correction, but it instantly verifies length, required elements, connectors and typical mistakes.",
+  writeWords:"words", writeTask:"Task", writeRequired:"Required elements",
+  writePhrases:"Useful phrases and connectors", writePhrasesHint:"Tap a phrase to insert it into your text.",
+  writeYourText:"Your text", writePlaceholder:"Write here in Polish…",
+  writeCheck:"Check my text", writePrelim:"Preliminary assessment",
+  writePrelimSub:"This is a rule-based preliminary assessment. It cannot correct all grammar like a teacher, so compare your text with the model answer.",
+  writeParts:"Score breakdown", writeMistakes:"Watch out for", writeTips:"Tips",
+  writeModel:"Model answer", writeCompare:"Comparison with the model (you / model)",
+  writeUnique:"Different words used", writeConnectorsFound:"Connectors you used",
+  writeImprove:"Improve and check again", writeNext:"Next task",
+  writeGreat:"Well written! Compare it with the model answer to pick up new expressions.",
+  achWrite:"Writer", achWriteSub:"Finish 3 writing tasks",
+  writePart_length:"Length", writePart_elements:"Required elements", writePart_connectors:"Connectors",
+  writePart_vocab:"Vocabulary diversity", writePart_structure:"Paragraphs / structure", writePart_accuracy:"Accuracy",
+  writeTip_tooShort:"Your text is too short. Write in more detail.",
+  writeTip_tooLong:"Your text is too long. Focus on the main points.",
+  writeTip_missingElements:"Some required elements are still missing. Check the list.",
+  writeTip_moreConnectors:"Use more connectors (jednak, ponieważ, na przykład…).",
+  writeTip_moreVocab:"You repeat the same words often. Try synonyms.",
+  writeTip_moreParas:"Divide your text into paragraphs (introduction, body, conclusion).",
+  writeTip_diacritics:"Polish diacritics are missing (ą, ć, ę, ł, ń, ó, ś, ź, ż).",
+  writeTip_jaOveruse:"You repeat “Ja jestem…” too often. Polish usually drops the subject pronoun.",
+  writeTip_doubleNeg:"Double negation is missing (Nikt nie przyszedł needs nie).",
+  writeTip_missingSie:"The reflexive się is missing (Uczę się polskiego).",
+  writeTip_preposition:"Check your prepositions.",
+  writeTip_tense:"Check the tense (wczoraj = past, jutro = future).",
+  writeTip_repeat:"The same word appears twice in a row.",
+  writeTip_punct:"Start sentences with a capital letter and end with a full stop.",
   learningPath:"Learning path", seeAll:"See all", locked:"Locked", completed:"Completed", current:"Current",
   myVocab:"My vocabulary", myVocabEmpty:"No saved words yet. Tap the star in the word list to add some.",
   browseVocab:"Browse words", grammarLib:"Grammar library", grammarSub:"Search in Japanese or Polish",
@@ -857,6 +933,35 @@ pl:{
   listenBackList:"Wróć do listy", listenNextDlg:"Następny dialog",
   listenDoneCount:"Ukończono {n} / {tot}",
   listenNoTts:"W tej przeglądarce odtwarzanie głosu jest niedostępne. Przeczytaj transkrypcję i odpowiedz na pytania.",
+  modeWriting:"Pisanie", modeWritingSub:"Pisz i sprawdzaj od razu",
+  writeSub:"Wybierz zadanie i napisz tekst po polsku. Ocena jest wstępna i oparta na regułach — to nie poprawka nauczyciela, ale od razu sprawdza długość, wymagane elementy, łączniki i typowe błędy.",
+  writeWords:"słów", writeTask:"Polecenie", writeRequired:"Wymagane elementy",
+  writePhrases:"Przydatne zwroty i łączniki", writePhrasesHint:"Stuknij zwrot, aby wstawić go do tekstu.",
+  writeYourText:"Twój tekst", writePlaceholder:"Napisz tutaj po polsku…",
+  writeCheck:"Sprawdź tekst", writePrelim:"Ocena wstępna",
+  writePrelimSub:"To ocena wstępna oparta na regułach. Nie poprawi całej gramatyki jak nauczyciel, dlatego porównaj tekst z odpowiedzią wzorcową.",
+  writeParts:"Składniki oceny", writeMistakes:"Uważaj na", writeTips:"Wskazówki",
+  writeModel:"Odpowiedź wzorcowa", writeCompare:"Porównanie z wzorcem (Ty / wzorzec)",
+  writeUnique:"Różnych słów", writeConnectorsFound:"Użyte łączniki",
+  writeImprove:"Popraw i sprawdź ponownie", writeNext:"Następne zadanie",
+  writeGreat:"Świetnie napisane! Porównaj z odpowiedzią wzorcową i zbierz nowe zwroty.",
+  achWrite:"Pisarz", achWriteSub:"Ukończ 3 zadania z pisania",
+  writePart_length:"Długość", writePart_elements:"Wymagane elementy", writePart_connectors:"Łączniki",
+  writePart_vocab:"Różnorodność słownictwa", writePart_structure:"Akapity / struktura", writePart_accuracy:"Poprawność",
+  writeTip_tooShort:"Tekst jest za krótki. Napisz więcej szczegółów.",
+  writeTip_tooLong:"Tekst jest za długi. Skup się na najważniejszych punktach.",
+  writeTip_missingElements:"Brakuje wymaganych elementów. Sprawdź listę.",
+  writeTip_moreConnectors:"Użyj więcej łączników (jednak, ponieważ, na przykład…).",
+  writeTip_moreVocab:"Często powtarzasz te same słowa. Spróbuj synonimów.",
+  writeTip_moreParas:"Podziel tekst na akapity (wstęp, rozwinięcie, zakończenie).",
+  writeTip_diacritics:"Brakuje znaków diakrytycznych (ą, ć, ę, ł, ń, ó, ś, ź, ż).",
+  writeTip_jaOveruse:"Za często powtarzasz „Ja jestem…”. Po polsku zwykle pomijamy zaimek osobowy.",
+  writeTip_doubleNeg:"Brakuje podwójnego przeczenia (Nikt nie przyszedł wymaga nie).",
+  writeTip_missingSie:"Brakuje zaimka zwrotnego się (Uczę się polskiego).",
+  writeTip_preposition:"Sprawdź przyimki.",
+  writeTip_tense:"Sprawdź czas (wczoraj = przeszły, jutro = przyszły).",
+  writeTip_repeat:"To samo słowo występuje dwa razy z rzędu.",
+  writeTip_punct:"Zaczynaj zdania wielką literą i kończ kropką.",
   learningPath:"Ścieżka nauki", seeAll:"Zobacz wszystko", locked:"Zablokowane", completed:"Ukończone", current:"Aktualne",
   myVocab:"Moje słownictwo", myVocabEmpty:"Brak zapisanych słów. Dotknij gwiazdki na liście słów.",
   browseVocab:"Przeglądaj słowa", grammarLib:"Biblioteka gramatyki", grammarSub:"Szukaj po japońsku lub po polsku",
@@ -4303,10 +4408,12 @@ const state = {
   srs: {},                 // wordId -> {box, due, seen, correct}
   completedUnits: new Set(), completedLessons: new Set(), currentLessonId: null,
   completedListening: new Set(), listeningScores: {},
+  completedWriting: new Set(), writingScores: {},
+  write: { level:"A1", id:null, phase:"list", text:"", result:null, earned:0 },
   listen: { level:"A1", id:null, phase:"list", answers:{},
             listened:false, playing:false, line:-1, earned:0, correct:0 },
   exSetup: null, exPlay: null, vocabLimit: 60,
-  stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0 },
+  stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0 },
   vocabFilter: "all", vocabQuery: "", grammarQuery: "",
   setup: { mode:"study", setId:"all" },
   settings: { speechRate: SPEECH_RATE_DEFAULT },
@@ -4479,6 +4586,7 @@ const ICONS = {
   medal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="12" cy="14" r="6"/><path d="M8.5 9 5 3h5l2 4 2-4h5l-3.5 6"/></svg>',
   google:'<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.8z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.8c.9-2.8 3.6-4.9 6.8-4.9z"/></svg>',
   trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v4M8.5 21h7M12 18v3"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>',
 };
 const NAV = [
@@ -4538,7 +4646,7 @@ function switchView(v){
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-" + v));
   renderChrome();
   ({home:renderHome, path:renderPath, vocab:renderVocab, grammar:renderGrammar,
-    review:renderReview, modes:renderModes, listen:renderListen, teacher:renderTeacher, lesson:renderLesson,
+    review:renderReview, modes:renderModes, listen:renderListen, write:renderWrite, teacher:renderTeacher, lesson:renderLesson,
     achievements:renderAchievements}[v] || (()=>{}))();
   window.scrollTo({top:0});
 }
@@ -4664,6 +4772,9 @@ function modeCards(){
     "<b>" + t(m.key) + "</b><span>" + t(m.sub) + "</span></button>").join("") +
     '<button class="modecard mc-teal" data-listen-open>' + ICONS.headphones +
     "<b>" + t("modeListenDlg") + "</b><span>" + t("modeListenDlgSub") +
+    "</span></button>" +
+    '<button class="modecard mc-indigo" data-write-open>' + ICONS.pen +
+    "<b>" + t("modeWriting") + "</b><span>" + t("modeWritingSub") +
     "</span></button></div>";
 }
 function bindModeCards(root){
@@ -4673,6 +4784,10 @@ function bindModeCards(root){
   root.querySelectorAll("[data-listen-open]").forEach(b =>
     b.addEventListener("click", () => {
       state.listen.phase = "list"; switchView("listen");
+    }));
+  root.querySelectorAll("[data-write-open]").forEach(b =>
+    b.addEventListener("click", () => {
+      state.write.phase = "list"; switchView("write");
     }));
 }
 function achievementsData(){
@@ -4686,6 +4801,7 @@ function achievementsData(){
     {icon:"headphones",name:t("achListen"),sub:t("achListenSub"),got:s.listeningCorrect >= 5},
     {icon:"check",  name:t("achUnit"),   sub:t("achUnitSub"),   got:state.completedUnits.size >= 1},
     {icon:"trophy", name:t("achXp"),     sub:t("achXpSub"),     got:state.user.xp >= 300},
+    {icon:"pen",    name:t("achWrite"),  sub:t("achWriteSub"),  got:(s.writingTasks || 0) >= 3},
   ];
 }
 function achGrid(limit){
@@ -5094,7 +5210,7 @@ function renderAchievements(){
       '<div class="statbox"><b>' + state.user.xp + "</b><span>" + t("totalXp") + "</span></div>" +
       '<div class="statbox"><b>' + effectiveStreak() + "</b><span>" + t("streak") + "</span></div>" +
       '<div class="statbox"><b>' + state.myVocab.size + "</b><span>" + t("myVocab") + "</span></div></div>" +
-    achGrid(8);
+    achGrid(9);
 }
 
 /* ---------------- mode setup (set list = single public-set registry) ---------------- */
@@ -6413,6 +6529,897 @@ function renderListenResult(){
   bindListenTranscript($("#view-listen"));
 }
 
+/* ---------------- writing: tasks A1-C1 with rule-based feedback -------
+   Stage 3 of the expansion plan. 8 tasks per level (40 total): postcard /
+   message (A1), e-mail (A2), formal e-mail, description, opinion (B1),
+   essay, review, cover letter (B2), essay, article, official letter (C1).
+   The assessment is honestly labelled preliminary: transparent rules
+   (length, required elements, connectors, vocabulary diversity,
+   paragraphs, typical Japanese-learner mistakes), never a teacher. */
+const WRITE_CONNECTORS = {
+  A1: ["i","ale","bo","też","potem","najpierw","bardzo","codziennie","zawsze","czasem","kiedy","więc","na przykład"],
+  A2: ["i","ale","bo","też","potem","najpierw","więc","jeśli","kiedy","dlatego","na przykład","zwykle","wreszcie","jednak","ponieważ","chociaż"],
+  B1: ["i","ale","bo","też","więc","jeśli","dlatego","jednak","ponieważ","na przykład","po pierwsze","po drugie","ponadto","natomiast","chociaż","wreszcie","podsumowując","moim zdaniem","z jednej strony","z drugiej strony"],
+  B2: ["ale","bo","więc","dlatego","jednak","ponieważ","na przykład","po pierwsze","po drugie","ponadto","natomiast","chociaż","mimo że","w związku z tym","z jednej strony","z drugiej strony","podsumowując","co więcej","w konsekwencji","nie tylko","zarówno","przede wszystkim","natomiast","warto"],
+  C1: ["jednak","ponieważ","dlatego","na przykład","po pierwsze","po drugie","ponadto","natomiast","chociaż","mimo że","w związku z tym","z jednej strony","z drugiej strony","podsumowując","co więcej","w konsekwencji","nie tylko","zarówno","przede wszystkim","niemniej jednak","w świetle","biorąc pod uwagę","z perspektywy","w gruncie rzeczy","inaczej mówiąc","ostatecznie","konkludując"]
+};
+const WRITE_PHRASES = {
+  A1: [["Cześć!","やあ！"],["Mam na imię …","私の名前は…です"],["Jestem z Japonii.","日本から来ました"],["Lubię …","…が好きです"],["Codziennie …","毎日…"],["Potem …","そのあと…"],["Pozdrawiam","よろしく（結び）"],["Do zobaczenia!","またね！"]],
+  A2: [["Droga Aniu,","親愛なるアーニャへ"],["Piszę do Ciebie, bo …","…なので手紙を書いています"],["W zeszłym tygodniu …","先週…"],["Najpierw …, potem …","まず…、次に…"],["Dlatego …","だから…"],["Jeśli chcesz, …","もしよければ…"],["Czekam na odpowiedź.","返事を待っています"],["Pozdrawiam serdecznie","心からよろしく"]],
+  B1: [["Szanowni Państwo,","拝啓（正式）"],["Zwracam się z prośbą o …","…をお願いしたくご連絡します"],["Moim zdaniem …","私の意見では…"],["Z jednej strony …, z drugiej strony …","一方では…、他方では…"],["Na przykład …","例えば…"],["Ponadto …","さらに…"],["Podsumowując, …","まとめると…"],["Z poważaniem","敬具"]],
+  B2: [["W dzisiejszych czasach …","現代では…"],["Warto zauważyć, że …","…に注目すべきです"],["Co więcej, …","さらに…"],["Mimo że …, to …","…にもかかわらず…"],["W konsekwencji …","その結果…"],["Nie tylko …, lecz także …","…だけでなく…も"],["Z powyższych powodów …","以上の理由から…"],["Podsumowując, uważam, że …","まとめると、私は…と思います"]],
+  C1: [["Biorąc pod uwagę …","…を考慮すると"],["W świetle powyższego …","以上のことに照らして…"],["Niemniej jednak …","それにもかかわらず…"],["Inaczej mówiąc, …","言い換えれば…"],["W gruncie rzeczy …","実のところ…"],["Z perspektywy …","…の観点から"],["Nie ulega wątpliwości, że …","…は疑いの余地がありません"],["Konkludując, …","結論として…"]]
+};
+const WRITE_PARAS = { A1:1, A2:2, B1:3, B2:4, C1:4 };
+const WRITE_CONN_TARGET = { A1:3, A2:4, B1:5, B2:6, C1:7 };
+/* Words Japanese learners often write without Polish diacritics; the
+   left form is not a correct Polish word, the right one is expected. */
+const WRITE_DIACRITICS = [
+  ["czesc","cześć"],["dziekuje","dziękuję"],["prosze","proszę"],["tez","też"],
+  ["juz","już"],["moze","może"],["sie","się"],["wiec","więc"],["jesli","jeśli"],
+  ["rowniez","również"],["pozniej","później"],["ksiazka","książka"],
+  ["zycie","życie"],["swietnie","świetnie"],["oczywiscie","oczywiście"],
+  ["nastepnie","następnie"],["wlasnie","właśnie"],["czesto","często"],
+  ["duzo","dużo"],["malo","mało"],["zolty","żółty"],["zielony","zielony"],
+  ["pieniadze","pieniądze"],["ucze","uczę"],
+  ["mowie","mówię"],["robie","robię"],["mysle","myślę"],["zycze","życzę"],
+  ["szczescie","szczęście"],["bylam","byłam"],["bylem","byłem"],
+  ["mialam","miałam"],["mialem","miałem"],["chcialam","chciałam"],
+  ["chcialem","chciałem"],["poszlam","poszłam"],["poszedlem","poszedłem"],
+  ["widzialam","widziałam"],["jadlam","jadłam"],["swiecilo","świeciło"],
+  ["slonce","słońce"],["podobal","podobał"],["ladna","ładna"],["ladny","ładny"],
+  ["wczoraj","wczoraj"],["dzisiaj","dzisiaj"],["jutro","jutro"]
+].filter(p => p[0] !== p[1]);
+function writeFold(s){
+  return String(s || "").toLowerCase()
+    .replace(/ą/g,"a").replace(/ć/g,"c").replace(/ę/g,"e")
+    .replace(/ł/g,"l").replace(/ń/g,"n").replace(/ó/g,"o")
+    .replace(/ś/g,"s").replace(/ź/g,"z").replace(/ż/g,"z");
+}
+function writeWords(text){
+  return String(text || "").trim().split(/\s+/)
+    .filter(w => /[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ0-9]/.test(w));
+}
+function writeHas(folded, key){
+  return folded.indexOf(writeFold(key)) !== -1;
+}
+/* Returns {score, words, paras, parts:[{id,got,max}], req:[bool],
+   connectors:[found], mistakes:[{code,n,examples}], tips:[code]} */
+function scoreWriting(level, task, text){
+  const raw = String(text || "");
+  const words = writeWords(raw);
+  const n = words.length;
+  const folded = " " + writeFold(raw).replace(/\s+/g, " ") + " ";
+  const parts = [], tips = [], mistakes = [];
+  /* length: 20 */
+  let lenPts;
+  if (n >= task.min && n <= task.max) lenPts = 20;
+  else if (n < task.min) lenPts = Math.round(20 * n / task.min);
+  else lenPts = Math.max(12, 20 - Math.round((n - task.max) / task.max * 20));
+  parts.push({id:"length", got:lenPts, max:20});
+  if (n < task.min) tips.push("tooShort");
+  else if (n > task.max * 1.3) tips.push("tooLong");
+  /* required elements: 30 */
+  const req = task.req.map(r => r[2].some(k => writeHas(folded, k)));
+  const reqGot = req.filter(Boolean).length;
+  parts.push({id:"elements", got:Math.round(30 * reqGot / task.req.length), max:30});
+  if (reqGot < task.req.length) tips.push("missingElements");
+  /* connectors: 15 */
+  const connList = WRITE_CONNECTORS[level] || WRITE_CONNECTORS.A1;
+  const connFound = connList.filter(c => writeHas(folded, " " + c + " ") ||
+    writeHas(folded, " " + c + ",") || writeHas(folded, " " + c + "."));
+  const connTarget = WRITE_CONN_TARGET[level] || 3;
+  parts.push({id:"connectors",
+    got:Math.round(15 * Math.min(1, connFound.length / connTarget)), max:15});
+  if (connFound.length < connTarget) tips.push("moreConnectors");
+  /* vocabulary diversity: 15 */
+  const uniq = new Set(words.map(w => writeFold(w).replace(/[^a-z0-9]/g, "")));
+  const ratio = n ? uniq.size / n : 0;
+  const ratioTarget = n <= 70 ? 0.72 : n <= 130 ? 0.66 : n <= 220 ? 0.6 : 0.55;
+  const lenFactor = Math.min(1, n / task.min);
+  parts.push({id:"vocab",
+    got:Math.round(15 * Math.min(1, ratio / ratioTarget) * lenFactor), max:15});
+  if (ratio < ratioTarget * 0.8 && n >= 30) tips.push("moreVocab");
+  /* paragraphs / structure: 10 */
+  const paras = raw.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean).length;
+  const paraTarget = WRITE_PARAS[level] || 1;
+  parts.push({id:"structure",
+    got:Math.round(10 * Math.min(1, paras / paraTarget) * lenFactor), max:10});
+  if (paras < paraTarget) tips.push("moreParas");
+  /* accuracy: typical mistakes, 10 minus deductions */
+  let ded = 0;
+  const lowWords = words.map(w => w.toLowerCase().replace(/[^a-ząćęłńóśźż]/g, ""));
+  const diaBad = [];
+  WRITE_DIACRITICS.forEach(([bad, good]) => {
+    const c = lowWords.filter(w => w === bad).length;
+    if (c) diaBad.push(good + " (" + c + "×)");
+  });
+  if (diaBad.length){
+    const cnt = diaBad.reduce((s, x) => s + Number(x.match(/\((\d+)/)[1]), 0);
+    mistakes.push({code:"diacritics", n:cnt, examples:diaBad.slice(0, 5)});
+    ded += Math.min(4, cnt);
+    tips.push("diacritics");
+  }
+  const jaCount = (raw.match(/(^|[.!?]\s+)Ja\s/g) || []).length +
+    (raw.match(/\bja jestem\b/gi) || []).length;
+  if (jaCount >= 3){
+    mistakes.push({code:"jaOveruse", n:jaCount, examples:["Ja jestem… / Ja mam…"]});
+    ded += 2; tips.push("jaOveruse");
+  }
+  const sentences = raw.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
+  const foldedSent = writeFold(raw).split(/[.!?]+/).filter(Boolean);
+  const negBad = foldedSent.filter(s =>
+    /\b(nikt|nic|nigdy|zaden|zadna|zadne|nikogo|niczego)\b/.test(s) &&
+    !/\bnie\b/.test(s)).length;
+  if (negBad){
+    mistakes.push({code:"doubleNeg", n:negBad, examples:["Nikt nie przyszedł."]});
+    ded += Math.min(2, negBad); tips.push("doubleNeg");
+  }
+  const sieBad = (folded.match(/\b(ucze|ciesze|boje|smieje)\s+(?!sie\b)/g) || []).length;
+  if (sieBad){
+    mistakes.push({code:"missingSie", n:sieBad, examples:["Uczę się polskiego."]});
+    ded += Math.min(2, sieBad); tips.push("missingSie");
+  }
+  const prepBad = [];
+  [[/\bczekam dla\b/, "czekam na"], [/\bzalezy na\b/, "zależy od"],
+   [/\binteresuje sie w\b/, "interesuję się + narzędnik"],
+   [/\bide (autobusem|pociagiem|samochodem|tramwajem)\b/, "jadę autobusem"],
+   [/\bslucham do\b/, "słucham + dopełniacz"],
+   [/\bboje sie od\b/, "boję się + dopełniacz"]].forEach(([re, good]) => {
+    if (re.test(folded)) prepBad.push(good);
+  });
+  if (prepBad.length){
+    mistakes.push({code:"preposition", n:prepBad.length, examples:prepBad});
+    ded += Math.min(2, prepBad.length); tips.push("preposition");
+  }
+  const tenseBad =
+    (/\bwczoraj\b[^.!?]*\b(ide|robie|jestem|mam|jade|pracuje)\b/.test(folded) ? 1 : 0) +
+    (/\bjutro\b[^.!?]*\b(bylem|bylam|poszedlem|poszlam|zrobilem|zrobilam)\b/.test(folded) ? 1 : 0);
+  if (tenseBad){
+    mistakes.push({code:"tense", n:tenseBad, examples:["Wczoraj byłem… / Jutro pójdę…"]});
+    ded += tenseBad; tips.push("tense");
+  }
+  const repeatBad = (writeFold(raw).match(/\b(\w{2,})\s+\1\b/g) || []).length;
+  if (repeatBad){
+    mistakes.push({code:"repeat", n:repeatBad, examples:[]});
+    ded += Math.min(2, repeatBad); tips.push("repeat");
+  }
+  const noCap = sentences.filter(s => /^[a-ząćęłńóśźż]/.test(s)).length;
+  const lastLine = raw.trim().split(/\n/).filter(x => x.trim()).pop() || "";
+  const noEnd = n >= 10 && writeWords(lastLine).length > 3 &&
+    !/[.!?…]["”)]?\s*$/.test(raw.trim());
+  if (noCap >= 2 || noEnd){
+    mistakes.push({code:"punct", n:noCap + (noEnd ? 1 : 0),
+      examples:["Wielka litera na początku zdania."]});
+    ded += 1; tips.push("punct");
+  }
+  parts.push({id:"accuracy", got:Math.max(0, 10 - ded), max:10});
+  const score = parts.reduce((s, p) => s + p.got, 0);
+  return { score, words:n, paras, parts, req, connectors:connFound,
+           unique:uniq.size, mistakes, tips:[...new Set(tips)] };
+}
+const WRITING = {
+A1: [
+{id:"w-a1-01",type:["Pocztówka","絵はがき","Postcard"],pl:"Pocztówka z Krakowa",ja:"クラクフからの絵はがき",en:"A postcard from Kraków",
+ taskPl:"Jesteś na wakacjach w Krakowie. Napisz pocztówkę do kolegi: gdzie jesteś, jaka jest pogoda, co robisz i co zwiedzasz.",
+ taskJa:"クラクフで休暇中です。友達に絵はがきを書きましょう：どこにいるか、天気、していること、見ている場所。",
+ taskEn:"You are on holiday in Kraków. Write a postcard to a friend: where you are, the weather, what you do and visit.",
+ min:30,max:60,
+ req:[["powitanie","挨拶",["cześć","dzień dobry","drogi","droga"]],
+      ["miejsce: Kraków","場所：クラクフ",["krakow","krakowie"]],
+      ["pogoda","天気",["pogoda","słońce","słonecznie","ciepło","deszcz"]],
+      ["co robisz / zwiedzasz","していること・観光",["zwiedzam","chodzę","oglądam","jem","piję","spaceruję"]],
+      ["pozdrowienia na końcu","結びの挨拶",["pozdrawiam","do zobaczenia","całuję"]]],
+ model:"Cześć, Marku!\n\nJestem w Krakowie. Pogoda jest piękna, świeci słońce i jest ciepło. Codziennie spaceruję po Starym Mieście i zwiedzam zamek na Wawelu. Jem pyszne pierogi i piję kawę w małej kawiarni. Kraków jest bardzo ładny!\n\nPozdrawiam,\nYuki"},
+{id:"w-a1-02",type:["Wiadomość","メッセージ","Message"],pl:"Wiadomość do kolegi",ja:"友達へのメッセージ",en:"A message to a friend",
+ taskPl:"Napisz wiadomość do kolegi: zaproponuj spotkanie w sobotę, podaj godzinę i miejsce oraz co będziecie robić.",
+ taskJa:"友達にメッセージを書きましょう：土曜日の約束を提案し、時間・場所・することを伝えましょう。",
+ taskEn:"Write a message to a friend: suggest meeting on Saturday, give the time, place and what you will do.",
+ min:30,max:60,
+ req:[["powitanie","挨拶",["cześć","hej","dzień dobry"]],
+      ["dzień: sobota","曜日：土曜日",["sobotę","sobota","soboty"]],
+      ["godzina","時間",["godzinie","o dziesiątej","o jedenastej","o dwunastej","o czternastej","o piętnastej","o szesnastej","o siedemnastej","o osiemnastej"]],
+      ["miejsce","場所",["parku","kawiarni","kinie","restauracji","dworcu","centrum"]],
+      ["propozycja aktywności","活動の提案",["pójdziemy","zagramy","zjemy","wypijemy","obejrzymy","pospacerujemy"]]],
+ model:"Cześć, Tomku! Co robisz w sobotę? Może spotkamy się o szesnastej w parku? Pospacerujemy i zjemy lody. Potem pójdziemy do kawiarni na kawę. Daj znać, czy masz czas. Do zobaczenia!\n\nAnna"},
+{id:"w-a1-03",type:["O sobie","自己紹介","About me"],pl:"Przedstaw się",ja:"自己紹介",en:"Introduce yourself",
+ taskPl:"Napisz kilka zdań o sobie: jak masz na imię, skąd jesteś, gdzie mieszkasz, co robisz i co lubisz.",
+ taskJa:"自分のことを数文で書きましょう：名前、出身、住んでいる場所、仕事や勉強、好きなこと。",
+ taskEn:"Write a few sentences about yourself: your name, where you are from, where you live, what you do and what you like.",
+ min:30,max:60,
+ req:[["imię","名前",["mam na imię","jestem"]],
+      ["kraj / miasto pochodzenia","出身",["japonii","japonia","tokio","osaki","kioto"]],
+      ["gdzie mieszkasz","住んでいる場所",["mieszkam"]],
+      ["praca / nauka","仕事・勉強",["pracuję","uczę się","studiuję","jestem studentem","jestem studentką","jestem nauczycielem"]],
+      ["co lubisz","好きなこと",["lubię","kocham"]]],
+ model:"Cześć! Mam na imię Yuki i jestem z Japonii. Mieszkam w Tokio z rodziną. Pracuję w biurze i uczę się języka polskiego. Lubię muzykę, filmy i polskie jedzenie. W wolnym czasie czytam książki i chodzę na spacery."},
+{id:"w-a1-04",type:["Opis dnia","一日の描写","My day"],pl:"Mój dzień",ja:"私の一日",en:"My day",
+ taskPl:"Opisz swój typowy dzień: o której wstajesz, co jesz na śniadanie, co robisz w pracy lub szkole i wieczorem.",
+ taskJa:"いつもの一日を描写しましょう：起きる時間、朝食、仕事や学校ですること、夜すること。",
+ taskEn:"Describe your typical day: when you get up, what you eat for breakfast, what you do at work or school and in the evening.",
+ min:30,max:60,
+ req:[["rano / wstaję","朝・起きる",["wstaję","rano"]],
+      ["śniadanie","朝食",["śniadanie"]],
+      ["praca / szkoła","仕事・学校",["pracuję","szkoły","uczę się","biura"]],
+      ["wieczorem","夜に",["wieczorem"]],
+      ["kolejność: potem / następnie","順序：そのあと",["potem","następnie","najpierw"]]],
+ model:"Codziennie wstaję o siódmej rano. Najpierw jem śniadanie: chleb, jajko i piję herbatę. Potem jadę autobusem do pracy. Pracuję w biurze do osiemnastej. Wieczorem gotuję kolację i uczę się polskiego. Czasem oglądam film, a potem idę spać."},
+{id:"w-a1-05",type:["Opis","描写","Description"],pl:"Moja rodzina",ja:"私の家族",en:"My family",
+ taskPl:"Opisz swoją rodzinę: kto jest w rodzinie, ile mają lat, co robią i co robicie razem.",
+ taskJa:"家族を描写しましょう：誰がいるか、年齢、何をしているか、一緒に何をするか。",
+ taskEn:"Describe your family: who is in it, how old they are, what they do and what you do together.",
+ min:30,max:60,
+ req:[["rodzice / mama / tata","両親・母・父",["mama","tata","rodzice"]],
+      ["rodzeństwo lub brak","きょうだい",["siostr","brat","jedynak"]],
+      ["wiek","年齢",["lat","lata","roku"]],
+      ["praca / szkoła bliskich","家族の仕事・学校",["pracuje","pracują","uczy się","szkoły","nauczycielem","lekarzem","inżynierem"]],
+      ["razem","一緒に",["razem"]]],
+ model:"Moja rodzina jest mała. Mama ma pięćdziesiąt lat i pracuje w szkole. Tata ma pięćdziesiąt dwa lata i jest inżynierem. Mam młodszą siostrę, ona uczy się na uniwersytecie. W niedzielę jemy razem obiad i spacerujemy w parku. Bardzo lubię moją rodzinę."},
+{id:"w-a1-06",type:["Wiadomość","メッセージ","Message"],pl:"Nie mogę przyjść na lekcję",ja:"レッスンに行けません",en:"I can't come to the lesson",
+ taskPl:"Napisz wiadomość do nauczyciela: przeproś, wyjaśnij, dlaczego nie możesz przyjść na dzisiejszą lekcję, i zapytaj o zadanie domowe.",
+ taskJa:"先生にメッセージを書きましょう：謝り、今日のレッスンに行けない理由を説明し、宿題について聞きましょう。",
+ taskEn:"Write a message to your teacher: apologise, explain why you cannot come to today's lesson and ask about homework.",
+ min:30,max:60,
+ req:[["powitanie formalne","丁寧な挨拶",["dzień dobry","szanowny","szanowna"]],
+      ["przeprosiny","謝罪",["przepraszam"]],
+      ["powód: choroba / praca","理由：病気・仕事",["chory","chora","choruję","gorączkę","pracę","pracy"]],
+      ["dzisiaj / lekcja","今日・レッスン",["dzisiaj","dziś","lekcję","lekcji"]],
+      ["pytanie o zadanie","宿題の質問",["zadanie","zadania"]]],
+ model:"Dzień dobry! Przepraszam, ale dzisiaj nie mogę przyjść na lekcję. Jestem chora i mam gorączkę. Czy jest zadanie domowe na następną lekcję? Mogę zrobić je w domu. Dziękuję bardzo i do zobaczenia w piątek.\n\nPozdrawiam,\nYuki"},
+{id:"w-a1-07",type:["Opis","描写","Description"],pl:"Mój pokój",ja:"私の部屋",en:"My room",
+ taskPl:"Opisz swój pokój lub mieszkanie: jakie jest, jakie meble są w środku i co lubisz w tym miejscu.",
+ taskJa:"自分の部屋や住まいを描写しましょう：どんな部屋か、家具は何があるか、好きなところ。",
+ taskEn:"Describe your room or flat: what it is like, what furniture is inside and what you like about it.",
+ min:30,max:60,
+ req:[["pokój / mieszkanie","部屋・住まい",["pokój","mieszkanie","dom"]],
+      ["jaki jest (duży/mały/jasny)","どんな（大きい/小さい/明るい）",["duży","mały","jasny","przytulny"]],
+      ["meble","家具",["łóżko","biurko","stół","krzesło","szafa","kanapa"]],
+      ["gdzie co stoi (obok/przy/na)","位置（そば/近く/上）",["obok","przy","na biurku","pod oknem"]],
+      ["co lubisz","好きなところ",["lubię"]]],
+ model:"Mój pokój jest mały, ale jasny i przytulny. Przy oknie stoi biurko i krzesło. Obok drzwi jest szafa, a na podłodze leży dywan. Na biurku mam komputer i książki. Lubię mój pokój, bo jest cichy i mogę tu spokojnie czytać."},
+{id:"w-a1-08",type:["Wiadomość","メッセージ","Message"],pl:"Zakupy i ulubione jedzenie",ja:"買い物と好きな食べ物",en:"Shopping and favourite food",
+ taskPl:"Napisz wiadomość do współlokatora: co trzeba kupić w sklepie i co ugotujesz na kolację. Napisz też, jakie jedzenie lubisz najbardziej.",
+ taskJa:"ルームメイトにメッセージを書きましょう：店で買うもの、夕食に作るもの、一番好きな食べ物。",
+ taskEn:"Write a message to your flatmate: what to buy at the shop and what you will cook for dinner. Say what food you like most.",
+ min:30,max:60,
+ req:[["powitanie","挨拶",["cześć","hej"]],
+      ["sklep / zakupy","店・買い物",["sklepu","sklepie","kup"]],
+      ["produkty (min. dwa)","食材（2つ以上）",["mleko","chleb","jajka","ryż","warzywa","mięso","ser"]],
+      ["kolacja / gotowanie","夕食・料理",["kolację","ugotuję","gotuję"]],
+      ["ulubione jedzenie","好きな食べ物",["lubię","najbardziej"]]],
+ model:"Cześć! Czy możesz pójść do sklepu? Kup proszę mleko, jajka, ryż i warzywa. Wieczorem ugotuję zupę i ryż z warzywami na kolację. Najbardziej lubię japońskie jedzenie, ale polskie pierogi też są pyszne. Dziękuję!"}
+],
+A2: [
+{id:"w-a2-01",type:["E-mail","メール","E-mail"],pl:"E-mail o wakacjach",ja:"休暇についてのメール",en:"An e-mail about holidays",
+ taskPl:"Napisz e-mail do koleżanki z Polski o swoich ostatnich wakacjach: gdzie byłaś/byłeś, co robiłaś/robiłeś, jaka była pogoda i co najbardziej Ci się podobało.",
+ taskJa:"ポーランドの友達に、最近の休暇についてメールを書きましょう：どこへ行ったか、何をしたか、天気、一番よかったこと。",
+ taskEn:"Write an e-mail to a Polish friend about your last holiday: where you went, what you did, the weather and what you liked most.",
+ min:50,max:90,
+ req:[["powitanie i wstęp","挨拶と導入",["droga","drogi","cześć"]],
+      ["miejsce wakacji","休暇の場所",["wakacj","wyjeździe","wyjazd"]],
+      ["czas przeszły: co robiłaś/robiłeś","過去形：したこと",["zwiedzałem","zwiedzałam","byłem","byłam","pływałem","pływałam","chodziłem","chodziłam","jadłem","jadłam"]],
+      ["pogoda","天気",["pogoda","słońce","ciepło","deszcz"]],
+      ["najbardziej podobało się","一番よかった",["najbardziej","podobało"]],
+      ["zakończenie","結び",["pozdrawiam","do zobaczenia","napisz"]]],
+ model:"Droga Kasiu,\n\njak się masz? Ja właśnie wróciłam z wakacji. Byłam nad morzem, w Gdańsku. Pogoda była piękna, codziennie świeciło słońce. Zwiedzałam stare miasto, pływałam w morzu i jadłam pyszną rybę. Najbardziej podobał mi się zachód słońca na plaży.\n\nMoże w przyszłym roku pojedziemy tam razem? Napisz, co u Ciebie, bo dawno się nie widziałyśmy. Pozdrawiam serdecznie,\nYuki"},
+{id:"w-a2-02",type:["E-mail","メール","E-mail"],pl:"Zaproszenie na urodziny",ja:"誕生日への招待",en:"A birthday invitation",
+ taskPl:"Napisz e-mail z zaproszeniem na swoje urodziny: kiedy i gdzie się odbędą, co planujesz i poproś o potwierdzenie przybycia.",
+ taskJa:"自分の誕生日への招待メールを書きましょう：いつ・どこで、何を計画しているか、出席の返事をお願いしましょう。",
+ taskEn:"Write an invitation e-mail for your birthday: when and where it is, what you plan and ask for confirmation.",
+ min:50,max:90,
+ req:[["zaproszenie","招待",["zapraszam","zaproszenie"]],
+      ["urodziny","誕生日",["urodziny","urodzin"]],
+      ["data / dzień i godzina","日付・曜日と時間",["sobotę","piątek","niedzielę","godzinie"]],
+      ["miejsce","場所",["mnie","mieszkaniu","restauracji","ogrodzie","kawiarni"]],
+      ["plan: jedzenie / muzyka / tort","計画：食べ物・音楽・ケーキ",["tort","muzyka","jedzenie","kolację","grill"]],
+      ["prośba o odpowiedź","返事のお願い",["daj znać","odpisz","potwierdź"]]],
+ model:"Cześć, Marku!\n\nzapraszam Cię na moje urodziny. Impreza będzie w sobotę o osiemnastej u mnie w mieszkaniu. Przygotuję kolację, tort i dobrą muzykę. Przyjdzie też kilka osób z kursu polskiego. Będzie wesoło!\n\nJeśli chcesz, możesz przynieść swoją ulubioną muzykę. Daj znać do czwartku, czy możesz przyjść, bo muszę kupić jedzenie. Pozdrawiam,\nTomek"},
+{id:"w-a2-03",type:["E-mail formalny","正式なメール","Formal e-mail"],pl:"Nieobecność na kursie",ja:"コースの欠席",en:"Absence from a course",
+ taskPl:"Napisz formalny e-mail do szkoły językowej: poinformuj, że przez tydzień nie będziesz na zajęciach, wyjaśnij dlaczego i zapytaj o materiały do nadrobienia.",
+ taskJa:"語学学校に正式なメールを書きましょう：1週間欠席すること、理由、追いつくための教材について聞きましょう。",
+ taskEn:"Write a formal e-mail to a language school: say you will miss classes for a week, explain why and ask about materials to catch up.",
+ min:50,max:90,
+ req:[["powitanie formalne","正式な挨拶",["szanowni państwo","szanowna pani","szanowny panie"]],
+      ["nieobecność / zajęcia","欠席・授業",["nie będzie mnie","nieobecność","zajęciach","zajęć"]],
+      ["powód","理由",["wyjazdu","wyjeżdżam","pracy","choroby","rodzinnych"]],
+      ["jak długo / kiedy wrócisz","期間・戻る時期",["tydzień","tygodnia","wrócę","przyszłym tygodniu"]],
+      ["pytanie o materiały","教材の質問",["materiały","zadania","nadrobić"]],
+      ["zakończenie formalne","正式な結び",["z poważaniem","pozdrawiam"]]],
+ model:"Szanowni Państwo,\n\npiszę, ponieważ w przyszłym tygodniu nie będzie mnie na zajęciach z języka polskiego. Wyjeżdżam służbowo do Osaki i wrócę dopiero w poniedziałek. Czy mogę prosić o materiały i zadania domowe, żebym mogła nadrobić lekcje w domu?\n\nBędę bardzo wdzięczna za pomoc, ponieważ nie chcę stracić kontaktu z grupą.\n\nZ poważaniem\nYuki Tanaka"},
+{id:"w-a2-04",type:["Opis","描写","Description"],pl:"Mój weekend",ja:"私の週末",en:"My weekend",
+ taskPl:"Opisz swój ostatni weekend w czasie przeszłym: co robiłaś/robiłeś w sobotę i w niedzielę, z kim i jak się czułaś/czułeś.",
+ taskJa:"先週末を過去形で描写しましょう：土曜日と日曜日に何をしたか、誰と、どう感じたか。",
+ taskEn:"Describe your last weekend in the past tense: what you did on Saturday and Sunday, with whom and how you felt.",
+ min:50,max:90,
+ req:[["sobota","土曜日",["sobotę","sobota"]],
+      ["niedziela","日曜日",["niedzielę","niedziela"]],
+      ["czas przeszły (min. 3 czasowniki)","過去形（動詞3つ以上）",["byłem","byłam","poszłem","poszłam","zrobiłem","zrobiłam","spotkałem","spotkałam","gotowałem","gotowałam","czytałem","czytałam","oglądałem","oglądałam"]],
+      ["z kim","誰と",["z kolegą","z koleżanką","z rodziną","z przyjaciółmi","z siostrą","z bratem","sam","sama"]],
+      ["uczucie / ocena","気持ち・評価",["świetnie","dobrze","zmęczony","zmęczona","zadowolony","zadowolona","miło"]]],
+ model:"W sobotę wstałam późno i zjadłam spokojne śniadanie. Potem poszłam z koleżanką na zakupy i kupiłam nową książkę. Wieczorem gotowałam kolację i oglądałam film. W niedzielę spotkałam się z rodziną, spacerowaliśmy w parku i jedliśmy obiad u mamy. Czułam się świetnie i dobrze odpoczęłam.\n\nTo był spokojny, ale bardzo miły weekend i w poniedziałek miałam dużo energii do pracy."},
+{id:"w-a2-05",type:["E-mail","メール","E-mail"],pl:"Nowa praca",ja:"新しい仕事",en:"A new job",
+ taskPl:"Napisz e-mail do przyjaciela o swojej nowej pracy lub szkole: gdzie pracujesz/uczysz się, co robisz, jacy są ludzie i czy jesteś zadowolona/zadowolony.",
+ taskJa:"新しい仕事や学校について友達にメールを書きましょう：どこで働く/学ぶか、何をするか、人はどうか、満足しているか。",
+ taskEn:"Write an e-mail to a friend about your new job or school: where you work/study, what you do, what people are like and whether you are happy.",
+ min:50,max:90,
+ req:[["nowa praca / szkoła","新しい仕事・学校",["nową pracę","nowej pracy","nowej szkole","nową szkołę"]],
+      ["gdzie","どこで",["firmie","biurze","szkole","szpitalu","sklepie","uniwersytecie"]],
+      ["obowiązki","仕事内容",["robię","zajmuję się","pomagam","uczę","piszę","spotykam się"]],
+      ["ludzie","人々",["koleżanki","koledzy","ludzie","szef","nauczyciele"]],
+      ["ocena: zadowolona/zadowolony","評価：満足",["zadowolona","zadowolony","podoba mi się","lubię"]]],
+ model:"Cześć, Aniu!\n\nmam dobrą wiadomość: od poniedziałku mam nową pracę. Pracuję w dużej firmie w centrum Tokio. Zajmuję się klientami z Europy i często piszę e-maile po angielsku. Koleżanki i koledzy są bardzo mili, a szef jest spokojny. Jestem zadowolona, choć na początku jestem trochę zmęczona i codziennie uczę się nowych rzeczy.\n\nPozdrawiam,\nYuki"},
+{id:"w-a2-06",type:["Ogłoszenie","広告・告知","Advertisement"],pl:"Sprzedam rower",ja:"自転車を売ります",en:"Bike for sale",
+ taskPl:"Napisz ogłoszenie o sprzedaży roweru (lub innego przedmiotu): co sprzedajesz, jaki jest stan, ile kosztuje i jak się z Tobą skontaktować.",
+ taskJa:"自転車（または他の物）の販売広告を書きましょう：売るもの、状態、値段、連絡方法。",
+ taskEn:"Write an advertisement selling a bike (or another item): what you sell, its condition, the price and how to contact you.",
+ min:50,max:90,
+ req:[["sprzedam","売ります",["sprzedam"]],
+      ["przedmiot i opis","物と説明",["rower","komputer","telefon","kanapę","stół"]],
+      ["stan","状態",["stan","dobrym stanie","jak nowy","używany","sprawny"]],
+      ["cena","値段",["złotych","jenów","cena","kosztuje"]],
+      ["kontakt","連絡先",["zadzwoń","napisz","telefon","e-mail","kontakt"]]],
+ model:"Sprzedam rower miejski w bardzo dobrym stanie. Rower ma dwa lata, jest sprawny i wygodny, idealny do jazdy po mieście. Ma koszyk i nowe opony. Cena: 800 złotych, do negocjacji. Odbiór osobisty w centrum. Zadzwoń po siedemnastej: 600 123 456.\n\nMożesz też napisać wiadomość, jeśli chcesz zobaczyć rower przed zakupem. Zapraszam!"},
+{id:"w-a2-07",type:["E-mail formalny","正式なメール","Formal e-mail"],pl:"Rezerwacja hotelu",ja:"ホテルの予約",en:"Hotel booking",
+ taskPl:"Napisz e-mail do hotelu w Krakowie: chcesz zarezerwować pokój dla dwóch osób na trzy noce, zapytaj o cenę, śniadanie i parking.",
+ taskJa:"クラクフのホテルにメールを書きましょう：2人部屋を3泊予約したいこと、値段・朝食・駐車場について聞きましょう。",
+ taskEn:"Write an e-mail to a hotel in Kraków: book a room for two people for three nights, ask about price, breakfast and parking.",
+ min:50,max:90,
+ req:[["powitanie formalne","正式な挨拶",["szanowni państwo","dzień dobry"]],
+      ["rezerwacja pokoju","部屋の予約",["zarezerwować","rezerwacja","pokój"]],
+      ["dwie osoby / trzy noce","2人・3泊",["dwie osoby","dwóch osób","trzy noce","trzech nocy"]],
+      ["termin","日程",["maja","czerwca","lipca","sierpnia","września","października","kwietnia","marca"]],
+      ["pytanie o cenę / śniadanie / parking","値段・朝食・駐車場の質問",["cena","kosztuje","śniadanie","parking"]],
+      ["zakończenie","結び",["z poważaniem","pozdrawiam","dziękuję"]]],
+ model:"Szanowni Państwo,\n\nchciałabym zarezerwować pokój dla dwóch osób na trzy noce, od 10 do 13 maja. Czy pokój z łazienką jest wolny w tym terminie? Ile kosztuje nocleg ze śniadaniem? Czy hotel ma parking dla gości?\n\nProszę o potwierdzenie rezerwacji i informację o godzinie zameldowania.\n\nDziękuję i pozdrawiam\nYuki Tanaka"},
+{id:"w-a2-08",type:["Plan","計画","Plan"],pl:"Plan na przyszły tydzień",ja:"来週の計画",en:"Plans for next week",
+ taskPl:"Napisz o swoich planach na przyszły tydzień w czasie przyszłym: praca/nauka, spotkanie, sport i coś przyjemnego w weekend.",
+ taskJa:"来週の計画を未来形で書きましょう：仕事・勉強、約束、スポーツ、週末の楽しみ。",
+ taskEn:"Write about your plans for next week in the future tense: work/study, a meeting, sport and something nice at the weekend.",
+ min:50,max:90,
+ req:[["przyszły tydzień","来週",["przyszłym tygodniu","przyszły tydzień"]],
+      ["czas przyszły (będę / pojadę / pójdę)","未来形",["będę","pojadę","pójdę","zrobię","spotkam się","kupię"]],
+      ["praca / nauka","仕事・勉強",["pracować","uczyć się","egzamin","projekt"]],
+      ["sport / zdrowie","スポーツ・健康",["biegać","basen","siłownię","jogę","spacer"]],
+      ["weekend","週末",["weekend","sobotę","niedzielę"]]],
+ model:"W przyszłym tygodniu będę dużo pracować, bo kończymy ważny projekt. W środę spotkam się z koleżanką z kursu polskiego i będziemy razem uczyć się gramatyki. W piątek pójdę na basen, a w sobotę pojadę z rodziną za miasto. W niedzielę będę odpoczywać i czytać książkę.\n\nMam nadzieję, że pogoda będzie ładna i uda mi się zrealizować wszystkie plany."}
+],
+B1: [
+{id:"w-b1-01",type:["E-mail formalny","正式なメール","Formal e-mail"],pl:"Kurs polskiego w Warszawie",ja:"ワルシャワのポーランド語コース",en:"A Polish course in Warsaw",
+ taskPl:"Napisz formalny e-mail do szkoły językowej w Warszawie. Chcesz zapisać się na intensywny kurs polskiego: zapytaj o poziomy, terminy, cenę i zakwaterowanie.",
+ taskJa:"ワルシャワの語学学校に正式なメールを書きましょう。集中コースに申し込みたいこと、レベル・日程・料金・宿泊について聞きましょう。",
+ taskEn:"Write a formal e-mail to a language school in Warsaw. You want an intensive Polish course: ask about levels, dates, price and accommodation.",
+ min:80,max:130,
+ req:[["powitanie formalne","正式な挨拶",["szanowni państwo"]],
+      ["cel: zapis na kurs","目的：コース申込",["zapisać się","zapis","kurs"]],
+      ["poziom / doświadczenie","レベル・経験",["poziom","uczę się","od dwóch lat","od roku","b1","a2"]],
+      ["pytania: terminy i cena","質問：日程と料金",["termin","cena","kosztuje","kiedy"]],
+      ["zakwaterowanie","宿泊",["zakwaterowanie","mieszkanie","akademik","hotel"]],
+      ["zakończenie formalne","正式な結び",["z poważaniem"]]],
+ model:"Szanowni Państwo,\n\nzwracam się z prośbą o informacje na temat intensywnego kursu języka polskiego. Uczę się polskiego od dwóch lat i mój poziom to około B1. Chciałabym zapisać się na kurs wakacyjny w lipcu.\n\nCzy mogłabym prosić o informacje o terminach, liczbie godzin i cenie kursu? Interesuje mnie również, czy szkoła pomaga w znalezieniu zakwaterowania, na przykład pokoju w akademiku.\n\nBędę w Warszawie przez cały lipiec, więc termin kursu jest dla mnie bardzo ważny. Z góry dziękuję za odpowiedź i liczę na szybki kontakt.\n\nZ poważaniem\nYuki Tanaka"},
+{id:"w-b1-02",type:["Opis","描写","Description"],pl:"Moje ulubione miejsce",ja:"私のお気に入りの場所",en:"My favourite place",
+ taskPl:"Opisz swoje ulubione miejsce w mieście, w którym mieszkasz: gdzie się znajduje, jak wygląda, co można tam robić i dlaczego je lubisz.",
+ taskJa:"住んでいる街のお気に入りの場所を描写しましょう：場所、見た目、できること、好きな理由。",
+ taskEn:"Describe your favourite place in your city: where it is, what it looks like, what you can do there and why you like it.",
+ min:80,max:130,
+ req:[["miejsce i lokalizacja","場所と位置",["znajduje się","niedaleko","w centrum","obok"]],
+      ["wygląd","見た目",["wygląda","drzewa","ławki","fontanna","budynki","rzeka","park"]],
+      ["co można robić","できること",["można","spacerować","czytać","biegać","siedzieć","pić kawę"]],
+      ["kiedy tam chodzisz","いつ行くか",["często","w weekend","rano","wieczorem","w niedzielę"]],
+      ["dlaczego lubisz","好きな理由",["lubię","ponieważ","bo ","spokojnie","cisza"]]],
+ model:"Moim ulubionym miejscem w Tokio jest mały park niedaleko mojego domu. Znajduje się obok stacji, ale jest tam zaskakująco cicho. W parku rosną wysokie drzewa, a pośrodku stoi fontanna i kilka ławek.\n\nMożna tam spacerować, biegać albo po prostu siedzieć i czytać książkę. W weekend często piję tam kawę i obserwuję ludzi. Wiosną kwitną wiśnie i park wygląda jak z pocztówki.\n\nLubię to miejsce, ponieważ mogę tam odpocząć od hałasu wielkiego miasta i zebrać myśli przed kolejnym tygodniem pracy. Polecam je każdemu, kto szuka ciszy w centrum Tokio."},
+{id:"w-b1-03",type:["Opinia","意見文","Opinion"],pl:"Praca zdalna czy biuro?",ja:"在宅勤務かオフィスか",en:"Remote work or office?",
+ taskPl:"Napisz opinię na temat pracy zdalnej. Podaj zalety i wady oraz swoje zdanie z uzasadnieniem.",
+ taskJa:"在宅勤務についての意見文を書きましょう。長所と短所、そして理由とともに自分の考えを述べましょう。",
+ taskEn:"Write your opinion about remote work. Give advantages and disadvantages and your own view with reasons.",
+ min:80,max:130,
+ req:[["wstęp: temat","導入：テーマ",["praca zdalna","pracy zdalnej"]],
+      ["zalety","長所",["zaletą","zalety","oszczędza","wygodnie","czas"]],
+      ["wady","短所",["wadą","wady","samotność","kontaktu","jednak"]],
+      ["własne zdanie","自分の意見",["moim zdaniem","uważam","sądzę"]],
+      ["podsumowanie","まとめ",["podsumowując","na koniec","dlatego"]]],
+ model:"W ostatnich latach praca zdalna stała się bardzo popularna. Wiele osób pracuje z domu i nie musi codziennie jeździć do biura.\n\nZaletą pracy zdalnej jest przede wszystkim oszczędność czasu. Nie stoimy w korkach i możemy pracować w spokojnej atmosferze. Ponadto łatwiej połączyć pracę z życiem rodzinnym.\n\nJednak praca w domu ma też wady. Brakuje nam kontaktu z kolegami, a czasem trudno oddzielić pracę od odpoczynku. Niektórzy czują się samotni.\n\nMoim zdaniem najlepszym rozwiązaniem jest model mieszany: dwa dni w biurze i trzy dni w domu. Podsumowując, praca zdalna jest wygodna, ale nie dla każdego."},
+{id:"w-b1-04",type:["E-mail formalny","正式なメール","Formal e-mail"],pl:"Reklamacja w sklepie internetowym",ja:"ネットショップへの苦情",en:"A complaint to an online shop",
+ taskPl:"Kupiłaś/kupiłeś przez internet słuchawki, które nie działają. Napisz formalny e-mail z reklamacją: co kupiłaś/kupiłeś, jaki jest problem i czego oczekujesz.",
+ taskJa:"インターネットで買ったイヤホンが壊れていました。正式な苦情メールを書きましょう：買ったもの、問題、希望する対応。",
+ taskEn:"Headphones you bought online do not work. Write a formal complaint e-mail: what you bought, the problem and what you expect.",
+ min:80,max:130,
+ req:[["powitanie formalne","正式な挨拶",["szanowni państwo"]],
+      ["zakup: co i kiedy","購入：何をいつ",["kupiłem","kupiłam","zamówiłem","zamówiłam","zamówienie"]],
+      ["problem","問題",["nie działają","nie działa","uszkodzone","wadliwe","zepsute","przestały działać","nie gra"]],
+      ["oczekiwanie: wymiana / zwrot pieniędzy","希望：交換・返金",["wymianę","wymiana","zwrot pieniędzy","zwrotu","naprawę"]],
+      ["zakończenie formalne","正式な結び",["z poważaniem","proszę o odpowiedź"]]],
+ model:"Szanowni Państwo,\n\nw dniu 5 maja kupiłam w Państwa sklepie internetowym słuchawki bezprzewodowe. Niestety, po tygodniu przestały działać: lewa słuchawka nie gra, a bateria szybko się rozładowuje.\n\nSłuchawki są na gwarancji, dlatego proszę o wymianę na nowy egzemplarz albo o zwrot pieniędzy. Mogę odesłać wadliwy produkt pocztą.\n\nProszę o informację, jak wygląda procedura reklamacji i na jaki adres mam wysłać produkt. Zależy mi na czasie, ponieważ słuchawek używam codziennie w pracy. Liczę na szybkie i pozytywne rozpatrzenie mojej sprawy.\n\nZ poważaniem\nYuki Tanaka"},
+{id:"w-b1-05",type:["Opowiadanie","物語・体験談","Story"],pl:"Niezapomniana podróż",ja:"忘れられない旅行",en:"An unforgettable journey",
+ taskPl:"Opowiedz o podróży, którą dobrze pamiętasz: dokąd pojechałaś/pojechałeś, co się wydarzyło, co było trudne lub śmieszne i jak się skończyła.",
+ taskJa:"よく覚えている旅行について書きましょう：どこへ行ったか、何が起きたか、大変だったことや面白かったこと、結末。",
+ taskEn:"Tell about a journey you remember well: where you went, what happened, what was difficult or funny and how it ended.",
+ min:80,max:130,
+ req:[["dokąd i kiedy","どこへ・いつ",["pojechałem","pojechałam","podróż","wakacje","zeszłym roku","dwa lata temu"]],
+      ["wydarzenie / problem","出来事・問題",["nagle","niestety","okazało się","zgubiłem","zgubiłam","spóźniliśmy się","deszcz"]],
+      ["pomoc / rozwiązanie","助け・解決",["pomógł","pomogła","udało się","na szczęście"]],
+      ["uczucia","気持ち",["bałem się","bałam się","cieszyłem się","cieszyłam się","szczęśliwy","szczęśliwa"]],
+      ["zakończenie / wniosek","結末・教訓",["nigdy nie zapomnę","pamiętam do dziś","nauczyłem się","nauczyłam się"]]],
+ model:"Dwa lata temu pojechałam z koleżanką do Polski. Chciałyśmy zobaczyć Kraków i góry. Pierwszego dnia wszystko szło dobrze, ale nagle, w pociągu do Zakopanego, okazało się, że zgubiłam portfel z dokumentami.\n\nByłam bardzo zdenerwowana. Na szczęście konduktor znalazł portfel pod siedzeniem i oddał mi go na stacji. Cieszyłam się jak dziecko!\n\nPotem pogoda się zepsuła i padał deszcz, ale mimo to chodziłyśmy po górach i jadłyśmy pyszne oscypki. Tej podróży nigdy nie zapomnę, bo nauczyła mnie, że ludzie są życzliwi."},
+{id:"w-b1-06",type:["List","手紙","Letter"],pl:"Rada dla przyjaciela",ja:"友達へのアドバイス",en:"Advice for a friend",
+ taskPl:"Twój przyjaciel chce zacząć uczyć się polskiego, ale boi się, że to za trudne. Napisz list z radami i zachętą.",
+ taskJa:"友達がポーランド語を学びたいけれど難しそうで心配しています。アドバイスと励ましの手紙を書きましょう。",
+ taskEn:"Your friend wants to learn Polish but fears it is too hard. Write a letter with advice and encouragement.",
+ min:80,max:130,
+ req:[["powitanie","挨拶",["drogi","droga","cześć"]],
+      ["zrozumienie problemu","悩みへの理解",["rozumiem","wiem, że","nie martw się"]],
+      ["rady (powinieneś / warto)","アドバイス",["powinieneś","powinnaś","warto","radzę","spróbuj"]],
+      ["własne doświadczenie","自分の経験",["ja też","kiedy zaczynałem","kiedy zaczynałam","na początku"]],
+      ["zachęta i zakończenie","励ましと結び",["powodzenia","dasz radę","pozdrawiam","trzymam kciuki"]]],
+ model:"Drogi Kenji,\n\ncieszy mnie, że chcesz uczyć się polskiego. Rozumiem, że boisz się gramatyki, bo na początku ja też myślałam, że to niemożliwe. Przypadki wydawały mi się bardzo trudne.\n\nRadzę Ci zacząć od prostych zdań i słuchać polskiego codziennie, choćby dziesięć minut. Warto też znaleźć partnera do rozmowy. Nie musisz być idealny, najważniejsze to mówić.\n\nPo kilku miesiącach sam zobaczysz, jak dużo rozumiesz, i to da Ci motywację do dalszej nauki. Jestem pewna, że dasz radę. Trzymam kciuki i powodzenia!\n\nPozdrawiam,\nYuki"},
+{id:"w-b1-07",type:["Opis osoby","人物描写","Describing a person"],pl:"Osoba, która mnie inspiruje",ja:"私に刺激を与える人",en:"A person who inspires me",
+ taskPl:"Opisz osobę, która Cię inspiruje: kim jest, jak wygląda jej życie, jakie ma cechy charakteru i czego się od niej uczysz.",
+ taskJa:"あなたに刺激を与える人を描写しましょう：誰か、どんな生活か、性格、そこから学ぶこと。",
+ taskEn:"Describe a person who inspires you: who they are, their life, their character and what you learn from them.",
+ min:80,max:130,
+ req:[["kim jest","誰か",["jest","moja babcia","mój dziadek","moja nauczycielka","mój nauczyciel","moja mama","mój tata"]],
+      ["życie / praca","生活・仕事",["pracuje","pracowała","pracował","mieszka","każdego dnia"]],
+      ["cechy charakteru","性格",["cierpliwa","cierpliwy","odważna","odważny","mądra","mądry","pracowita","pracowity","życzliwa","życzliwy"]],
+      ["przykład zachowania","行動の例",["na przykład","kiedy","zawsze pomaga","nigdy się nie poddaje"]],
+      ["czego się uczysz","学ぶこと",["uczę się od niej","uczę się od niego","dzięki niej","dzięki niemu"]]],
+ model:"Osobą, która mnie inspiruje, jest moja babcia. Ma osiemdziesiąt lat i mieszka sama w małym mieście. Każdego dnia wstaje wcześnie, pracuje w ogrodzie i czyta książki.\n\nBabcia jest cierpliwa, mądra i bardzo życzliwa. Na przykład zawsze pomaga sąsiadom i nigdy się nie skarży, nawet kiedy jest chora. Po śmierci dziadka nie poddała się i nauczyła się obsługiwać komputer.\n\nDzięki niej uczę się, że wiek nie jest przeszkodą i że warto cieszyć się małymi rzeczami. Kiedy mam trudny dzień, dzwonię do babci i zawsze wracam do równowagi."},
+{id:"w-b1-08",type:["Opinia","意見文","Opinion"],pl:"Media społecznościowe",ja:"ソーシャルメディア",en:"Social media",
+ taskPl:"Napisz opinię o mediach społecznościowych: do czego służą, jakie mają zalety i zagrożenia oraz jak Ty ich używasz.",
+ taskJa:"ソーシャルメディアについての意見文を書きましょう：用途、長所と危険、自分の使い方。",
+ taskEn:"Write your opinion about social media: what they are for, their advantages and dangers, and how you use them.",
+ min:80,max:130,
+ req:[["wstęp: temat","導入：テーマ",["media społecznościowe","mediów społecznościowych"]],
+      ["zalety","長所",["zaletą","kontakt","informacje","przyjaciółmi"]],
+      ["zagrożenia","危険",["zagrożenie","zagrożenia","uzależnienie","prywatność","fałszywe"]],
+      ["własne użycie","自分の使い方",["ja używam","korzystam","codziennie","rzadko"]],
+      ["podsumowanie","まとめ",["podsumowując","moim zdaniem","uważam"]]],
+ model:"Media społecznościowe są dziś częścią naszego życia. Dzięki nim mamy kontakt z przyjaciółmi z całego świata i szybko dowiadujemy się o ważnych wydarzeniach.\n\nZaletą mediów jest też to, że małe firmy mogą reklamować swoje produkty, a artyści pokazywać swoją pracę.\n\nJednak istnieją poważne zagrożenia. Wiele osób spędza w internecie za dużo czasu, a fałszywe informacje rozchodzą się bardzo szybko. Problemem jest również prywatność.\n\nJa używam mediów społecznościowych codziennie, ale staram się ograniczać czas do godziny. Moim zdaniem są one przydatnym narzędziem, jeśli używamy ich z głową."}
+],
+B2: [
+{id:"w-b2-01",type:["Rozprawka","小論文","Essay"],pl:"Technologia a relacje międzyludzkie",ja:"テクノロジーと人間関係",en:"Technology and human relationships",
+ taskPl:"Napisz rozprawkę na temat: „Czy nowoczesna technologia zbliża ludzi, czy ich oddala?”. Przedstaw argumenty za i przeciw oraz własną opinię.",
+ taskJa:"「現代のテクノロジーは人々を近づけるか、遠ざけるか」というテーマで小論文を書きましょう。賛否両論と自分の意見を述べましょう。",
+ taskEn:"Write an essay: “Does modern technology bring people closer or push them apart?” Present arguments for and against and your own opinion.",
+ min:120,max:190,
+ req:[["teza / wstęp","主張・導入",["technologia","relacje","pytanie"]],
+      ["argumenty za (zbliża)","賛成論（近づける）",["z jednej strony","zbliża","kontakt","komunikacja"]],
+      ["argumenty przeciw (oddala)","反対論（遠ざける）",["z drugiej strony","oddala","samotność","powierzchowne"]],
+      ["przykład","例",["na przykład","przykład"]],
+      ["wniosek / opinia","結論・意見",["podsumowując","uważam","w konsekwencji"]]],
+ model:"Nowoczesna technologia zmieniła sposób, w jaki ludzie się komunikują. Pojawia się więc pytanie, czy zbliża nas ona do siebie, czy raczej oddala.\n\nZ jednej strony, dzięki internetowi możemy rozmawiać z bliskimi mieszkającymi na drugim końcu świata. Na przykład emigranci codziennie widzą rodzinę przez wideorozmowy, co jeszcze dwadzieścia lat temu było niemożliwe. Technologia ułatwia też poznawanie ludzi o podobnych zainteresowaniach.\n\nZ drugiej strony, relacje internetowe bywają powierzchowne. Wielu młodych ludzi ma setki znajomych w sieci, a mimo to czuje się samotnych. Co więcej, telefony przeszkadzają w rozmowach twarzą w twarz: siedzimy przy jednym stole, ale każdy patrzy w ekran.\n\nPodsumowując, uważam, że technologia sama w sobie nie jest ani dobra, ani zła. Wszystko zależy od tego, jak jej używamy. Jeśli traktujemy ją jako narzędzie, zbliża ludzi; jeśli zastępuje prawdziwe spotkania, oddala ich od siebie."},
+{id:"w-b2-02",type:["Recenzja","レビュー","Review"],pl:"Recenzja filmu",ja:"映画レビュー",en:"A film review",
+ taskPl:"Napisz recenzję filmu, który ostatnio widziałaś/widziałeś: krótko przedstaw fabułę (bez zdradzania zakończenia), oceń grę aktorską i reżyserię oraz napisz, komu polecasz ten film.",
+ taskJa:"最近見た映画のレビューを書きましょう：あらすじ（結末は明かさず）、演技と演出の評価、どんな人におすすめか。",
+ taskEn:"Write a review of a film you saw recently: summarise the plot (no spoilers), judge acting and direction, say who you recommend it to.",
+ min:120,max:190,
+ req:[["tytuł / reżyser","タイトル・監督",["film","reżyser","reżyserii"]],
+      ["fabuła","あらすじ",["opowiada","historia","bohater","bohaterka","akcja"]],
+      ["gra aktorska","演技",["aktor","aktorka","gra aktorska","rola"]],
+      ["ocena: mocne i słabe strony","評価：長所と短所",["mocną stroną","słabą stroną","niestety","natomiast"]],
+      ["rekomendacja","おすすめ",["polecam","warto zobaczyć","dla miłośników"]]],
+ model:"Ostatnio obejrzałam polski film „Zimna wojna” w reżyserii Pawła Pawlikowskiego. To historia miłości dwojga muzyków, Wiktora i Zuli, których losy splatają się na tle powojennej Europy.\n\nAkcja rozgrywa się w Polsce, Berlinie i Paryżu, a czarno-białe zdjęcia nadają filmowi niezwykły, melancholijny nastrój. Mocną stroną filmu jest muzyka ludowa, która zmienia się wraz z bohaterami.\n\nGra aktorska jest znakomita: Joanna Kulig jako Zula jest jednocześnie silna i krucha, a Tomasz Kot gra powściągliwie, lecz przejmująco. Niestety, niektórym widzom film może wydać się zbyt krótki i oszczędny w dialogach.\n\nMimo to polecam „Zimną wojnę” wszystkim miłośnikom kina artystycznego, ponieważ łączy piękną formę z głęboką treścią. To film, który zostaje w pamięci na długo po seansie i skłania do refleksji nad miłością oraz historią Europy."},
+{id:"w-b2-03",type:["List motywacyjny","志望動機書","Cover letter"],pl:"List motywacyjny",ja:"志望動機書",en:"A cover letter",
+ taskPl:"Napisz list motywacyjny do firmy, w której chcesz pracować: na jakie stanowisko aplikujesz, jakie masz doświadczenie i umiejętności oraz dlaczego jesteś dobrym kandydatem.",
+ taskJa:"働きたい会社への志望動機書を書きましょう：応募する職種、経験とスキル、なぜ自分が適任か。",
+ taskEn:"Write a cover letter to a company you want to work for: the position, your experience and skills, and why you are a good candidate.",
+ min:120,max:190,
+ req:[["powitanie formalne","正式な挨拶",["szanowni państwo"]],
+      ["stanowisko","職種",["stanowisko","aplikuję","ubiegam się"]],
+      ["doświadczenie","経験",["doświadczenie","pracowałam","pracowałem","lat"]],
+      ["umiejętności / języki","スキル・言語",["umiejętności","język","angielski","polski","komputer"]],
+      ["dlaczego ta firma / kandydat","なぜこの会社・自分か",["ponieważ","uważam, że","dlatego"]],
+      ["zakończenie formalne","正式な結び",["z poważaniem","rozmowę kwalifikacyjną"]]],
+ model:"Szanowni Państwo,\n\nz dużym zainteresowaniem aplikuję na stanowisko specjalisty do spraw obsługi klienta w Państwa firmie. Ogłoszenie znalazłam na stronie internetowej firmy.\n\nOd pięciu lat pracuję w międzynarodowej korporacji w Tokio, gdzie zajmuję się klientami z Europy. Mam doświadczenie w prowadzeniu korespondencji handlowej oraz w organizacji spotkań. Biegle mówię po japońsku i angielsku, a język polski znam na poziomie B2 i nadal się go uczę. Dobrze obsługuję programy biurowe i systemy CRM.\n\nChciałabym pracować w Państwa firmie, ponieważ cenię jej dynamiczny rozwój na rynku europejskim. Uważam, że moje doświadczenie i znajomość języków będą przydatne w kontaktach z klientami.\n\nBędę wdzięczna za możliwość spotkania na rozmowie kwalifikacyjnej, podczas której chętnie opowiem więcej o swoim doświadczeniu i planach zawodowych.\n\nZ poważaniem\nYuki Tanaka"},
+{id:"w-b2-04",type:["Rozprawka","小論文","Essay"],pl:"Miasto czy wieś?",ja:"都会か田舎か",en:"City or countryside?",
+ taskPl:"Napisz rozprawkę: „Gdzie lepiej się żyje – w dużym mieście czy na wsi?”. Porównaj pracę, koszty życia, przyrodę i życie kulturalne, a na końcu przedstaw własną opinię.",
+ taskJa:"「大都市と田舎、どちらが住みやすいか」という小論文を書きましょう。仕事、生活費、自然、文化生活を比較し、最後に自分の意見を述べましょう。",
+ taskEn:"Write an essay: “Where is life better – in a big city or in the countryside?” Compare work, cost of living, nature and cultural life, then give your opinion.",
+ min:120,max:190,
+ req:[["wstęp / pytanie","導入・問い",["miasto","wieś","żyć","życie"]],
+      ["praca i koszty","仕事と費用",["praca","pracy","koszty","mieszkanie","drogie","taniej"]],
+      ["przyroda / spokój","自然・静けさ",["przyroda","cisza","spokój","powietrze"]],
+      ["kultura / rozrywka","文化・娯楽",["kultura","teatr","kino","koncerty","restauracje"]],
+      ["opinia / wniosek","意見・結論",["moim zdaniem","podsumowując","uważam"]]],
+ model:"Wielu ludzi zastanawia się, gdzie lepiej się żyje: w dużym mieście czy na wsi. Obie opcje mają swoje zalety i wady.\n\nW mieście łatwiej znaleźć dobrą pracę i rozwijać karierę. Dostępne są teatry, kina, koncerty i restauracje z kuchnią całego świata. Niestety, życie w mieście jest drogie: mieszkania kosztują fortunę, a na ulicach panują hałas i korki.\n\nNa wsi natomiast panuje cisza i spokój, powietrze jest czyste, a koszty życia znacznie niższe. Mieszkańcy znają się nawzajem i żyją bliżej przyrody. Z drugiej strony, na wsi trudniej o pracę, a do lekarza czy na koncert trzeba jechać do miasta.\n\nMoim zdaniem wybór zależy od etapu życia. Młodym ludziom polecam miasto, natomiast rodzinom z dziećmi i osobom starszym wieś może dać więcej spokoju i zdrowia."},
+{id:"w-b2-05",type:["Artykuł","記事","Article"],pl:"Zdrowy styl życia",ja:"健康的なライフスタイル",en:"A healthy lifestyle",
+ taskPl:"Napisz artykuł do gazetki szkolnej o zdrowym stylu życia: dieta, ruch, sen i stres. Podaj praktyczne rady dla uczniów.",
+ taskJa:"学校新聞に健康的なライフスタイルについての記事を書きましょう：食事、運動、睡眠、ストレス。生徒への実践的なアドバイスを入れましょう。",
+ taskEn:"Write an article for a school magazine about a healthy lifestyle: diet, exercise, sleep and stress, with practical advice for students.",
+ min:120,max:190,
+ req:[["wstęp","導入",["zdrowie","zdrowy styl życia","samopoczucie"]],
+      ["dieta","食事",["dieta","warzywa","owoce","śniadanie","wody"]],
+      ["ruch / sport","運動・スポーツ",["ruch","sport","aktywność","spacer","minut"]],
+      ["sen i stres","睡眠とストレス",["sen","śpi","stres","odpoczynek","relaks"]],
+      ["rady / zakończenie","アドバイス・結び",["warto","pamiętaj","zacznij","małych kroków"]]],
+ model:"Zdrowy styl życia nie wymaga drogich suplementów ani godzin spędzanych na siłowni. Wystarczy kilka prostych nawyków, które poprawiają samopoczucie i koncentrację.\n\nPo pierwsze, dieta. Zaczynaj dzień od pożywnego śniadania i pij dużo wody. Warzywa i owoce powinny pojawiać się w każdym posiłku, natomiast słodycze i napoje gazowane warto ograniczyć.\n\nPo drugie, ruch. Lekarze zalecają co najmniej trzydzieści minut aktywności dziennie. Może to być szybki spacer, jazda na rowerze albo gra w piłkę z przyjaciółmi. Ważne, żeby ruch sprawiał przyjemność.\n\nNie zapominaj też o śnie i odpoczynku. Uczeń potrzebuje około ośmiu godzin snu, a stres najlepiej rozładowuje rozmowa, muzyka lub spacer na świeżym powietrzu.\n\nPamiętaj: zacznij od małych kroków. Jedna zmiana tygodniowo wystarczy, żeby po kilku miesiącach poczuć różnicę i mieć więcej energii każdego dnia."},
+{id:"w-b2-06",type:["Recenzja","レビュー","Review"],pl:"Recenzja restauracji",ja:"レストランレビュー",en:"A restaurant review",
+ taskPl:"Napisz recenzję restauracji, w której ostatnio jadłaś/jadłeś: lokalizacja i wystrój, menu, jakość dań, obsługa i ceny. Czy polecasz to miejsce?",
+ taskJa:"最近行ったレストランのレビューを書きましょう：場所と内装、メニュー、料理の質、サービス、値段。おすすめできますか？",
+ taskEn:"Write a review of a restaurant you visited recently: location and interior, menu, quality of dishes, service and prices. Do you recommend it?",
+ min:120,max:190,
+ req:[["nazwa / lokalizacja","名前・場所",["restauracja","znajduje się","ulicy","centrum"]],
+      ["wystrój / atmosfera","内装・雰囲気",["wystrój","atmosfera","wnętrze","przytulne","eleganckie"]],
+      ["menu i dania","メニューと料理",["menu","dania","zamówiłam","zamówiłem","smak"]],
+      ["obsługa","サービス",["obsługa","kelner","kelnerka","miła","szybka"]],
+      ["ceny i rekomendacja","値段とおすすめ",["ceny","drogie","przystępne","polecam","warto"]]],
+ model:"W zeszłym tygodniu odwiedziłam restaurację „Pod Wawelem”, która znajduje się w centrum Krakowa, kilka minut od rynku. Wnętrze jest przytulne, z drewnianymi stołami i zdjęciami starego miasta na ścianach, więc atmosfera sprzyja długim rozmowom.\n\nMenu oferuje klasyczne dania kuchni polskiej. Zamówiłam żurek w chlebie oraz pierogi z kapustą i grzybami. Zupa była aromatyczna i dobrze doprawiona, natomiast pierogi mogłyby być trochę delikatniejsze. Na deser spróbowałam sernika, który okazał się najlepszym punktem wieczoru.\n\nObsługa była miła i szybka, choć w sobotę wieczorem na stolik trzeba było czekać dwadzieścia minut. Ceny są przystępne jak na centrum miasta.\n\nPolecam to miejsce wszystkim, którzy chcą spróbować tradycyjnej polskiej kuchni w przyjemnej atmosferze, natomiast osobom szukającym nowoczesnych smaków może wydać się zbyt tradycyjne. Ja z pewnością wrócę tu jeszcze nie raz."},
+{id:"w-b2-07",type:["Rozprawka","小論文","Essay"],pl:"Edukacja online",ja:"オンライン教育",en:"Online education",
+ taskPl:"Napisz rozprawkę o edukacji online: jakie daje możliwości, jakie ma ograniczenia i dla kogo jest najlepsza. Uzasadnij swoją opinię przykładami.",
+ taskJa:"オンライン教育についての小論文を書きましょう：可能性、限界、どんな人に向いているか。例を挙げて意見を裏付けましょう。",
+ taskEn:"Write an essay about online education: its possibilities, its limits and who it suits best. Support your opinion with examples.",
+ min:120,max:190,
+ req:[["wstęp","導入",["edukacja online","nauka przez internet","kursy online"]],
+      ["możliwości / zalety","可能性・長所",["możliwości","dostęp","z dowolnego miejsca","własnym tempie","taniej"]],
+      ["ograniczenia","限界",["ograniczenia","brak kontaktu","motywacji","samodyscypliny"]],
+      ["przykład","例",["na przykład","przykład"]],
+      ["opinia / wniosek","意見・結論",["uważam","podsumowując","dla osób"]]],
+ model:"Edukacja online rozwija się w zawrotnym tempie. Kursy przez internet oferują dziś zarówno uniwersytety, jak i prywatne szkoły językowe.\n\nNajwiększą zaletą nauki online jest dostępność. Możemy uczyć się z dowolnego miejsca i we własnym tempie, a wiele kursów jest tańszych niż zajęcia stacjonarne. Na przykład osoba pracująca w Tokio może uczestniczyć w lekcjach polskiego prowadzonych z Warszawy.\n\nEdukacja online ma jednak ograniczenia. Brakuje bezpośredniego kontaktu z nauczycielem i kolegami, a nauka wymaga dużej samodyscypliny. Wielu uczniów rezygnuje po kilku tygodniach, ponieważ nikt nie kontroluje ich postępów.\n\nUważam, że nauka online jest najlepsza dla osób dorosłych i zmotywowanych, natomiast dzieci i początkujący uczniowie potrzebują nauczyciela, który będzie ich wspierał na żywo. Najlepszym rozwiązaniem wydaje się model mieszany, łączący zalety obu form nauki."},
+{id:"w-b2-08",type:["E-mail formalny","正式なメール","Formal e-mail"],pl:"Skarga do linii lotniczej",ja:"航空会社への苦情",en:"A complaint to an airline",
+ taskPl:"Twój lot został odwołany i spędziłaś/spędziłeś noc na lotnisku. Napisz formalny e-mail ze skargą do linii lotniczej: opisz sytuację, straty i oczekiwane odszkodowanie.",
+ taskJa:"フライトが欠航になり、空港で一夜を過ごしました。航空会社に正式な苦情メールを書きましょう：状況、損失、希望する補償。",
+ taskEn:"Your flight was cancelled and you spent the night at the airport. Write a formal complaint to the airline: the situation, your losses and the compensation you expect.",
+ min:120,max:190,
+ req:[["powitanie formalne","正式な挨拶",["szanowni państwo"]],
+      ["lot / odwołanie","フライト・欠航",["lot","odwołany","odwołano","rejs"]],
+      ["konsekwencje","影響",["noc","lotnisku","hotel","spotkanie","straciłam","straciłem"]],
+      ["oczekiwanie: odszkodowanie / zwrot","希望：補償・返金",["odszkodowanie","odszkodowania","zwrot","rekompensatę"]],
+      ["zakończenie formalne","正式な結び",["z poważaniem","proszę o odpowiedź"]]],
+ model:"Szanowni Państwo,\n\npiszę w sprawie lotu LO 123 z Warszawy do Tokio w dniu 12 czerwca, który został odwołany na godzinę przed planowanym odlotem. Pasażerowie nie otrzymali żadnej informacji o przyczynie odwołania ani o dalszych możliwościach podróży.\n\nW konsekwencji spędziłam noc na lotnisku, ponieważ Państwa pracownicy nie zaproponowali hotelu. Następnego dnia musiałam sama kupić bilet na lot innej linii, a ponadto straciłam ważne spotkanie służbowe w Tokio.\n\nW związku z powyższym proszę o zwrot kosztów biletu oraz odszkodowanie zgodne z przepisami Unii Europejskiej. Załączam kopie dokumentów i rachunków.\n\nProszę o odpowiedź w ciągu czternastu dni. Jeżeli sprawa nie zostanie rozwiązana polubownie, będę zmuszona zwrócić się do Urzędu Lotnictwa Cywilnego oraz organizacji konsumenckich. Liczę jednak na to, że Państwa firma potraktuje pasażerów z należnym szacunkiem.\n\nZ poważaniem\nYuki Tanaka"}
+],
+C1: [
+{id:"w-c1-01",type:["Esej","エッセイ","Essay"],pl:"Język a tożsamość",ja:"言語とアイデンティティ",en:"Language and identity",
+ taskPl:"Napisz esej na temat związku języka z tożsamością: czy język, którym mówimy, kształtuje to, kim jesteśmy? Odwołaj się do doświadczenia osób dwujęzycznych lub emigrantów.",
+ taskJa:"言語とアイデンティティの関係についてのエッセイを書きましょう：話す言語は私たちが何者であるかを形作るでしょうか？バイリンガルや移民の経験に触れましょう。",
+ taskEn:"Write an essay on language and identity: does the language we speak shape who we are? Refer to bilingual people or emigrants.",
+ min:170,max:270,
+ req:[["teza","主張",["tożsamość","język","kim jesteśmy"]],
+      ["argument: język kształtuje myślenie","論点：言語が思考を形作る",["myślenie","postrzeganie","kategorie","świat"]],
+      ["dwujęzyczność / emigranci","バイリンガル・移民",["dwujęzyczne","dwujęzyczni","emigranci","emigrantów","ojczysty"]],
+      ["kontrargument / niuans","反論・ニュアンス",["jednak","nie oznacza","nie tylko","niemniej"]],
+      ["wniosek","結論",["podsumowując","konkludując","ostatecznie"]]],
+ model:"Czy język, którym mówimy, decyduje o tym, kim jesteśmy? Pytanie to powraca w debatach o tożsamości narodowej, migracji i wychowaniu dzieci dwujęzycznych.\n\nZwolennicy silnego związku języka z tożsamością wskazują, że język kształtuje nasze myślenie. Kategorie gramatyczne i słownictwo wpływają na to, jak postrzegamy świat: inaczej opisuje czas osoba, której język zmusza ją do zaznaczania źródła informacji, a inaczej ta, dla której przeszłość i przyszłość są jedynie kierunkami na osi. Język ojczysty jest też nośnikiem pamięci rodzinnej, humoru i emocji, których trudno wyrazić w języku obcym.\n\nDoświadczenie emigrantów pokazuje jednak bardziej złożony obraz. Wielu z nich przyznaje, że w drugim języku czują się „inną osobą”: bardziej bezpośrednią albo, przeciwnie, bardziej powściągliwą. Osoby dwujęzyczne nie mają więc jednej, stałej tożsamości, lecz poruszają się między światami, dostosowując się do rozmówcy i sytuacji.\n\nNie oznacza to, że język jest obojętny. Utrata języka ojczystego przez drugie pokolenie emigrantów często wiąże się z poczuciem zerwania więzi z kulturą rodziców. Niemniej jednak tożsamość nie jest więzieniem: człowiek może świadomie budować ją na nowo, ucząc się kolejnego języka i przyjmując jego perspektywę.\n\nKonkludując, język jest jednym z najważniejszych składników tożsamości, ale jej nie wyczerpuje. To raczej soczewka, przez którą patrzymy na świat — soczewkę można wymienić, choć obraz nigdy nie będzie już taki sam."},
+{id:"w-c1-02",type:["Artykuł","記事","Article"],pl:"Sztuczna inteligencja w codziennym życiu",ja:"日常生活における人工知能",en:"Artificial intelligence in everyday life",
+ taskPl:"Napisz artykuł publicystyczny o sztucznej inteligencji: gdzie już dziś nam pomaga, jakie budzi obawy i jak powinniśmy ją regulować.",
+ taskJa:"人工知能についての記事を書きましょう：今日すでに役立っている場面、懸念、どのように規制すべきか。",
+ taskEn:"Write an article about artificial intelligence: where it already helps us, what concerns it raises and how we should regulate it.",
+ min:170,max:270,
+ req:[["wstęp","導入",["sztuczna inteligencja","algorytmy","codziennym życiu"]],
+      ["zastosowania / korzyści","用途・利益",["pomaga","medycynie","tłumaczenie","edukacji","transporcie"]],
+      ["obawy","懸念",["obawy","zagrożenie","praca","prywatność","błędne"]],
+      ["regulacje / odpowiedzialność","規制・責任",["regulować","regulacje","przepisy","odpowiedzialność","kontrola"]],
+      ["wniosek","結論",["podsumowując","ostatecznie","przyszłość"]]],
+ model:"Sztuczna inteligencja przestała być tematem filmów science fiction. Algorytmy podpowiadają nam, co obejrzeć wieczorem, tłumaczą teksty w kilka sekund i pomagają lekarzom wykrywać choroby na zdjęciach rentgenowskich.\n\nKorzyści są oczywiste. W medycynie systemy uczące się analizują tysiące przypadków szybciej niż człowiek. W edukacji programy dostosowują zadania do poziomu ucznia, a w transporcie inteligentne sterowanie ruchem ogranicza korki. Dla osób uczących się języków obcych automatyczne tłumaczenie i rozpoznawanie mowy otworzyły drzwi, które jeszcze niedawno były zamknięte.\n\nJednocześnie rosną obawy. Algorytmy mogą powielać uprzedzenia zawarte w danych, a ich decyzje bywają nieprzejrzyste: nikt nie potrafi wyjaśnić, dlaczego program odrzucił wniosek kredytowy. Zagrożona jest prywatność, bo systemy uczą się na naszych danych, a część zawodów może zniknąć szybciej, niż powstaną nowe.\n\nDlatego coraz częściej mówi się o konieczności regulacji. Przepisy powinny wymagać przejrzystości decyzji podejmowanych przez maszyny oraz jasno określać odpowiedzialność człowieka za ich skutki. Kontrola nie może jednak hamować innowacji, które ratują życie.\n\nOstatecznie sztuczna inteligencja jest narzędziem. To, czy stanie się sprzymierzeńcem, czy zagrożeniem, zależy od decyzji, które podejmujemy dziś — jako społeczeństwa i jako pojedynczy użytkownicy."},
+{id:"w-c1-03",type:["Pismo urzędowe","公的文書","Official letter"],pl:"Wniosek do urzędu miasta",ja:"市役所への申請",en:"An application to the city office",
+ taskPl:"Napisz pismo urzędowe do urzędu miasta z wnioskiem o utworzenie ścieżki rowerowej w Twojej okolicy: uzasadnij potrzebę, wskaż korzyści i zaproponuj konkretne rozwiązanie.",
+ taskJa:"近所に自転車道を作るよう市役所に申請する公的文書を書きましょう：必要性の根拠、利益、具体的な提案。",
+ taskEn:"Write an official letter to the city office requesting a cycle path in your area: justify the need, show benefits and propose a concrete solution.",
+ min:170,max:270,
+ req:[["nagłówek / adresat","宛名",["urząd miasta","szanowni państwo","wniosek"]],
+      ["przedmiot wniosku","申請の内容",["ścieżki rowerowej","ścieżkę rowerową","zwracam się z wnioskiem"]],
+      ["uzasadnienie: bezpieczeństwo / ruch","根拠：安全・交通",["bezpieczeństwo","rowerzystów","ruch","wypadków","mieszkańców"]],
+      ["korzyści","利益",["korzyści","środowiska","zdrowia","korków"]],
+      ["propozycja rozwiązania","解決策の提案",["proponuję","proponujemy","wzdłuż","od ulicy"]],
+      ["zakończenie formalne","正式な結び",["z poważaniem","proszę o rozpatrzenie"]]],
+ model:"Urząd Miasta Krakowa\nWydział Gospodarki Komunalnej\n\nSzanowni Państwo,\n\nzwracam się z wnioskiem o utworzenie ścieżki rowerowej wzdłuż ulicy Zielonej, na odcinku od ulicy Długiej do parku Miejskiego.\n\nUlica Zielona jest jedną z najbardziej uczęszczanych tras w naszej dzielnicy. Codziennie korzystają z niej setki rowerzystów, w tym uczniowie pobliskiej szkoły podstawowej. Brak wydzielonej ścieżki sprawia, że rowerzyści muszą poruszać się jezdnią wspólnie z samochodami, co stwarza poważne zagrożenie dla bezpieczeństwa. W ciągu ostatnich dwóch lat doszło tu do kilku wypadków z udziałem rowerzystów.\n\nBudowa ścieżki przyniosłaby wymierne korzyści mieszkańcom: poprawiłaby bezpieczeństwo, zachęciła do rezygnacji z samochodu na krótkich trasach, a tym samym ograniczyła korki i emisję spalin. Proponuję poprowadzenie ścieżki po wschodniej stronie ulicy, gdzie chodnik jest wystarczająco szeroki, co pozwoli uniknąć wycinki drzew.\n\nWarto podkreślić, że podobna inwestycja w sąsiedniej dzielnicy spotkała się z bardzo pozytywnym odbiorem mieszkańców i wyraźnie zwiększyła liczbę osób dojeżdżających do pracy rowerem. W związku z tym liczę na przychylne rozpatrzenie niniejszego wniosku. Proszę o rozpatrzenie wniosku oraz o informację zwrotną o planowanym terminie realizacji inwestycji.\n\nZ poważaniem\nYuki Tanaka\nmieszkanka dzielnicy"},
+{id:"w-c1-04",type:["Esej","エッセイ","Essay"],pl:"Kultura w dobie globalizacji",ja:"グローバル化時代の文化",en:"Culture in the age of globalisation",
+ taskPl:"Napisz esej o wpływie globalizacji na kultury narodowe: czy różnorodność kulturowa zanika, czy raczej się przekształca? Podaj przykłady.",
+ taskJa:"グローバル化が国民文化に与える影響についてのエッセイを書きましょう：文化的多様性は消えていくのか、それとも変容するのか？例を挙げましょう。",
+ taskEn:"Write an essay on globalisation's impact on national cultures: is cultural diversity disappearing or transforming? Give examples.",
+ min:170,max:270,
+ req:[["teza / wstęp","主張・導入",["globalizacja","kultura","różnorodność"]],
+      ["zagrożenie ujednolicenia","画一化の脅威",["ujednolicenie","zanika","globalne marki","angielski"]],
+      ["przekształcenie / adaptacja","変容・適応",["przekształca","adaptuje","lokalne","hybrydowe"]],
+      ["przykład","例",["na przykład","przykład"]],
+      ["wniosek","結論",["podsumowując","ostatecznie","konkludując"]]],
+ model:"Globalizacja sprawiła, że w Tokio, Warszawie i Nowym Jorku pijemy tę samą kawę, słuchamy tej samej muzyki i oglądamy te same seriale. Czy oznacza to, że kultury narodowe skazane są na zanik?\n\nObawy o ujednolicenie świata nie są bezpodstawne. Globalne marki wypierają lokalne rzemiosło, a język angielski dominuje w nauce i biznesie, spychając mniejsze języki na margines. Tradycyjne zwyczaje, przekazywane niegdyś z pokolenia na pokolenie, tracą znaczenie w życiu młodych ludzi wychowanych na globalnej popkulturze.\n\nZ drugiej strony, kultura rzadko znika bez śladu — częściej się przekształca. Na przykład japońska kuchnia, rozpowszechniona na całym świecie, w każdym kraju przybiera lokalne formy, a polskie festiwale filmowe przyciągają zagranicznych twórców, którzy inspirują się polską historią. Internet, będący narzędziem globalizacji, pozwala też małym społecznościom dokumentować własny język i tradycje oraz docierać z nimi do odbiorców na całym świecie.\n\nRóżnorodność kulturowa nie tyle więc zanika, ile zmienia swój charakter: zamiast zamkniętych, odrębnych światów powstają kultury hybrydowe, łączące elementy lokalne z globalnymi.\n\nPodsumowując, przyszłość kultur narodowych zależy od świadomych wyborów. Globalizacja daje narzędzia zarówno do niszczenia, jak i do ochrony dziedzictwa — od nas zależy, jak ich użyjemy."},
+{id:"w-c1-05",type:["Recenzja krytyczna","批評的レビュー","Critical review"],pl:"Recenzja książki",ja:"書評",en:"A book review",
+ taskPl:"Napisz recenzję krytyczną książki, która zrobiła na Tobie wrażenie: tematyka, styl autora, mocne i słabe strony oraz miejsce książki we współczesnej literaturze.",
+ taskJa:"印象に残った本の批評的レビューを書きましょう：テーマ、作者の文体、長所と短所、現代文学における位置づけ。",
+ taskEn:"Write a critical review of a book that impressed you: theme, author's style, strengths and weaknesses, and its place in contemporary literature.",
+ min:170,max:270,
+ req:[["tytuł / autor","タイトル・作者",["powieść","autor","autorka","książka"]],
+      ["tematyka","テーマ",["temat","opowiada","historia","bohater"]],
+      ["styl","文体",["styl","język","narracja","metafory"]],
+      ["mocne i słabe strony","長所と短所",["mocną stroną","słabą stroną","natomiast","niestety"]],
+      ["ocena końcowa","最終評価",["polecam","warto","literatury","czytelnika"]]],
+ model:"„Bieguni” Olgi Tokarczuk to powieść, która wymyka się prostym definicjom. Autorka, laureatka Nagrody Nobla, splata w niej dziesiątki historii ludzi będących w drodze: podróżników, pielgrzymów i uciekinierów.\n\nTematem książki jest ruch jako sposób istnienia. Bohaterowie Tokarczuk nieustannie się przemieszczają, jakby tylko w podróży mogli uciec przed śmiercią i rutyną. Ta mozaikowa kompozycja początkowo może dezorientować, lecz stopniowo odsłania głęboką logikę: wszystkie opowieści łączy pytanie o to, czym jest dom.\n\nStyl autorki zachwyca precyzją i bogactwem metafor. Narracja płynie swobodnie między esejem, reportażem a fikcją, a język pozostaje przy tym klarowny i zmysłowy. Mocną stroną powieści jest też empatia wobec postaci drugoplanowych, które w innych książkach pozostałyby tłem.\n\nSłabą stroną może być natomiast nierówne tempo: niektóre fragmenty, zwłaszcza wykłady o anatomii, nużą czytelnika oczekującego klasycznej fabuły.\n\nMimo tych zastrzeżeń „Bieguni” zajmują ważne miejsce we współczesnej literaturze europejskiej. To książka dla czytelnika cierpliwego, który w literaturze szuka nie odpowiedzi, lecz pytań. Zdecydowanie warto po nią sięgnąć, zwłaszcza jeśli interesuje nas pytanie, jak podróż zmienia człowieka i czy dom jest miejscem, czy raczej stanem umysłu, który nosimy w sobie przez całe życie."},
+{id:"w-c1-06",type:["Artykuł","記事","Article"],pl:"Przyszłość pracy",ja:"仕事の未来",en:"The future of work",
+ taskPl:"Napisz artykuł o przyszłości pracy: automatyzacja, praca zdalna, nowe zawody i umiejętności, które będą potrzebne za dwadzieścia lat.",
+ taskJa:"仕事の未来についての記事を書きましょう：自動化、在宅勤務、新しい職業、20年後に必要なスキル。",
+ taskEn:"Write an article about the future of work: automation, remote work, new professions and skills needed in twenty years.",
+ min:170,max:270,
+ req:[["wstęp","導入",["przyszłość pracy","rynek pracy","zmiany"]],
+      ["automatyzacja","自動化",["automatyzacja","roboty","sztuczna inteligencja","zawody"]],
+      ["praca zdalna / elastyczność","在宅勤務・柔軟性",["praca zdalna","elastyczny","zdalnie","biuro"]],
+      ["umiejętności przyszłości","未来のスキル",["umiejętności","kreatywność","uczenie się","współpraca"]],
+      ["wniosek","結論",["podsumowując","ostatecznie","przygotować"]]],
+ model:"Rynek pracy zmienia się szybciej niż kiedykolwiek w historii. Automatyzacja, sztuczna inteligencja i praca zdalna sprawiają, że zawody, które dziś uważamy za pewne, za dwadzieścia lat mogą wyglądać zupełnie inaczej.\n\nAutomatyzacja przejmuje przede wszystkim zadania powtarzalne: w magazynach pracują roboty, a programy księgowe same wystawiają faktury. Nie oznacza to jednak końca pracy człowieka. Powstają nowe zawody związane z projektowaniem systemów, opieką nad starzejącym się społeczeństwem czy ochroną środowiska.\n\nRównocześnie zmienia się miejsce pracy. Praca zdalna i elastyczny czas pracy stały się standardem w wielu branżach, a biuro pełni coraz częściej funkcję miejsca spotkań, a nie codziennego obowiązku. Daje to wolność, lecz wymaga samodyscypliny i umiejętności oddzielania życia zawodowego od prywatnego.\n\nJakie umiejętności będą najcenniejsze? Eksperci wskazują kreatywność, krytyczne myślenie, współpracę z ludźmi z różnych kultur oraz gotowość do ciągłego uczenia się. Wiedza techniczna szybko się starzeje, natomiast zdolność adaptacji pozostaje aktualna zawsze.\n\nPodsumowując, przyszłość pracy należy do tych, którzy potrafią się zmieniać. Szkoły i pracodawcy powinni już dziś przygotować ludzi nie do jednego zawodu na całe życie, lecz do kilku karier następujących po sobie."},
+{id:"w-c1-07",type:["Esej","エッセイ","Essay"],pl:"Pamięć historyczna",ja:"歴史的記憶",en:"Historical memory",
+ taskPl:"Napisz esej o pamięci historycznej: dlaczego społeczeństwa pamiętają przeszłość, jak pamięć wpływa na współczesną politykę i czy możliwe jest pojednanie ponad podziałami.",
+ taskJa:"歴史的記憶についてのエッセイを書きましょう：なぜ社会は過去を覚えているのか、記憶が現代政治にどう影響するか、分断を超えた和解は可能か。",
+ taskEn:"Write an essay on historical memory: why societies remember the past, how memory affects today's politics and whether reconciliation across divisions is possible.",
+ min:170,max:270,
+ req:[["teza / wstęp","主張・導入",["pamięć historyczna","przeszłość","społeczeństwa"]],
+      ["funkcja pamięci","記憶の機能",["tożsamość","wspólnota","pamięć","pomniki","rocznice"]],
+      ["wpływ na politykę","政治への影響",["polityka","politycy","spory","interpretacje"]],
+      ["pojednanie","和解",["pojednanie","dialog","przebaczenie","zrozumienie"]],
+      ["wniosek","結論",["podsumowując","ostatecznie","konkludując"]]],
+ model:"Każde społeczeństwo opowiada sobie własną przeszłość. Pamięć historyczna — utrwalona w pomnikach, rocznicach i podręcznikach — buduje poczucie wspólnoty i odpowiada na pytanie, kim jesteśmy.\n\nPamięć pełni jednak nie tylko funkcję integrującą. Te same wydarzenia bywają interpretowane skrajnie odmiennie przez sąsiadujące narody: dla jednych bohater jest wyzwolicielem, dla drugich okupantem. Politycy chętnie sięgają po przeszłość, aby mobilizować wyborców, a spory o historię potrafią zdominować współczesną politykę i utrudniać współpracę międzynarodową.\n\nCzy możliwe jest pojednanie ponad takimi podziałami? Przykłady Europy Zachodniej pokazują, że tak, choć wymaga ono czasu i odwagi. Wspólne komisje historyków, wymiany młodzieży i uczciwe rozmowy o winach budują zaufanie skuteczniej niż uroczyste deklaracje. Pojednanie nie oznacza zapomnienia ani rezygnacji z własnej narracji, lecz gotowość do wysłuchania cudzej.\n\nNiemniej jednak pamięć bywa też narzędziem manipulacji, zwłaszcza gdy władza narzuca jedną, obowiązującą wersję historii i karze za jej kwestionowanie. Dlatego wolność badań historycznych jest warunkiem zdrowej pamięci.\n\nKonkludując, przeszłość nie musi być ciężarem. Społeczeństwa, które potrafią rozmawiać o niej uczciwie, zamieniają pamięć z pola bitwy w fundament wspólnej przyszłości, opartej na wzajemnym szacunku i zrozumieniu."},
+{id:"w-c1-08",type:["Pismo urzędowe","公的文書","Official letter"],pl:"Wniosek o dofinansowanie projektu",ja:"プロジェクト助成金の申請",en:"A grant application",
+ taskPl:"Napisz pismo urzędowe z wnioskiem o dofinansowanie projektu kulturalnego (np. festiwalu kultury polskiej w Japonii): cel projektu, program, budżet i oczekiwane rezultaty.",
+ taskJa:"文化プロジェクト（例：日本でのポーランド文化祭）の助成金申請書を書きましょう：目的、プログラム、予算、期待される成果。",
+ taskEn:"Write an official letter applying for funding for a cultural project (e.g. a Polish culture festival in Japan): aim, programme, budget and expected results.",
+ min:170,max:270,
+ req:[["adresat / wniosek","宛名・申請",["wniosek","dofinansowanie","szanowni państwo"]],
+      ["cel projektu","プロジェクトの目的",["celem projektu","cel","promocja","kultury polskiej"]],
+      ["program","プログラム",["program","koncerty","warsztaty","wystawa","filmy"]],
+      ["budżet","予算",["budżet","koszty","kwotę","złotych","jenów"]],
+      ["rezultaty","成果",["rezultaty","uczestników","spodziewamy się","efekty"]],
+      ["zakończenie formalne","正式な結び",["z poważaniem","proszę o rozpatrzenie"]]],
+ model:"Instytut Kultury Polskiej\nDział Projektów Międzynarodowych\n\nSzanowni Państwo,\n\nzwracam się z wnioskiem o dofinansowanie projektu „Dni Kultury Polskiej w Kioto”, który planujemy zrealizować w październiku przyszłego roku.\n\nCelem projektu jest promocja kultury polskiej w Japonii oraz budowanie trwałych kontaktów między artystami obu krajów. Mimo rosnącego zainteresowania Polską, wiedza Japończyków o polskiej kulturze ogranicza się najczęściej do muzyki Chopina. Chcemy pokazać jej współczesne oblicze.\n\nProgram festiwalu obejmuje koncerty muzyki jazzowej i klasycznej, wystawę plakatu, pokazy filmów oraz warsztaty języka polskiego dla początkujących. Spodziewamy się około dwóch tysięcy uczestników.\n\nCałkowity budżet projektu wynosi 4 500 000 jenów, z czego wnioskowana kwota dofinansowania to 1 500 000 jenów. Pozostałe koszty pokryją sponsorzy lokalni oraz wpływy z biletów. Rezultatem projektu będzie nie tylko trzydniowe wydarzenie, lecz także stała współpraca między uczelniami w Kioto i Krakowie.\n\nProszę o rozpatrzenie wniosku. Szczegółowy harmonogram i kosztorys załączam do niniejszego pisma. W razie potrzeby chętnie przedstawię projekt osobiście i odpowiem na wszelkie pytania dotyczące jego realizacji oraz planowanej współpracy z partnerami japońskimi.\n\nZ poważaniem\nYuki Tanaka\nkoordynatorka projektu"}
+]
+};
+
+/* ---------------- writing UI: list / editor / preliminary feedback --- */
+function writeTask(){
+  return (WRITING[state.write.level] || [])
+    .find(x => x.id === state.write.id) || null;
+}
+function writeTitle(task){
+  return LANG === "pl" ? task.pl : LANG === "en" ? task.en : task.ja;
+}
+function writeType(task){
+  return LANG === "pl" ? task.type[0] : LANG === "en" ? task.type[2] : task.type[1];
+}
+function openWriting(level, id){
+  if (!canAccessLevel(level)){ openLoginLock(level); return; }
+  state.write = { level, id, phase:"edit", text:"", result:null, earned:0 };
+  if (state.view !== "write") switchView("write"); else renderWrite();
+  window.scrollTo({top:0});
+}
+function renderWrite(){
+  const W = state.write;
+  if (!canAccessLevel(W.level)) W.level = "A1";
+  if (W.phase === "edit" && writeTask()) return renderWriteEditor();
+  if (W.phase === "result" && writeTask() && W.result) return renderWriteResult();
+  W.phase = "list";
+  const levels = ["A1","A2","B1","B2","C1"];
+  const list = WRITING[W.level] || [];
+  const doneCount = list.filter(x => state.completedWriting.has(x.id)).length;
+  $("#view-write").innerHTML =
+    "<h1>" + t("modeWriting") + "</h1>" +
+    '<p class="sub">' + t("writeSub") + "</p>" +
+    "<h2>" + t("listenChooseLevel") + "</h2>" +
+    '<div class="chiprow">' + levels.map(lv => {
+      const locked = !canAccessLevel(lv);
+      const done = (WRITING[lv] || [])
+        .filter(x => state.completedWriting.has(x.id)).length;
+      return '<button class="chip' + (W.level===lv ? " active" : "") +
+        '" data-write-level="' + lv + '">' + lv + (locked ? " 🔒" : "") +
+        '<span class="chipcount">' + done + "/" +
+        (WRITING[lv] || []).length + "</span></button>";
+    }).join("") + "</div>" +
+    '<p class="sub">' + W.level + " · " +
+      t("listenDoneCount").replace("{n}", doneCount)
+        .replace("{tot}", list.length) + "</p>" +
+    '<div class="dlggrid">' + list.map(x => {
+      const done = state.completedWriting.has(x.id);
+      const best = state.writingScores[x.id];
+      return '<button class="dlgcard" data-write-task="' + x.id + '">' +
+        '<span class="dlghead"><b>' + esc(x.pl) + "</b>" +
+        (done ? '<span class="dlgdone">' + ICONS.check + "</span>" : "") +
+        "</span>" +
+        '<span class="dlgsub">' + esc(LANG === "pl" ? x.ja : writeTitle(x)) +
+        "</span>" +
+        '<span class="dlgmeta">' + esc(writeType(x)) + " · " +
+        x.min + "–" + x.max + " " + t("writeWords") +
+        (best != null ? " · " + t("speakBest") + " " + best + "%" : "") +
+        "</span></button>";
+    }).join("") + "</div>";
+  $$("#view-write [data-write-level]").forEach(b =>
+    b.addEventListener("click", () => {
+      const lv = b.dataset.writeLevel;
+      if (!canAccessLevel(lv)){ openLoginLock(lv); return; }
+      state.write.level = lv;
+      renderWrite();
+    }));
+  $$("#view-write [data-write-task]").forEach(b =>
+    b.addEventListener("click", () =>
+      openWriting(state.write.level, b.dataset.writeTask)));
+}
+function writeHead(task){
+  const W = state.write;
+  return '<button class="btn ghost" id="writeBackBtn">← ' +
+    t("listenBackList") + "</button>" +
+    "<h1 style=\"margin-top:14px\">" + esc(task.pl) + "</h1>" +
+    '<p class="sub">' + esc(LANG === "pl" ? task.ja : writeTitle(task)) +
+    " · " + W.level + " · " + esc(writeType(task)) + " · " +
+    task.min + "–" + task.max + " " + t("writeWords") + "</p>";
+}
+function writeReqHtml(task, reqState){
+  return '<ul class="reqlist">' + task.req.map((r, i) => {
+    const ok = reqState && reqState[i];
+    const label = LANG === "pl" ? r[0] : LANG === "en" ? r[0] : r[1];
+    const sub = LANG === "pl" ? r[1] : r[0];
+    return '<li class="' + (ok ? "ok" : "") + '"><span class="reqmark">' +
+      (ok ? "✓" : "○") + "</span><span>" + esc(label) +
+      (sub !== label ? ' <small>' + esc(sub) + "</small>" : "") +
+      "</span></li>";
+  }).join("") + "</ul>";
+}
+function renderWriteEditor(){
+  const task = writeTask(), W = state.write;
+  const phrases = WRITE_PHRASES[W.level] || [];
+  $("#view-write").innerHTML =
+    writeHead(task) +
+    '<div class="card writeprompt"><h2 style="margin-top:0">' +
+      t("writeTask") + "</h2>" +
+      '<p class="writepl">' + esc(task.taskPl) + "</p>" +
+      '<p class="sub">' + esc(LANG === "en" ? task.taskEn : task.taskJa) +
+      "</p>" +
+      "<h2>" + t("writeRequired") + "</h2>" +
+      '<div id="writeReq">' + writeReqHtml(task, null) + "</div>" +
+      "<h2>" + t("writePhrases") + "</h2>" +
+      '<p class="sub">' + t("writePhrasesHint") + "</p>" +
+      '<div class="chiprow">' + phrases.map((p, i) =>
+        '<button class="chip phrasechip" data-phrase="' + i + '">' +
+        esc(p[0]) + '<span class="chipcount">' + esc(p[1]) +
+        "</span></button>").join("") + "</div></div>" +
+    '<label class="flabel" for="writeText">' + t("writeYourText") +
+      "</label>" +
+    '<textarea class="field writeta" id="writeText" rows="12" ' +
+      'placeholder="' + esc(t("writePlaceholder")) + '">' +
+      esc(W.text) + "</textarea>" +
+    '<div class="writemeta"><span id="writeCount"></span>' +
+      '<span id="writeReqCount"></span></div>' +
+    '<div class="bar" style="margin:8px 0 16px"><i id="writeBar" ' +
+      'style="width:0%"></i></div>' +
+    '<button class="btn block" id="writeCheckBtn" disabled>' +
+      t("writeCheck") + "</button>" +
+    '<p class="sub" style="margin-top:12px">' + t("writePrelimSub") + "</p>";
+  const ta = $("#writeText");
+  const update = () => {
+    W.text = ta.value;
+    const r = scoreWriting(W.level, task, ta.value);
+    const inRange = r.words >= task.min && r.words <= task.max;
+    $("#writeCount").innerHTML = "<b>" + r.words + "</b> / " +
+      task.min + "–" + task.max + " " + t("writeWords") +
+      (inRange ? " ✓" : "");
+    $("#writeReqCount").textContent = t("writeRequired") + ": " +
+      r.req.filter(Boolean).length + "/" + task.req.length;
+    $("#writeBar").style.width =
+      Math.min(100, Math.round(r.words / task.min * 100)) + "%";
+    $("#writeReq").innerHTML = writeReqHtml(task, r.req);
+    $("#writeCheckBtn").disabled = r.words < 5;
+  };
+  ta.addEventListener("input", update);
+  update();
+  $$("#view-write [data-phrase]").forEach(b =>
+    b.addEventListener("click", () => {
+      const phrase = phrases[Number(b.dataset.phrase)][0]
+        .replace("…", "").trim();
+      const start = ta.selectionStart ?? ta.value.length;
+      const before = ta.value.slice(0, start);
+      const sep = before && !/[\s\n]$/.test(before) ? " " : "";
+      ta.value = before + sep + phrase + " " + ta.value.slice(start);
+      ta.focus();
+      const pos = (before + sep + phrase + " ").length;
+      ta.setSelectionRange(pos, pos);
+      update();
+    }));
+  $("#writeBackBtn").addEventListener("click", () => {
+    state.write.phase = "list"; renderWrite();
+    window.scrollTo({top:0});
+  });
+  $("#writeCheckBtn").addEventListener("click", finishWriting);
+}
+function finishWriting(){
+  const task = writeTask(), W = state.write;
+  const result = scoreWriting(W.level, task, W.text);
+  const prevBest = state.writingScores[task.id];
+  const first = prevBest == null;
+  const earned = Math.max(0,
+    Math.round((result.score - (prevBest || 0)) * 0.4)) + (first ? 10 : 0);
+  W.result = result; W.earned = earned; W.phase = "result";
+  state.user.xp += earned;
+  syncUserLevel();
+  touchStudyDay();
+  state.stats.sessions++;
+  if (!state.completedWriting.has(task.id))
+    state.stats.writingTasks = (state.stats.writingTasks || 0) + 1;
+  state.completedWriting.add(task.id);
+  state.writingScores[task.id] = Math.max(prevBest || 0, result.score);
+  saveProgress(true);
+  renderChrome();
+  renderWrite();
+  window.scrollTo({top:0});
+}
+function renderWriteResult(){
+  const task = writeTask(), W = state.write, r = W.result;
+  const list = WRITING[W.level] || [];
+  const idx = list.findIndex(x => x.id === task.id);
+  const next = list[(idx + 1) % list.length];
+  const modelResult = scoreWriting(W.level, task, task.model);
+  $("#view-write").innerHTML =
+    writeHead(task) +
+    '<div class="card result"><div class="medal" style="width:72px;height:72px;margin:0 auto;border-radius:50%;background:linear-gradient(140deg,#f5b53f,#e08e00);color:#fff;display:grid;place-items:center">' +
+      '<span style="width:36px;height:36px;display:block">' + ICONS.trophy +
+      "</span></div>" +
+      "<h1>" + t("writePrelim") + "</h1>" +
+      '<div class="bigscore">' + r.score + "%</div>" +
+      '<p class="sub">' + r.words + " " + t("writeWords") + "<br>" +
+        t("earnedXp") + " +" + W.earned + " " + t("xp") + "</p>" +
+      '<p class="sub">' + t("writePrelimSub") + "</p></div>" +
+    "<h2>" + t("writeParts") + "</h2>" +
+    '<div class="card">' + r.parts.map(p =>
+      '<div class="scorerow"><span>' + t("writePart_" + p.id) + "</span>" +
+      '<div class="bar"><i style="width:' +
+        Math.round(p.got / p.max * 100) + '%"></i></div>' +
+      "<b>" + p.got + "/" + p.max + "</b></div>").join("") + "</div>" +
+    "<h2>" + t("writeRequired") + "</h2>" +
+    '<div class="card">' + writeReqHtml(task, r.req) +
+      (r.connectors.length
+        ? '<p class="sub" style="margin:12px 0 6px">' +
+          t("writeConnectorsFound") + "</p>" +
+          '<div class="chiprow" style="margin:0">' +
+          r.connectors.map(c => '<span class="chip active">' + esc(c) +
+            "</span>").join("") + "</div>"
+        : "") + "</div>" +
+    (r.mistakes.length
+      ? "<h2>" + t("writeMistakes") + "</h2>" +
+        '<div class="card"><ul class="reqlist">' + r.mistakes.map(m =>
+          '<li><span class="reqmark bad">!</span><span>' +
+          esc(t("writeTip_" + m.code)) +
+          (m.examples.length
+            ? ' <small>' + esc(m.examples.join(", ")) + "</small>" : "") +
+          "</span></li>").join("") + "</ul></div>"
+      : "") +
+    (r.tips.length
+      ? "<h2>" + t("writeTips") + "</h2>" +
+        '<div class="card"><ul class="reqlist">' + r.tips.map(code =>
+          '<li><span class="reqmark">→</span><span>' +
+          esc(t("writeTip_" + code)) + "</span></li>").join("") +
+        "</ul></div>"
+      : '<div class="card"><p class="sub" style="margin:0">' +
+        t("writeGreat") + "</p></div>") +
+    "<h2>" + t("writeCompare") + "</h2>" +
+    '<div class="card"><div class="scorerow"><span>' +
+      t("writeWords") + "</span><b>" + r.words + " / " +
+      modelResult.words + "</b></div>" +
+      '<div class="scorerow"><span>' + t("writePart_connectors") +
+      "</span><b>" + r.connectors.length + " / " +
+      modelResult.connectors.length + "</b></div>" +
+      '<div class="scorerow"><span>' + t("writeUnique") +
+      "</span><b>" + r.unique + " / " + modelResult.unique +
+      "</b></div></div>" +
+    "<h2>" + t("writeModel") + "</h2>" +
+    '<div class="card"><p class="modeltext">' + esc(task.model) +
+      "</p></div>" +
+    "<h2>" + t("writeYourText") + "</h2>" +
+    '<div class="card"><p class="modeltext">' + esc(W.text) +
+      "</p></div>" +
+    '<div class="grid2" style="margin-top:18px">' +
+      '<button class="btn" id="writeImproveBtn">' + t("writeImprove") +
+      "</button>" +
+      '<button class="btn ghost" id="writeNextBtn">' + t("writeNext") +
+      "</button></div>" +
+    '<button class="btn ghost block" id="writeListBtn" ' +
+      'style="margin-top:12px">' + t("listenBackList") + "</button>";
+  $("#writeBackBtn").addEventListener("click", () => {
+    state.write.phase = "list"; renderWrite();
+    window.scrollTo({top:0});
+  });
+  $("#writeImproveBtn").addEventListener("click", () => {
+    state.write.phase = "edit"; renderWrite();
+    window.scrollTo({top:0});
+  });
+  $("#writeNextBtn").addEventListener("click", () =>
+    openWriting(W.level, next.id));
+  $("#writeListBtn").addEventListener("click", () => {
+    state.write.phase = "list"; renderWrite();
+    window.scrollTo({top:0});
+  });
+}
+
 /* ---------------- teacher panel ---------------- */
 const HIRAGANA = /[\u3040-\u309f]/;
 function renderTeacher(){
@@ -6828,6 +7835,8 @@ function serializeProgress(){
     completedUnits: Array.from(state.completedUnits),
     completedListening: Array.from(state.completedListening),
     listeningScores: state.listeningScores,
+    completedWriting: Array.from(state.completedWriting),
+    writingScores: state.writingScores,
     savedWords: Array.from(state.myVocab),
     customWords: state.customWords,
     srs, stats: state.stats,
@@ -6857,6 +7866,9 @@ function applyUserData(data, fbUser){
   (data.completedListening || []).forEach(id => state.completedListening.add(id));
   for (const [id, sc] of Object.entries(data.listeningScores || {}))
     state.listeningScores[id] = Math.max(state.listeningScores[id] || 0, sc || 0);
+  (data.completedWriting || []).forEach(id => state.completedWriting.add(id));
+  for (const [id, sc] of Object.entries(data.writingScores || {}))
+    state.writingScores[id] = Math.max(state.writingScores[id] || 0, sc || 0);
   (data.savedWords || []).forEach(id => state.myVocab.add(id));
   const cloudDate = data.lastStudyDate || null;
   if (cloudDate && (!state.user.lastStudyDate ||
@@ -7029,10 +8041,13 @@ function resetSessionState(){
   state.completedLessons = new Set();
   state.completedListening = new Set();
   state.listeningScores = {};
+  state.completedWriting = new Set();
+  state.writingScores = {};
+  state.write = { level:"A1", id:null, phase:"list", text:"", result:null, earned:0 };
   state.listen = { level:"A1", id:null, phase:"list", answers:{},
                    listened:false, playing:false, line:-1, earned:0, correct:0 };
   state.currentLessonId = null;
-  state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0 };
+  state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0 };
   state.vocabFilter = "all"; state.vocabQuery = ""; state.grammarQuery = "";
   state.setup = { mode:"study", setId:"all" };
   state.settings = { speechRate: SPEECH_RATE_DEFAULT };
