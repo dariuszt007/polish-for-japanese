@@ -143,8 +143,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .grid2{display:grid;gap:14px}
 @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
 .grid4{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.grid4 .modecard:last-child{grid-column:span 2}
-@media(min-width:900px){.grid4{grid-template-columns:repeat(5,1fr)}.grid4 .modecard:last-child{grid-column:auto}}
+@media(min-width:900px){.grid4{grid-template-columns:repeat(3,1fr)}}
 /* hero */
 .hero{position:relative;overflow:hidden;border-radius:26px;background:linear-gradient(120deg,var(--navy2),var(--navy) 55%,#3a2a7a);color:#fff;padding:26px 24px;box-shadow:var(--shadow)}
 .hero::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(230,57,80,.5)}
@@ -166,6 +165,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .mc-amber{background:linear-gradient(140deg,#e08e00,#f5b53f)}
 .mc-blue{background:linear-gradient(140deg,#1f6ac4,#3f97ec)}
 .mc-red{background:linear-gradient(140deg,#c21847,#e63950)}
+.mc-teal{background:linear-gradient(140deg,#0b7a75,#12a5a0)}
 /* level chips */
 .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .levelbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
@@ -404,6 +404,45 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .previewbox{border:2px dashed var(--line);border-radius:16px;padding:14px 16px;margin-top:18px}
 .previewbox p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
 @media(min-width:1024px){#exNext{bottom:20px}}
+
+/* listening comprehension: dialogues */
+.dlggrid{display:grid;gap:12px}
+@media(min-width:700px){.dlggrid{grid-template-columns:1fr 1fr}}
+.dlgcard{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:3px;min-height:96px}
+.dlgcard:active{transform:translateY(2px)}
+.dlghead{display:flex;align-items:center;gap:8px}
+.dlghead b{font-size:17px}
+.dlgdone{margin-left:auto;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}
+.dlgdone svg{width:15px;height:15px}
+.dlgsub{color:var(--muted);font-weight:700;font-size:14px}
+.dlgmeta{color:var(--muted);font-size:12.5px;font-weight:700;margin-top:6px}
+.listenplayer{max-width:640px;margin:0 auto}
+.wave{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:54px;margin:8px 0 14px}
+.wave i{width:9px;border-radius:99px;background:var(--blue);height:14px;opacity:.45}
+.wave.on i{opacity:1;animation:wave 1s ease-in-out infinite}
+.wave.on i:nth-child(2){animation-delay:.15s}.wave.on i:nth-child(3){animation-delay:.3s}
+.wave.on i:nth-child(4){animation-delay:.45s}.wave.on i:nth-child(5){animation-delay:.6s}
+@keyframes wave{0%,100%{height:14px}50%{height:48px}}
+@media(prefers-reduced-motion:reduce){.wave.on i{animation:none;height:30px}}
+.listenbtns{display:flex;gap:10px;flex-wrap:wrap}
+.listenbtns .btn{flex:1;min-width:150px}
+.listenbtns .btn svg{width:20px;height:20px}
+.qblock{margin:0 0 14px}
+.qtext{font-size:17px;font-weight:800;line-height:1.65;margin:0 0 12px}
+.optgrid{display:grid;gap:10px}
+.optbtn{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 16px;font-size:15.5px;font-weight:700;line-height:1.55;min-height:52px}
+.optbtn.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.optbtn.static{cursor:default}
+.optbtn.correct{background:color-mix(in srgb,var(--green) 16%,var(--card));border-color:var(--green);color:var(--green-d)}
+.optbtn.wrong{background:color-mix(in srgb,var(--red) 13%,var(--card));border-color:var(--red);color:var(--red-d)}
+.qexplain{margin:12px 0 0;background:var(--card2);border-radius:12px;padding:12px 15px;line-height:1.75;font-weight:700;font-size:14.5px}
+.transcript{display:grid;gap:10px;margin-bottom:6px}
+.tline{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.thead{display:flex;align-items:center;gap:10px}
+.thead b{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.thead .iconbtn{margin-left:auto;width:38px;height:38px}
+.tpl{font-size:16.5px;font-weight:700;line-height:1.6;margin:4px 0 2px}
+.tja{color:var(--muted);font-weight:600;line-height:1.6;margin:0;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -417,6 +456,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
     <section class="view" id="view-grammar"></section>
     <section class="view" id="view-review"></section>
     <section class="view" id="view-modes"></section>
+    <section class="view" id="view-listen"></section>
     <section class="view" id="view-teacher"></section>
     <section class="view" id="view-achievements"></section>
     <section class="view" id="view-play"></section>
@@ -521,6 +561,18 @@ ja:{
   modeQuiz:"クイズ", modeQuizSub:"制限時間つき・速さでボーナス",
   modeTyping:"タイピング", modeTypingSub:"ポーランド語を入力する",
   modeListening:"リスニング", modeListeningSub:"聞いて意味を選ぶ",
+  modeListenDlg:"会話リスニング", modeListenDlgSub:"会話を聞いて質問に答える",
+  listenDlgSub:"まず会話を聞いて、それから質問に答えましょう。スクリプトは答え合わせの後に表示されます。",
+  listenChooseLevel:"レベルを選ぶ", listenLines:"文", listenQuestions:"質問",
+  listenPlay:"会話を聞く", listenPlaying:"再生中", listenStop:"止める",
+  listenFirst:"まず会話を最後まで聞いてください。スクリプトはまだ見えません。",
+  listenReplayHint:"もう一度聞くことも、ゆっくり聞くこともできます。",
+  listenToQuestions:"質問へ進む", listenLineOf:"{cur} / {tot} 文",
+  listenAnswerAll:"全ての質問に答えてください（{n}/{tot}）",
+  listenTranscript:"スクリプト", listenExplain:"解説",
+  listenBackList:"一覧に戻る", listenNextDlg:"次の会話へ",
+  listenDoneCount:"完了 {n} / {tot}",
+  listenNoTts:"このブラウザでは音声再生が使えません。スクリプトを読んで質問に答えてください。",
   learningPath:"学習パス", seeAll:"すべて見る", locked:"ロック中", completed:"完了", current:"学習中",
   myVocab:"マイ単語帳", myVocabEmpty:"まだ単語が保存されていません。単語帳で星をタップして追加しましょう。",
   browseVocab:"単語を見る", grammarLib:"文法ライブラリ", grammarSub:"日本語でもポーランド語でも検索できます",
@@ -651,6 +703,18 @@ en:{
   modeQuiz:"Quiz", modeQuizSub:"Timed, bonus points for speed",
   modeTyping:"Typing", modeTypingSub:"Type the Polish word",
   modeListening:"Listening", modeListeningSub:"Listen and choose the meaning",
+  modeListenDlg:"Listening: dialogues", modeListenDlgSub:"Listen to dialogues and answer questions",
+  listenDlgSub:"First listen to the dialogue, then answer the questions. The transcript appears after you check your answers.",
+  listenChooseLevel:"Choose a level", listenLines:"lines", listenQuestions:"questions",
+  listenPlay:"Play the dialogue", listenPlaying:"Playing", listenStop:"Stop",
+  listenFirst:"Please listen to the whole dialogue first. The transcript is still hidden.",
+  listenReplayHint:"You can listen again, or listen slowly.",
+  listenToQuestions:"Go to the questions", listenLineOf:"Line {cur} of {tot}",
+  listenAnswerAll:"Answer all questions ({n}/{tot})",
+  listenTranscript:"Transcript", listenExplain:"Explanations",
+  listenBackList:"Back to the list", listenNextDlg:"Next dialogue",
+  listenDoneCount:"Completed {n} / {tot}",
+  listenNoTts:"Audio is not available in this browser. Read the transcript and answer the questions.",
   learningPath:"Learning path", seeAll:"See all", locked:"Locked", completed:"Completed", current:"Current",
   myVocab:"My vocabulary", myVocabEmpty:"No saved words yet. Tap the star in the word list to add some.",
   browseVocab:"Browse words", grammarLib:"Grammar library", grammarSub:"Search in Japanese or Polish",
@@ -781,6 +845,18 @@ pl:{
   modeQuiz:"Quiz", modeQuizSub:"Na czas, punkty za szybkość",
   modeTyping:"Pisanie", modeTypingSub:"Wpisz polskie słowo",
   modeListening:"Słuchanie", modeListeningSub:"Posłuchaj i wybierz znaczenie",
+  modeListenDlg:"Słuchanie: dialogi", modeListenDlgSub:"Posłuchaj dialogów i odpowiedz na pytania",
+  listenDlgSub:"Najpierw posłuchaj dialogu, potem odpowiedz na pytania. Transkrypcja pojawi się po sprawdzeniu odpowiedzi.",
+  listenChooseLevel:"Wybierz poziom", listenLines:"kwestii", listenQuestions:"pytań",
+  listenPlay:"Odtwórz dialog", listenPlaying:"Odtwarzanie", listenStop:"Zatrzymaj",
+  listenFirst:"Najpierw posłuchaj całego dialogu. Transkrypcja jest jeszcze ukryta.",
+  listenReplayHint:"Możesz posłuchać jeszcze raz albo wolniej.",
+  listenToQuestions:"Przejdź do pytań", listenLineOf:"Kwestia {cur} z {tot}",
+  listenAnswerAll:"Odpowiedz na wszystkie pytania ({n}/{tot})",
+  listenTranscript:"Transkrypcja", listenExplain:"Wyjaśnienia",
+  listenBackList:"Wróć do listy", listenNextDlg:"Następny dialog",
+  listenDoneCount:"Ukończono {n} / {tot}",
+  listenNoTts:"W tej przeglądarce odtwarzanie głosu jest niedostępne. Przeczytaj transkrypcję i odpowiedz na pytania.",
   learningPath:"Ścieżka nauki", seeAll:"Zobacz wszystko", locked:"Zablokowane", completed:"Ukończone", current:"Aktualne",
   myVocab:"Moje słownictwo", myVocabEmpty:"Brak zapisanych słów. Dotknij gwiazdki na liście słów.",
   browseVocab:"Przeglądaj słowa", grammarLib:"Biblioteka gramatyki", grammarSub:"Szukaj po japońsku lub po polsku",
@@ -3542,6 +3618,667 @@ const DB = {
   teacherSessions: {}
 };
 
+/* ---------------- listening comprehension: dialogues A1-C1 ----------------
+   Stage 2 of the expansion plan. 10 dialogues/texts per level (50 total),
+   4 questions each at A1-B1, 5 at B2-C1 (220 questions). Transcript stays
+   hidden until the answers are checked; questions, options and
+   explanations are in Japanese, like the lesson mini-checks. */
+const LISTENING = {
+A1: [
+{id:"a1-01",pl:"W kawiarni",ja:"カフェで",en:"At a café",lines:[
+["Kelner","Dzień dobry! Co podać?","こんにちは！何になさいますか？"],
+["Anna","Poproszę kawę z mlekiem i ciasto czekoladowe.","ミルク入りコーヒーとチョコレートケーキをお願いします。"],
+["Kelner","Coś jeszcze?","ほかに何かありますか？"],
+["Anna","Nie, dziękuję. Ile płacę?","いいえ、ありがとう。いくらですか？"],
+["Kelner","Razem osiemnaście złotych.","合計で18ズウォティです。"]],
+qs:[["アンナは何を注文しましたか？",["紅茶とケーキ","ミルク入りコーヒーとチョコレートケーキ","ジュースとサンドイッチ"],1,"「Poproszę kawę z mlekiem i ciasto czekoladowe」と言っています。"],
+["アンナはほかに何か注文しましたか？",["はい、水を注文しました","いいえ、注文しませんでした","はい、もう一つケーキを注文しました"],1,"「Nie, dziękuję」と答えています。"],
+["全部でいくらですか？",["8ズウォティ","18ズウォティ","80ズウォティ"],1,"「Razem osiemnaście złotych」＝合計18ズウォティです。"],
+["この会話はどこですか？",["レストラン","カフェ","パン屋"],1,"kelner（ウェイター）がいるカフェでの会話です。"]]},
+{id:"a1-02",pl:"W sklepie spożywczym",ja:"食料品店で",en:"At a grocery shop",lines:[
+["Klient","Przepraszam, gdzie jest mleko?","すみません、牛乳はどこですか？"],
+["Sprzedawczyni","Mleko jest tam, przy chlebie.","牛乳はあちら、パンのそばにあります。"],
+["Klient","Dziękuję. Poproszę jeszcze kilogram jabłek.","ありがとう。りんごを1キロください。"],
+["Sprzedawczyni","Proszę bardzo. Czy to wszystko?","どうぞ。以上ですか？"],
+["Klient","Tak. Płacę kartą.","はい。カードで払います。"]],
+qs:[["お客さんはまず何を探していますか？",["パン","牛乳","りんご"],1,"「gdzie jest mleko?」と聞いています。"],
+["牛乳はどこにありますか？",["レジのそば","パンのそば","ドアのそば"],1,"「przy chlebie」＝パンのそばです。"],
+["りんごをどれくらい買いますか？",["半キロ","1キロ","2キロ"],1,"「kilogram jabłek」＝りんご1キロです。"],
+["お客さんはどうやって払いますか？",["現金で","カードで","後で払います"],1,"「Płacę kartą」＝カードで払います。"]]},
+{id:"a1-03",pl:"Poznajemy się",ja:"自己紹介",en:"Getting to know each other",lines:[
+["Marek","Cześć! Jestem Marek. A ty?","やあ！僕はマレク。君は？"],
+["Yuki","Cześć, mam na imię Yuki. Jestem z Japonii.","こんにちは、ユキといいます。日本から来ました。"],
+["Marek","Miło mi. Mieszkasz w Warszawie?","よろしく。ワルシャワに住んでいるの？"],
+["Yuki","Tak, mieszkam tu od roku. Uczę się polskiego.","はい、1年前からここに住んでいます。ポーランド語を勉強しています。"],
+["Marek","Świetnie mówisz po polsku!","ポーランド語がとても上手だね！"]],
+qs:[["ユキはどこから来ましたか？",["中国","日本","韓国"],1,"「Jestem z Japonii」＝日本から来ました。"],
+["ユキはどこに住んでいますか？",["クラクフ","ワルシャワ","グダンスク"],1,"「Mieszkasz w Warszawie?」に「Tak」と答えています。"],
+["ユキはどのくらいワルシャワに住んでいますか？",["1か月","1年","5年"],1,"「od roku」＝1年前からです。"],
+["ユキは何を勉強していますか？",["英語","ポーランド語","歴史"],1,"「Uczę się polskiego」＝ポーランド語を勉強しています。"]]},
+{id:"a1-04",pl:"Droga na dworzec",ja:"駅への道",en:"The way to the station",lines:[
+["Turysta","Przepraszam, jak dojść na dworzec?","すみません、駅へはどう行きますか？"],
+["Kobieta","Prosto, a potem w lewo przy banku.","まっすぐ行って、銀行のところで左です。"],
+["Turysta","Czy to daleko?","遠いですか？"],
+["Kobieta","Nie, tylko pięć minut pieszo.","いいえ、歩いて5分だけです。"],
+["Turysta","Bardzo dziękuję!","どうもありがとうございます！"]],
+qs:[["観光客はどこへ行きたいですか？",["銀行","駅","ホテル"],1,"「jak dojść na dworzec?」＝駅への行き方を聞いています。"],
+["どこで左に曲がりますか？",["郵便局のところ","銀行のところ","公園のところ"],1,"「w lewo przy banku」＝銀行のところで左です。"],
+["駅までどのくらいかかりますか？",["歩いて5分","歩いて15分","バスで5分"],0,"「pięć minut pieszo」＝歩いて5分です。"],
+["駅は遠いですか？",["はい、とても遠いです","いいえ、遠くありません","分かりません"],1,"「Nie, tylko pięć minut」と答えています。"]]},
+{id:"a1-05",pl:"U lekarza",ja:"医者のところで",en:"At the doctor's",lines:[
+["Lekarz","Dzień dobry. Co pani dolega?","こんにちは。どうしましたか？"],
+["Pacjentka","Boli mnie głowa i mam gorączkę.","頭が痛くて、熱があります。"],
+["Lekarz","Od kiedy?","いつからですか？"],
+["Pacjentka","Od wczoraj wieczorem.","昨日の夜からです。"],
+["Lekarz","Proszę brać to lekarstwo dwa razy dziennie i dużo pić wody.","この薬を1日2回飲んで、水をたくさん飲んでください。"]],
+qs:[["患者はどこが痛いですか？",["お腹","頭","喉"],1,"「Boli mnie głowa」＝頭が痛いです。"],
+["患者にはほかにどんな症状がありますか？",["咳","熱","鼻水"],1,"「mam gorączkę」＝熱があります。"],
+["いつから具合が悪いですか？",["今朝から","昨日の夜から","先週から"],1,"「Od wczoraj wieczorem」＝昨日の夜からです。"],
+["薬は1日に何回飲みますか？",["1回","2回","3回"],1,"「dwa razy dziennie」＝1日2回です。"]]},
+{id:"a1-06",pl:"Pogoda i ubranie",ja:"天気と服装",en:"Weather and clothes",lines:[
+["Mama","Jaka jest dziś pogoda?","今日の天気はどう？"],
+["Syn","Jest zimno i pada deszcz.","寒くて、雨が降っています。"],
+["Mama","Weź parasol i ciepłą kurtkę.","傘と暖かいジャケットを持って行って。"],
+["Syn","Dobrze, mamo. A czapkę też?","分かった、ママ。帽子も？"],
+["Mama","Tak, czapkę też. Jest tylko pięć stopni.","うん、帽子もね。5度しかないから。"]],
+qs:[["今日の天気はどうですか？",["暖かくて晴れ","寒くて雨","雪が降っている"],1,"「Jest zimno i pada deszcz」と言っています。"],
+["お母さんは何を持って行くように言いましたか？",["傘と暖かいジャケット","サングラス","水着"],0,"「Weź parasol i ciepłą kurtkę」と言っています。"],
+["気温は何度ですか？",["15度","5度","マイナス5度"],1,"「tylko pięć stopni」＝5度だけです。"],
+["帽子も必要ですか？",["いいえ","はい","分かりません"],1,"お母さんは「Tak, czapkę też」と言っています。"]]},
+{id:"a1-07",pl:"Zdjęcie rodziny",ja:"家族の写真",en:"A family photo",lines:[
+["Ewa","To jest zdjęcie mojej rodziny.","これは私の家族の写真です。"],
+["Ken","Kto to jest? Ta wysoka kobieta.","これは誰ですか？この背の高い女性は。"],
+["Ewa","To moja mama. Jest nauczycielką.","私の母です。教師をしています。"],
+["Ken","A ten mężczyzna obok niej?","その隣の男性は？"],
+["Ewa","To mój tata. Pracuje w szpitalu, jest lekarzem.","私の父です。病院で働いていて、医者です。"]],
+qs:[["写真に写っているのは誰の家族ですか？",["ケンの家族","エヴァの家族","先生の家族"],1,"「zdjęcie mojej rodziny」とエヴァが言っています。"],
+["エヴァのお母さんの仕事は何ですか？",["医者","教師","看護師"],1,"「Jest nauczycielką」＝教師です。"],
+["エヴァのお父さんはどこで働いていますか？",["学校","病院","銀行"],1,"「Pracuje w szpitalu」＝病院で働いています。"],
+["背の高い女性は誰ですか？",["エヴァの姉","エヴァの母","エヴァの祖母"],1,"「To moja mama」と答えています。"]]},
+{id:"a1-08",pl:"Telefon do hotelu",ja:"ホテルへの電話",en:"Calling a hotel",lines:[
+["Recepcjonistka","Hotel Polonia, słucham.","ホテル・ポロニアです。"],
+["Gość","Dzień dobry. Czy macie wolny pokój na sobotę?","こんにちは。土曜日に空き部屋はありますか？"],
+["Recepcjonistka","Tak, mamy pokój dwuosobowy ze śniadaniem.","はい、朝食付きの2人部屋があります。"],
+["Gość","Ile kosztuje?","いくらですか？"],
+["Recepcjonistka","Trzysta złotych za noc.","1泊300ズウォティです。"],
+["Gość","Dobrze, rezerwuję.","分かりました、予約します。"]],
+qs:[["お客さんはいつの部屋を探していますか？",["金曜日","土曜日","日曜日"],1,"「pokój na sobotę」＝土曜日の部屋です。"],
+["部屋は何人用ですか？",["1人用","2人用","3人用"],1,"「pokój dwuosobowy」＝2人部屋です。"],
+["部屋には何が付いていますか？",["夕食","朝食","駐車場"],1,"「ze śniadaniem」＝朝食付きです。"],
+["1泊いくらですか？",["200ズウォティ","300ズウォティ","130ズウォティ"],1,"「Trzysta złotych za noc」＝1泊300ズウォティです。"]]},
+{id:"a1-09",pl:"Na poczcie",ja:"郵便局で",en:"At the post office",lines:[
+["Klient","Dzień dobry. Chcę wysłać tę paczkę do Japonii.","こんにちは。この小包を日本へ送りたいです。"],
+["Urzędniczka","Proszę położyć ją na wadze. Waży dwa kilogramy.","はかりに置いてください。2キロあります。"],
+["Klient","Ile to kosztuje?","いくらですか？"],
+["Urzędniczka","Sto dwadzieścia złotych. Będzie w Japonii za tydzień.","120ズウォティです。1週間で日本に着きます。"],
+["Klient","Dobrze. Płacę gotówką.","分かりました。現金で払います。"]],
+qs:[["お客さんは小包をどこへ送りますか？",["ポーランド国内","日本","ドイツ"],1,"「wysłać tę paczkę do Japonii」と言っています。"],
+["小包の重さはどれくらいですか？",["1キロ","2キロ","12キロ"],1,"「Waży dwa kilogramy」＝2キロです。"],
+["送料はいくらですか？",["20ズウォティ","120ズウォティ","200ズウォティ"],1,"「Sto dwadzieścia złotych」＝120ズウォティです。"],
+["小包はいつ日本に着きますか？",["明日","3日後","1週間後"],2,"「za tydzień」＝1週間後です。"]]},
+{id:"a1-10",pl:"Plan lekcji",ja:"時間割",en:"The school timetable",lines:[
+["Uczeń","Przepraszam, o której zaczyna się lekcja polskiego?","すみません、ポーランド語の授業は何時に始まりますか？"],
+["Nauczycielka","O dziewiątej, w sali numer pięć.","9時に、5番教室です。"],
+["Uczeń","A matematyka?","数学は？"],
+["Nauczycielka","Matematyka jest po polskim, o dziesiątej.","数学はポーランド語の後、10時です。"],
+["Uczeń","Dziękuję bardzo!","ありがとうございます！"]],
+qs:[["ポーランド語の授業は何時に始まりますか？",["8時","9時","10時"],1,"「O dziewiątej」＝9時です。"],
+["授業はどの教室ですか？",["3番教室","5番教室","9番教室"],1,"「w sali numer pięć」＝5番教室です。"],
+["数学は何時ですか？",["9時","10時","11時"],1,"「o dziesiątej」＝10時です。"],
+["数学はポーランド語の前ですか、後ですか？",["前","後","同じ時間"],1,"「po polskim」＝ポーランド語の後です。"]]}
+],
+A2: [
+{id:"a2-01",pl:"Rezerwacja stolika",ja:"レストランの予約",en:"Booking a table",lines:[
+["Kelner","Restauracja Smaczna, w czym mogę pomóc?","レストラン・スマチナです。ご用件は？"],
+["Klientka","Chciałabym zarezerwować stolik na piątek wieczorem.","金曜日の夜にテーブルを予約したいのですが。"],
+["Kelner","Na którą godzinę i dla ilu osób?","何時で、何名様ですか？"],
+["Klientka","Na siódmą, dla czterech osób. Czy macie stolik przy oknie?","7時に、4名です。窓際の席はありますか？"],
+["Kelner","Niestety przy oknie wszystko jest zajęte, ale mamy stolik w ogrodzie.","残念ながら窓際は満席ですが、庭の席があります。"],
+["Klientka","W ogrodzie będzie dobrze, jeśli nie będzie padać.","雨が降らなければ庭で大丈夫です。"],
+["Kelner","Świetnie. Na jakie nazwisko?","かしこまりました。お名前は？"],
+["Klientka","Nowak. Anna Nowak.","ノヴァクです。アンナ・ノヴァク。"]],
+qs:[["予約はいつですか？",["木曜日の夜","金曜日の夜","土曜日の昼"],1,"「na piątek wieczorem」＝金曜日の夜です。"],
+["何名で来ますか？",["2名","4名","7名"],1,"「dla czterech osób」＝4名です。"],
+["窓際の席はありますか？",["あります","満席です","分かりません"],1,"「przy oknie wszystko jest zajęte」と言っています。"],
+["最終的にどの席を予約しましたか？",["窓際","庭の席","バーの席"],1,"「mamy stolik w ogrodzie」を受け入れました。"]]},
+{id:"a2-02",pl:"Reklamacja butów",ja:"靴の返品・交換",en:"Returning shoes",lines:[
+["Klient","Dzień dobry. Kupiłem tu wczoraj te buty, ale są za małe.","こんにちは。昨日ここでこの靴を買いましたが、小さすぎます。"],
+["Sprzedawca","Czy ma pan paragon?","レシートはお持ちですか？"],
+["Klient","Tak, proszę. Czy mogę wymienić na większy rozmiar?","はい、どうぞ。大きいサイズに交換できますか？"],
+["Sprzedawca","Chwileczkę, sprawdzę. Niestety większego rozmiaru już nie ma.","少々お待ちください。残念ながら大きいサイズはもうありません。"],
+["Klient","A inny kolor? Czarny też mi się podoba.","別の色は？黒も気に入っています。"],
+["Sprzedawca","Czarne mamy w pańskim rozmiarze. Proszę przymierzyć.","黒ならお客様のサイズがあります。試着してください。"],
+["Klient","Te są dobre. Biorę je.","これは合います。これにします。"]],
+qs:[["お客さんは靴をいつ買いましたか？",["今日","昨日","先週"],1,"「Kupiłem tu wczoraj te buty」と言っています。"],
+["靴の問題は何ですか？",["大きすぎる","小さすぎる","壊れている"],1,"「są za małe」＝小さすぎます。"],
+["大きいサイズはありましたか？",["ありました","ありませんでした","明日入荷します"],1,"「większego rozmiaru już nie ma」と言っています。"],
+["お客さんは最後にどうしましたか？",["お金を返してもらった","黒い靴に交換した","何も買わなかった"],1,"黒い靴を試着して「Biorę je」と言いました。"]]},
+{id:"a2-03",pl:"U dentysty",ja:"歯医者で",en:"At the dentist's",lines:[
+["Dentysta","Dzień dobry. Który ząb pana boli?","こんにちは。どの歯が痛いですか？"],
+["Pacjent","Ten z tyłu, po prawej stronie. Boli, kiedy piję zimną wodę.","奥の右側の歯です。冷たい水を飲むと痛みます。"],
+["Dentysta","Proszę otworzyć usta. Tak, jest mała dziura.","口を開けてください。はい、小さな虫歯があります。"],
+["Pacjent","Czy będzie bolało? Trochę się boję.","痛いですか？少し怖いです。"],
+["Dentysta","Dam panu znieczulenie, więc nic pan nie poczuje.","麻酔をしますので、何も感じませんよ。"],
+["Pacjent","Dobrze. A ile to potrwa?","分かりました。どのくらいかかりますか？"],
+["Dentysta","Około dwudziestu minut. Potem proszę nie jeść przez dwie godziny.","約20分です。その後2時間は食べないでください。"]],
+qs:[["痛い歯はどこですか？",["前歯","奥の右側","奥の左側"],1,"「Ten z tyłu, po prawej stronie」と言っています。"],
+["いつ痛みますか？",["熱いものを飲むとき","冷たい水を飲むとき","寝るとき"],1,"「kiedy piję zimną wodę」＝冷たい水を飲むときです。"],
+["歯医者は何をしますか？",["歯を抜く","麻酔をして治療する","薬だけ出す"],1,"「Dam panu znieczulenie」と言っています。"],
+["治療の後、どのくらい食べてはいけませんか？",["20分","1時間","2時間"],2,"「nie jeść przez dwie godziny」＝2時間です。"]]},
+{id:"a2-04",pl:"Wynajem mieszkania",ja:"アパートを借りる",en:"Renting a flat",lines:[
+["Studentka","Dzień dobry, dzwonię w sprawie mieszkania do wynajęcia.","こんにちは、賃貸アパートの件で電話しています。"],
+["Właściciel","Dzień dobry. Mieszkanie ma dwa pokoje i jest blisko uniwersytetu.","こんにちは。2部屋で、大学の近くです。"],
+["Studentka","Ile wynosi czynsz?","家賃はいくらですか？"],
+["Właściciel","Tysiąc osiemset złotych miesięcznie, plus opłaty za prąd i wodę.","月1800ズウォティで、電気と水道代は別です。"],
+["Studentka","Czy mieszkanie jest umeblowane?","家具は付いていますか？"],
+["Właściciel","Tak, jest łóżko, biurko i szafa. Kuchnia też jest wyposażona.","はい、ベッド、机、タンスがあります。キッチンも揃っています。"],
+["Studentka","Czy mogę je obejrzeć jutro po południu?","明日の午後、見学できますか？"],
+["Właściciel","Oczywiście. Zapraszam o czwartej.","もちろんです。4時にお越しください。"]],
+qs:[["アパートには部屋がいくつありますか？",["1つ","2つ","3つ"],1,"「ma dwa pokoje」＝2部屋です。"],
+["家賃は月いくらですか？",["800ズウォティ","1800ズウォティ","2800ズウォティ"],1,"「Tysiąc osiemset złotych miesięcznie」です。"],
+["家賃に含まれていないものは何ですか？",["家具","電気と水道代","キッチン"],1,"「plus opłaty za prąd i wodę」＝電気・水道代は別です。"],
+["見学はいつですか？",["今日の4時","明日の午後4時","明日の午前"],1,"「jutro po południu」「o czwartej」＝明日の午後4時です。"]]},
+{id:"a2-05",pl:"Opóźniony pociąg",ja:"電車の遅れ",en:"A delayed train",lines:[
+["Pasażerka","Przepraszam, czy pociąg do Krakowa już odjechał?","すみません、クラクフ行きの電車はもう出ましたか？"],
+["Pracownik","Nie, jest opóźniony o czterdzieści minut z powodu śniegu.","いいえ、雪のため40分遅れています。"],
+["Pasażerka","Ojej. A z którego peronu odjeżdża?","あら。何番ホームから出ますか？"],
+["Pracownik","Z peronu trzeciego, ale proszę słuchać komunikatów.","3番ホームですが、アナウンスを聞いてください。"],
+["Pasażerka","Czy zdążę na przesiadkę w Krakowie o osiemnastej?","クラクフで18時の乗り換えに間に合いますか？"],
+["Pracownik","Powinna pani zdążyć, pociąg do Zakopanego też jest opóźniony.","間に合うはずです。ザコパネ行きも遅れていますから。"]],
+qs:[["電車はなぜ遅れていますか？",["事故のため","雪のため","工事のため"],1,"「z powodu śniegu」＝雪のためです。"],
+["遅れはどのくらいですか？",["14分","40分","4時間"],1,"「opóźniony o czterdzieści minut」＝40分遅れです。"],
+["電車は何番ホームから出ますか？",["1番","3番","13番"],1,"「Z peronu trzeciego」＝3番ホームです。"],
+["乗り換えに間に合いそうですか？",["いいえ、無理です","はい、乗り換え先も遅れています","分かりません"],1,"ザコパネ行きも遅れているので間に合うはずだと言っています。"]]},
+{id:"a2-06",pl:"Grafik pracy",ja:"仕事のシフト",en:"The work schedule",lines:[
+["Szef","Kasiu, czy możesz pracować w sobotę? Anna jest chora.","カシャ、土曜日に働ける？アンナが病気なんだ。"],
+["Kasia","W sobotę mam urodziny mamy, ale mogę pracować rano.","土曜日は母の誕生日ですが、午前中なら働けます。"],
+["Szef","Rano wystarczy. Od ósmej do czternastej, dobrze?","午前で十分だ。8時から14時まで、いいかな？"],
+["Kasia","Dobrze. A czy mogę wziąć wolny poniedziałek w zamian?","分かりました。代わりに月曜日を休みにできますか？"],
+["Szef","Jasne, nie ma problemu. Dziękuję za pomoc.","もちろん、問題ないよ。助かるよ。"],
+["Kasia","Nie ma za co.","どういたしまして。"]],
+qs:[["なぜカシャに土曜日の仕事を頼みましたか？",["アンナが病気だから","店が忙しいから","カシャが暇だから"],0,"「Anna jest chora」と言っています。"],
+["カシャは土曜日に何がありますか？",["旅行","母の誕生日","試験"],1,"「mam urodziny mamy」と言っています。"],
+["土曜日は何時から何時まで働きますか？",["8時から14時","14時から20時","8時から20時"],0,"「Od ósmej do czternastej」です。"],
+["カシャは代わりに何を頼みましたか？",["給料アップ","月曜日の休み","金曜日の休み"],1,"「wolny poniedziałek w zamian」と頼んでいます。"]]},
+{id:"a2-07",pl:"Na targu",ja:"市場で",en:"At the market",lines:[
+["Klientka","Dzień dobry! Po ile są te pomidory?","こんにちは！このトマトはいくらですか？"],
+["Sprzedawca","Osiem złotych za kilogram. Są bardzo słodkie, proszę spróbować.","1キロ8ズウォティです。とても甘いですよ、味見してください。"],
+["Klientka","Mmm, rzeczywiście dobre. Poproszę dwa kilogramy.","うん、本当に美味しい。2キロください。"],
+["Sprzedawca","Coś jeszcze? Mamy świeże ogórki i paprykę.","ほかに何か？新鮮なきゅうりとパプリカがあります。"],
+["Klientka","Poproszę jeszcze trzy ogórki. Ile razem?","きゅうりを3本ください。全部でいくら？"],
+["Sprzedawca","Razem dwadzieścia jeden złotych.","全部で21ズウォティです。"]],
+qs:[["トマトは1キロいくらですか？",["3ズウォティ","8ズウォティ","21ズウォティ"],1,"「Osiem złotych za kilogram」です。"],
+["お客さんはトマトをどれくらい買いましたか？",["1キロ","2キロ","3キロ"],1,"「dwa kilogramy」と言っています。"],
+["きゅうりは何本買いましたか？",["2本","3本","8本"],1,"「trzy ogórki」＝3本です。"],
+["全部でいくらですか？",["18ズウォティ","21ズウォティ","28ズウォティ"],1,"「Razem dwadzieścia jeden złotych」＝21ズウォティです。"]]},
+{id:"a2-08",pl:"Zaproszenie na urodziny",ja:"誕生日への招待",en:"A birthday invitation",lines:[
+["Piotr","Cześć, Hana! W sobotę mam urodziny. Przyjdziesz?","やあ、ハナ！土曜日は僕の誕生日なんだ。来る？"],
+["Hana","Chętnie! O której i gdzie?","ぜひ！何時で、どこ？"],
+["Piotr","O szóstej wieczorem, u mnie w domu. Będzie około dziesięciu osób.","夕方6時に、僕の家で。10人くらい来るよ。"],
+["Hana","Czy mam coś przynieść?","何か持って行こうか？"],
+["Piotr","Może sałatkę? Ja robię pierogi i kupuję tort.","サラダはどう？僕はピエロギを作って、ケーキを買うよ。"],
+["Hana","Dobrze, zrobię sałatkę warzywną. Do zobaczenia w sobotę!","分かった、野菜サラダを作るね。土曜日にね！"]],
+qs:[["ピョトルの誕生日はいつですか？",["金曜日","土曜日","日曜日"],1,"「W sobotę mam urodziny」と言っています。"],
+["パーティーは何時からですか？",["午後4時","夕方6時","夜8時"],1,"「O szóstej wieczorem」＝夕方6時です。"],
+["何人くらい来ますか？",["約5人","約10人","約20人"],1,"「około dziesięciu osób」＝約10人です。"],
+["ハナは何を持って行きますか？",["ケーキ","野菜サラダ","ピエロギ"],1,"「zrobię sałatkę warzywną」と言っています。"]]},
+{id:"a2-09",pl:"U fryzjera",ja:"美容院で",en:"At the hairdresser's",lines:[
+["Fryzjerka","Dzień dobry! Co dziś robimy z włosami?","こんにちは！今日は髪をどうしますか？"],
+["Klientka","Chciałabym trochę krótsze włosy, ale nie za krótkie.","少し短くしたいのですが、短すぎないように。"],
+["Fryzjerka","Może dziesięć centymetrów? I grzywkę?","10センチくらいはどうですか？前髪も？"],
+["Klientka","Dziesięć centymetrów tak, ale bez grzywki.","10センチはいいですが、前髪はなしで。"],
+["Fryzjerka","Dobrze. Czy myjemy głowę?","分かりました。シャンプーしますか？"],
+["Klientka","Tak, poproszę. I czy mogę zapłacić kartą?","はい、お願いします。カードで払えますか？"],
+["Fryzjerka","Oczywiście. Zapraszam do myjki.","もちろんです。シャンプー台へどうぞ。"]],
+qs:[["お客さんは髪をどうしたいですか？",["長くしたい","少し短くしたい","染めたい"],1,"「trochę krótsze włosy」と言っています。"],
+["どれくらい切りますか？",["5センチ","10センチ","20センチ"],1,"「Dziesięć centymetrów tak」と答えています。"],
+["前髪はどうしますか？",["作ります","作りません","分かりません"],1,"「bez grzywki」＝前髪なしです。"],
+["支払いはどうしますか？",["現金","カード","後払い"],1,"「czy mogę zapłacić kartą?」に「Oczywiście」と答えています。"]]},
+{id:"a2-10",pl:"Weekendowa wycieczka",ja:"週末の小旅行",en:"A weekend trip",lines:[
+["Tomek","Co robisz w weekend? Może pojedziemy nad jezioro?","週末は何する？湖に行かない？"],
+["Aga","Chętnie, ale w sobotę ma padać deszcz.","いいけど、土曜日は雨の予報だよ。"],
+["Tomek","To pojedźmy w niedzielę. Ma być słonecznie i ciepło.","じゃあ日曜日に行こう。晴れて暖かいらしいよ。"],
+["Aga","Świetnie. Wezmę kanapki i owoce.","いいね。サンドイッチと果物を持って行く。"],
+["Tomek","Ja wezmę rower i piłkę. Spotkamy się o dziewiątej na stacji?","僕は自転車とボールを持って行く。9時に駅で会おうか？"],
+["Aga","Dobrze, do niedzieli!","分かった、日曜日にね！"]],
+qs:[["二人はどこへ行きますか？",["山","湖","海"],1,"「pojedziemy nad jezioro」＝湖へ行きます。"],
+["土曜日はなぜ行けませんか？",["仕事があるから","雨の予報だから","寒いから"],1,"「w sobotę ma padać deszcz」と言っています。"],
+["日曜日の天気はどうですか？",["雨","晴れて暖かい","雪"],1,"「Ma być słonecznie i ciepło」です。"],
+["待ち合わせはどこで何時ですか？",["9時に駅","9時に湖","10時に駅"],0,"「o dziewiątej na stacji」＝9時に駅です。"]]}
+],
+B1: [
+{id:"b1-01",pl:"Rozmowa o pracę",ja:"就職面接",en:"A job interview",lines:[
+["Pracodawca","Dzień dobry. Proszę usiąść. Dlaczego chce pani pracować w naszej firmie?","こんにちは。お座りください。なぜ当社で働きたいのですか？"],
+["Kandydatka","Od trzech lat pracuję w obsłudze klienta i lubię kontakt z ludźmi. Państwa firma ma dobrą opinię.","3年間カスタマーサービスで働いていて、人と接するのが好きです。御社は評判が良いです。"],
+["Pracodawca","Czy mówi pani po angielsku? Nasi klienci często dzwonią z zagranicy.","英語は話せますか？海外のお客様からよく電話があります。"],
+["Kandydatka","Tak, mówię płynnie po angielsku i trochę po niemiecku.","はい、英語は流暢で、ドイツ語も少し話せます。"],
+["Pracodawca","Praca jest od poniedziałku do piątku, czasem w soboty. Czy to pani odpowiada?","仕事は月曜から金曜で、時々土曜日もあります。大丈夫ですか？"],
+["Kandydatka","Tak, nie ma problemu. Kiedy mogę zacząć?","はい、問題ありません。いつから始められますか？"],
+["Pracodawca","Jeśli się zdecydujemy, zadzwonimy do pani w przyszłym tygodniu.","採用が決まれば、来週お電話します。"],
+["Kandydatka","Dziękuję za rozmowę. Do widzenia.","面接ありがとうございました。失礼します。"]],
+qs:[["候補者は何年の経験がありますか？",["1年","3年","5年"],1,"「Od trzech lat pracuję w obsłudze klienta」と言っています。"],
+["候補者が話せる外国語は？",["英語だけ","英語と少しドイツ語","ドイツ語だけ"],1,"英語は流暢、ドイツ語は少し話せると言っています。"],
+["仕事はいつありますか？",["月曜から金曜、時々土曜","毎日","週末だけ"],0,"「od poniedziałku do piątku, czasem w soboty」です。"],
+["結果はいつ分かりますか？",["今日","明日","来週電話が来る"],2,"「zadzwonimy do pani w przyszłym tygodniu」と言っています。"]]},
+{id:"b1-02",pl:"U mechanika",ja:"自動車修理工場で",en:"At the mechanic's",lines:[
+["Klient","Dzień dobry. Mój samochód dziwnie hałasuje, kiedy hamuję.","こんにちは。ブレーキをかけると車が変な音を立てます。"],
+["Mechanik","Od kiedy pan to słyszy?","いつから聞こえますか？"],
+["Klient","Od tygodnia. Najpierw myślałem, że to nic poważnego.","1週間前からです。最初は何でもないと思っていました。"],
+["Mechanik","Sprawdzę hamulce. Proszę zostawić samochód i wrócić za dwie godziny.","ブレーキを点検します。車を置いて、2時間後に戻ってください。"],
+["Klient","A ile mniej więcej będzie kosztować naprawa?","修理はだいたいいくらかかりますか？"],
+["Mechanik","Jeśli trzeba wymienić klocki hamulcowe, około czterystu złotych z robocizną.","ブレーキパッドの交換が必要なら、工賃込みで約400ズウォティです。"],
+["Klient","Dobrze. Proszę zadzwonić, jeśli będzie coś droższego.","分かりました。高くなる場合は電話してください。"],
+["Mechanik","Oczywiście. Do zobaczenia po południu.","もちろんです。午後にお会いしましょう。"]],
+qs:[["車の問題は何ですか？",["エンジンがかからない","ブレーキ時に変な音がする","タイヤがパンクした"],1,"「dziwnie hałasuje, kiedy hamuję」と言っています。"],
+["問題はいつからありますか？",["昨日から","1週間前から","1か月前から"],1,"「Od tygodnia」＝1週間前からです。"],
+["お客さんはいつ戻りますか？",["2時間後","明日","夕方遅く"],0,"「wrócić za dwie godziny」と言われています。"],
+["修理費はおよそいくらですか？",["約40ズウォティ","約400ズウォティ","約4000ズウォティ"],1,"「około czterystu złotych z robocizną」です。"]]},
+{id:"b1-03",pl:"W banku",ja:"銀行で口座開設",en:"At the bank",lines:[
+["Klientka","Dzień dobry. Chciałabym założyć konto, bo zaczynam pracę w Polsce.","こんにちは。ポーランドで仕事を始めるので、口座を開きたいです。"],
+["Pracownik","Oczywiście. Czy ma pani przy sobie paszport i umowę o pracę?","もちろんです。パスポートと雇用契約書はお持ちですか？"],
+["Klientka","Paszport mam, ale umowy jeszcze nie podpisałam. Będzie w piątek.","パスポートはありますが、契約はまだ署名していません。金曜日になります。"],
+["Pracownik","Do założenia konta wystarczy paszport. Umowa będzie potrzebna tylko do karty kredytowej.","口座開設にはパスポートだけで十分です。契約書はクレジットカードにだけ必要です。"],
+["Klientka","To dobrze. Czy konto jest darmowe?","よかった。口座は無料ですか？"],
+["Pracownik","Tak, jeśli co miesiąc wpływa na nie pensja. Inaczej kosztuje dziesięć złotych.","はい、毎月給料が振り込まれれば無料です。そうでなければ10ズウォティかかります。"],
+["Klientka","Rozumiem. Poproszę też kartę debetową.","分かりました。デビットカードもお願いします。"],
+["Pracownik","Karta przyjdzie pocztą w ciągu tygodnia.","カードは1週間以内に郵送されます。"]],
+qs:[["なぜ口座を開きたいのですか？",["旅行のため","ポーランドで仕事を始めるため","家を買うため"],1,"「zaczynam pracę w Polsce」と言っています。"],
+["口座開設に必要なものは？",["雇用契約書だけ","パスポート","運転免許証"],1,"「wystarczy paszport」＝パスポートで十分です。"],
+["口座が無料になる条件は？",["毎月給料が振り込まれること","カードを使うこと","1年以上使うこと"],0,"「jeśli co miesiąc wpływa na nie pensja」と説明しています。"],
+["デビットカードはいつ届きますか？",["今日","1週間以内に郵送","1か月後"],1,"「przyjdzie pocztą w ciągu tygodnia」です。"]]},
+{id:"b1-04",pl:"Umowa najmu",ja:"賃貸契約",en:"A rental agreement",lines:[
+["Najemca","Przeczytałem umowę. Mam pytanie o kaucję. Dlaczego jest tak wysoka?","契約書を読みました。敷金について質問です。なぜこんなに高いのですか？"],
+["Właścicielka","Kaucja to równowartość dwóch czynszów. Zwracam ją po zakończeniu umowy, jeśli mieszkanie jest w dobrym stanie.","敷金は家賃2か月分です。部屋が良い状態なら契約終了後に返金します。"],
+["Najemca","A co z rachunkami za wodę i ogrzewanie?","水道と暖房の請求はどうなりますか？"],
+["Właścicielka","Płaci pan według zużycia, co miesiąc dostanie pan fakturę.","使用量に応じて払っていただきます。毎月請求書が届きます。"],
+["Najemca","Czy mogę trzymać w mieszkaniu kota?","部屋で猫を飼えますか？"],
+["Właścicielka","Niestety, w budynku obowiązuje zakaz zwierząt. Tak zdecydowała wspólnota.","残念ながら、この建物ではペット禁止です。管理組合が決めました。"],
+["Najemca","Rozumiem. W takim razie podpisuję umowę na rok.","分かりました。では1年契約で署名します。"],
+["Właścicielka","Świetnie. Klucze przekażę panu w poniedziałek.","素晴らしい。鍵は月曜日にお渡しします。"]],
+qs:[["敷金は家賃何か月分ですか？",["1か月分","2か月分","3か月分"],1,"「równowartość dwóch czynszów」＝家賃2か月分です。"],
+["敷金はいつ返金されますか？",["毎月","契約終了後、部屋が良い状態なら","返金されません"],1,"契約終了後に良い状態なら返すと言っています。"],
+["水道・暖房費はどう払いますか？",["定額","使用量に応じて毎月","大家が払う"],1,"「według zużycia, co miesiąc」です。"],
+["猫を飼えますか？",["はい","いいえ、建物で禁止されている","大家の許可があれば"],1,"「obowiązuje zakaz zwierząt」と言っています。"]]},
+{id:"b1-05",pl:"U specjalisty",ja:"専門医の診察",en:"Seeing a specialist",lines:[
+["Lekarz","Dzień dobry. Lekarz rodzinny skierował panią do mnie z powodu bólu pleców, tak?","こんにちは。かかりつけ医が腰の痛みで紹介したのですね？"],
+["Pacjentka","Tak. Ból zaczął się miesiąc temu i nie pomagały żadne maści.","はい。痛みは1か月前に始まり、軟膏は効きませんでした。"],
+["Lekarz","Czy ból promieniuje do nogi?","痛みは脚に広がりますか？"],
+["Pacjentka","Czasami tak, do lewej nogi. Zwłaszcza kiedy długo siedzę.","時々、左脚に。特に長く座っているときです。"],
+["Lekarz","Zrobimy rezonans, żeby zobaczyć kręgosłup. Na razie proszę unikać dźwigania.","脊椎を見るためにMRIを撮りましょう。当面、重いものを持たないでください。"],
+["Pacjentka","Pracuję przy komputerze osiem godzin dziennie. Co mogę zrobić?","1日8時間コンピューターで働いています。どうすればいいですか？"],
+["Lekarz","Co godzinę proszę wstawać i chodzić przez pięć minut. Przepiszę też ćwiczenia.","1時間ごとに立って5分歩いてください。運動も処方します。"],
+["Pacjentka","Dziękuję. Kiedy będą wyniki rezonansu?","ありがとうございます。MRIの結果はいつですか？"],
+["Lekarz","Za tydzień. Wtedy zdecydujemy o dalszym leczeniu.","1週間後です。そのとき今後の治療を決めましょう。"]],
+qs:[["患者はなぜ専門医に来ましたか？",["頭痛","腰の痛み","目の問題"],1,"「z powodu bólu pleców」＝腰の痛みのためです。"],
+["痛みはいつ始まりましたか？",["昨日","1週間前","1か月前"],2,"「Ból zaczął się miesiąc temu」です。"],
+["医師はどんな検査をしますか？",["血液検査","MRI（レゾナンス）","レントゲン"],1,"「Zrobimy rezonans」と言っています。"],
+["仕事中、患者は何をすべきですか？",["ずっと座る","1時間ごとに立って5分歩く","横になる"],1,"「Co godzinę proszę wstawać i chodzić przez pięć minut」です。"]]},
+{id:"b1-06",pl:"Zapis na kurs",ja:"語学コースの申込み",en:"Signing up for a course",lines:[
+["Sekretarka","Szkoła językowa Lingua, słucham.","語学学校リングアです。"],
+["Student","Dzień dobry. Interesuje mnie kurs polskiego na poziomie B1. Kiedy się zaczyna?","こんにちは。B1レベルのポーランド語コースに興味があります。いつ始まりますか？"],
+["Sekretarka","Nowa grupa startuje w przyszły poniedziałek. Zajęcia są we wtorki i czwartki wieczorem.","新しいグループは来週の月曜日に始まります。授業は火曜と木曜の夜です。"],
+["Student","Ile kosztuje semestr?","1学期いくらですか？"],
+["Sekretarka","Tysiąc dwieście złotych, ale studenci mają dwadzieścia procent zniżki.","1200ズウォティですが、学生は20％割引です。"],
+["Student","Jestem studentem. Czy muszę najpierw zrobić test poziomujący?","学生です。まずレベルテストを受ける必要がありますか？"],
+["Sekretarka","Tak, test jest darmowy i trwa pół godziny. Może pan przyjść jutro o dziesiątej?","はい、テストは無料で30分です。明日10時に来られますか？"],
+["Student","Tak, pasuje mi. Dziękuję i do zobaczenia.","はい、大丈夫です。ありがとうございます、では明日。"]],
+qs:[["コースのレベルは何ですか？",["A2","B1","B2"],1,"「kurs polskiego na poziomie B1」です。"],
+["授業はいつありますか？",["月曜と水曜の朝","火曜と木曜の夜","週末"],1,"「we wtorki i czwartki wieczorem」です。"],
+["学生割引は何パーセントですか？",["10％","20％","50％"],1,"「dwadzieścia procent zniżki」＝20％割引です。"],
+["レベルテストはどうですか？",["有料で1時間","無料で30分","必要ありません"],1,"「test jest darmowy i trwa pół godziny」です。"]]},
+{id:"b1-07",pl:"Reklamacja w hotelu",ja:"ホテルへの苦情",en:"A hotel complaint",lines:[
+["Gość","Przepraszam, muszę zgłosić problem. W moim pokoju nie działa ogrzewanie.","すみません、問題を報告します。私の部屋で暖房が効きません。"],
+["Recepcjonista","Bardzo przepraszam. Który to pokój?","大変申し訳ありません。何号室ですか？"],
+["Gość","Pokój dwieście czternaście. W nocy było bardzo zimno i nie mogłem spać.","214号室です。夜とても寒くて眠れませんでした。"],
+["Recepcjonista","Wyślemy technika, ale naprawa potrwa do jutra. Mogę zaproponować inny pokój.","技術者を送りますが、修理は明日までかかります。別の部屋をご提案できます。"],
+["Gość","Chętnie się przeniosę, jeśli pokój będzie cichy. Mój obecny jest przy windzie.","静かな部屋なら喜んで移ります。今の部屋はエレベーターのそばです。"],
+["Recepcjonista","Mamy wolny pokój na ostatnim piętrze, z widokiem na park. Cena ta sama.","最上階に公園が見える空き部屋があります。料金は同じです。"],
+["Gość","Świetnie. A czy mogę dostać późniejsze śniadanie? Jestem zmęczony po tej nocy.","素晴らしい。朝食を遅くできますか？昨夜で疲れています。"],
+["Recepcjonista","Oczywiście, śniadanie będzie czekać do jedenastej. Jeszcze raz przepraszamy.","もちろんです。朝食は11時までご用意します。重ねてお詫びします。"]],
+qs:[["部屋の問題は何ですか？",["水が出ない","暖房が効かない","テレビが壊れている"],1,"「nie działa ogrzewanie」＝暖房が効きません。"],
+["部屋番号は何番ですか？",["204","214","240"],1,"「Pokój dwieście czternaście」＝214号室です。"],
+["新しい部屋はどこにありますか？",["エレベーターのそば","最上階で公園が見える","1階"],1,"「na ostatnim piętrze, z widokiem na park」です。"],
+["朝食は何時まで待ってもらえますか？",["9時","10時","11時"],2,"「śniadanie będzie czekać do jedenastej」です。"]]},
+{id:"b1-08",pl:"Wywiad ze sportowcem",ja:"スポーツ選手へのインタビュー",en:"Interview with an athlete",lines:[
+["Dziennikarz","Gratuluję złotego medalu! Jak się pan czuje po finale?","金メダルおめでとうございます！決勝の後、どんな気持ちですか？"],
+["Sportowiec","Jestem bardzo szczęśliwy, ale też zmęczony. To był najtrudniejszy wyścig w moim życiu.","とても嬉しいですが、疲れてもいます。人生で最も厳しいレースでした。"],
+["Dziennikarz","Na ostatnim okrążeniu był pan drugi. Co się wtedy stało?","最後の周回では2位でした。そのとき何が起きましたか？"],
+["Sportowiec","Pomyślałem o mojej rodzinie i o latach treningów. To dało mi siłę.","家族と何年もの練習を思い出しました。それが力をくれました。"],
+["Dziennikarz","Ile godzin dziennie pan trenuje?","1日に何時間練習しますか？"],
+["Sportowiec","Zwykle pięć godzin, sześć dni w tygodniu. W niedzielę odpoczywam.","通常5時間、週6日です。日曜日は休みます。"],
+["Dziennikarz","Jakie są pana plany na przyszłość?","将来の計画は？"],
+["Sportowiec","Najpierw wakacje z rodziną, a potem przygotowania do mistrzostw świata.","まず家族と休暇、それから世界選手権の準備です。"]],
+qs:[["選手は何を獲得しましたか？",["銀メダル","金メダル","銅メダル"],1,"「Gratuluję złotego medalu」と言われています。"],
+["最後の周回で選手は何位でしたか？",["1位","2位","3位"],1,"「był pan drugi」＝2位でした。"],
+["選手は1日に何時間練習しますか？",["3時間","5時間","8時間"],1,"「Zwykle pięć godzin」＝通常5時間です。"],
+["選手の次の計画は何ですか？",["すぐに練習","家族と休暇の後、世界選手権の準備","引退"],1,"まず休暇、それから世界選手権の準備と言っています。"]]},
+{id:"b1-09",pl:"Komunikat radiowy",ja:"ラジオのお知らせ",en:"A radio announcement",lines:[
+["Spiker","Uwaga, kierowcy! Na autostradzie A2 w stronę Poznania doszło do wypadku.","運転手の皆さん、ご注意ください！ポズナン方面の高速道路A2で事故が発生しました。"],
+["Spiker","Droga jest zablokowana na wysokości węzła Konin. Korek ma już pięć kilometrów.","コニン・ジャンクション付近で道路が封鎖されています。渋滞はすでに5キロです。"],
+["Spiker","Policja zaleca objazd drogą krajową numer dziewięćdziesiąt dwa.","警察は国道92号線への迂回を勧めています。"],
+["Spiker","Na szczęście nikt nie odniósł poważnych obrażeń. Służby pracują na miejscu.","幸い、重傷者はいません。関係機関が現場で作業しています。"],
+["Spiker","Utrudnienia potrwają prawdopodobnie do godziny siedemnastej.","混乱はおそらく17時まで続くでしょう。"],
+["Spiker","W Warszawie natomiast ruch jest płynny, a metro kursuje bez opóźnień.","一方ワルシャワでは交通は順調で、地下鉄も遅れなく運行しています。"]],
+qs:[["事故はどこで起きましたか？",["ワルシャワ市内","ポズナン方面の高速道路A2","国道92号線"],1,"「Na autostradzie A2 w stronę Poznania」です。"],
+["渋滞の長さはどれくらいですか？",["2キロ","5キロ","15キロ"],1,"「Korek ma już pięć kilometrów」です。"],
+["警察は何を勧めていますか？",["家に帰ること","国道92号線への迂回","電車を使うこと"],1,"「zaleca objazd drogą krajową numer dziewięćdziesiąt dwa」です。"],
+["混乱はいつまで続く見込みですか？",["15時まで","17時まで","明日まで"],1,"「potrwają prawdopodobnie do godziny siedemnastej」です。"]]},
+{id:"b1-10",pl:"Sąsiedzi i hałas",ja:"近所と騒音",en:"Neighbours and noise",lines:[
+["Sąsiadka","Dzień dobry, panie Marku. Czy mogę prosić o chwilę rozmowy?","こんにちは、マレクさん。少しお話しできますか？"],
+["Marek","Oczywiście, pani Zosiu. Co się stało?","もちろんです、ゾシャさん。どうしましたか？"],
+["Sąsiadka","Wczoraj wieczorem muzyka u pana grała bardzo głośno, a moje dziecko nie mogło zasnąć.","昨日の夜、あなたの音楽がとても大きくて、子どもが眠れませんでした。"],
+["Marek","Bardzo przepraszam. Miałem urodziny i nie zauważyłem, że jest już tak późno.","大変申し訳ありません。誕生日で、もう遅いことに気づきませんでした。"],
+["Sąsiadka","Rozumiem, urodziny są raz w roku. Ale proszę po dziesiątej ściszać muzykę.","分かります、誕生日は年に一度です。でも10時以降は音楽を小さくしてください。"],
+["Marek","Obiecuję. A może zaproszę panią na kawę w ramach przeprosin?","約束します。お詫びにコーヒーに招待してもいいですか？"],
+["Sąsiadka","Chętnie. I wszystkiego najlepszego z okazji urodzin!","ぜひ。お誕生日おめでとうございます！"]],
+qs:[["ゾシャさんは何に困っていましたか？",["水漏れ","大きな音楽で子どもが眠れない","駐車場"],1,"音楽が大きくて子どもが眠れなかったと言っています。"],
+["マレクはなぜ音楽を大きくしていましたか？",["仕事のため","誕生日だったから","引っ越しパーティー"],1,"「Miałem urodziny」と言っています。"],
+["ゾシャさんの頼みは何ですか？",["音楽を禁止すること","10時以降は音楽を小さくすること","引っ越すこと"],1,"「po dziesiątej ściszać muzykę」と頼んでいます。"],
+["マレクはお詫びに何を提案しましたか？",["お金","コーヒーへの招待","花"],1,"「zaproszę panią na kawę w ramach przeprosin」と言っています。"]]}
+],
+B2: [
+{id:"b2-01",pl:"Debata o pracy zdalnej",ja:"リモートワーク討論",en:"Debate on remote work",lines:[
+["Prowadzący","Witamy w studiu. Dziś rozmawiamy o pracy zdalnej. Pani Anno, czy biuro jest jeszcze potrzebne?","スタジオへようこそ。今日はリモートワークについて話します。アンナさん、オフィスはまだ必要ですか？"],
+["Anna","Badania pokazują, że pracownicy zdalni są równie wydajni, a oszczędzają czas na dojazdach. Dla wielu firm biuro stało się zbędnym kosztem.","調査では、リモート社員も同じくらい生産的で、通勤時間を節約できます。多くの企業にとってオフィスは不要なコストになりました。"],
+["Piotr","Nie zgadzam się. Młodzi pracownicy uczą się najwięcej, obserwując doświadczonych kolegów. Tego nie da się zastąpić wideorozmową.","賛成できません。若い社員は経験豊富な同僚を見て最も多く学びます。それはビデオ通話では代わりになりません。"],
+["Anna","Ale spotkania w biurze można organizować raz w tygodniu. Nie trzeba siedzieć tam codziennie.","でもオフィスでの会議は週1回で十分です。毎日座る必要はありません。"],
+["Piotr","Problem w tym, że kreatywne pomysły rodzą się przypadkiem, przy kawie, a nie na zaplanowanych spotkaniach.","問題は、創造的なアイデアは計画された会議ではなく、コーヒーの席で偶然生まれることです。"],
+["Prowadzący","A co z zdrowiem psychicznym? Czy praca z domu nie izoluje ludzi?","メンタルヘルスはどうですか？在宅勤務は人を孤立させませんか？"],
+["Anna","To zależy od osoby. Niektórzy czują się samotni, inni wreszcie mają spokój i mogą się skupić.","人によります。孤独を感じる人もいれば、やっと静かで集中できる人もいます。"],
+["Piotr","Dlatego najlepszym rozwiązaniem jest model hybrydowy: dwa dni w biurze, trzy w domu.","だから最良の解決策はハイブリッド型です。週2日オフィス、3日在宅です。"],
+["Anna","Tu się zgadzamy. Kluczem jest elastyczność i zaufanie do pracowników.","そこは同意します。鍵は柔軟性と社員への信頼です。"],
+["Prowadzący","Dziękuję państwu za ciekawą rozmowę.","興味深いお話をありがとうございました。"]],
+qs:[["アンナによれば、リモート社員の生産性はどうですか？",["オフィス勤務より低い","オフィス勤務と同じくらい","測ることができない","週末だけ高い"],1,"「pracownicy zdalni są równie wydajni」と言っています。"],
+["ピョトルがオフィスを必要と考える主な理由は？",["家賃が安いから","若い社員が同僚から学べるから","会議室が大きいから","上司が見張れるから"],1,"若い社員は経験豊富な同僚を観察して学ぶと言っています。"],
+["ピョトルによれば、創造的なアイデアはどこで生まれますか？",["計画された会議で","コーヒーの席で偶然に","家で一人で","夜中に"],1,"「przy kawie, a nie na zaplanowanych spotkaniach」です。"],
+["在宅勤務とメンタルヘルスについてアンナはどう言いましたか？",["全員が孤独になる","人による","全員が幸せになる","研究がない"],1,"「To zależy od osoby」と答えています。"],
+["二人が同意した解決策は何ですか？",["完全リモート","完全出社","ハイブリッド型","週4日休み"],2,"週2日オフィス・3日在宅のハイブリッド型に同意しました。"]]},
+{id:"b2-02",pl:"Wywiad z pisarką",ja:"作家へのインタビュー",en:"Interview with a writer",lines:[
+["Dziennikarka","Pani najnowsza powieść dzieje się w małym miasteczku nad Wisłą. Skąd taki pomysł?","最新小説はヴィスワ川沿いの小さな町が舞台ですね。着想はどこから？"],
+["Pisarka","Wychowałam się w takim miasteczku. Chciałam opisać świat, który powoli znika: małe sklepy, sąsiedzi znający się od pokoleń.","私自身そういう町で育ちました。ゆっくり消えていく世界、小さな店や何世代も知り合いの隣人たちを描きたかったのです。"],
+["Dziennikarka","Bohaterka wraca po latach z zagranicy. Czy to wątek autobiograficzny?","主人公は海外から何年も経って戻ります。自伝的な要素ですか？"],
+["Pisarka","Częściowo. Sama mieszkałam dziesięć lat w Londynie, ale bohaterka jest ode mnie odważniejsza.","部分的に。私自身ロンドンに10年住みましたが、主人公は私より勇敢です。"],
+["Dziennikarka","Krytycy chwalą język powieści, pełen lokalnych wyrażeń. Czy nie obawia się pani, że młodzi czytelnicy ich nie zrozumieją?","批評家は地元の表現に満ちた言葉を褒めています。若い読者が理解できない心配は？"],
+["Pisarka","Wierzę, że kontekst pomaga. Poza tym język to pamięć miejsca; bez niego historia byłaby pusta.","文脈が助けになると信じています。それに言葉は場所の記憶です。なければ物語は空っぽになります。"],
+["Dziennikarka","Pisze pani rano czy wieczorem?","書くのは朝ですか、夜ですか？"],
+["Pisarka","Zawsze rano, zanim świat się obudzi. Potem spaceruję i poprawiam tekst w głowie.","いつも朝、世界が目覚める前に。その後散歩して頭の中で文章を直します。"],
+["Dziennikarka","Czy pracuje pani już nad kolejną książką?","次の本にもう取りかかっていますか？"],
+["Pisarka","Tak, ale na razie to tajemnica. Mogę zdradzić tylko, że akcja dzieje się w górach.","はい、でも今は秘密です。舞台が山であることだけ明かせます。"]],
+qs:[["小説の舞台はどこですか？",["ロンドン","ヴィスワ川沿いの小さな町","山の中","ワルシャワ"],1,"「w małym miasteczku nad Wisłą」です。"],
+["作家はロンドンに何年住みましたか？",["5年","10年","20年","住んだことがない"],1,"「mieszkałam dziesięć lat w Londynie」と言っています。"],
+["主人公と作家の違いは何ですか？",["主人公の方が勇敢","主人公の方が年上","違いはない","主人公は男性"],0,"「bohaterka jest ode mnie odważniejsza」と言っています。"],
+["作家が地元の表現を使う理由は？",["流行だから","言葉は場所の記憶だから","編集者の指示","若者に人気だから"],1,"「język to pamięć miejsca」と説明しています。"],
+["次の本の舞台はどこですか？",["海辺","山","海外","小さな町"],1,"「akcja dzieje się w górach」と明かしました。"]]},
+{id:"b2-03",pl:"Reportaż: miasto rowerów",ja:"ルポ：自転車の街",en:"Report: a city of bicycles",lines:[
+["Reporter","Jeszcze dziesięć lat temu Gdańsk był miastem samochodów. Dziś co czwarty mieszkaniec dojeżdża do pracy rowerem.","10年前、グダンスクは車の街でした。今日、住民の4人に1人が自転車で通勤しています。"],
+["Reporter","Zmiana zaczęła się od budowy bezpiecznych ścieżek rowerowych wzdłuż głównych ulic.","変化は、主要な通りに沿った安全な自転車道の建設から始まりました。"],
+["Mieszkanka","Kiedyś bałam się jeździć między samochodami. Teraz ścieżka prowadzi prosto pod moje biuro, więc jeżdżę codziennie, nawet zimą.","以前は車の間を走るのが怖かったです。今は自転車道がオフィスの前まで続いているので、冬でも毎日乗っています。"],
+["Reporter","Miasto wprowadziło też system rowerów miejskich. W pierwszym roku wypożyczono je ponad milion razy.","市はシェアサイクル制度も導入しました。初年度に100万回以上貸し出されました。"],
+["Urzędnik","Najważniejsze było połączenie rowerów z komunikacją miejską. Przy stacjach kolejowych powstały duże parkingi rowerowe.","最も重要だったのは自転車と公共交通の連携でした。鉄道駅のそばに大きな駐輪場ができました。"],
+["Reporter","Nie wszyscy są jednak zadowoleni. Kierowcy skarżą się na węższe ulice i brak miejsc parkingowych.","しかし全員が満足しているわけではありません。運転手は狭くなった道路と駐車場不足を訴えています。"],
+["Kierowca","Rozumiem ekologię, ale dostawcy i osoby starsze potrzebują samochodów. Miasto nie może zapominać o nich.","環境は理解しますが、配達業者や高齢者は車が必要です。市は彼らを忘れてはいけません。"],
+["Reporter","Władze zapowiadają kolejne inwestycje, w tym most wyłącznie dla pieszych i rowerzystów.","当局は、歩行者と自転車専用の橋を含むさらなる投資を発表しています。"],
+["Reporter","Czy Gdańsk stanie się polską stolicą rowerów? Mieszkańcy twierdzą, że już nią jest.","グダンスクはポーランドの自転車首都になるでしょうか？住民は、もうそうだと言っています。"]],
+qs:[["現在、グダンスクの住民のどれくらいが自転車で通勤していますか？",["10人に1人","4人に1人","半分","全員"],1,"「co czwarty mieszkaniec」＝4人に1人です。"],
+["変化のきっかけは何でしたか？",["車の禁止","安全な自転車道の建設","ガソリンの値上げ","新しい地下鉄"],1,"主要通りの安全な自転車道建設から始まりました。"],
+["シェアサイクルは初年度に何回貸し出されましたか？",["10万回","50万回","100万回以上","1000万回"],2,"「ponad milion razy」＝100万回以上です。"],
+["運転手の不満は何ですか？",["自転車が速すぎる","道路が狭くなり駐車場が不足","税金が高い","信号が多い"],1,"狭い道路と駐車場不足を訴えています。"],
+["市が計画している新しい投資は何ですか？",["高速道路","歩行者と自転車専用の橋","空港","地下鉄"],1,"「most wyłącznie dla pieszych i rowerzystów」です。"]]},
+{id:"b2-04",pl:"Negocjacje biznesowe",ja:"ビジネス交渉",en:"Business negotiations",lines:[
+["Kowalski","Dziękuję za spotkanie. Jesteśmy zainteresowani państwa oprogramowaniem, ale cena wydaje nam się wysoka.","お会いいただきありがとうございます。御社のソフトウェアに興味がありますが、価格が高いように思います。"],
+["Nowak","Rozumiem. Proszę jednak pamiętać, że cena obejmuje szkolenie pracowników i wsparcie przez cały rok.","分かります。ただし価格には社員研修と1年間のサポートが含まれています。"],
+["Kowalski","Konkurencja oferuje podobne rozwiązanie o dwadzieścia procent taniej.","競合他社は同様のソリューションを20％安く提供しています。"],
+["Nowak","Czy ich oferta obejmuje aktualizacje? U nas są bezpłatne przez trzy lata.","彼らの提案にはアップデートが含まれていますか？当社では3年間無料です。"],
+["Kowalski","Tego nie sprawdziliśmy. Jeśli obniżą państwo cenę o dziesięć procent, podpiszemy umowę jeszcze w tym miesiącu.","それは確認していません。10％値下げしていただければ、今月中に契約します。"],
+["Nowak","Mogę zaproponować rabat ośmiu procent przy umowie na dwa lata.","2年契約であれば8％の割引をご提案できます。"],
+["Kowalski","Dwa lata to długo w branży technologicznej. Co z możliwością wypowiedzenia po roku?","テクノロジー業界で2年は長いです。1年後の解約の可能性は？"],
+["Nowak","Po roku mogą państwo zrezygnować bez kary, jeśli nie będą państwo zadowoleni.","ご満足いただけなければ、1年後に違約金なしで解約できます。"],
+["Kowalski","To uczciwa propozycja. Przygotujmy projekt umowy.","公正な提案ですね。契約書の草案を用意しましょう。"],
+["Nowak","Wyślę go jutro rano. Cieszę się na współpracę.","明日の朝お送りします。協力を楽しみにしています。"]],
+qs:[["コヴァルスキが価格に不満な理由は？",["予算がない","競合が20％安い","品質が悪い","納期が遅い"],1,"競合他社が同様のものを20％安く提供していると言っています。"],
+["ノヴァク社の価格に含まれているものは？",["コンピューター","研修と1年間のサポート","オフィス","広告"],1,"「szkolenie pracowników i wsparcie przez cały rok」です。"],
+["アップデートはどうなっていますか？",["有料","3年間無料","提供されない","1回だけ無料"],1,"「bezpłatne przez trzy lata」＝3年間無料です。"],
+["最終的に合意した割引は何パーセントですか？",["20％","10％","8％","5％"],2,"2年契約で8％割引の提案を受け入れました。"],
+["1年後の解約条件は？",["違約金が必要","満足できなければ違約金なし","解約できない","裁判が必要"],1,"「zrezygnować bez kary, jeśli nie będą państwo zadowoleni」です。"]]},
+{id:"b2-05",pl:"Dyskusja o ekologii",ja:"環境についての討論",en:"Discussion on ecology",lines:[
+["Studentka","Czy jedna osoba może naprawdę coś zmienić dla klimatu? Czuję się bezsilna.","一人の人間が気候のために本当に何か変えられますか？無力に感じます。"],
+["Profesor","To częste uczucie, ale historia pokazuje, że zmiany społeczne zaczynają się od jednostek.","よくある感情ですが、歴史は社会の変化が個人から始まることを示しています。"],
+["Student","Ale wielkie firmy produkują większość emisji. Dlaczego to my mamy rezygnować z wygody?","でも大企業が排出量の大半を出しています。なぜ私たちが快適さを諦めなければならないのですか？"],
+["Profesor","Firmy produkują to, co kupujemy. Popyt konsumentów ma ogromną siłę, zwłaszcza gdy jest zorganizowany.","企業は私たちが買うものを生産します。消費者の需要には、特に組織化されたとき、大きな力があります。"],
+["Studentka","Czyli segregacja śmieci i rezygnacja z plastiku mają sens?","つまり、ごみの分別やプラスチックをやめることには意味があるのですか？"],
+["Profesor","Mają, ale najważniejsze są decyzje systemowe: energia odnawialna, transport publiczny, izolacja budynków.","ありますが、最も重要なのはシステム的な決定です。再生可能エネルギー、公共交通、建物の断熱です。"],
+["Student","W moim mieście autobusy jeżdżą rzadko, więc samochód jest koniecznością.","私の町ではバスがあまり来ないので、車が必要です。"],
+["Profesor","Właśnie dlatego warto głosować i działać lokalnie. Samorząd decyduje o transporcie.","だからこそ投票し、地域で行動することが大切です。交通は自治体が決めます。"],
+["Studentka","Czyli nie chodzi o poczucie winy, tylko o wspólne działanie.","つまり罪悪感ではなく、共同の行動が大切なのですね。"],
+["Profesor","Dokładnie. Klimat to problem zbiorowy i wymaga zbiorowych rozwiązań.","その通りです。気候は集団の問題で、集団の解決策が必要です。"]],
+qs:[["学生（女性）は最初どんな気持ちでしたか？",["怒り","無力感","喜び","無関心"],1,"「Czuję się bezsilna」＝無力に感じると言っています。"],
+["教授によれば、企業が生産するものは？",["政府が決めるもの","私たちが買うもの","最も安いもの","輸出用のもの"],1,"「Firmy produkują to, co kupujemy」と言っています。"],
+["教授が最も重要だと考えるものは？",["ごみの分別","システム的な決定（再生可能エネルギーなど）","プラスチックをやめること","個人の罪悪感"],1,"再生可能エネルギーや公共交通などのシステム的決定が最重要だと言っています。"],
+["男子学生が車を必要とする理由は？",["車が好きだから","バスがあまり来ないから","仕事が遠いから","家族が多いから"],1,"「autobusy jeżdżą rzadko」と言っています。"],
+["教授の結論は何ですか？",["個人では何もできない","気候は集団の問題で集団の解決が必要","企業だけが悪い","技術が全て解決する"],1,"「problem zbiorowy i wymaga zbiorowych rozwiązań」です。"]]},
+{id:"b2-06",pl:"Recenzja filmu w radiu",ja:"ラジオの映画レビュー",en:"A film review on the radio",lines:[
+["Krytyk","Najnowszy film Marty Zielińskiej to opowieść o dwóch siostrach, które po śmierci matki muszą sprzedać rodzinny dom.","マルタ・ジェリンスカの最新映画は、母の死後、実家を売らなければならない二人の姉妹の物語です。"],
+["Krytyk","Temat wydaje się prosty, ale reżyserka opowiada go z niezwykłą delikatnością.","テーマは単純に見えますが、監督は並外れた繊細さで語っています。"],
+["Krytyk","Największą siłą filmu są dialogi. Siostry kłócą się o drobiazgi, a tak naprawdę mówią o żalu i przebaczeniu.","映画の最大の強みは台詞です。姉妹は些細なことで喧嘩しますが、実際は悲しみと許しについて語っています。"],
+["Krytyk","Zdjęcia kręcono w prawdziwym domu na Mazurach, co daje historii autentyczność.","撮影はマズーリの実際の家で行われ、物語に真実味を与えています。"],
+["Krytyk","Jedynym słabym punktem jest zbyt długi początek. Pierwsze dwadzieścia minut można by skrócić.","唯一の弱点は長すぎる冒頭です。最初の20分は短くできたでしょう。"],
+["Krytyk","Mimo to finał wynagradza cierpliwość widza i zostaje w pamięci na długo.","それでも結末は観客の忍耐に報い、長く記憶に残ります。"],
+["Krytyk","Polecam ten film wszystkim, którzy cenią kino o emocjach, a nie o efektach specjalnych.","特殊効果ではなく感情の映画を大切にする全ての人にこの映画を勧めます。"]],
+qs:[["映画の主人公は誰ですか？",["母と娘","二人の姉妹","二人の兄弟","老夫婦"],1,"「opowieść o dwóch siostrach」＝二人の姉妹の物語です。"],
+["姉妹は何をしなければなりませんか？",["家を買う","実家を売る","引っ越す","店を開く"],1,"母の死後、実家を売らなければならないと言っています。"],
+["批評家によれば映画の最大の強みは？",["特殊効果","台詞","音楽","俳優の人気"],1,"「Największą siłą filmu są dialogi」です。"],
+["映画の弱点は何ですか？",["結末が弱い","冒頭が長すぎる","俳優が下手","撮影場所"],1,"最初の20分が長すぎると言っています。"],
+["撮影はどこで行われましたか？",["スタジオ","マズーリの実際の家","ワルシャワ","海外"],1,"「w prawdziwym domu na Mazurach」です。"]]},
+{id:"b2-07",pl:"Wykład o historii miasta",ja:"都市の歴史講義",en:"A lecture on the city's history",lines:[
+["Wykładowca","Kraków przez ponad pięćset lat był stolicą Polski i siedzibą królów.","クラクフは500年以上ポーランドの首都で、王の居城でした。"],
+["Wykładowca","W szesnastym wieku miasto przeżywało złoty okres: rozwijał się handel, sztuka i nauka.","16世紀、都市は黄金期を迎えました。商業、芸術、学問が発展しました。"],
+["Wykładowca","Uniwersytet, założony w tysiąc trzysta sześćdziesiątym czwartym roku, przyciągał studentów z całej Europy.","1364年に設立された大学は、ヨーロッパ中から学生を引きつけました。"],
+["Wykładowca","Sytuacja zmieniła się, gdy stolicę przeniesiono do Warszawy. Kraków stracił znaczenie polityczne, ale zachował rolę kulturalną.","首都がワルシャワに移されると状況は変わりました。クラクフは政治的重要性を失いましたが、文化的な役割は保ちました。"],
+["Wykładowca","W dziewiętnastym wieku, pod zaborem austriackim, miasto stało się centrum polskiej kultury narodowej.","19世紀、オーストリア分割統治の下で、都市はポーランド民族文化の中心となりました。"],
+["Wykładowca","Dziś Kraków odwiedza rocznie ponad dziesięć milionów turystów, co rodzi nowe wyzwania.","今日クラクフには年間1000万人以上の観光客が訪れ、新たな課題が生まれています。"],
+["Wykładowca","Mieszkańcy skarżą się na drogie mieszkania w centrum i hałas nocą.","住民は中心部の高い住居費と夜の騒音を訴えています。"],
+["Wykładowca","Pytanie brzmi: jak chronić dziedzictwo, nie zamieniając miasta w muzeum?","問いはこうです。都市を博物館に変えずに、どう遺産を守るか？"]],
+qs:[["クラクフはどのくらい首都でしたか？",["100年","500年以上","1000年","首都ではなかった"],1,"「ponad pięćset lat był stolicą」＝500年以上です。"],
+["大学はいつ設立されましたか？",["1364年","1500年","1795年","1918年"],0,"「w tysiąc trzysta sześćdziesiątym czwartym roku」＝1364年です。"],
+["首都がワルシャワに移った後、クラクフはどうなりましたか？",["完全に衰退した","政治的重要性を失ったが文化的役割を保った","より重要になった","無人になった"],1,"政治的重要性は失いましたが文化的役割は保ったと言っています。"],
+["現在、年間何人の観光客が訪れますか？",["100万人","500万人","1000万人以上","1億人"],2,"「ponad dziesięć milionów turystów」＝1000万人以上です。"],
+["住民の不満は何ですか？",["観光客が少ない","中心部の住居費と夜の騒音","大学がうるさい","店が閉まる"],1,"高い住居費と夜の騒音を訴えています。"]]},
+{id:"b2-08",pl:"Rozmowa o zdrowiu psychicznym",ja:"メンタルヘルスについての対話",en:"Talking about mental health",lines:[
+["Dziennikarka","Coraz więcej młodych ludzi mówi otwarcie o depresji. Czy to znaczy, że choruje ich więcej niż kiedyś?","ますます多くの若者がうつについて率直に話しています。以前より病気の人が多いということですか？"],
+["Psycholog","Częściowo tak, ale przede wszystkim zmieniła się świadomość. Dawniej wstydzono się prosić o pomoc.","部分的にはそうです。しかし何より意識が変わりました。以前は助けを求めるのが恥ずかしかったのです。"],
+["Dziennikarka","Jakie objawy powinny zaniepokoić rodziców?","どんな症状が親を心配させるべきですか？"],
+["Psycholog","Długotrwały smutek, brak energii, problemy ze snem i wycofanie się z kontaktów z przyjaciółmi.","長く続く悲しみ、エネルギーのなさ、睡眠の問題、友人との接触からの撤退です。"],
+["Dziennikarka","Czy media społecznościowe pogarszają sytuację?","SNSは状況を悪化させますか？"],
+["Psycholog","Mogą, jeśli zastępują prawdziwe relacje i wywołują ciągłe porównywanie się z innymi.","本当の人間関係の代わりになり、他人との絶え間ない比較を引き起こせば、悪化させることがあります。"],
+["Dziennikarka","Co może zrobić szkoła?","学校は何ができますか？"],
+["Psycholog","Uczyć rozmowy o emocjach i zapewnić dostęp do psychologa. Wczesna pomoc zmienia wszystko.","感情について話すことを教え、心理士へのアクセスを確保することです。早期の助けが全てを変えます。"],
+["Dziennikarka","Dziękuję za rozmowę.","お話ありがとうございました。"]],
+qs:[["若者がうつについて話すようになった主な理由は？",["病気が増えただけ","意識が変わり、恥ずかしさが減った","メディアの流行","学校の義務"],1,"主に意識の変化で、以前は助けを求めるのが恥ずかしかったと言っています。"],
+["心配すべき症状に含まれないものは？",["長く続く悲しみ","睡眠の問題","友人からの撤退","食欲の増加だけ"],3,"挙げられたのは悲しみ、エネルギーのなさ、睡眠問題、友人からの撤退です。"],
+["SNSが悪影響を与えるのはどんな場合ですか？",["使う場合全て","本当の関係の代わりになり比較を生む場合","夜使う場合","友達と話す場合"],1,"本当の人間関係の代わりになり比較を引き起こす場合です。"],
+["学校ができることは？",["試験を増やす","感情について話すことを教え心理士を確保する","スマホを禁止するだけ","何もできない"],1,"感情の対話を教え、心理士へのアクセスを確保することです。"],
+["心理士によれば何が全てを変えますか？",["薬だけ","早期の助け","休暇","スポーツ"],1,"「Wczesna pomoc zmienia wszystko」＝早期の助けです。"]]},
+{id:"b2-09",pl:"Sztuczna inteligencja w szkole",ja:"学校におけるAI",en:"AI at school",lines:[
+["Nauczyciel","Uczniowie coraz częściej używają sztucznej inteligencji do odrabiania prac domowych. Jak powinniśmy reagować?","生徒は宿題にAIをますます使うようになっています。どう対応すべきですか？"],
+["Dyrektorka","Zakazywanie nie działa. Musimy nauczyć uczniów korzystać z tych narzędzi mądrze i uczciwie.","禁止は効きません。生徒にこれらのツールを賢く正直に使うことを教えなければなりません。"],
+["Nauczyciel","Ale jak sprawdzić, czy wypracowanie napisał uczeń, czy program?","でも作文を生徒が書いたかプログラムが書いたか、どう確認しますか？"],
+["Dyrektorka","Zmieńmy zadania: więcej prac pisanych w klasie, więcej dyskusji i projektów grupowych.","課題を変えましょう。教室で書く作業、討論、グループプロジェクトを増やすのです。"],
+["Nauczyciel","Czyli technologia zmusza nas do lepszego nauczania.","つまりテクノロジーは私たちにより良い教育を迫っているのですね。"],
+["Dyrektorka","Dokładnie. Podobnie było z kalkulatorem: przestał być zagrożeniem, gdy zmienił się program matematyki.","その通りです。電卓のときも同じでした。数学のカリキュラムが変わると脅威ではなくなりました。"],
+["Nauczyciel","Wprowadzimy więc zasady: AI może pomagać w zbieraniu informacji, ale wnioski muszą być własne.","ではルールを導入しましょう。AIは情報収集を手伝えますが、結論は自分のものでなければなりません。"],
+["Dyrektorka","I uczniowie muszą zawsze zaznaczać, z czego korzystali. Przejrzystość to podstawa.","そして生徒は使ったものを常に明記しなければなりません。透明性が基本です。"]],
+qs:[["校長によれば、AIの禁止はどうですか？",["必要だ","効かない","すでに実施した","生徒が望んでいる"],1,"「Zakazywanie nie działa」＝禁止は効きません。"],
+["校長が提案する課題の変更は？",["宿題を増やす","教室での作業・討論・グループプロジェクトを増やす","試験だけにする","宿題をなくす"],1,"教室で書く作業、討論、グループプロジェクトの増加を提案しています。"],
+["電卓の例は何を示していますか？",["技術は常に悪い","カリキュラムが変われば技術は脅威でなくなる","数学は不要","生徒は怠ける"],1,"数学のカリキュラムが変わると電卓は脅威でなくなったと言っています。"],
+["AIの使用ルールとして決めたことは？",["全面禁止","情報収集は可、結論は自分のもの","作文も可","教師だけ使用可"],1,"AIは情報収集を手伝えますが結論は自分のものでなければなりません。"],
+["生徒が常にしなければならないことは？",["AIを使わないこと","使ったものを明記すること","教師に電話すること","作文を暗記すること"],1,"「zawsze zaznaczać, z czego korzystali」＝使ったものを明記することです。"]]},
+{id:"b2-10",pl:"Reportaż z podróży: Bieszczady",ja:"旅行ルポ：ビェシュチャディ",en:"Travel report: the Bieszczady",lines:[
+["Reporterka","Bieszczady, góry na południowym wschodzie Polski, przez lata były miejscem dla tych, którzy szukali ciszy.","ポーランド南東部の山々ビェシュチャディは、何年もの間、静けさを求める人々の場所でした。"],
+["Reporterka","Dziś w sezonie letnim szlaki są pełne turystów, a w dolinach powstają nowe pensjonaty.","今日、夏のシーズンには登山道は観光客でいっぱいで、谷には新しいペンションができています。"],
+["Przewodnik","Kiedyś na połoninach spotykało się kilka osób dziennie. Teraz w weekendy są tu tłumy jak w Tatrach.","以前は草原で1日に数人しか会いませんでした。今は週末にタトラ山脈のような人混みです。"],
+["Reporterka","Mieszkańcy cieszą się z dochodów, ale boją się utraty dzikiej przyrody.","住民は収入を喜んでいますが、野生の自然を失うことを恐れています。"],
+["Mieszkanka","Turystyka daje pracę młodym, którzy wcześniej wyjeżdżali do miast. Ale śmieci na szlakach to wstyd.","観光は以前都市へ出て行った若者に仕事を与えます。でも登山道のごみは恥ずかしいことです。"],
+["Reporterka","Park narodowy wprowadził limity wstępu na najpopularniejsze szlaki i edukuje turystów.","国立公園は最も人気のある登山道に入場制限を導入し、観光客を教育しています。"],
+["Przewodnik","Najlepiej przyjechać jesienią. Kolory są niesamowite, a ludzi znacznie mniej.","秋に来るのが一番です。色彩は素晴らしく、人もずっと少ないです。"],
+["Reporterka","Bieszczady zmieniają się, ale ich magia wciąż działa na tych, którzy przyjeżdżają z szacunkiem dla gór.","ビェシュチャディは変わっていますが、その魔法は山への敬意を持って来る人々に今も働いています。"]],
+qs:[["ビェシュチャディはどこにありますか？",["ポーランド北西部","ポーランド南東部","ポーランド中央部","海辺"],1,"「góry na południowym wschodzie Polski」です。"],
+["以前、この山々はどんな場所でしたか？",["観光地","静けさを求める人々の場所","工業地帯","スキーリゾート"],1,"静けさを求める人々の場所だったと言っています。"],
+["住民の心配は何ですか？",["仕事がないこと","野生の自然を失うこと","観光客が来ないこと","雪が少ないこと"],1,"収入は喜びますが野生の自然の喪失を恐れています。"],
+["国立公園が導入したものは？",["新しいホテル","人気登山道の入場制限と教育","ケーブルカー","駐車場の拡大"],1,"入場制限と観光客への教育を導入しました。"],
+["ガイドが勧める季節は？",["夏","秋","冬","春"],1,"秋は色彩が素晴らしく人が少ないと言っています。"]]}
+],
+C1: [
+{id:"c1-01",pl:"Wykład: język a myślenie",ja:"講義：言語と思考",en:"Lecture: language and thought",lines:[
+["Profesor","Czy język, którym mówimy, wpływa na to, jak postrzegamy świat? To pytanie zadają sobie językoznawcy od ponad wieku.","私たちが話す言語は、世界の見方に影響するでしょうか？言語学者は1世紀以上この問いを投げかけています。"],
+["Profesor","Klasyczny przykład dotyczy kolorów. Niektóre języki nie rozróżniają zieleni i błękitu jednym słowem, a ich użytkownicy wolniej wskazują różnicę między odcieniami.","古典的な例は色に関するものです。緑と青を一語で区別しない言語があり、その話者は色合いの違いを指すのが遅いのです。"],
+["Profesor","Nie oznacza to jednak, że nie widzą różnicy. Język nie zamyka percepcji, lecz kieruje uwagę na to, co kultura uznaje za ważne.","しかしそれは違いが見えないという意味ではありません。言語は知覚を閉ざすのではなく、文化が重要とみなすものへ注意を向けます。"],
+["Profesor","Podobnie gramatyka zmusza nas do ujawniania informacji: w polszczyźnie niemal każde zdanie zdradza płeć mówiącego w czasie przeszłym.","同様に文法は情報の開示を強います。ポーランド語では過去形のほぼ全ての文が話し手の性別を明かします。"],
+["Profesor","Mówiąc „byłem” albo „byłam”, nie możemy pozostać neutralni. Język angielski pozwala tę informację ukryć.","「byłem（男性）」や「byłam（女性）」と言えば中立ではいられません。英語はその情報を隠すことができます。"],
+["Profesor","Czy zatem myślimy inaczej w różnych językach? Odpowiedź brzmi: trochę tak, ale różnice są subtelne, a nie fundamentalne.","では私たちは言語によって違う考え方をするのでしょうか？答えは、少しそうですが、違いは根本的ではなく微妙だということです。"],
+["Profesor","Najciekawsze badania pokazują, że osoby dwujęzyczne zmieniają nie tylko język, lecz także gestykulację i poczucie humoru.","最も興味深い研究は、バイリンガルが言語だけでなく身振りやユーモアの感覚も変えることを示しています。"],
+["Profesor","Język jest więc nie tylko narzędziem komunikacji, lecz także sposobem bycia w świecie.","言語は単なるコミュニケーションの道具ではなく、世界における存在の仕方なのです。"]],
+qs:[["色の例が示していることは何ですか？",["言語が知覚を完全に決める","言語は注意の向け方に影響する","色盲は言語のせい","全ての言語は同じ"],1,"言語は知覚を閉ざさず、文化が重要なものへ注意を向けると言っています。"],
+["ポーランド語の過去形が明かす情報は？",["年齢","話し手の性別","出身地","職業"],1,"「byłem/byłam」が話し手の性別を明かします。"],
+["教授の結論は？",["言語で考え方は根本的に違う","違いは微妙で根本的ではない","言語は思考に無関係","バイリンガルは混乱する"],1,"違いは少しあるが微妙で根本的ではないと言っています。"],
+["バイリンガルについての研究が示すことは？",["言語だけ変わる","身振りやユーモアも変わる","母語を忘れる","思考が遅くなる"],1,"言語だけでなく身振りやユーモアの感覚も変わります。"],
+["講義の最後の主張は？",["言語は道具にすぎない","言語は世界における存在の仕方","言語は消えつつある","文法は不要"],1,"言語は単なる道具ではなく存在の仕方だと言っています。"]]},
+{id:"c1-02",pl:"Debata ekonomiczna",ja:"経済討論",en:"An economic debate",lines:[
+["Prowadzący","Inflacja spada, ale ceny wciąż rosną. Czy bank centralny powinien obniżyć stopy procentowe?","インフレは下がっていますが価格はまだ上がっています。中央銀行は金利を下げるべきですか？"],
+["Ekonomistka","Zbyt wczesna obniżka grozi powrotem inflacji. Gospodarstwa domowe dopiero odbudowują oszczędności.","早すぎる引き下げはインフレの再燃を招く恐れがあります。家計は貯蓄を再建し始めたばかりです。"],
+["Przedsiębiorca","Z perspektywy firm drogie kredyty hamują inwestycje. Bez inwestycji nie będzie wzrostu ani nowych miejsc pracy.","企業の観点からは、高い融資が投資を妨げています。投資なしに成長も新しい雇用もありません。"],
+["Ekonomistka","Rozumiem, ale stabilność cen jest warunkiem długoterminowego wzrostu. Krótkoterminowa ulga może kosztować nas więcej.","分かりますが、価格の安定は長期成長の条件です。短期的な救済はより大きな代償を招くかもしれません。"],
+["Przedsiębiorca","Małe firmy nie myślą o długim terminie, gdy nie stać ich na czynsz. Bankructwa rosną o dwadzieścia procent rocznie.","家賃が払えないとき、小企業は長期を考えません。倒産は年20％増えています。"],
+["Prowadzący","Czy istnieje rozwiązanie pośrednie?","中間の解決策はありますか？"],
+["Ekonomistka","Tak: stopniowe, przewidywalne obniżki połączone z reformami rynku pracy i energii.","はい。労働市場とエネルギーの改革と組み合わせた、段階的で予測可能な引き下げです。"],
+["Przedsiębiorca","Przewidywalność jest kluczowa. Firmy zniosą wiele, jeśli znają zasady gry.","予測可能性が鍵です。ルールを知っていれば企業は多くに耐えられます。"],
+["Prowadzący","Wygląda na to, że zgadzacie się państwo co do kierunku, spieracie się jedynie o tempo.","方向性については同意し、速度についてだけ争っているようですね。"]],
+qs:[["経済学者（女性）が金利引き下げに慎重な理由は？",["銀行が損をする","インフレ再燃の恐れ","企業が反対","政府の指示"],1,"早すぎる引き下げはインフレ再燃を招くと警告しています。"],
+["起業家によれば、高い融資は何を妨げますか？",["輸出","投資と雇用創出","貯蓄","消費"],1,"投資を妨げ、成長も新しい雇用もないと言っています。"],
+["倒産は年何パーセント増えていますか？",["2％","12％","20％","50％"],2,"「Bankructwa rosną o dwadzieścia procent rocznie」です。"],
+["中間の解決策として提案されたものは？",["即時大幅引き下げ","段階的で予測可能な引き下げと改革","金利据え置き永遠","税金引き上げ"],1,"改革と組み合わせた段階的・予測可能な引き下げです。"],
+["司会者のまとめは？",["全く意見が合わない","方向性は同意し速度で争っている","起業家が勝った","結論なし"],1,"方向性は同意し、速度だけが争点だと言っています。"]]},
+{id:"c1-03",pl:"Wywiad z naukowcem",ja:"科学者へのインタビュー",en:"Interview with a scientist",lines:[
+["Dziennikarz","Pani zespół odkrył białko, które może spowalniać rozwój choroby Alzheimera. Jak doszło do tego odkrycia?","あなたのチームはアルツハイマー病の進行を遅らせる可能性のあるタンパク質を発見しました。どのように？"],
+["Naukowiec","Zaczęło się od przypadku. Badaliśmy zupełnie inny proces, gdy zauważyliśmy, że komórki z tym białkiem zachowują się inaczej.","偶然から始まりました。全く別の過程を研究していたとき、このタンパク質を持つ細胞の振る舞いが違うことに気づきました。"],
+["Dziennikarz","Nauka często rodzi się z przypadku, ale wymaga przygotowanego umysłu.","科学はしばしば偶然から生まれますが、準備された心を必要とします。"],
+["Naukowiec","Dokładnie. Przez dwa lata sprawdzaliśmy, czy to nie błąd pomiaru. Dopiero potem odważyliśmy się opublikować wyniki.","その通りです。2年間、測定誤差ではないか確認しました。その後でやっと結果の発表に踏み切りました。"],
+["Dziennikarz","Czy pacjenci mogą już liczyć na nowy lek?","患者はもう新しい薬を期待できますか？"],
+["Naukowiec","To jeszcze daleka droga. Badania kliniczne potrwają co najmniej osiem lat i większość kandydatów na leki odpada po drodze.","まだ遠い道のりです。臨床試験は少なくとも8年かかり、薬の候補の大半は途中で脱落します。"],
+["Dziennikarz","Mimo to media piszą o przełomie. Czy to pomaga, czy szkodzi?","それでもメディアは突破口と書いています。助けになりますか、害ですか？"],
+["Naukowiec","Zainteresowanie społeczeństwa pomaga w finansowaniu, ale budzi też nadzieje, których nie możemy jeszcze spełnić.","社会の関心は資金調達を助けますが、まだ叶えられない希望も生みます。"],
+["Dziennikarz","Co poradziłaby pani młodym badaczom?","若い研究者に何を助言しますか？"],
+["Naukowiec","Cierpliwość i odwagę kwestionowania własnych wyników. Nauka to zorganizowana nieufność.","忍耐と、自分の結果を疑う勇気です。科学とは組織化された不信です。"]],
+qs:[["発見はどのように起きましたか？",["計画通りに","別の研究中の偶然から","他のチームから盗んだ","コンピューターの計算で"],1,"別の過程の研究中に偶然気づいたと言っています。"],
+["結果を発表する前に何年確認しましたか？",["半年","2年","5年","10年"],1,"「Przez dwa lata sprawdzaliśmy」と言っています。"],
+["臨床試験は少なくとも何年かかりますか？",["2年","5年","8年","20年"],2,"「potrwają co najmniej osiem lat」です。"],
+["メディアの関心の二面性は？",["資金を助けるが叶えられない希望も生む","害しかない","助けしかない","無関係"],0,"資金調達を助ける一方、まだ叶えられない希望を生みます。"],
+["若い研究者への助言は？",["速く発表すること","忍耐と自分の結果を疑う勇気","有名になること","一人で働くこと"],1,"忍耐と自分の結果を疑う勇気を勧めています。"]]},
+{id:"c1-04",pl:"Reportaż historyczny: odbudowa stolicy",ja:"歴史ルポ：首都の再建",en:"Historical report: rebuilding the capital",lines:[
+["Narrator","W tysiąc dziewięćset czterdziestym piątym roku Warszawa była morzem ruin. Zniszczono ponad osiemdziesiąt procent zabudowy lewobrzeżnej części miasta.","1945年、ワルシャワは廃墟の海でした。左岸地区の建物の80％以上が破壊されていました。"],
+["Narrator","Niektórzy proponowali przeniesienie stolicy do innego miasta. Mieszkańcy jednak wracali i mieszkali w piwnicach ocalałych kamienic.","首都を別の都市へ移す提案もありました。しかし住民は戻り、残った建物の地下室に住みました。"],
+["Narrator","Decyzja o odbudowie zapadła szybko, ale spór o jej kształt trwał latami.","再建の決定は早く下されましたが、その形を巡る争いは何年も続きました。"],
+["Narrator","Stare Miasto odtworzono na podstawie dawnych obrazów i planów, kamienica po kamienicy.","旧市街は古い絵画と図面に基づいて、一軒ずつ再現されました。"],
+["Narrator","Krytycy mówili, że to jedynie kopia, teatralna dekoracja bez duszy.","批評家は、それは単なるコピーで、魂のない舞台装置だと言いました。"],
+["Narrator","Dziś historycy podkreślają, że odbudowa była aktem oporu: odmową przyjęcia zniszczenia jako ostatecznego wyroku.","今日、歴史家は再建が抵抗の行為だったと強調します。破壊を最終判決として受け入れることの拒否でした。"],
+["Narrator","W tysiąc dziewięćset osiemdziesiątym roku Stare Miasto wpisano na listę światowego dziedzictwa UNESCO.","1980年、旧市街はユネスコ世界遺産リストに登録されました。"],
+["Narrator","Był to pierwszy przypadek, gdy doceniono rekonstrukcję, a nie oryginalną substancję zabytkową.","再建が評価され、元の遺跡物質ではないものが評価されたのは初めてのケースでした。"],
+["Narrator","Warszawa pozostaje miastem, które musiało wymyślić się na nowo, nie tracąc pamięci o tym, czym było.","ワルシャワは、かつての姿の記憶を失わずに、自らを新たに発明しなければならなかった都市であり続けています。"]],
+qs:[["1945年に破壊されていたのはどれくらいですか？",["建物の半分","左岸地区の建物の80％以上","旧市街だけ","10％"],1,"「ponad osiemdziesiąt procent zabudowy lewobrzeżnej części」です。"],
+["一部の人々が提案したことは？",["都市を放棄すること","首都を別の都市へ移すこと","全て新しく建てること","外国に売ること"],1,"首都移転の提案がありました。"],
+["旧市街は何に基づいて再現されましたか？",["写真だけ","古い絵画と図面","記憶だけ","外国の設計"],1,"「na podstawie dawnych obrazów i planów」です。"],
+["批評家は再建をどう評しましたか？",["完璧","魂のないコピー・舞台装置","安すぎる","速すぎる"],1,"単なるコピーで魂のない舞台装置だと言いました。"],
+["1980年のユネスコ登録が特別だった理由は？",["初めてのポーランドの登録","再建そのものが評価された初めてのケース","最大の登録","住民投票で決まった"],1,"元の物質ではなく再建が評価された初めてのケースでした。"]]},
+{id:"c1-05",pl:"Krytyka literacka",ja:"文学批評",en:"Literary criticism",lines:[
+["Krytyczka","Nowa powieść Tomasza Wrony stawia pytanie, które literatura zadaje od wieków: ile prawdy jesteśmy w stanie znieść o sobie samych?","トマシュ・ヴロナの新作小説は、文学が何世紀も投げかけてきた問いを立てます。自分自身についてどれだけの真実に耐えられるか？"],
+["Krytyczka","Narrator, emerytowany sędzia, spisuje wspomnienia i stopniowo odkrywa, że jego wyroki nie zawsze były sprawiedliwe.","語り手である退職した裁判官は回想を書き、自分の判決が常に公正ではなかったことを徐々に発見します。"],
+["Krytyczka","Siła książki tkwi w tym, że autor nie osądza bohatera. Pozwala czytelnikowi siedzieć na ławie przysięgłych.","本の力は、作者が主人公を裁かないことにあります。読者を陪審席に座らせます。"],
+["Krytyczka","Język jest oszczędny, niemal protokolarny, co wzmacnia dramatyzm wyznań.","言葉は節制され、ほぼ調書のようで、告白の劇的効果を強めています。"],
+["Krytyczka","Jedynie wątek córki narratora wydaje się niedokończony, jakby autor bał się dopowiedzieć najtrudniejsze.","語り手の娘の筋だけが未完に見えます。作者が最も難しいことを言い切るのを恐れたかのようです。"],
+["Krytyczka","Mimo tego zastrzeżenia jest to jedna z najważniejszych polskich powieści ostatnich lat.","この留保にもかかわらず、これは近年最も重要なポーランド小説の一つです。"],
+["Krytyczka","Wrona przypomina, że pamięć nie jest archiwum, lecz opowieścią, którą wciąż piszemy na nowo.","ヴロナは、記憶はアーカイブではなく、私たちが絶えず書き直す物語であることを思い出させます。"]],
+qs:[["小説の中心的な問いは？",["愛とは何か","自分についての真実にどれだけ耐えられるか","正義は存在するか","死後の世界"],1,"自分自身についての真実にどれだけ耐えられるかという問いです。"],
+["語り手は誰ですか？",["若い弁護士","退職した裁判官","作家","娘"],1,"「emerytowany sędzia」＝退職した裁判官です。"],
+["批評家によれば本の力はどこにありますか？",["作者が主人公を裁くこと","作者が裁かず読者を陪審席に座らせること","派手な言葉","短さ"],1,"作者は裁かず、読者に判断を委ねます。"],
+["批評家が弱点として挙げたものは？",["言葉が派手すぎる","娘の筋が未完に見える","長すぎる","結末がない"],1,"娘の筋だけが未完に見えると言っています。"],
+["記憶についての結論は？",["記憶は正確なアーカイブ","記憶は絶えず書き直す物語","記憶は信頼できないだけ","記憶は消える"],1,"「pamięć nie jest archiwum, lecz opowieścią」です。"]]},
+{id:"c1-06",pl:"Dyskusja o mediach",ja:"メディアについての討論",en:"Discussion about the media",lines:[
+["Redaktorka","Czytelnik nie płaci już za informacje, płaci za uwagę. To zmieniło całą logikę mediów.","読者はもう情報にお金を払わず、注意にお金を払います。それがメディア全体の論理を変えました。"],
+["Socjolog","Algorytmy promują treści, które wywołują emocje, zwłaszcza gniew. Spokojna analiza przegrywa z oburzeniem.","アルゴリズムは感情、特に怒りを引き起こすコンテンツを推奨します。冷静な分析は憤りに負けます。"],
+["Redaktorka","A jednak subskrypcje jakościowych gazet rosną. Część odbiorców tęskni za rzetelnością.","それでも質の高い新聞の購読は増えています。一部の受け手は信頼性を懐かしんでいます。"],
+["Socjolog","To nisza, choć ważna. Pytanie brzmi, czy demokracja może funkcjonować, gdy każdy żyje we własnej bańce informacyjnej.","それはニッチですが重要です。問い は、各自が自分の情報バブルに住むとき民主主義が機能できるかです。"],
+["Redaktorka","Dziennikarstwo lokalne umiera, a to ono kontrolowało władze najbliższe obywatelowi.","地方ジャーナリズムが死にかけています。市民に最も近い権力を監視していたのはそれでした。"],
+["Socjolog","Bez lokalnych mediów korupcja rośnie w ciszy. Nikt nie patrzy radnym na ręce.","地方メディアなしでは腐敗は静かに育ちます。誰も議員の手元を見ていません。"],
+["Redaktorka","Może rozwiązaniem jest finansowanie publiczne, niezależne od rządu i reklamodawców.","解決策は、政府と広告主から独立した公的資金かもしれません。"],
+["Socjolog","To trudne, ale możliwe, jeśli zasady są przejrzyste. Inaczej media staną się tubą władzy.","難しいですが、ルールが透明なら可能です。そうでなければメディアは権力の拡声器になります。"],
+["Redaktorka","Stawką jest nie tylko biznes, lecz wspólna rzeczywistość, w której możemy się spierać.","賭けられているのはビジネスだけでなく、私たちが争うことのできる共通の現実です。"]],
+qs:[["編集者によれば、読者は今何にお金を払いますか？",["情報","注意","紙","広告"],1,"「płaci za uwagę」＝注意にお金を払います。"],
+["アルゴリズムが推奨するコンテンツは？",["冷静な分析","怒りなど感情を引き起こすもの","長い記事","地方ニュース"],1,"感情、特に怒りを引き起こすコンテンツです。"],
+["質の高い新聞の購読はどうなっていますか？",["減っている","増えている","なくなった","無料になった"],1,"「subskrypcje jakościowych gazet rosną」＝増えています。"],
+["地方ジャーナリズムの死が招くものは？",["腐敗が静かに育つ","税金が下がる","議員が増える","何も変わらない"],0,"誰も議員を監視せず腐敗が育ちます。"],
+["提案された解決策は？",["広告を増やす","政府・広告主から独立した公的資金","新聞を閉じる","SNSだけにする"],1,"独立した公的資金が提案されました。"]]},
+{id:"c1-07",pl:"Przemówienie rektora",ja:"学長の式辞",en:"The rector's speech",lines:[
+["Rektor","Szanowni państwo, drodzy absolwenci. Dziś opuszczacie mury uniwersytetu, ale uniwersytet nie opuszcza was.","皆様、親愛なる卒業生の皆さん。今日あなた方は大学を去りますが、大学はあなた方を去りません。"],
+["Rektor","Wiedza, którą zdobyliście, zestarzeje się szybciej, niż sądzicie. To, co pozostanie, to sposób myślenia: ciekawość, sceptycyzm i odwaga zadawania pytań.","得た知識は思うより早く古くなります。残るのは考え方です。好奇心、懐疑、問いを投げる勇気です。"],
+["Rektor","Żyjemy w czasach, gdy odpowiedź na każde pytanie jest o jedno kliknięcie. Rzadkością stała się umiejętność rozróżniania prawdy od przekonującej fikcji.","あらゆる問いへの答えがワンクリックの時代に生きています。真実と説得力のある虚構を区別する能力が稀になりました。"],
+["Rektor","Nie bójcie się zmieniać zdania, gdy pojawią się lepsze argumenty. To nie słabość, lecz istota nauki.","より良い議論が現れたら意見を変えることを恐れないでください。それは弱さではなく、学問の本質です。"],
+["Rektor","Pamiętajcie też, że sukces mierzony wyłącznie zarobkami jest ubogim sukcesem.","成功を収入だけで測るのは貧しい成功であることも覚えてください。"],
+["Rektor","Społeczeństwo potrzebuje lekarzy i inżynierów, ale potrzebuje także nauczycieli, artystów i ludzi, którzy potrafią słuchać.","社会には医師や技術者が必要ですが、教師や芸術家、聞くことのできる人々も必要です。"],
+["Rektor","Życzę wam pracy, która ma sens, i odwagi, by odrzucać to, co sensu nie ma.","意味のある仕事と、意味のないものを拒む勇気を願います。"],
+["Rektor","Gratuluję i powodzenia. Drzwi tej uczelni pozostają dla was otwarte.","おめでとうございます、頑張ってください。この大学の扉はあなた方に開かれたままです。"]],
+qs:[["学長によれば、何が残りますか？",["知識そのもの","考え方（好奇心・懐疑・勇気）","学位","友人だけ"],1,"知識は古くなり、考え方が残ると言っています。"],
+["現代で稀になった能力は？",["検索する能力","真実と説得力のある虚構を区別する能力","暗記","計算"],1,"真実と虚構の区別が稀になりました。"],
+["意見を変えることについて学長は？",["弱さだ","学問の本質だ","避けるべきだ","政治家の仕事だ"],1,"より良い議論で意見を変えるのは学問の本質です。"],
+["収入だけで測る成功は？",["最高の成功","貧しい成功","当然の成功","測れない"],1,"「ubogim sukcesem」＝貧しい成功です。"],
+["学長が願ったものは？",["高い給料","意味のある仕事と拒む勇気","有名になること","海外移住"],1,"意味のある仕事と意味のないものを拒む勇気です。"]]},
+{id:"c1-08",pl:"Rynek pracy przyszłości",ja:"未来の労働市場",en:"The future labour market",lines:[
+["Analityczka","Według najnowszych prognoz do dwa tysiące trzydziestego roku zniknie co piąte obecne stanowisko pracy.","最新の予測によれば、2030年までに現在の職の5つに1つが消えます。"],
+["Analityczka","Jednocześnie powstaną zawody, których nazw jeszcze nie znamy, głównie na styku technologii i opieki nad ludźmi.","同時に、まだ名前も知らない職業が生まれます。主にテクノロジーと人々のケアの接点です。"],
+["Dziennikarz","Czy automatyzacja grozi głównie pracownikom fizycznym?","自動化は主に肉体労働者を脅かしますか？"],
+["Analityczka","Już nie. Algorytmy przejmują rutynowe zadania biurowe: księgowość, tłumaczenia, wstępną analizę dokumentów.","もう違います。アルゴリズムは定型的な事務作業、会計、翻訳、文書の初期分析を引き受けています。"],
+["Dziennikarz","Które umiejętności będą najcenniejsze?","最も価値のあるスキルはどれですか？"],
+["Analityczka","Te, których maszyny nie potrafią: empatia, negocjacje, kreatywne rozwiązywanie problemów i odpowiedzialność za decyzje.","機械にできないものです。共感、交渉、創造的な問題解決、決定への責任です。"],
+["Dziennikarz","Czy system edukacji jest na to przygotowany?","教育制度は準備できていますか？"],
+["Analityczka","Częściowo. Szkoły wciąż nagradzają zapamiętywanie, choć informacje są dostępne wszędzie. Potrzebujemy uczenia się przez całe życie.","部分的には。情報がどこでも手に入るのに、学校は今も暗記を評価しています。生涯学習が必要です。"],
+["Dziennikarz","Czyli dyplom to dopiero początek.","つまり学位は始まりにすぎないのですね。"],
+["Analityczka","Dokładnie. Kariera przyszłości to seria przebranżowień, a nie jedna profesja na całe życie.","その通りです。未来のキャリアは一連の転職であり、一生一つの職業ではありません。"]],
+qs:[["2030年までに消える職の割合は？",["10に1つ","5に1つ","半分","全て"],1,"「zniknie co piąte obecne stanowisko」＝5つに1つです。"],
+["新しい職業は主にどこに生まれますか？",["農業","テクノロジーとケアの接点","鉱業","運輸だけ"],1,"テクノロジーと人々のケアの接点です。"],
+["アルゴリズムが引き受けている作業は？",["肉体労働だけ","定型的な事務作業（会計・翻訳など）","芸術","医療の診断全て"],1,"会計、翻訳、文書の初期分析などの定型事務です。"],
+["最も価値のあるスキルは？",["暗記","共感・交渉・創造的問題解決・責任","タイピング速度","外国語だけ"],1,"機械にできないスキルが挙げられています。"],
+["未来のキャリアの姿は？",["一生一つの職業","一連の転職（職種転換）","早期退職","自営業だけ"],1,"「seria przebranżowień」＝一連の職種転換です。"]]},
+{id:"c1-09",pl:"Rozmowa o etyce",ja:"倫理についての対話",en:"A conversation about ethics",lines:[
+["Student","Czy kłamstwo może być moralnie usprawiedliwione? Na przykład, by chronić kogoś przed bólem.","嘘は道徳的に正当化できますか？例えば誰かを痛みから守るためです。"],
+["Filozof","To klasyczny dylemat. Kant twierdził, że kłamstwo jest niedopuszczalne zawsze, bo niszczy zaufanie, na którym opiera się społeczeństwo.","古典的なジレンマです。カントは、嘘は社会の基盤である信頼を壊すため常に許されないと主張しました。"],
+["Student","A jeśli ukrywam uciekiniera i prześladowca pyta, gdzie jest?","逃亡者をかくまっていて、迫害者がどこにいるか聞いたら？"],
+["Filozof","Większość współczesnych etyków powiedziałaby, że obowiązek ochrony życia przeważa nad obowiązkiem prawdomówności.","現代の倫理学者の大半は、命を守る義務が真実を言う義務に勝ると言うでしょう。"],
+["Student","Czyli zasady mają wyjątki.","つまり原則には例外があるのですね。"],
+["Filozof","Raczej: zasady mogą się ze sobą ścierać i wtedy musimy ważyć ich ciężar. Etyka rzadko daje gotowe recepty.","むしろ原則同士が衝突することがあり、その重さを量らなければなりません。倫理が既製の処方箋を与えることは稀です。"],
+["Student","To frustrujące. Chciałbym jasnych odpowiedzi.","もどかしいです。明確な答えが欲しいです。"],
+["Filozof","Jasne odpowiedzi w etyce zwykle oznaczają, że ktoś przestał myśleć. Wątpliwość jest oznaką powagi, nie słabości.","倫理における明確な答えは通常、誰かが考えるのをやめたことを意味します。疑いは弱さではなく真剣さの証しです。"],
+["Student","Czyli mam się nauczyć żyć z wątpliwościami.","疑いと共に生きることを学ぶのですね。"],
+["Filozof","I podejmować decyzje mimo nich. To właśnie znaczy być dorosłym moralnie.","そして疑いにもかかわらず決定を下すことです。それが道徳的に大人であるということです。"]],
+qs:[["カントの立場は？",["嘘は時々許される","嘘は常に許されない","嘘は義務だ","嘘は自由だ"],1,"嘘は信頼を壊すため常に許されないと主張しました。"],
+["逃亡者の例で現代の倫理学者の大半は？",["真実を言うべき","命を守る義務が勝る","黙るべきでない","警察に電話すべき"],1,"命を守る義務が真実を言う義務に勝ると言います。"],
+["哲学者の見方では原則はどうなりますか？",["例外はない","衝突することがあり重さを量る","無意味だ","法律が決める"],1,"原則同士が衝突し、その重さを量らなければなりません。"],
+["倫理における明確な答えは何を意味しますか？",["賢さ","考えるのをやめたこと","経験","信仰"],1,"誰かが考えるのをやめたことを意味すると言っています。"],
+["道徳的に大人であるとは？",["疑いがないこと","疑いにもかかわらず決定を下すこと","規則に従うだけ","他人に決めさせること"],1,"疑いと共に生き、決定を下すことです。"]]},
+{id:"c1-10",pl:"Reportaż: rzeka wraca do miasta",ja:"ルポ：川が街に戻る",en:"Report: the river returns to the city",lines:[
+["Reporter","Przez dziesięciolecia Wisła była dla Warszawy raczej przeszkodą niż skarbem: zanieczyszczona, odgrodzona ruchliwą arterią.","何十年もの間、ヴィスワ川はワルシャワにとって宝というより障害でした。汚染され、交通の激しい幹線道路で隔てられていました。"],
+["Reporter","Przełom nastąpił, gdy miasto zbudowało bulwary i schody prowadzące prosto nad wodę.","転機は、市が遊歩道と水辺へ直接続く階段を建設したときでした。"],
+["Mieszkaniec","Pamiętam czasy, gdy nad rzekę się nie chodziło. Dziś w letnie wieczory są tu tysiące ludzi, koncerty i kawiarnie.","川へ行かなかった時代を覚えています。今は夏の夕方に何千人もいて、コンサートやカフェがあります。"],
+["Reporter","Jednocześnie ekolodzy przypominają, że prawy brzeg rzeki to unikalny ekosystem, dom dla ptaków i bobrów.","同時に環境保護活動家は、川の右岸が鳥やビーバーの住む独特の生態系だと注意を促します。"],
+["Ekolożka","Miasto musi znaleźć równowagę. Rekreacja tak, ale nie kosztem przyrody, która przetrwała tu mimo wszystko.","市はバランスを見つけなければなりません。レクリエーションは良いですが、あらゆるものにもかかわらず生き残った自然を犠牲にしてはいけません。"],
+["Reporter","Władze zapowiadają ograniczenie ruchu samochodowego wzdłuż bulwarów i nowe tereny zielone.","当局は遊歩道沿いの車の交通制限と新しい緑地を発表しています。"],
+["Architekt","Rzeka uczy pokory. Co kilka lat przypomina o sobie powodzią i wtedy rozumiemy, że to my jesteśmy gośćmi.","川は謙虚さを教えます。数年ごとに洪水で自らを思い出させ、そのとき私たちが客であることを理解します。"],
+["Reporter","Warszawa odkrywa swoją rzekę na nowo, a wraz z nią część własnej tożsamości.","ワルシャワは自らの川を新たに発見し、それと共に自らのアイデンティティの一部を発見しています。"]],
+qs:[["以前、ヴィスワ川はワルシャワにとって何でしたか？",["宝","障害（汚染され隔てられていた）","港","遊び場"],1,"汚染され幹線道路で隔てられた障害でした。"],
+["転機は何でしたか？",["橋の建設","遊歩道と水辺への階段の建設","工場の閉鎖","洪水"],1,"遊歩道と水辺へ続く階段の建設です。"],
+["右岸について環境保護活動家が言うことは？",["開発すべき","鳥やビーバーの独特の生態系","汚染がひどい","無人だ"],1,"鳥やビーバーの住む独特の生態系です。"],
+["当局が発表した計画は？",["高速道路","車の交通制限と新しい緑地","ショッピングモール","駐車場"],1,"交通制限と新しい緑地です。"],
+["建築家によれば川は何を教えますか？",["力","謙虚さ（私たちは客である）","速さ","富"],1,"洪水のたびに私たちが客であることを思い出させます。"]]}
+]
+};
+
 /* ---------------- session state ---------------- */
 /* One global pronunciation-speed setting (TTS rate), set once in
    Settings and applied to every speak() call. Default 0.85 is the
@@ -3565,8 +4302,11 @@ const state = {
   myVocab: new Set(), customWords: [],
   srs: {},                 // wordId -> {box, due, seen, correct}
   completedUnits: new Set(), completedLessons: new Set(), currentLessonId: null,
+  completedListening: new Set(), listeningScores: {},
+  listen: { level:"A1", id:null, phase:"list", answers:{},
+            listened:false, playing:false, line:-1, earned:0, correct:0 },
   exSetup: null, exPlay: null, vocabLimit: 60,
-  stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0 },
+  stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0 },
   vocabFilter: "all", vocabQuery: "", grammarQuery: "",
   setup: { mode:"study", setId:"all" },
   settings: { speechRate: SPEECH_RATE_DEFAULT },
@@ -3792,13 +4532,13 @@ function renderChrome(){
 }
 function switchView(v){
   if (v === "teacher" && state.auth.role !== "teacher") v = "home";
-  stopTimer(); stopSpeaking();
+  stopTimer(); stopSpeaking(); stopListening();
   if (v !== "play"){ state.play = null; state.exPlay = null; $("#view-play").innerHTML = ""; }
   state.view = v;
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-" + v));
   renderChrome();
   ({home:renderHome, path:renderPath, vocab:renderVocab, grammar:renderGrammar,
-    review:renderReview, modes:renderModes, teacher:renderTeacher, lesson:renderLesson,
+    review:renderReview, modes:renderModes, listen:renderListen, teacher:renderTeacher, lesson:renderLesson,
     achievements:renderAchievements}[v] || (()=>{}))();
   window.scrollTo({top:0});
 }
@@ -3921,12 +4661,19 @@ function openLoginLock(level){
 function modeCards(){
   return '<div class="grid4">' + MODES.map(m =>
     '<button class="modecard ' + m.cls + '" data-mode="' + m.id + '">' + ICONS[m.icon] +
-    "<b>" + t(m.key) + "</b><span>" + t(m.sub) + "</span></button>").join("") + "</div>";
+    "<b>" + t(m.key) + "</b><span>" + t(m.sub) + "</span></button>").join("") +
+    '<button class="modecard mc-teal" data-listen-open>' + ICONS.headphones +
+    "<b>" + t("modeListenDlg") + "</b><span>" + t("modeListenDlgSub") +
+    "</span></button></div>";
 }
 function bindModeCards(root){
   root.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
     state.setup.mode = b.dataset.mode; switchView("modes");
   }));
+  root.querySelectorAll("[data-listen-open]").forEach(b =>
+    b.addEventListener("click", () => {
+      state.listen.phase = "list"; switchView("listen");
+    }));
 }
 function achievementsData(){
   const s = state.stats;
@@ -5322,6 +6069,350 @@ function finishExercises(){
   renderChrome();
 }
 
+/* ---------------- listening comprehension: dialogues ----------------
+   Flow per dialogue: listen first (transcript hidden, lines read one by
+   one with pauses, replay + slow replay), then answer the questions,
+   then see the score, explanations and the PL/JA transcript. Guests get
+   A1 only, like the lessons; XP/progress work like the other modes. */
+let listenTimer = null;
+let listenSeq = 0;
+const listenDlg = () => {
+  const L = state.listen;
+  return (LISTENING[L.level] || []).find(d => d.id === L.id) || null;
+};
+function stopListening(){
+  listenSeq++;
+  clearTimeout(listenTimer); listenTimer = null;
+  try{ if ("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+  if (state.listen) state.listen.playing = false;
+}
+/* One line of a dialogue, with the same voice/rate logic as speak():
+   the global speed setting applies, and a slower "asked" rate (0.55,
+   as in Speaking slow replay) scales with it. onend chains the lines. */
+function speakListenLine(text, askedRate, onend){
+  const base = clampSpeechRate(state.settings.speechRate);
+  const rateValue = Math.min(2, Math.max(0.1,
+    base * (askedRate || SPEECH_RATE_DEFAULT) / SPEECH_RATE_DEFAULT));
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "pl-PL";
+  u.rate = rateValue;
+  const v = speechSynthesis.getVoices().find(v =>
+    v.lang && v.lang.toLowerCase().startsWith("pl"));
+  if (v) u.voice = v;
+  let done = false;
+  const finish = () => { if (!done){ done = true; onend(); } };
+  u.onend = finish;
+  u.onerror = finish;
+  /* Safety net: some browsers never fire onend — estimate the duration
+     from the text length so the dialogue never gets stuck. */
+  const estMs = Math.max(1600, text.length * 95 / rateValue) + 2500;
+  listenTimer = setTimeout(finish, estMs);
+  speechSynthesis.speak(u);
+}
+function playDialogue(slow){
+  const d = listenDlg();
+  if (!d || !("speechSynthesis" in window)) return;
+  stopListening();
+  const seq = ++listenSeq;
+  const L = state.listen;
+  L.playing = true; L.line = -1;
+  renderListen();
+  const asked = slow ? 0.55 : SPEECH_RATE_DEFAULT;
+  const step = i => {
+    if (seq !== listenSeq) return;
+    if (i >= d.lines.length){
+      L.playing = false; L.line = -1; L.listened = true;
+      renderListen();
+      return;
+    }
+    L.line = i;
+    updateListenProgress();
+    speakListenLine(d.lines[i][1], asked, () => {
+      if (seq !== listenSeq) return;
+      clearTimeout(listenTimer);
+      listenTimer = setTimeout(() => step(i + 1), slow ? 650 : 450);
+    });
+  };
+  step(0);
+}
+function updateListenProgress(){
+  const d = listenDlg(), L = state.listen;
+  const el = $("#listenProgress");
+  if (!el || !d) return;
+  const cur = L.playing ? Math.max(0, L.line + 1)
+    : L.listened ? d.lines.length : 0;
+  if (!cur){ el.innerHTML = ""; return; }
+  el.innerHTML = '<div class="bar"><i style="width:' +
+    Math.round(cur / d.lines.length * 100) + '%"></i></div>' +
+    '<p class="sub" style="margin:8px 0 0;text-align:center">' +
+    (L.playing ? t("listenPlaying") + " · " : "") +
+    t("listenLineOf").replace("{cur}", cur).replace("{tot}", d.lines.length) +
+    "</p>";
+}
+function openDialogue(level, id){
+  if (!canAccessLevel(level)){ openLoginLock(level); return; }
+  stopListening();
+  state.listen = { level, id, phase:"play", answers:{},
+                   listened:false, playing:false, line:-1,
+                   earned:0, correct:0 };
+  if (state.view !== "listen") switchView("listen"); else renderListen();
+  window.scrollTo({top:0});
+}
+function listenTitle(d){
+  return LANG === "pl" ? d.pl : LANG === "en" ? d.en : d.ja;
+}
+function renderListen(){
+  const L = state.listen;
+  if (!canAccessLevel(L.level)) L.level = "A1";
+  if (L.phase === "play" && listenDlg()) return renderListenPlayer();
+  if (L.phase === "quiz" && listenDlg()) return renderListenQuiz();
+  if (L.phase === "result" && listenDlg()) return renderListenResult();
+  L.phase = "list";
+  const levels = ["A1","A2","B1","B2","C1"];
+  const list = LISTENING[L.level] || [];
+  const doneCount = list.filter(d => state.completedListening.has(d.id)).length;
+  $("#view-listen").innerHTML =
+    "<h1>" + t("modeListenDlg") + "</h1>" +
+    '<p class="sub">' + t("listenDlgSub") + "</p>" +
+    "<h2>" + t("listenChooseLevel") + "</h2>" +
+    '<div class="chiprow">' + levels.map(lv => {
+      const locked = !canAccessLevel(lv);
+      const done = (LISTENING[lv] || [])
+        .filter(d => state.completedListening.has(d.id)).length;
+      return '<button class="chip' + (L.level===lv ? " active" : "") +
+        '" data-listen-level="' + lv + '">' + lv + (locked ? " 🔒" : "") +
+        '<span class="chipcount">' + done + "/" +
+        (LISTENING[lv] || []).length + "</span></button>";
+    }).join("") + "</div>" +
+    '<p class="sub">' + L.level + " · " +
+      t("listenDoneCount").replace("{n}", doneCount)
+        .replace("{tot}", list.length) + "</p>" +
+    '<div class="dlggrid">' + list.map(d => {
+      const done = state.completedListening.has(d.id);
+      const best = state.listeningScores[d.id];
+      return '<button class="dlgcard" data-listen-dlg="' + d.id + '">' +
+        '<span class="dlghead"><b>' + esc(d.pl) + "</b>" +
+        (done ? '<span class="dlgdone">' + ICONS.check + "</span>" : "") +
+        "</span>" +
+        '<span class="dlgsub">' + esc(LANG === "pl" ? d.ja : listenTitle(d)) +
+        "</span>" +
+        '<span class="dlgmeta">' + d.lines.length + " " + t("listenLines") +
+        " · " + d.qs.length + " " + t("listenQuestions") +
+        (best != null ? " · " + t("speakBest") + " " + best + "/" +
+          d.qs.length : "") + "</span></button>";
+    }).join("") + "</div>";
+  $$("#view-listen [data-listen-level]").forEach(b =>
+    b.addEventListener("click", () => {
+      const lv = b.dataset.listenLevel;
+      if (!canAccessLevel(lv)){ openLoginLock(lv); return; }
+      stopListening();
+      state.listen.level = lv;
+      renderListen();
+    }));
+  $$("#view-listen [data-listen-dlg]").forEach(b =>
+    b.addEventListener("click", () =>
+      openDialogue(state.listen.level, b.dataset.listenDlg)));
+}
+function listenPlayerHead(d){
+  const L = state.listen;
+  return '<button class="btn ghost" id="listenBackBtn">← ' +
+    t("listenBackList") + "</button>" +
+    "<h1 style=\"margin-top:14px\">" + esc(d.pl) + "</h1>" +
+    '<p class="sub">' + esc(LANG === "pl" ? d.ja : listenTitle(d)) +
+    " · " + L.level + " · " + d.lines.length + " " + t("listenLines") +
+    " · " + d.qs.length + " " + t("listenQuestions") + "</p>";
+}
+function renderListenPlayer(){
+  const d = listenDlg(), L = state.listen;
+  const hasTts = "speechSynthesis" in window;
+  if (!hasTts) L.listened = true;
+  $("#view-listen").innerHTML =
+    listenPlayerHead(d) +
+    '<div class="card listenplayer">' +
+      '<div class="wave' + (L.playing ? " on" : "") + '" aria-hidden="true">' +
+        "<i></i><i></i><i></i><i></i><i></i></div>" +
+      (hasTts
+        ? '<p class="sub" style="text-align:center">' +
+            (L.listened ? t("listenReplayHint") : t("listenFirst")) + "</p>"
+        : '<p class="sub" style="text-align:center">' + t("listenNoTts") +
+            "</p>") +
+      '<div id="listenProgress"></div>' +
+      '<div class="listenbtns">' +
+        (L.playing
+          ? '<button class="btn red block" id="listenStopBtn">' +
+              t("listenStop") + "</button>"
+          : '<button class="btn blue block" id="listenPlayBtn">' +
+              ICONS.speaker + (L.listened ? t("replay") : t("listenPlay")) +
+              "</button>") +
+        '<button class="btn ghost" id="listenSlowBtn"' +
+          (hasTts ? "" : " disabled") + ">" + t("speakSlow") + "</button>" +
+      "</div>" +
+      '<button class="btn block" id="listenQuizBtn" style="margin-top:14px"' +
+        (L.listened ? "" : " disabled") + ">" + t("listenToQuestions") +
+        "</button>" +
+      (hasTts ? "" : listenTranscriptHtml(d)) +
+    "</div>";
+  updateListenProgress();
+  $("#listenBackBtn").addEventListener("click", () => {
+    stopListening(); state.listen.phase = "list"; renderListen();
+  });
+  const playBtn = $("#listenPlayBtn");
+  if (playBtn) playBtn.addEventListener("click", () => playDialogue(false));
+  const stopBtn = $("#listenStopBtn");
+  if (stopBtn) stopBtn.addEventListener("click", () => {
+    stopListening(); state.listen.line = -1; renderListen();
+  });
+  const slowBtn = $("#listenSlowBtn");
+  if (slowBtn) slowBtn.addEventListener("click", () => playDialogue(true));
+  $("#listenQuizBtn").addEventListener("click", () => {
+    stopListening();
+    state.listen.phase = "quiz";
+    state.listen.answers = {};
+    renderListen();
+    window.scrollTo({top:0});
+  });
+  bindListenTranscript($("#view-listen"));
+}
+function renderListenQuiz(){
+  const d = listenDlg(), L = state.listen;
+  const answered = Object.keys(L.answers).length;
+  $("#view-listen").innerHTML =
+    listenPlayerHead(d) +
+    '<div class="listenbtns" style="margin-bottom:16px">' +
+      '<button class="btn blue" id="listenPlayBtn">' + ICONS.speaker +
+        t("replay") + "</button>" +
+      '<button class="btn ghost" id="listenSlowBtn">' + t("speakSlow") +
+        "</button>" +
+      (L.playing
+        ? '<button class="btn red" id="listenStopBtn">' + t("listenStop") +
+            "</button>" : "") +
+    "</div>" +
+    '<div id="listenProgress" style="margin-bottom:16px"></div>' +
+    d.qs.map((q, qi) =>
+      '<div class="card qblock"><p class="qtext"><b>' + (qi + 1) +
+        ".</b> " + esc(q[0]) + '</p><div class="optgrid">' +
+        q[1].map((opt, oi) =>
+          '<button class="optbtn' +
+            (L.answers[qi] === oi ? " sel" : "") +
+            '" data-listen-q="' + qi + '" data-listen-opt="' + oi + '">' +
+            esc(opt) + "</button>").join("") +
+      "</div></div>").join("") +
+    '<button class="btn block" id="listenCheckBtn"' +
+      (answered < d.qs.length ? " disabled" : "") + ">" + t("check") +
+      (answered < d.qs.length
+        ? " · " + t("listenAnswerAll").replace("{n}", answered)
+            .replace("{tot}", d.qs.length) : "") + "</button>";
+  updateListenProgress();
+  $("#listenBackBtn").addEventListener("click", () => {
+    stopListening(); state.listen.phase = "list"; renderListen();
+  });
+  $("#listenPlayBtn").addEventListener("click", () => playDialogue(false));
+  $("#listenSlowBtn").addEventListener("click", () => playDialogue(true));
+  const stopBtn = $("#listenStopBtn");
+  if (stopBtn) stopBtn.addEventListener("click", () => {
+    stopListening(); state.listen.line = -1; renderListen();
+  });
+  $$("#view-listen [data-listen-q]").forEach(b =>
+    b.addEventListener("click", () => {
+      state.listen.answers[Number(b.dataset.listenQ)] =
+        Number(b.dataset.listenOpt);
+      renderListen();
+    }));
+  $("#listenCheckBtn").addEventListener("click", finishListenQuiz);
+}
+function finishListenQuiz(){
+  const d = listenDlg(), L = state.listen;
+  stopListening();
+  const correct = d.qs.reduce((n, q, qi) =>
+    n + (L.answers[qi] === q[2] ? 1 : 0), 0);
+  const earned = correct * 10 + 10;
+  L.correct = correct; L.earned = earned; L.phase = "result";
+  state.user.xp += earned;
+  syncUserLevel();
+  touchStudyDay();
+  state.stats.sessions++;
+  state.stats.listeningCorrect += correct;
+  state.stats.listeningDialogs = (state.stats.listeningDialogs || 0) + 1;
+  state.completedListening.add(d.id);
+  state.listeningScores[d.id] =
+    Math.max(state.listeningScores[d.id] || 0, correct);
+  saveProgress(true);
+  renderChrome();
+  renderListen();
+  window.scrollTo({top:0});
+}
+function listenTranscriptHtml(d){
+  return "<h2>" + t("listenTranscript") + '</h2><div class="transcript">' +
+    d.lines.map(l =>
+      '<div class="tline"><div class="thead"><b>' + esc(l[0]) + "</b>" +
+      '<button class="iconbtn" data-listen-speak="' + esc(l[1]) +
+        '" aria-label="' + t("listenWord") + '">' + ICONS.speaker +
+        "</button></div>" +
+      '<p class="tpl">' + esc(l[1]) + '</p><p class="tja">' + esc(l[2]) +
+      "</p></div>").join("") + "</div>";
+}
+function bindListenTranscript(root){
+  root.querySelectorAll("[data-listen-speak]").forEach(b =>
+    b.addEventListener("click", () => speak(b.dataset.listenSpeak)));
+}
+function renderListenResult(){
+  const d = listenDlg(), L = state.listen;
+  const list = LISTENING[L.level] || [];
+  const idx = list.findIndex(x => x.id === d.id);
+  const next = list[(idx + 1) % list.length];
+  $("#view-listen").innerHTML =
+    listenPlayerHead(d) +
+    '<div class="card result"><div class="medal" style="width:72px;height:72px;margin:0 auto;border-radius:50%;background:linear-gradient(140deg,#f5b53f,#e08e00);color:#fff;display:grid;place-items:center">' +
+      '<span style="width:36px;height:36px;display:block">' + ICONS.trophy +
+      "</span></div>" +
+      "<h1>" + t("finish") + "</h1>" +
+      '<div class="bigscore">' + L.correct + " / " + d.qs.length + "</div>" +
+      '<p class="sub">' + t("correctCount") + " " + L.correct + " / " +
+        d.qs.length + "<br>" + t("earnedXp") + " +" + L.earned + " " +
+        t("xp") + "</p>" +
+      '<div class="listenbtns" style="justify-content:center">' +
+        '<button class="btn blue" id="listenPlayBtn">' + ICONS.speaker +
+          t("listenPlay") + "</button>" +
+        '<button class="btn ghost" id="listenRetryBtn">' + t("playAgain") +
+          "</button></div></div>" +
+    "<h2>" + t("listenExplain") + "</h2>" +
+    d.qs.map((q, qi) => {
+      const ok = L.answers[qi] === q[2];
+      return '<div class="card qblock"><p class="qtext"><b>' + (qi + 1) +
+        ".</b> " + esc(q[0]) + '</p><div class="optgrid">' +
+        q[1].map((opt, oi) =>
+          '<div class="optbtn static' +
+            (oi === q[2] ? " correct" : L.answers[qi] === oi ? " wrong" : "") +
+            '">' + esc(opt) +
+            (oi === q[2] ? " ✓" : L.answers[qi] === oi ? " ✕" : "") +
+            "</div>").join("") +
+        '</div><p class="qexplain">' +
+        (ok ? t("correct") : t("wrong") + " " + t("correctAnswer") + ": " +
+          esc(q[1][q[2]]) + "。") + " " + esc(q[3]) + "</p></div>";
+    }).join("") +
+    listenTranscriptHtml(d) +
+    '<div class="grid2" style="margin-top:18px">' +
+      '<button class="btn ghost" id="listenListBtn">' + t("listenBackList") +
+        "</button>" +
+      '<button class="btn" id="listenNextBtn">' + t("listenNextDlg") +
+        "</button></div>";
+  $("#listenBackBtn").addEventListener("click", () => {
+    stopListening(); state.listen.phase = "list"; renderListen();
+  });
+  $("#listenPlayBtn").addEventListener("click", () => {
+    state.listen.phase = "play"; playDialogue(false);
+  });
+  $("#listenRetryBtn").addEventListener("click", () =>
+    openDialogue(L.level, d.id));
+  $("#listenListBtn").addEventListener("click", () => {
+    stopListening(); state.listen.phase = "list"; renderListen();
+    window.scrollTo({top:0});
+  });
+  $("#listenNextBtn").addEventListener("click", () =>
+    openDialogue(L.level, next.id));
+  bindListenTranscript($("#view-listen"));
+}
+
 /* ---------------- teacher panel ---------------- */
 const HIRAGANA = /[\u3040-\u309f]/;
 function renderTeacher(){
@@ -5735,6 +6826,8 @@ function serializeProgress(){
     streak: state.user.streak, lastStudyDate: state.user.lastStudyDate,
     completedLessons: Array.from(state.completedLessons),
     completedUnits: Array.from(state.completedUnits),
+    completedListening: Array.from(state.completedListening),
+    listeningScores: state.listeningScores,
     savedWords: Array.from(state.myVocab),
     customWords: state.customWords,
     srs, stats: state.stats,
@@ -5761,6 +6854,9 @@ function applyUserData(data, fbUser){
   state.user.xp = Math.max(state.user.xp || 0, data.xp || 0);
   (data.completedLessons || []).forEach(id => state.completedLessons.add(id));
   (data.completedUnits || []).forEach(id => state.completedUnits.add(id));
+  (data.completedListening || []).forEach(id => state.completedListening.add(id));
+  for (const [id, sc] of Object.entries(data.listeningScores || {}))
+    state.listeningScores[id] = Math.max(state.listeningScores[id] || 0, sc || 0);
   (data.savedWords || []).forEach(id => state.myVocab.add(id));
   const cloudDate = data.lastStudyDate || null;
   if (cloudDate && (!state.user.lastStudyDate ||
@@ -5931,8 +7027,12 @@ function resetSessionState(){
   seedSrs();
   state.completedUnits = new Set();
   state.completedLessons = new Set();
+  state.completedListening = new Set();
+  state.listeningScores = {};
+  state.listen = { level:"A1", id:null, phase:"list", answers:{},
+                   listened:false, playing:false, line:-1, earned:0, correct:0 };
   state.currentLessonId = null;
-  state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0 };
+  state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0 };
   state.vocabFilter = "all"; state.vocabQuery = ""; state.grammarQuery = "";
   state.setup = { mode:"study", setId:"all" };
   state.settings = { speechRate: SPEECH_RATE_DEFAULT };
