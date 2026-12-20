@@ -5748,7 +5748,7 @@ function renderHome(){
       '</span><span>' + t("minutes") + "</span></div>" +
       '<button class="btn red" id="continueBtn">' + t("continueBtn") + "</button></div>" +
 
-    placementCardHtml() +
+    placementCardHtml("home") +
     "<h2>" + t("dailyReview") + "</h2>" +
     '<div class="card"><p style="margin:0 0 6px;font-weight:900;font-size:17px">' +
       (due > 0 ? due + " " + t("dueCards") : t("noDue")) + "</p>" +
@@ -6168,7 +6168,7 @@ function renderModes(){
     '" data-set="' + s.id + '">' + esc(setName(s)) + countBadge(s.words.length) +
     "</button>").join("");
   $("#view-modes").innerHTML =
-    "<h1>" + t("modes") + "</h1>" + placementCardHtml() +
+    "<h1>" + t("modes") + "</h1>" + placementCardHtml("modes") +
     "<h2>" + t("chooseMode") + "</h2>" + modeCards() +
     "<h2>" + t("chooseSet") + "</h2>" +
     (speaking
@@ -10568,9 +10568,13 @@ function welcomeChoice(choice){
   }
   switchView("home");
 }
-/* ---- entry card (home + Modes tab) and guest lock ---- */
-function placementCardHtml(){
+/* ---- entry card (home + Modes tab) and guest lock ----
+   Before the first test the card shows on the home screen too; once a
+   result is saved it leaves home and stays only in the Modes tab (with
+   the last result and date), where the test can still be retaken. */
+function placementCardHtml(where){
   const res = state.placementResult;
+  if (where === "home" && res) return "";
   if (isGuest())
     return '<div class="card placecard"><div class="placecard-main">' +
       "<h3>" + t("placeTitle") + "</h3><p>" + t("placeCardSubGuest") +
@@ -11093,7 +11097,9 @@ function renderTeacherSets(){
   }));
 }
 function joinPayload(session){
-  const base = window.location.origin + window.location.pathname;
+  /* The QR always points at the public site students open, never at
+     whatever address this copy of the page happens to be served from. */
+  const base = "https://dariuszt007.github.io/polish-for-japanese/";
   return base + "?join=1&teacher=" + encodeURIComponent(session.teacherId) +
          "&pin=" + encodeURIComponent(session.pin);
 }
