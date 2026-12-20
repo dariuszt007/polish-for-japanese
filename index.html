@@ -502,6 +502,12 @@ const LANG = (() => {
 })();
 document.documentElement.lang = LANG;
 
+/* app / home-screen name follows the detected UI language */
+const APP_NAME = LANG === "pl" ? "Polski" : LANG === "en" ? "Polish" : "ポルスキ";
+document.title = APP_NAME;
+document.querySelectorAll('meta[name="apple-mobile-web-app-title"], meta[name="application-name"]')
+  .forEach(m => m.setAttribute("content", APP_NAME));
+
 const I18N = {
 ja:{
   appTitle:"ポーランド語学習ダッシュボード", brandName:"ポーランド語", listenWord:"発音を聞く", qrCode:"QRコード", copyFailed:"コピーできませんでした。PIN：", appSub:"ポーランド語学習", guest:"ゲスト", login:"ログイン", hello:"こんにちは",
@@ -894,7 +900,7 @@ pl:{
   speechRateSession:"Działa tylko w tej sesji. Zaloguj się, aby zapisać na koncie.",
 }};
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.ja[k] || k;
-document.title = t("appTitle");
+document.title = APP_NAME;
 
 /* ---------------- Firestore-shaped collections (in-memory adapter) ---------------- */
 function W(pl, ja, kana){ return { id: pl, pl, ja, kana }; }
