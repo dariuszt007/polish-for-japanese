@@ -168,6 +168,32 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .mc-teal{background:linear-gradient(140deg,#0b7a75,#12a5a0)}
 .mc-indigo{background:linear-gradient(140deg,#3b3f9e,#5b5fd6)}
 .mc-rose{background:linear-gradient(140deg,#b8326e,#e7548c)}
+.mc-exam{background:linear-gradient(140deg,#232c6b,#4a1f4d)}
+/* mock exam (certificate format) */
+.exambar{position:sticky;top:8px;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;margin:0 0 14px}
+.exambar-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.examtimer{font-family:Sora;font-weight:800;font-size:22px;margin-left:auto;font-variant-numeric:tabular-nums}
+.examtimer.warn{color:var(--amber-d,#b45309)}
+.examtimer.danger{color:var(--red)}
+.examparts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(min-width:720px){.examparts{grid-template-columns:repeat(4,1fr)}}
+.exampartbtn{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:9px 11px;font-weight:800;font-size:13.5px;line-height:1.4;min-height:52px}
+.exampartbtn small{display:block;color:var(--muted);font-weight:700}
+.exampartbtn.active{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 10%,var(--card))}
+@media(prefers-color-scheme:dark){.exampartbtn.active{border-color:var(--purple)}}
+.examqhead{display:flex;align-items:flex-start;gap:10px}
+.examqhead .qtext{flex:1;min-width:0}
+.flagbtn{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;min-height:40px}
+.flagbtn.on{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 18%,var(--card))}
+.examnav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.examnav .btn{flex:1;min-width:150px}
+.examread{white-space:pre-wrap;line-height:1.85;font-size:16.5px;overflow-wrap:anywhere}
+.scorerow.examrow{flex-wrap:wrap}
+.scorerow.examrow>span:first-child{flex:1 1 55%}
+.scorerow.examrow .bar{flex:1 1 100%;order:4}
+.passchip{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:900;font-size:13px}
+.passchip.ok{background:color-mix(in srgb,var(--green) 18%,var(--card));color:var(--green-d)}
+.passchip.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--red-d)}
 /* writing */
 .writeprompt h2{margin:18px 0 8px}
 .writepl{font-size:16.5px;font-weight:700;line-height:1.65;margin:0 0 6px}
@@ -500,6 +526,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
     <section class="view" id="view-listen"></section>
     <section class="view" id="view-write"></section>
     <section class="view" id="view-conv"></section>
+    <section class="view" id="view-exam"></section>
     <section class="view" id="view-teacher"></section>
     <section class="view" id="view-achievements"></section>
     <section class="view" id="view-play"></section>
@@ -773,6 +800,37 @@ ja:{
   convModel:"自然な答え", convPhrases:"この会話の便利な表現", convReview:"あなたの答え",
   convNextScenario:"次の場面へ", convVoiceMatch:"聞き取り結果",
   convNoMatch:"候補の答えと合いませんでした。もう一度話すか、選んで答えてください。",
+  modeExam:"模擬試験", modeExamSub:"資格試験形式・制限時間つき",
+  achExam:"試験合格", achExamSub:"模擬試験に合格する（各パート60%以上）",
+  examSub:"ポーランド語資格試験の形式です。聴解・読解・文法と語彙・作文の4パートを、制限時間内に解きましょう。途中でヒントや答え合わせはありません。各パート60%以上で合格です。",
+  examMinutes:"{n}分", examItems:"{n}問", examStart:"試験をはじめる",
+  examRules:"試験のルール",
+  examRule1:"制限時間は全体で{n}分です。残り5分と1分でお知らせし、時間切れで自動的に終了します。",
+  examRule2:"パートや問題の間を自由に移動できます。あとで見直したい問題には旗（⚑）を付けましょう。",
+  examRule3:"途中でヒント・正誤・スクリプトは表示されません。スクリプトと解説は終了後の見直しで見られます。",
+  examRule4:"合格は各パート60%以上です。1パートでも60%未満なら不合格になります。",
+  examPartListen:"聴解", examPartRead:"読解", examPartGram:"文法・語彙", examPartWrite:"作文",
+  examTimeLeft:"残り時間", examAnswered:"回答 {n} / {tot}",
+  examFlag:"⚑ あとで見直す", examFlagged:"旗を付けた問題",
+  examPrevPart:"← 前のパート", examNextPart:"次のパート →",
+  examFinish:"試験を終了する", examFinishTitle:"試験を終了しますか？",
+  examFinishMsg:"未回答 {n} 問、旗を付けた問題 {f} 問あります。終了すると答えは変更できません。",
+  examFinishYes:"終了して結果を見る", examKeepWorking:"まだ続ける",
+  examAbandon:"試験を中断する", examAbandonMsg:"中断すると今回の回答は保存されず、XPも得られません。",
+  examTimeUp:"時間切れです。試験を終了しました。",
+  examWarn5:"残り5分です！", examWarn1:"残り1分です！",
+  examListenPlay:"音声を聞く", examListenReplay:"もう一度聞く", examListenStop:"止める",
+  examListenNote:"音声を聞いて質問に答えてください。スクリプトは終了後の見直しまで表示されません。",
+  examNoTts:"このブラウザでは音声再生が使えません。Chrome、Edge、Safariで開いてください。",
+  examReadNote:"テキストを読んで質問に答えてください。",
+  examGramNote:"正しい形・言葉を選んでください。書き換え問題も含まれます。",
+  examWriteNote:"課題に沿って書きましょう。必須要素は課題文に含まれています。",
+  examResultPass:"合格です！", examResultFail:"不合格です",
+  examOverall:"総合", examPassMark:"合格基準：各パート60%以上",
+  examPartPass:"合格", examPartFail:"60%未満",
+  examReview:"答え合わせと解説", examNoAnswer:"未回答",
+  examTimeUsed:"かかった時間", examNextTest:"次の模擬試験へ",
+  examWritingReview:"作文の見直し（予備評価）",
   achConv:"会話上手", achConvSub:"会話シナリオを3つ終える",
 },
 en:{
@@ -956,6 +1014,37 @@ en:{
   convModel:"Natural answer", convPhrases:"Useful phrases from this conversation", convReview:"Your answers",
   convNextScenario:"Next scenario", convVoiceMatch:"Recognition result",
   convNoMatch:"That did not match any expected reply. Speak again, or choose a reply instead.",
+  modeExam:"Mock exam", modeExamSub:"Certificate format, timed",
+  achExam:"Exam passed", achExamSub:"Pass a mock exam (60%+ in every part)",
+  examSub:"In the format of the Polish certificate exam: listening, reading, grammar and vocabulary, and writing, all against the clock. No hints and no feedback during the test. You pass with 60% or more in every part.",
+  examMinutes:"{n} min", examItems:"{n} items", examStart:"Start the exam",
+  examRules:"Exam rules",
+  examRule1:"You have {n} minutes in total. You will be warned with 5 and 1 minutes left, and the exam ends automatically when time runs out.",
+  examRule2:"Move freely between parts and questions. Flag (⚑) questions you want to come back to.",
+  examRule3:"No hints, no right/wrong feedback and no transcript during the test. The transcript and explanations appear in the review afterwards.",
+  examRule4:"To pass you need 60% or more in every part. Below 60% in even one part means failing.",
+  examPartListen:"Listening", examPartRead:"Reading", examPartGram:"Grammar & vocabulary", examPartWrite:"Writing",
+  examTimeLeft:"Time left", examAnswered:"Answered {n} / {tot}",
+  examFlag:"⚑ Review later", examFlagged:"Flagged questions",
+  examPrevPart:"← Previous part", examNextPart:"Next part →",
+  examFinish:"Finish the exam", examFinishTitle:"Finish the exam?",
+  examFinishMsg:"{n} unanswered items and {f} flagged questions. Once you finish, answers cannot be changed.",
+  examFinishYes:"Finish and see results", examKeepWorking:"Keep working",
+  examAbandon:"Abandon the exam", examAbandonMsg:"If you abandon it, these answers are not saved and no XP is earned.",
+  examTimeUp:"Time is up. The exam has ended.",
+  examWarn5:"5 minutes left!", examWarn1:"1 minute left!",
+  examListenPlay:"Play the audio", examListenReplay:"Play again", examListenStop:"Stop",
+  examListenNote:"Listen and answer the questions. The transcript stays hidden until the review after the exam.",
+  examNoTts:"Audio playback is not available in this browser. Please open the page in Chrome, Edge or Safari.",
+  examReadNote:"Read the text and answer the questions.",
+  examGramNote:"Choose the correct form or word. Transformation items are included.",
+  examWriteNote:"Write according to the task. The required elements are part of the task.",
+  examResultPass:"You passed!", examResultFail:"Not passed",
+  examOverall:"Overall", examPassMark:"Pass mark: 60% or more in every part",
+  examPartPass:"Passed", examPartFail:"Below 60%",
+  examReview:"Review and explanations", examNoAnswer:"No answer",
+  examTimeUsed:"Time used", examNextTest:"Next mock exam",
+  examWritingReview:"Writing review (preliminary assessment)",
   achConv:"Conversationalist", achConvSub:"Finish 3 conversation scenarios",
 },
 pl:{
@@ -1139,6 +1228,37 @@ pl:{
   convModel:"Naturalna odpowiedź", convPhrases:"Przydatne zwroty z tej rozmowy", convReview:"Twoje odpowiedzi",
   convNextScenario:"Następny scenariusz", convVoiceMatch:"Wynik rozpoznawania",
   convNoMatch:"To nie pasuje do żadnej oczekiwanej odpowiedzi. Powiedz jeszcze raz albo wybierz odpowiedź.",
+  modeExam:"Test próbny", modeExamSub:"Format egzaminu certyfikatowego, na czas",
+  achExam:"Zdany egzamin", achExamSub:"Zdaj test próbny (min. 60% w każdej części)",
+  examSub:"Format egzaminu certyfikatowego: rozumienie ze słuchu, rozumienie tekstu, gramatyka i słownictwo oraz pisanie — wszystko na czas. Bez podpowiedzi i bez informacji zwrotnej w trakcie. Zdajesz przy co najmniej 60% w każdej części.",
+  examMinutes:"{n} min", examItems:"{n} zadań", examStart:"Rozpocznij test",
+  examRules:"Zasady testu",
+  examRule1:"Masz łącznie {n} minut. Ostrzeżenie pojawi się 5 i 1 minutę przed końcem, a po czasie test zakończy się automatycznie.",
+  examRule2:"Możesz swobodnie przechodzić między częściami i pytaniami. Pytania do powrotu oznacz flagą (⚑).",
+  examRule3:"W trakcie nie ma podpowiedzi, informacji o poprawności ani transkrypcji. Transkrypcja i wyjaśnienia pojawią się w przeglądzie po teście.",
+  examRule4:"Aby zdać, potrzebujesz co najmniej 60% w każdej części. Poniżej 60% choćby w jednej części oznacza niezdanie.",
+  examPartListen:"Rozumienie ze słuchu", examPartRead:"Rozumienie tekstu", examPartGram:"Gramatyka i słownictwo", examPartWrite:"Pisanie",
+  examTimeLeft:"Pozostały czas", examAnswered:"Odpowiedzi {n} / {tot}",
+  examFlag:"⚑ Do powrotu", examFlagged:"Oznaczone pytania",
+  examPrevPart:"← Poprzednia część", examNextPart:"Następna część →",
+  examFinish:"Zakończ test", examFinishTitle:"Zakończyć test?",
+  examFinishMsg:"Bez odpowiedzi: {n}, oznaczonych flagą: {f}. Po zakończeniu nie można zmienić odpowiedzi.",
+  examFinishYes:"Zakończ i zobacz wynik", examKeepWorking:"Pracuję dalej",
+  examAbandon:"Przerwij test", examAbandonMsg:"Po przerwaniu odpowiedzi nie zostaną zapisane i nie otrzymasz XP.",
+  examTimeUp:"Czas minął. Test został zakończony.",
+  examWarn5:"Zostało 5 minut!", examWarn1:"Została 1 minuta!",
+  examListenPlay:"Odtwórz nagranie", examListenReplay:"Odtwórz ponownie", examListenStop:"Zatrzymaj",
+  examListenNote:"Posłuchaj nagrania i odpowiedz na pytania. Transkrypcja pojawi się dopiero w przeglądzie po teście.",
+  examNoTts:"Odtwarzanie dźwięku nie działa w tej przeglądarce. Otwórz stronę w Chrome, Edge lub Safari.",
+  examReadNote:"Przeczytaj tekst i odpowiedz na pytania.",
+  examGramNote:"Wybierz poprawną formę lub słowo. Są też zadania z transformacją.",
+  examWriteNote:"Napisz tekst zgodnie z zadaniem. Wymagane elementy są częścią zadania.",
+  examResultPass:"Zdany!", examResultFail:"Niezdany",
+  examOverall:"Wynik całości", examPassMark:"Próg zdania: co najmniej 60% w każdej części",
+  examPartPass:"Zdana", examPartFail:"Poniżej 60%",
+  examReview:"Przegląd odpowiedzi i wyjaśnienia", examNoAnswer:"Brak odpowiedzi",
+  examTimeUsed:"Wykorzystany czas", examNextTest:"Następny test próbny",
+  examWritingReview:"Przegląd pisania (ocena wstępna)",
   achConv:"Rozmówca", achConvSub:"Ukończ 3 scenariusze rozmowy",
 }};
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.ja[k] || k;
@@ -4471,6 +4591,11 @@ const state = {
   completedListening: new Set(), listeningScores: {},
   completedWriting: new Set(), writingScores: {},
   completedConversations: new Set(), conversationScores: {},
+  completedExams: new Set(), examScores: {},
+  exam: { level:"A1", id:null, phase:"list", part:0,
+          answers:{l:{},r:{},g:{}}, flags:{}, writeText:"", order:{l:[],r:[],g:[]},
+          deadline:0, startedAt:0, warned5:false, warned1:false,
+          playing:false, plays:0, result:null, earned:0, timeUsed:0 },
   conv: { level:"A1", id:null, phase:"list", step:0, history:[],
           order:[0,1,2], showJa:false, hint:false, feedback:null,
           pendingVoice:null, micState:"idle", micMsg:"",
@@ -4479,7 +4604,7 @@ const state = {
   listen: { level:"A1", id:null, phase:"list", answers:{},
             listened:false, playing:false, line:-1, earned:0, correct:0 },
   exSetup: null, exPlay: null, vocabLimit: 60,
-  stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0 },
+  stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0, examTests:0, examPassed:0 },
   vocabFilter: "all", vocabQuery: "", grammarQuery: "",
   setup: { mode:"study", setId:"all" },
   settings: { speechRate: SPEECH_RATE_DEFAULT },
@@ -4708,12 +4833,13 @@ function renderChrome(){
 function switchView(v){
   if (v === "teacher" && state.auth.role !== "teacher") v = "home";
   stopTimer(); stopSpeaking(); stopListening();
+  if (v !== "exam" && typeof stopExamClock === "function") stopExamClock();
   if (v !== "play"){ state.play = null; state.exPlay = null; $("#view-play").innerHTML = ""; }
   state.view = v;
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-" + v));
   renderChrome();
   ({home:renderHome, path:renderPath, vocab:renderVocab, grammar:renderGrammar,
-    review:renderReview, modes:renderModes, listen:renderListen, write:renderWrite, conv:renderConv, teacher:renderTeacher, lesson:renderLesson,
+    review:renderReview, modes:renderModes, listen:renderListen, write:renderWrite, conv:renderConv, exam:renderExam, teacher:renderTeacher, lesson:renderLesson,
     achievements:renderAchievements}[v] || (()=>{}))();
   window.scrollTo({top:0});
 }
@@ -4845,6 +4971,9 @@ function modeCards(){
     "</span></button>" +
     '<button class="modecard mc-rose" data-conv-open>' + ICONS.chat +
     "<b>" + t("modeConv") + "</b><span>" + t("modeConvSub") +
+    "</span></button>" +
+    '<button class="modecard mc-exam" data-exam-open>' + ICONS.trophy +
+    "<b>" + t("modeExam") + "</b><span>" + t("modeExamSub") +
     "</span></button></div>";
 }
 function bindModeCards(root){
@@ -4863,6 +4992,11 @@ function bindModeCards(root){
     b.addEventListener("click", () => {
       state.conv.phase = "list"; switchView("conv");
     }));
+  root.querySelectorAll("[data-exam-open]").forEach(b =>
+    b.addEventListener("click", () => {
+      if (state.exam.phase !== "run") state.exam.phase = "list";
+      switchView("exam");
+    }));
 }
 function achievementsData(){
   const s = state.stats;
@@ -4877,6 +5011,7 @@ function achievementsData(){
     {icon:"trophy", name:t("achXp"),     sub:t("achXpSub"),     got:state.user.xp >= 300},
     {icon:"pen",    name:t("achWrite"),  sub:t("achWriteSub"),  got:(s.writingTasks || 0) >= 3},
     {icon:"chat",   name:t("achConv"),   sub:t("achConvSub"),   got:(s.conversationScenarios || 0) >= 3},
+    {icon:"trophy", name:t("achExam"),   sub:t("achExamSub"),   got:(s.examPassed || 0) >= 1},
   ];
 }
 function achGrid(limit){
@@ -8385,6 +8520,1083 @@ function startConvRec(){
 
 /* ---------------- teacher panel ---------------- */
 const HIRAGANA = /[\u3040-\u309f]/;
+/* ---------------- mock exams: certificate format A1-C1 ----------------
+   Stage 5 of the expansion plan. 2 full tests per level (10 total),
+   each timed (45-60 min, shortened certificate form) with 4 parts:
+   listening (TTS dialogue/text, transcript only in the post-exam
+   review), reading, grammar & vocabulary (choice / gap-fill /
+   transformation) and writing (scored by the stage-3 rule engine).
+   No hints and no feedback during the test; free navigation between
+   parts, flagging questions to return to, progress bar, warnings at
+   5 and 1 minutes left, automatic finish at zero. Pass = 60%+ in
+   EVERY part, like the real certificate. All texts and questions are
+   original exam material, not copies of lesson exercises. Guests get
+   A1 only; history/XP work like the other modes. */
+const EXAMS = {
+A1: [
+{id:"ex-a1-1",pl:"Test próbny A1 · 1",ja:"模擬試験 A1・1",en:"Mock exam A1 · 1",minutes:45,
+ L:{lines:[
+  ["Sprzedawczyni","Dzień dobry! W czym mogę pomóc?","こんにちは！何をお探しですか？"],
+  ["Klientka","Dzień dobry. Chcę kupić chleb i mleko.","こんにちは。パンと牛乳を買いたいです。"],
+  ["Sprzedawczyni","Chleb jest tutaj, a mleko jest w lodówce.","パンはこちらで、牛乳は冷蔵庫にあります。"],
+  ["Klientka","Ile kosztuje chleb?","パンはいくらですか？"],
+  ["Sprzedawczyni","Chleb kosztuje pięć złotych, a mleko cztery złote.","パンは5ズウォティ、牛乳は4ズウォティです。"],
+  ["Klientka","Dobrze. Biorę chleb, mleko i jeszcze jabłka.","わかりました。パンと牛乳、それからりんごもください。"],
+  ["Sprzedawczyni","Razem to czternaście złotych.","合計14ズウォティです。"],
+  ["Klientka","Proszę. Dziękuję bardzo!","どうぞ。ありがとうございます！"],
+  ["Sprzedawczyni","Dziękuję. Do widzenia!","ありがとうございます。さようなら！"]],
+  qs:[
+  ["Co klientka chce kupić najpierw?",["chleb i mleko","ser i masło","kawę i herbatę"],0,"最初に「パンと牛乳を買いたい」と言っています。"],
+  ["Gdzie jest mleko?",["na stole","w lodówce","w torbie"],1,"牛乳は冷蔵庫（w lodówce）にあります。"],
+  ["Ile kosztuje chleb?",["cztery złote","pięć złotych","czternaście złotych"],1,"パンは5ズウォティ、牛乳が4ズウォティです。"],
+  ["Co klientka kupuje jeszcze?",["jabłka","pomarańcze","ziemniaki"],0,"最後にりんご（jabłka）も買います。"],
+  ["Ile klientka płaci razem?",["dziewięć złotych","pięć złotych","czternaście złotych"],2,"合計は14ズウォティです。"]]},
+ R:{text:"Marek mieszka w Warszawie. Ma małe mieszkanie blisko parku. Codziennie rano wstaje o siódmej, je śniadanie i idzie do pracy. Marek pracuje w szkole jako nauczyciel. Po pracy często spaceruje w parku z psem. Wieczorem czyta książkę albo ogląda film. W weekend Marek odwiedza mamę i tatę. Razem jedzą obiad i rozmawiają.",
+  qs:[
+  ["Gdzie mieszka Marek?",["w Krakowie","w Warszawie","w Gdańsku"],1,"最初の文でワルシャワに住んでいると書かれています。"],
+  ["O której Marek wstaje?",["o szóstej","o siódmej","o ósmej"],1,"毎朝7時（o siódmej）に起きます。"],
+  ["Gdzie pracuje Marek?",["w szpitalu","w sklepie","w szkole"],2,"学校で教師として働いています。"],
+  ["Z kim Marek spaceruje po pracy?",["z psem","z bratem","z mamą"],0,"仕事のあと犬と公園を散歩します。"],
+  ["Co Marek robi w weekend?",["pracuje w szkole","odwiedza rodziców","jeździ nad morze"],1,"週末は両親を訪ねます。"]]},
+ G:[
+  ["Ja ___ z Japonii.",["jestem","jesteś","jest"],0,"ja には jestem が対応します。"],
+  ["To jest ___ książka.",["nowy","nowa","nowe"],1,"książka は女性名詞なので nowa です。"],
+  ["Mieszkam ___ Warszawie.",["w","na","do"],0,"都市に住む場合は w + 前置格です。"],
+  ["___ masz na imię?",["Jak","Gdzie","Kiedy"],0,"名前を聞くときは Jak masz na imię? です。"],
+  ["Dwa i trzy to ___.",["cztery","pięć","sześć"],1,"2+3=5（pięć）です。"],
+  ["W poniedziałek idę ___ szkoły.",["do","w","na"],0,"idę do + 生格（szkoły）です。"],
+  ["Ona nie ___ po polsku.",["mówi","mówię","mówisz"],0,"ona には mówi が対応します。"],
+  ["Ten dom jest bardzo ___.",["duży","duża","duże"],0,"dom は男性名詞なので duży です。"],
+  ["Poproszę ___ wody.",["szklankę","szklanka","szklanki"],0,"poproszę の後ろは対格 szklankę です。"],
+  ["Ja mam kota. Ona też ___ kota.",["ma","mam","mają"],0,"ona には ma が対応します（書き換え問題）。"]],
+ W:{type:["Wiadomość","メッセージ","Message"],pl:"Wiadomość z Gdańska",ja:"グダニスクからのメッセージ",en:"A message from Gdańsk",
+  taskPl:"Jesteś na wakacjach w Gdańsku. Napisz wiadomość do koleżanki: gdzie jesteś, jaka jest pogoda, co robisz i co zwiedzasz. Napisz 30–60 słów.",
+  taskJa:"グダニスクで休暇中です。友達にメッセージを書きましょう：どこにいるか、天気、していること、見ている場所。30〜60語で書いてください。",
+  taskEn:"You are on holiday in Gdańsk. Write a message to a friend: where you are, the weather, what you do and visit. Write 30–60 words.",
+  min:30,max:60,
+  req:[["powitanie","挨拶",["cześć","dzień dobry","droga","drogi"]],
+       ["miejsce: Gdańsk","場所：グダニスク",["gdansk","gdansku"]],
+       ["pogoda","天気",["pogoda","słońce","słonecznie","ciepło","deszcz","wiatr"]],
+       ["co robisz / zwiedzasz","していること・観光",["zwiedzam","chodzę","oglądam","spaceruję","pływam","jem"]],
+       ["pozdrowienia na końcu","結びの挨拶",["pozdrawiam","do zobaczenia","całuję"]]],
+  model:"Cześć, Aniu!\n\nJestem w Gdańsku. Pogoda jest piękna, świeci słońce i jest ciepło. Codziennie spaceruję nad morzem i zwiedzam stare miasto. Jem pyszną rybę i piję kawę w małej kawiarni. Gdańsk jest bardzo ładny i ciekawy. Jutro jadę na plażę.\n\nPozdrawiam,\nYuki"}},
+{id:"ex-a1-2",pl:"Test próbny A1 · 2",ja:"模擬試験 A1・2",en:"Mock exam A1 · 2",minutes:45,
+ L:{lines:[
+  ["Pasażer","Dzień dobry. Poproszę bilet do Poznania.","こんにちは。ポズナン行きの切符をください。"],
+  ["Kasjerka","Na dzisiaj?","今日の分ですか？"],
+  ["Pasażer","Tak. O której jest pociąg?","はい。電車は何時ですか？"],
+  ["Kasjerka","Pociąg jest o dziewiątej piętnaście, z peronu drugiego.","電車は9時15分、2番ホームからです。"],
+  ["Pasażer","Ile kosztuje bilet?","切符はいくらですか？"],
+  ["Kasjerka","Trzydzieści osiem złotych.","38ズウォティです。"],
+  ["Pasażer","Dobrze, poproszę jeden bilet. Czy pociąg jedzie długo?","では1枚ください。電車は長くかかりますか？"],
+  ["Kasjerka","Nie, tylko trzy godziny. W Poznaniu będzie pan o dwunastej piętnaście.","いいえ、3時間だけです。ポズナンには12時15分に着きます。"],
+  ["Pasażer","Dziękuję bardzo. Do widzenia!","ありがとうございます。さようなら！"]],
+  qs:[
+  ["Dokąd jedzie pasażer?",["do Krakowa","do Poznania","do Warszawy"],1,"ポズナン行きの切符を買っています。"],
+  ["O której jest pociąg?",["o dziewiątej piętnaście","o dwunastej piętnaście","o ósmej"],0,"出発は9時15分、到着が12時15分です。"],
+  ["Z którego peronu jedzie pociąg?",["z pierwszego","z drugiego","z trzeciego"],1,"2番ホーム（peron drugi）から出ます。"],
+  ["Ile kosztuje bilet?",["trzydzieści złotych","trzydzieści osiem złotych","osiem złotych"],1,"切符は38ズウォティです。"],
+  ["Jak długo jedzie pociąg?",["dwie godziny","trzy godziny","pięć godzin"],1,"所要時間は3時間です。"]]},
+ R:{text:"Anna uczy się języka polskiego. Lekcje są we wtorek i w czwartek o osiemnastej. Nauczycielka nazywa się pani Kowalska. W grupie jest osiem osób z Japonii, Korei i Chin. Anna lubi lekcje, bo pani Kowalska mówi powoli i często się uśmiecha. Po lekcji Anna robi zadanie domowe i uczy się nowych słów. W sobotę Anna spotyka się z koleżanką z grupy i razem piją kawę.",
+  qs:[
+  ["Kiedy są lekcje polskiego?",["w poniedziałek i środę","we wtorek i w czwartek","w sobotę"],1,"レッスンは火曜と木曜です。"],
+  ["O której zaczynają się lekcje?",["o siedemnastej","o osiemnastej","o dziewiętnastej"],1,"18時に始まります。"],
+  ["Ile osób jest w grupie?",["sześć","osiem","dziesięć"],1,"グループには8人います。"],
+  ["Dlaczego Anna lubi lekcje?",["bo nauczycielka mówi powoli","bo lekcje są krótkie","bo grupa jest mała"],0,"先生がゆっくり話すからです。"],
+  ["Co Anna robi w sobotę?",["robi zadanie domowe","spotyka się z koleżanką","uczy się nowych słów"],1,"土曜はグループの友達と会います。"]]},
+ G:[
+  ["Nie mam ___ .",["czasu","czas","czasem"],0,"否定文では生格 czasu を使います。"],
+  ["Idziemy ___ kina.",["do","na","w"],0,"idziemy do + 生格です。"],
+  ["Która godzina? Jest ___. (3:00)",["trzecia","trzy","trzeciej"],0,"時刻は序数女性形 trzecia です。"],
+  ["Ona czyta ___ książkę.",["ciekawą","ciekawa","ciekawe"],0,"対格女性形 ciekawą です。"],
+  ["My ___ w domu.",["jesteśmy","jesteście","są"],0,"my には jesteśmy が対応します。"],
+  ["Kupuję dwa ___.",["bilety","bilet","biletów"],0,"dwa の後ろは複数主格 bilety です。"],
+  ["Jego siostra jest bardzo ___.",["młoda","młody","młode"],0,"siostra は女性名詞なので młoda です。"],
+  ["W sobotę nie pracuję, tylko ___.",["odpoczywam","odpoczywasz","odpoczywa"],0,"主語は ja なので odpoczywam です。"],
+  ["___ jest twoja torba? — Tam, na krześle.",["Gdzie","Kiedy","Ile"],0,"場所を聞くので Gdzie です。"],
+  ["On jest studentem. Oni są ___.",["studentami","studenci","studentów"],0,"być + 造格複数 studentami です（書き換え問題）。"]],
+ W:{type:["Zaproszenie","招待状","Invitation"],pl:"Zaproszenie na urodziny",ja:"誕生日パーティーへの招待",en:"A birthday invitation",
+  taskPl:"Organizujesz urodziny. Napisz zaproszenie do kolegi: kiedy i gdzie jest impreza, co będziecie robić i poproś o odpowiedź. Napisz 30–60 słów.",
+  taskJa:"誕生日パーティーを開きます。友達に招待状を書きましょう：いつ・どこで開くか、何をするか、返事のお願い。30〜60語で書いてください。",
+  taskEn:"You are organising a birthday party. Write an invitation to a friend: when and where the party is, what you will do, and ask for a reply. Write 30–60 words.",
+  min:30,max:60,
+  req:[["powitanie / zaproszenie","挨拶・招待",["cześć","zapraszam","drogi","droga"]],
+       ["kiedy: dzień i godzina","いつ：曜日と時間",["sobotę","sobota","niedzielę","piątek","godzinie","osiemnastej","siedemnastej"]],
+       ["gdzie: miejsce","どこ：場所",["domu","mieszkaniu","restauracji","ogrodzie","kawiarni"]],
+       ["co będziecie robić","すること",["będziemy","jemy","tańczymy","muzyka","tort","gry"]],
+       ["prośba o odpowiedź","返事のお願い",["daj znać","odpisz","czekam","proszę o odpowiedź"]]],
+  model:"Cześć, Tomku!\n\nZapraszam cię na moje urodziny. Impreza jest w sobotę o osiemnastej w moim domu. Będziemy jeść tort, słuchać muzyki i tańczyć. Będzie też pizza i sok. Przyjdź, proszę, będzie wesoło!\n\nDaj znać, czy masz czas. Czekam na odpowiedź.\n\nPozdrawiam,\nAnna"}}
+],
+A2: [
+{id:"ex-a2-1",pl:"Test próbny A2 · 1",ja:"模擬試験 A2・1",en:"Mock exam A2 · 1",minutes:45,
+ L:{lines:[
+  ["Lekarz","Dzień dobry. Co pani dolega?","こんにちは。どうされましたか？"],
+  ["Pacjentka","Od wczoraj boli mnie gardło i mam gorączkę.","昨日から喉が痛くて、熱があります。"],
+  ["Lekarz","Jaką ma pani temperaturę?","熱は何度ですか？"],
+  ["Pacjentka","Rano miałam trzydzieści osiem stopni.","朝は38度ありました。"],
+  ["Lekarz","Proszę otworzyć usta. Gardło jest czerwone. To grypa.","口を開けてください。喉が赤いですね。インフルエンザです。"],
+  ["Pacjentka","Czy muszę zostać w domu?","家にいなければなりませんか？"],
+  ["Lekarz","Tak, proszę odpoczywać przez trzy dni i pić dużo wody.","はい、3日間休んで、水をたくさん飲んでください。"],
+  ["Pacjentka","A lekarstwo?","薬はどうしますか？"],
+  ["Lekarz","Przepiszę pani syrop. Proszę brać go dwa razy dziennie, rano i wieczorem.","シロップを処方します。朝と夜、1日2回飲んでください。"],
+  ["Pacjentka","Dziękuję. Kiedy mam przyjść jeszcze raz?","ありがとうございます。次はいつ来ればいいですか？"],
+  ["Lekarz","W piątek na kontrolę. Jeśli gorączka nie spadnie, proszę zadzwonić wcześniej.","金曜日に再診に来てください。熱が下がらなければ、早めに電話してください。"]],
+  qs:[
+  ["Od kiedy pacjentkę boli gardło?",["od dzisiaj","od wczoraj","od tygodnia"],1,"昨日（od wczoraj）から喉が痛いと言っています。"],
+  ["Jaką temperaturę miała pacjentka rano?",["37 stopni","38 stopni","39 stopni"],1,"朝は38度ありました。"],
+  ["Co lekarz radzi pacjentce?",["iść do pracy","odpoczywać trzy dni","jechać nad morze"],1,"3日間休むように言われています。"],
+  ["Jak często pacjentka ma brać syrop?",["raz dziennie","dwa razy dziennie","trzy razy dziennie"],1,"朝と夜の1日2回です。"],
+  ["Kiedy pacjentka ma przyjść na kontrolę?",["w czwartek","w piątek","w poniedziałek"],1,"再診は金曜日です。"]]},
+ R:{text:"W sobotę nasza szkoła organizuje wycieczkę do Torunia. Zbiórka jest o ósmej trzydzieści przed dworcem głównym. Jedziemy autokarem, podróż trwa około trzech godzin. W Toruniu zwiedzimy stare miasto i muzeum piernika. Potem zjemy obiad w restauracji nad Wisłą. Powrót jest planowany na dziewiętnastą. Wycieczka kosztuje sto dwadzieścia złotych. Zapisy przyjmujemy do środy w sekretariacie szkoły. Proszę zabrać wygodne buty i parasol, bo pogoda może się zmienić.",
+  qs:[
+  ["Dokąd jedzie wycieczka?",["do Torunia","do Gdańska","do Poznania"],0,"行き先はトルンです。"],
+  ["Gdzie jest zbiórka?",["w szkole","przed dworcem głównym","w muzeum"],1,"集合は中央駅の前です。"],
+  ["Czym jadą uczestnicy?",["pociągiem","autokarem","samochodami"],1,"バス（autokar）で行きます。"],
+  ["Ile kosztuje wycieczka?",["sto złotych","sto dwadzieścia złotych","dwieście złotych"],1,"料金は120ズウォティです。"],
+  ["Do kiedy można się zapisać?",["do poniedziałku","do środy","do piątku"],1,"申込みは水曜日までです。"]]},
+ G:[
+  ["Wczoraj my ___ ciekawy film.",["oglądaliśmy","oglądamy","będziemy oglądać"],0,"wczoraj なので過去形 oglądaliśmy です。"],
+  ["Jutro ona ___ do Krakowa.",["pojedzie","pojechała","jedzie wczoraj"],0,"jutro なので未来形 pojedzie です。"],
+  ["Często pomagam ___ w kuchni.",["mamie","mamy","mamą"],0,"pomagać + 与格 mamie です。"],
+  ["Interesuję się ___ klasyczną.",["muzyką","muzyki","muzyka"],0,"interesować się + 造格 muzyką です。"],
+  ["W domu nie ma ___ .",["nikogo","nikt","nikomu"],0,"nie ma + 生格 nikogo です。"],
+  ["Kupiłem prezent dla mojej ___.",["siostry","siostra","siostrę"],0,"dla + 生格 siostry です。"],
+  ["Wczoraj byłem ___ lekarza.",["u","do","na"],0,"być u + 生格（人のところ）です。"],
+  ["Ten plecak jest droższy ___ tamten.",["niż","jak","od tamten"],0,"比較級 + niż です。"],
+  ["Muszę wstać wcześniej, ___ zdążyć na pociąg.",["żeby","bo","ale"],0,"目的を表す żeby を使います。"],
+  ["Wczoraj kupiłem bilet. Jutro też ___ bilet.",["kupię","kupiłem","kupuję wczoraj"],0,"jutro なので未来形 kupię です（書き換え問題）。"]],
+ W:{type:["E-mail","メール","E-mail"],pl:"E-mail do nauczyciela",ja:"先生へのメール",en:"An e-mail to a teacher",
+  taskPl:"Nie było cię na lekcji polskiego, bo byłeś chory. Napisz e-mail do nauczyciela: przeproś, wyjaśnij dlaczego, zapytaj o zadanie domowe i napisz, kiedy wrócisz na lekcje. Napisz 50–90 słów.",
+  taskJa:"病気でポーランド語の授業を休みました。先生にメールを書きましょう：謝罪、理由、宿題の質問、次に来られる日。50〜90語で書いてください。",
+  taskEn:"You missed a Polish lesson because you were ill. Write an e-mail to your teacher: apologise, explain why, ask about the homework and say when you will be back. Write 50–90 words.",
+  min:50,max:90,
+  req:[["zwrot grzecznościowy","丁寧な呼びかけ",["szanowny","szanowna","dzień dobry"]],
+       ["przeprosiny za nieobecność","欠席の謝罪",["przepraszam","nie było mnie","nieobecność"]],
+       ["powód: choroba","理由：病気",["chory","chora","gorączkę","lekarza","grypę"]],
+       ["pytanie o zadanie domowe","宿題の質問",["zadanie domowe","zadania domowego"]],
+       ["kiedy wrócisz","戻る日",["wrócę","przyjdę","będę na lekcji","następnej lekcji"]],
+       ["zakończenie","結び",["pozdrawiam","z poważaniem","dziękuję"]]],
+  model:"Szanowny Panie Profesorze,\n\nprzepraszam, że wczoraj nie było mnie na lekcji języka polskiego. Byłem chory, miałem gorączkę i bolało mnie gardło, dlatego zostałem w domu. Dzisiaj czuję się już lepiej.\n\nCzy mógłby Pan napisać, jakie było zadanie domowe? Chcę je zrobić przed następną lekcją. Wrócę na lekcje w czwartek.\n\nDziękuję za zrozumienie.\n\nPozdrawiam serdecznie,\nKenji Tanaka"}}
+,
+{id:"ex-a2-2",pl:"Test próbny A2 · 2",ja:"模擬試験 A2・2",en:"Mock exam A2 · 2",minutes:45,
+ L:{lines:[
+  ["Klient","Dzień dobry, dzwonię w sprawie mieszkania do wynajęcia.","こんにちは、賃貸アパートの件で電話しています。"],
+  ["Właścicielka","Dzień dobry. Mieszkanie ma dwa pokoje i jest blisko centrum.","こんにちは。アパートは2部屋で、中心部に近いです。"],
+  ["Klient","Ile kosztuje wynajem miesięcznie?","家賃は月いくらですか？"],
+  ["Właścicielka","Tysiąc osiemset złotych plus rachunki za wodę i prąd.","1800ズウォティに、水道と電気代が別です。"],
+  ["Klient","Czy w mieszkaniu jest meblowana kuchnia?","キッチンには家具がありますか？"],
+  ["Właścicielka","Tak, kuchnia jest w pełni wyposażona, a w salonie jest kanapa i stół.","はい、キッチンは設備がそろっていて、リビングにはソファとテーブルがあります。"],
+  ["Klient","Od kiedy mieszkanie jest wolne?","いつから入居できますか？"],
+  ["Właścicielka","Od pierwszego marca. Czy chciałby pan je obejrzeć?","3月1日からです。見学なさいますか？"],
+  ["Klient","Bardzo chętnie. Czy czwartek o siedemnastej pani pasuje?","ぜひ。木曜17時はいかがですか？"],
+  ["Właścicielka","Tak, pasuje. Proszę zapisać adres: ulica Długa dwanaście.","はい、大丈夫です。住所はドゥガ通り12番です。"],
+  ["Klient","Dziękuję. Do zobaczenia w czwartek!","ありがとうございます。木曜日にお会いしましょう！"]],
+  qs:[
+  ["Ile pokoi ma mieszkanie?",["jeden","dwa","trzy"],1,"2部屋（dwa pokoje）です。"],
+  ["Ile kosztuje wynajem?",["1500 złotych","1800 złotych","2000 złotych"],1,"家賃は1800ズウォティ＋光熱費です。"],
+  ["Co jest w salonie?",["łóżko i szafa","kanapa i stół","biurko i krzesło"],1,"リビングにはソファとテーブルがあります。"],
+  ["Od kiedy mieszkanie jest wolne?",["od pierwszego lutego","od pierwszego marca","od pierwszego kwietnia"],1,"3月1日から入居できます。"],
+  ["Kiedy klient obejrzy mieszkanie?",["w czwartek o siedemnastej","w piątek o dziesiątej","w sobotę rano"],0,"木曜17時に見学します。"]]},
+ R:{text:"W zeszły weekend pojechałam z przyjaciółmi do Zakopanego. Jechaliśmy pociągiem prawie sześć godzin, ale podróż minęła szybko, bo graliśmy w karty. W sobotę padał deszcz, więc zostaliśmy w hotelu i piliśmy gorącą herbatę. W niedzielę wyszło słońce i poszliśmy w góry. Widok z Gubałówki był przepiękny. Zjedliśmy też oscypka, tradycyjny ser góralski. Wróciliśmy do domu w niedzielę wieczorem, zmęczeni, ale bardzo zadowoleni. Następnym razem chcemy zostać dłużej.",
+  qs:[
+  ["Dokąd pojechała autorka?",["nad morze","do Zakopanego","do Krakowa"],1,"ザコパネへ行きました。"],
+  ["Jak długo trwała podróż pociągiem?",["trzy godziny","prawie sześć godzin","dziesięć godzin"],1,"電車でほぼ6時間かかりました。"],
+  ["Jaka pogoda była w sobotę?",["świeciło słońce","padał deszcz","padał śnieg"],1,"土曜は雨でした。"],
+  ["Co autorka jadła w Zakopanem?",["pierogi","oscypka","żurek"],1,"伝統的な山のチーズ、オスツィペクを食べました。"],
+  ["Kiedy wrócili do domu?",["w niedzielę wieczorem","w poniedziałek rano","w sobotę"],0,"日曜の夜に帰りました。"]]},
+ G:[
+  ["Chciałbym ___ herbatę z cytryną.",["poprosić","poproszę wczoraj","poprosił"],0,"chciałbym + 不定詞 poprosić です。"],
+  ["Cały wieczór ___ list, ale go nie skończyłem.",["pisałem","napisałem","piszę jutro"],0,"未完了の動作は不完了体 pisałem です。"],
+  ["Daję książkę ___ .",["bratu","brata","z bratem"],0,"dawać + 与格 bratu です。"],
+  ["To jest ___ budynek w mieście.",["najwyższy","wyższy","wysoki niż"],0,"最上級 najwyższy です。"],
+  ["W sklepie jest dużo ___ .",["książek","książki","książkę"],0,"dużo + 生格複数 książek です。"],
+  ["Boję się ___ .",["psów","psy","psom"],0,"bać się + 生格 psów です。"],
+  ["Jutro będziemy ___ cały dzień.",["pracować","pracowali","praca"],0,"複合未来 będziemy + 不定詞です。"],
+  ["Ona zawsze ___ się rano o szóstej.",["budzi","budzę","budzisz"],0,"budzić się の ona 形 budzi się です。"],
+  ["Spotkamy się ___ dworcem.",["przed","przez","bez"],0,"przed + 造格（〜の前で）です。"],
+  ["Zamknij okno, proszę. — Ona poprosiła mnie, żebym ___ okno.",["zamknął","zamknę wczoraj","zamykam wczoraj"],0,"żeby + 過去形（男性）zamknął です（書き換え問題）。"]],
+ W:{type:["List","手紙","Letter"],pl:"List o podróży",ja:"旅行についての手紙",en:"A letter about a trip",
+  taskPl:"Wróciłeś z podróży po Polsce. Napisz list do przyjaciela: gdzie byłeś, jaka była pogoda, co widziałeś i co najbardziej ci się podobało. Napisz 50–90 słów.",
+  taskJa:"ポーランド旅行から戻りました。友達に手紙を書きましょう：どこへ行ったか、天気、見たもの、一番気に入ったこと。50〜90語で書いてください。",
+  taskEn:"You have just returned from a trip around Poland. Write a letter to a friend: where you were, the weather, what you saw and what you liked most. Write 50–90 words.",
+  min:50,max:90,
+  req:[["powitanie","挨拶",["drogi","droga","cześć"]],
+       ["gdzie byłeś","行った場所",["byłem","byłam","pojechałem","pojechałam","zwiedzałem","zwiedzałam"]],
+       ["pogoda","天気",["pogoda","słońce","deszcz","ciepło","zimno"]],
+       ["co widziałeś","見たもの",["widziałem","widziałam","zwiedziłem","zwiedziłam","zamek","muzeum","stare miasto"]],
+       ["co najbardziej się podobało","一番気に入ったこと",["najbardziej","podobało mi się","podobała mi się"]],
+       ["pozdrowienia","結び",["pozdrawiam","do zobaczenia"]]],
+  model:"Drogi Marku,\n\nw zeszłym tygodniu wróciłem z podróży po Polsce. Byłem w Krakowie i w Zakopanem. Pogoda była piękna, prawie codziennie świeciło słońce. W Krakowie zwiedzałem stare miasto i zamek na Wawelu, a w Zakopanem chodziłem po górach.\n\nNajbardziej podobało mi się w górach, bo widoki były przepiękne. Jadłem też pyszne pierogi.\n\nPozdrawiam serdecznie i do zobaczenia wkrótce!\nYuki"}}
+],
+B1: [
+{id:"ex-b1-1",pl:"Test próbny B1 · 1",ja:"模擬試験 B1・1",en:"Mock exam B1 · 1",minutes:50,
+ L:{lines:[
+  ["Dziennikarz","Marto, od roku pracujesz głównie zdalnie. Jak wygląda twój tydzień?","マルタさん、1年前から主に在宅勤務ですね。1週間はどんな感じですか？"],
+  ["Marta","W poniedziałek, środę i piątek pracuję z domu, a we wtorek i czwartek jeżdżę do biura.","月・水・金は家で、火・木はオフィスで働きます。"],
+  ["Dziennikarz","Co jest największą zaletą pracy z domu?","在宅勤務の一番の利点は何ですか？"],
+  ["Marta","Oszczędzam prawie godzinę dziennie, bo nie muszę dojeżdżać. Mogę też lepiej się skupić.","通勤が不要で1日ほぼ1時間節約でき、集中もしやすいです。"],
+  ["Dziennikarz","A wady?","欠点は？"],
+  ["Marta","Czasem brakuje mi rozmów z kolegami. Dlatego w biurze staramy się jeść razem lunch.","同僚との会話が恋しくなることがあります。だからオフィスでは一緒に昼食を取るようにしています。"],
+  ["Dziennikarz","Czy spotkania online są skuteczne?","オンライン会議は効果的ですか？"],
+  ["Marta","Tak, jeśli mają jasny plan. Bez planu trwają za długo i nic z nich nie wynika.","はい、明確な計画があれば。計画がないと長引いて何も決まりません。"],
+  ["Dziennikarz","Co mówi twój szef o pracy hybrydowej?","上司はハイブリッド勤務について何と言っていますか？"],
+  ["Marta","Jest zadowolony, bo wyniki zespołu są lepsze niż przed rokiem. Chce zostawić ten model na stałe.","チームの成果が1年前より良いので満足していて、この形を続けたいそうです。"]],
+  qs:[
+  ["Ile dni w tygodniu Marta pracuje z domu?",["dwa","trzy","pięć"],1,"月・水・金の3日です。"],
+  ["Dlaczego Marta oszczędza czas?",["bo wstaje później","bo nie dojeżdża do biura","bo pracuje krócej"],1,"通勤しないため1日ほぼ1時間節約できます。"],
+  ["Czego brakuje Marcie w pracy zdalnej?",["ciszy","rozmów z kolegami","szybkiego internetu"],1,"同僚との会話が不足すると言っています。"],
+  ["Kiedy spotkania online są skuteczne?",["gdy są krótkie","gdy mają jasny plan","gdy uczestniczy w nich szef"],1,"明確な計画があるとき効果的です。"],
+  ["Dlaczego szef chce zostawić model hybrydowy?",["bo biuro jest małe","bo wyniki zespołu są lepsze","bo pracownicy o to prosili"],1,"チームの成果が良くなったからです。"]]},
+ R:{text:"Biblioteka miejska w naszym mieście wprowadziła w tym roku nową usługę: w piątki jest otwarta aż do północy. Pomysł powstał po rozmowach z czytelnikami, którzy skarżyli się, że po pracy nie mają czasu na wizytę w bibliotece. Wieczorem można nie tylko wypożyczyć książki, ale także wziąć udział w spotkaniach autorskich i warsztatach. Dyrektorka biblioteki podkreśla, że chodzi nie tylko o książki, lecz także o miejsce spotkań mieszkańców. W pierwsze trzy piątki bibliotekę odwiedziło więcej osób niż zwykle przez cały tydzień. Jeśli zainteresowanie nie spadnie, podobne godziny zostaną wprowadzone także w soboty.",
+  qs:[
+  ["Co nowego wprowadziła biblioteka?",["darmowe książki","otwarcie do północy w piątki","nowy budynek"],1,"金曜は深夜0時まで開館するようになりました。"],
+  ["Dlaczego powstał ten pomysł?",["czytelnicy nie mieli czasu po pracy","biblioteka miała za dużo pracowników","miasto dało pieniądze"],0,"仕事後に来る時間がないという声がきっかけです。"],
+  ["Co można robić w bibliotece wieczorem oprócz wypożyczania książek?",["oglądać filmy","brać udział w spotkaniach i warsztatach","kupować książki"],1,"作家との会やワークショップに参加できます。"],
+  ["Jak zareagowali mieszkańcy?",["nikt nie przyszedł","przyszło więcej osób niż zwykle przez tydzień","przyszli tylko studenci"],1,"最初の3回の金曜で通常1週間分以上の来館がありました。"],
+  ["Co może się stać w przyszłości?",["biblioteka zostanie zamknięta","podobne godziny będą także w soboty","usługa zostanie cofnięta"],1,"関心が続けば土曜も同様になるかもしれません。"]]},
+ G:[
+  ["Gdybym miał więcej czasu, ___ częściej do Polski.",["jeździłbym","jeżdżę wczoraj","pojechałem jutro"],0,"gdybym + 条件法 jeździłbym です。"],
+  ["Ten list został ___ wczoraj.",["napisany","napisał","pisząc"],0,"受動態 został + 過去分詞 napisany です。"],
+  ["To jest kobieta, ___ pomogła mi na dworcu.",["która","której","którą wczoraj"],0,"主格の関係代名詞 która です。"],
+  ["Czekam ___ autobus już dwadzieścia minut.",["na","za","o"],0,"czekać na + 対格です。"],
+  ["Po tym, jak ___ obiad, poszliśmy na spacer.",["zjedliśmy","jemy jutro","jedząc wczoraj"],0,"po tym, jak + 過去形 zjedliśmy です。"],
+  ["Powiedział, że ___ następnego dnia.",["przyjdzie","przychodzę wczoraj","przyszedł jutro"],0,"間接話法で未来形 przyjdzie を使います。"],
+  ["Mimo ___ pogody poszliśmy w góry.",["złej","zła","złą"],0,"mimo + 生格 złej pogody です。"],
+  ["Powinieneś ___ wcześniej, jeśli chcesz zdążyć.",["wstać","wstał","wstając wczoraj"],0,"powinieneś + 不定詞 wstać です。"],
+  ["Zamiast ___ telewizję, poczytaj książkę.",["oglądać","oglądasz","oglądał"],0,"zamiast + 不定詞 oglądać です。"],
+  ["Studenci napisali test. Test został ___ przez studentów.",["napisany","napisali","piszący"],0,"能動態から受動態への書き換えです。"]],
+ W:{type:["E-mail formalny","正式なメール","Formal e-mail"],pl:"Zapytanie o kurs B1",ja:"B1コースの問い合わせ",en:"Enquiry about a B1 course",
+  taskPl:"Chcesz zapisać się na kurs języka polskiego na poziomie B1. Napisz e-mail do szkoły językowej: przedstaw się, zapytaj o terminy i cenę kursu oraz o możliwość testu próbnego. Napisz 80–130 słów.",
+  taskJa:"B1レベルのポーランド語コースに申し込みたいです。語学学校にメールを書きましょう：自己紹介、開講時期と料金、模擬試験の可否の質問。80〜130語で書いてください。",
+  taskEn:"You want to join a Polish course at B1 level. Write an e-mail to a language school: introduce yourself, ask about dates and price, and about a mock test. Write 80–130 words.",
+  min:80,max:130,
+  req:[["zwrot grzecznościowy","丁寧な呼びかけ",["szanowni państwo","szanowna pani","szanowny panie"]],
+       ["cel e-maila: kurs B1","目的：B1コース",["kurs","b1","zapisać się","zapisać"]],
+       ["pytanie o terminy","時期の質問",["termin","kiedy","zaczyna się","dni"]],
+       ["pytanie o cenę","料金の質問",["kosztuje","cena","ceny","płatność"]],
+       ["pytanie o test próbny","模擬試験の質問",["test próbny","testu próbnego","egzamin próbny"]],
+       ["prośba o odpowiedź i zakończenie","返信のお願いと結び",["proszę o odpowiedź","czekam na odpowiedź","z poważaniem"]]],
+  model:"Szanowni Państwo,\n\nnazywam się Yuki Tanaka i od dwóch lat uczę się języka polskiego. W zeszłym roku skończyłam kurs na poziomie A2 i chciałabym kontynuować naukę na poziomie B1 w Państwa szkole.\n\nCzy mogliby Państwo poinformować mnie, kiedy zaczyna się najbliższy kurs B1 i w jakie dni odbywają się zajęcia? Pracuję do godziny siedemnastej, dlatego interesują mnie głównie zajęcia wieczorne. Chciałabym też zapytać, ile kosztuje cały kurs i czy można płacić w ratach.\n\nPonadto planuję przystąpić do egzaminu certyfikatowego, więc zależy mi na informacji, czy szkoła organizuje test próbny w formacie egzaminu.\n\nBędę wdzięczna za odpowiedź.\n\nZ poważaniem\nYuki Tanaka"}}
+,
+{id:"ex-b1-2",pl:"Test próbny B1 · 2",ja:"模擬試験 B1・2",en:"Mock exam B1 · 2",minutes:50,
+ L:{lines:[
+  ["Dziennikarz","Pani Anno, za tydzień zaczyna się festiwal filmowy. Ile filmów zobaczą widzowie?","アンナさん、来週映画祭が始まります。何本の映画が上映されますか？"],
+  ["Anna","W programie jest czterdzieści filmów z dwunastu krajów. Festiwal potrwa pięć dni.","12か国から40本の映画があり、5日間続きます。"],
+  ["Dziennikarz","Gdzie można kupić bilety?","チケットはどこで買えますか？"],
+  ["Anna","Najlepiej przez internet, bo w kasie szybko się kończą. Studenci płacą połowę ceny.","インターネットが一番です。窓口ではすぐ売り切れます。学生は半額です。"],
+  ["Dziennikarz","Czy widzowie będą mogli głosować na najlepszy film?","観客は最優秀映画に投票できますか？"],
+  ["Anna","Tak, jak co roku przyznamy nagrodę publiczności. Głosowanie odbywa się po każdym seansie.","はい、毎年恒例の観客賞があります。投票は各上映の後です。"],
+  ["Dziennikarz","Kto pomaga przy organizacji festiwalu?","運営を手伝うのは誰ですか？"],
+  ["Anna","Pracuje z nami trzydziestu wolontariuszy, głównie studentów. Bez nich festiwal by się nie odbył.","主に学生のボランティア30人が働いています。彼らなしでは開催できません。"],
+  ["Dziennikarz","Co poleca pani szczególnie w tym roku?","今年特におすすめは何ですか？"],
+  ["Anna","Polski film o młodych muzykach z Gdańska. Jest zabawny, ale też wzruszający.","グダニスクの若い音楽家についてのポーランド映画です。面白くて感動的です。"]],
+  qs:[
+  ["Ile filmów jest w programie festiwalu?",["dwanaście","czterdzieści","pięć"],1,"映画は40本、国が12か国です。"],
+  ["Jak długo potrwa festiwal?",["trzy dni","pięć dni","tydzień"],1,"5日間続きます。"],
+  ["Dlaczego warto kupić bilety przez internet?",["są tańsze","w kasie szybko się kończą","nie ma kasy"],1,"窓口ではすぐ売り切れるからです。"],
+  ["Kto wybiera laureata nagrody publiczności?",["jury","widzowie","wolontariusze"],1,"観客が投票して選びます。"],
+  ["O czym jest polecany polski film?",["o młodych muzykach","o historii Gdańska","o studentach"],0,"グダニスクの若い音楽家についての映画です。"]]},
+ R:{text:"Rowery miejskie pojawiły się w naszym mieście trzy lata temu. Na początku wielu mieszkańców wątpiło, czy pomysł się uda, bo zimą jest zimno, a latem często pada deszcz. Dziś w mieście działa sześćdziesiąt stacji, a rowery wypożycza codziennie kilka tysięcy osób. Najczęściej korzystają z nich studenci i osoby dojeżdżające do pracy. Władze miasta zapowiadają kolejne stacje przy dworcach i szkołach. Krytycy zwracają jednak uwagę, że rowery czasem blokują chodniki i trzeba je regularnie naprawiać. Mimo to większość mieszkańców ocenia system pozytywnie i uważa, że miasto stało się dzięki niemu wygodniejsze.",
+  qs:[
+  ["Kiedy pojawiły się rowery miejskie?",["rok temu","trzy lata temu","dziesięć lat temu"],1,"3年前に導入されました。"],
+  ["Dlaczego mieszkańcy początkowo wątpili?",["rowery były drogie","pogoda jest trudna zimą i latem","nie było stacji"],1,"冬の寒さと夏の雨が理由でした。"],
+  ["Ile stacji działa dziś w mieście?",["sześć","sześćdziesiąt","sześćset"],1,"現在60か所のステーションがあります。"],
+  ["Kto najczęściej korzysta z rowerów?",["turyści","studenci i osoby dojeżdżające do pracy","dzieci"],1,"学生と通勤者が中心です。"],
+  ["Jaki problem wskazują krytycy?",["rowery blokują chodniki i wymagają napraw","rowery są za wolne","stacje są zamknięte w nocy"],0,"歩道を塞ぐことと修理の必要性です。"]]},
+ G:[
+  ["Wczoraj musiałem ___ dłużej w pracy.",["zostać","został","zostając"],0,"musiałem + 不定詞 zostać です。"],
+  ["Nie widziałem ___ filmu.",["tego","ten","tym"],0,"否定文では生格 tego filmu です。"],
+  ["Rozmawialiśmy z ___ z Polski.",["studentami","studentów","studenci"],0,"z + 造格複数 studentami です。"],
+  ["Gdybyś mnie zapytał, ___ ci prawdę.",["powiedziałbym","mówię wczoraj","powiedział jutro"],0,"gdybyś + 条件法 powiedziałbym です。"],
+  ["To jest miasto, w ___ się urodziłem.",["którym","które","który"],0,"w + 前置格 którym です。"],
+  ["Zanim ___, zadzwoń do mnie.",["wyjdziesz","wychodzisz wczoraj","wyszedłeś jutro"],0,"zanim + 完了体未来 wyjdziesz です。"],
+  ["Ona jest ___ ode mnie o dwa lata.",["starsza","stara niż","najstarsza niż"],0,"比較級 starsza ode mnie です。"],
+  ["Interesuje mnie, ___ zacznie się koncert.",["kiedy","który","jaki wczoraj"],0,"時刻を聞く kiedy です。"],
+  ["Słowo „natychmiast” znaczy prawie to samo co ___.",["od razu","powoli","czasem"],0,"natychmiast ≒ od razu（すぐに）です。"],
+  ["„Czy przyjdziesz jutro?” — Zapytała, ___ przyjdę jutro.",["czy","że wczoraj","kiedy wczoraj"],0,"yes/no疑問の間接話法は czy です（書き換え問題）。"]],
+ W:{type:["Opinia","意見文","Opinion"],pl:"Nauka języków online",ja:"オンラインで言語を学ぶこと",en:"Learning languages online",
+  taskPl:"Napisz opinię na temat: „Czy warto uczyć się języków obcych online?” Przedstaw zalety i wady, podaj przykład i napisz wniosek. Napisz 80–130 słów.",
+  taskJa:"「外国語をオンラインで学ぶ価値はあるか」というテーマで意見を書きましょう。長所と短所、例、結論を含めてください。80〜130語で書いてください。",
+  taskEn:"Write your opinion on the topic: “Is it worth learning foreign languages online?” Present advantages and disadvantages, give an example and a conclusion. Write 80–130 words.",
+  min:80,max:130,
+  req:[["wstęp / opinia","導入・意見",["moim zdaniem","uważam, że","sądzę, że"]],
+       ["zalety","長所",["zaleta","zaletą","wygodne","oszczędza","dowolnym miejscu"]],
+       ["wady","短所",["wada","wadą","jednak","brakuje","trudniej"]],
+       ["przykład","例",["na przykład","przykładem"]],
+       ["wniosek","結論",["podsumowując","wniosek","ostatecznie"]]],
+  model:"Moim zdaniem warto uczyć się języków obcych online, chociaż taka nauka ma zarówno zalety, jak i wady.\n\nNajwiększą zaletą jest wygoda. Można uczyć się w dowolnym miejscu i o dowolnej porze, bez dojazdów do szkoły. Ponadto w internecie łatwo znaleźć materiały do słuchania i rozmów z native speakerami. Na przykład ja uczę się polskiego przez internet i co tydzień rozmawiam z nauczycielką z Warszawy.\n\nZ drugiej strony wadą nauki online jest to, że brakuje bezpośredniego kontaktu z grupą i czasem trudniej się zmotywować. Nie każdy potrafi też uczyć się samodzielnie.\n\nPodsumowując, nauka online jest dobrym rozwiązaniem dla osób pracujących, pod warunkiem że są systematyczne."}}
+],
+B2: [
+{id:"ex-b2-1",pl:"Test próbny B2 · 1",ja:"模擬試験 B2・1",en:"Mock exam B2 · 1",minutes:55,
+ L:{lines:[
+  ["Prowadząca","Dziś rozmawiamy o pracy hybrydowej. Panie doktorze, czy ludzie pracujący z domu są mniej wydajni?","今日はハイブリッド勤務について話します。在宅勤務の人は生産性が低いのでしょうか？"],
+  ["Ekspert","Badania tego nie potwierdzają. Przy zadaniach wymagających skupienia wydajność często rośnie, natomiast cierpi współpraca zespołowa.","研究では確認されていません。集中が必要な仕事では生産性が上がることが多い一方、チームの協力は損なわれます。"],
+  ["Prowadząca","Dlaczego współpraca cierpi?","なぜ協力が損なわれるのですか？"],
+  ["Ekspert","Bo wiele pomysłów rodzi się w nieformalnych rozmowach, których online prawie nie ma. Młodzi pracownicy wolniej też uczą się od starszych kolegów.","多くのアイデアは非公式な会話から生まれますが、オンラインではほとんどありません。若い社員が先輩から学ぶのも遅くなります。"],
+  ["Prowadząca","Czy firmy powinny więc wrócić do biur na stałe?","では企業はオフィス勤務に戻すべきですか？"],
+  ["Ekspert","Niekoniecznie. Najlepsze wyniki daje model mieszany: dwa lub trzy dni w biurze, reszta zdalnie. Ważne, żeby dni w biurze były wspólne dla całego zespołu.","必ずしもそうではありません。週2〜3日出社する混合モデルが最良で、出社日はチーム全員でそろえることが重要です。"],
+  ["Prowadząca","A co z pracownikami, którzy mieszkają daleko?","遠くに住む社員はどうですか？"],
+  ["Ekspert","Dla nich elastyczność jest często ważniejsza niż pensja. Firmy, które ją oferują, łatwiej zatrzymują dobrych specjalistów.","彼らにとって柔軟性は給与より重要なことが多く、それを提供する企業は良い専門家を引き留めやすいです。"],
+  ["Prowadząca","Podsumujmy więc: nie chodzi o miejsce, lecz o organizację pracy.","まとめると、場所ではなく仕事の組織の仕方が問題なのですね。"],
+  ["Ekspert","Dokładnie tak. Technologia daje możliwości, ale o efektach decydują ludzie i jasne zasady.","その通りです。技術は可能性を与えますが、結果を決めるのは人と明確なルールです。"]],
+  qs:[
+  ["Co mówią badania o wydajności pracy z domu?",["zawsze spada","przy zadaniach wymagających skupienia często rośnie","nie ma żadnych badań"],1,"集中が必要な仕事では生産性が上がることが多いと述べられています。"],
+  ["Dlaczego współpraca zespołowa cierpi online?",["brakuje nieformalnych rozmów","internet jest wolny","ludzie pracują krócej"],0,"非公式な会話がほぼないことが理由です。"],
+  ["Jaki model ekspert uważa za najlepszy?",["pełny powrót do biura","całkowicie zdalny","mieszany, z wspólnymi dniami w biurze"],2,"週2〜3日出社の混合モデルが最良とされています。"],
+  ["Co dla pracowników mieszkających daleko jest często ważniejsze niż pensja?",["elastyczność","duże biuro","darmowa kawa"],0,"柔軟性が給与より重要なことが多いそうです。"],
+  ["Jaki jest główny wniosek rozmowy?",["technologia rozwiązuje wszystko","o efektach decydują ludzie i zasady","biura znikną za rok"],1,"結果を決めるのは人と明確なルールだという結論です。"]]},
+ R:{text:"Sen odgrywa kluczową rolę w zapamiętywaniu. Podczas snu mózg porządkuje informacje zebrane w ciągu dnia i przenosi część z nich do pamięci długotrwałej. Dlatego uczniowie, którzy śpią wystarczająco długo, zwykle lepiej radzą sobie na sprawdzianach niż ci, którzy uczą się całą noc. Krótka drzemka po południu może poprawić koncentrację, ale zbyt długa zakłóca sen nocny. Badacze zwracają też uwagę na ekrany: światło telefonów i komputerów opóźnia zasypianie, ponieważ hamuje wydzielanie melatoniny. W konsekwencji wieczorne korzystanie z telefonu może kosztować nas nie tylko sen, lecz także pamięć. Specjaliści radzą więc, by na godzinę przed snem odkładać urządzenia i kłaść się spać o stałej porze.",
+  qs:[
+  ["Jaką rolę odgrywa sen w zapamiętywaniu?",["mózg usuwa wszystkie informacje","mózg porządkuje informacje i przenosi je do pamięci długotrwałej","sen nie ma wpływu na pamięć"],1,"睡眠中に脳は情報を整理し長期記憶へ移します。"],
+  ["Dlaczego uczenie się całą noc jest nieskuteczne?",["bo nauczyciele tego nie lubią","bo uczniowie śpiący wystarczająco długo radzą sobie lepiej","bo w nocy nie ma światła"],1,"十分眠る生徒の方がテストで良い結果を出すからです。"],
+  ["Jaki skutek może mieć zbyt długa drzemka?",["poprawia sen nocny","zakłóca sen nocny","nie ma żadnego skutku"],1,"長すぎる昼寝は夜の睡眠を妨げます。"],
+  ["Dlaczego ekrany opóźniają zasypianie?",["hamują wydzielanie melatoniny","są zbyt głośne","męczą oczy"],0,"画面の光がメラトニンの分泌を抑えるためです。"],
+  ["Co radzą specjaliści?",["uczyć się w nocy","odkładać urządzenia godzinę przed snem","spać tylko po południu"],1,"寝る1時間前に機器を置くよう勧めています。"]]},
+ G:[
+  ["___ książkę, zauważyłem błąd na pierwszej stronie.",["Czytając","Czytana","Przeczytany"],0,"同時進行の副分詞 Czytając です。"],
+  ["Gdybyśmy wyszli wcześniej, nie ___ autobusu.",["spóźnilibyśmy się","spóźniamy się wczoraj","spóźniliśmy się jutro"],0,"過去の非現実条件文です。"],
+  ["Decyzja została podjęta ___ dyrektora.",["przez","od wczoraj","z"],0,"受動態の動作主は przez + 対格です。"],
+  ["___ deszczu poszliśmy na spacer.",["Mimo","Dzięki deszcz","Wbrew deszcz"],0,"mimo + 生格 deszczu です。"],
+  ["Podjęliśmy ___ o zmianie planów.",["decyzję","decyzja","decyzji wczoraj"],0,"podjąć decyzję というコロケーションです。"],
+  ["Nie tylko mówi po polsku, ___ także po japońsku.",["lecz","ale wczoraj","oraz wczoraj"],0,"nie tylko…, lecz także… の構文です。"],
+  ["Im dłużej się uczę, ___ lepiej rozumiem gramatykę.",["tym","jak","niż"],0,"im…, tym…（〜すればするほど）です。"],
+  ["To zadanie jest ___ trudne, żeby zrobić je w pięć minut.",["zbyt","bardzo niż","więcej"],0,"zbyt… żeby…（〜すぎてできない）です。"],
+  ["Zależy mi ___ szybkiej odpowiedzi.",["na","o","za"],0,"zależeć komuś na czymś です。"],
+  ["Firma zatrudniła nowych pracowników. Nowi pracownicy zostali ___ przez firmę.",["zatrudnieni","zatrudnili","zatrudniając"],0,"受動態への書き換え、複数男性形 zatrudnieni です。"]],
+ W:{type:["Rozprawka","小論文","Essay"],pl:"Media społecznościowe: łączą czy dzielą?",ja:"SNSは人をつなぐか、分けるか",en:"Social media: connect or divide?",
+  taskPl:"Napisz rozprawkę na temat: „Czy media społecznościowe bardziej łączą, czy dzielą ludzi?” Przedstaw tezę, argumenty, przykład i kontrargument oraz wniosek. Napisz 120–190 słów.",
+  taskJa:"「SNSは人々をよりつなぐか、それとも分けるか」というテーマで小論文を書きましょう。主張、論拠、例、反論、結論を含めてください。120〜190語で書いてください。",
+  taskEn:"Write an essay on the topic: “Do social media connect people more, or divide them?” Present a thesis, arguments, an example, a counterargument and a conclusion. Write 120–190 words.",
+  min:120,max:190,
+  req:[["teza / wstęp","主張・導入",["uważam, że","moim zdaniem","teza","sądzę, że"]],
+       ["argumenty za łączeniem","つなぐ側の論拠",["łączą","kontakt","znajomymi","rodziną","społeczności"]],
+       ["przykład","例",["na przykład","przykładem"]],
+       ["kontrargument: podziały","反論：分断",["z drugiej strony","dzielą","konflikty","bańki","jednak"]],
+       ["wniosek","結論",["podsumowując","wniosek","ostatecznie","zależy od"]]],
+  model:"Media społecznościowe zmieniły sposób, w jaki ludzie się komunikują. Uważam, że same w sobie ani nie łączą, ani nie dzielą — wszystko zależy od tego, jak z nich korzystamy.\n\nZ jednej strony portale społecznościowe ułatwiają kontakt z rodziną i znajomymi mieszkającymi daleko. Dzięki nim można szybko zorganizować pomoc, na przykład zbiórkę dla chorego dziecka, albo znaleźć ludzi o podobnych zainteresowaniach. Dla emigrantów są one często jedynym codziennym kontaktem z ojczyzną.\n\nZ drugiej strony algorytmy pokazują nam głównie treści zgodne z naszymi poglądami, przez co powstają tak zwane bańki informacyjne. W konsekwencji ludzie coraz rzadziej rozmawiają z osobami o innych opiniach, a konflikty w sieci stają się ostrzejsze niż w rzeczywistości.\n\nPodsumowując, media społecznościowe są narzędziem. Mogą łączyć, jeśli używamy ich świadomie i krytycznie, ale mogą też dzielić, gdy pozwalamy, by algorytmy decydowały za nas."}}
+,
+{id:"ex-b2-2",pl:"Test próbny B2 · 2",ja:"模擬試験 B2・2",en:"Mock exam B2 · 2",minutes:55,
+ L:{lines:[
+  ["Dziennikarka","Panie Tomaszu, dziesięć lat temu przeprowadził się pan do Japonii. Co było najtrudniejsze na początku?","トマシュさん、10年前に日本へ移住されました。最初に一番難しかったことは何ですか？"],
+  ["Tomasz","Zdecydowanie język. Znałem tylko kilka słów, więc nawet zakupy były wyzwaniem. Czułem się jak dziecko.","断然、言葉です。数語しか知らなかったので、買い物さえ大変でした。子供のようでした。"],
+  ["Dziennikarka","Jak nauczył się pan japońskiego?","どのように日本語を学びましたか？"],
+  ["Tomasz","Chodziłem na kurs wieczorowy, ale najwięcej dała mi praca w japońskiej firmie. Musiałem mówić codziennie, więc postępy były szybkie.","夜間コースに通いましたが、一番役立ったのは日本の会社での仕事です。毎日話さなければならなかったので、上達が速かったです。"],
+  ["Dziennikarka","Czy tęsknił pan za Polską?","ポーランドが恋しかったですか？"],
+  ["Tomasz","Bardzo, zwłaszcza w pierwszym roku. Pomagały mi rozmowy z rodziną i polskie książki. Z czasem Japonia stała się moim drugim domem.","とても、特に最初の1年は。家族との会話とポーランドの本が助けになりました。やがて日本は第二の故郷になりました。"],
+  ["Dziennikarka","Co radzi pan osobom, które planują przeprowadzkę za granicę?","海外移住を計画する人へのアドバイスは？"],
+  ["Tomasz","Przede wszystkim uczyć się języka jeszcze przed wyjazdem i nie bać się błędów. Ludzie doceniają wysiłek, nawet jeśli mówimy niedoskonale.","まず出発前から言葉を学び、間違いを恐れないことです。不完全でも努力は評価されます。"],
+  ["Dziennikarka","Czy planuje pan wrócić do Polski?","ポーランドに戻る予定はありますか？"],
+  ["Tomasz","Na razie nie. Moje dzieci chodzą tu do szkoły, a ja czuję się potrzebny w pracy. Ale Polskę odwiedzamy co roku.","今のところありません。子供たちはここで学校に通い、仕事でも必要とされています。でも毎年ポーランドを訪れます。"]],
+  qs:[
+  ["Co było najtrudniejsze dla Tomasza na początku?",["praca","język","pogoda"],1,"最初は言葉が一番難しかったそうです。"],
+  ["Co najbardziej pomogło mu w nauce japońskiego?",["kurs wieczorowy","praca w japońskiej firmie","telewizja"],1,"日本の会社で毎日話すことが一番役立ちました。"],
+  ["Kiedy najbardziej tęsknił za Polską?",["w pierwszym roku","po dziesięciu latach","nigdy"],0,"特に最初の1年に恋しかったそうです。"],
+  ["Co radzi osobom planującym przeprowadzkę?",["uczyć się języka przed wyjazdem i nie bać się błędów","nie uczyć się języka","zabrać dużo pieniędzy"],0,"出発前に言葉を学び、間違いを恐れないことです。"],
+  ["Dlaczego Tomasz nie planuje powrotu?",["nie lubi Polski","dzieci chodzą do szkoły w Japonii, a on czuje się potrzebny w pracy","nie ma pieniędzy na bilet"],1,"子供の学校と仕事が理由です。"]]},
+ R:{text:"Teatry w dużych miastach coraz częściej walczą o młodych widzów. Tradycyjne spektakle przyciągają głównie starszą publiczność, natomiast młodzież wybiera kino i seriale w internecie. Dlatego niektóre sceny wprowadzają przedstawienia oparte na znanych powieściach młodzieżowych, a bilety dla uczniów sprzedają za połowę ceny. Ważną rolę odgrywa też edukacja: warsztaty aktorskie i spotkania z twórcami sprawiają, że teatr przestaje być miejscem „tylko dla dorosłych”. Dyrektorzy teatrów podkreślają jednak, że nie chodzi o rezygnację z ambitnego repertuaru, lecz o budowanie nawyku chodzenia do teatru od najmłodszych lat. Jeśli młodzi widzowie przyjdą dziś na lekką komedię, za kilka lat mogą sięgnąć po dramaty klasyczne.",
+  qs:[
+  ["O kogo walczą teatry w dużych miastach?",["o starszych widzów","o młodych widzów","o turystów"],1,"若い観客をめぐって競っています。"],
+  ["Co wybiera młodzież zamiast teatru?",["kino i seriale w internecie","koncerty","sport"],0,"映画とネットのドラマを選んでいます。"],
+  ["Jak teatry zachęcają uczniów?",["darmowymi biletami dla wszystkich","spektaklami na podstawie powieści młodzieżowych i tańszymi biletami","krótszymi spektaklami"],1,"若者向け小説の舞台化と学生半額です。"],
+  ["Jaką rolę odgrywa edukacja teatralna?",["sprawia, że teatr nie jest miejscem tylko dla dorosłych","zastępuje spektakle","jest obowiązkowa w szkołach"],0,"演劇が「大人だけの場所」でなくなります。"],
+  ["Jaki jest cel dyrektorów teatrów?",["rezygnacja z ambitnego repertuaru","budowanie nawyku chodzenia do teatru od młodości","zamknięcie małych scen"],1,"若いうちから劇場に通う習慣を作ることです。"]]},
+ G:[
+  ["Wczoraj ___ nowy most nad rzeką.",["otwarto","otworzyli wczoraj mnie","otwierając"],0,"無人称形 otwarto（〜された）です。"],
+  ["___ się nie spóźnić, wyszliśmy godzinę wcześniej.",["Żeby","Bo wczoraj","Gdy wczoraj"],0,"目的の żeby です。"],
+  ["Jej sukces zawdzięcza ___ systematycznej pracy.",["przede wszystkim","mimo","wbrew"],0,"przede wszystkim（何よりも）です。"],
+  ["O ile wiem, spotkanie zostało ___.",["odwołane","odwołało","odwołując"],0,"zostać + 過去分詞 odwołane です。"],
+  ["Nauczyciel kazał uczniom ___ telefony.",["wyłączyć","wyłączyli","wyłączając wczoraj"],0,"kazać komuś + 不定詞です。"],
+  ["Ta książka jest warta ___.",["przeczytania","przeczytać wczoraj","przeczytana wczoraj"],0,"warta + 生格の動名詞です。"],
+  ["Nie zdążyliśmy, ___ pociąg odjechał punktualnie.",["ponieważ","mimo że wczoraj","żeby wczoraj"],0,"理由の ponieważ です。"],
+  ["Słowo „niezbędny” znaczy to samo co ___.",["konieczny","zbędny","zwykły"],0,"niezbędny ≒ konieczny（不可欠な）です。"],
+  ["Zajął się ___ nowego projektu.",["przygotowaniem","przygotować wczoraj","przygotowany"],0,"zająć się + 造格 przygotowaniem です。"],
+  ["Mieszkańcy wybrali nowego burmistrza. Nowy burmistrz został ___ przez mieszkańców.",["wybrany","wybrali","wybierając"],0,"受動態への書き換えです。"]],
+ W:{type:["List motywacyjny","志望動機書","Cover letter"],pl:"Staż w wydawnictwie",ja:"出版社でのインターンシップ",en:"An internship at a publishing house",
+  taskPl:"Ubiegasz się o staż w wydawnictwie książek dla dzieci. Napisz list motywacyjny: na jakie stanowisko aplikujesz, jakie masz doświadczenie i umiejętności oraz dlaczego chcesz pracować właśnie tam. Napisz 120–190 słów.",
+  taskJa:"児童書出版社でのインターンシップに応募します。志望動機書を書きましょう：応募する職種、経験と技能、その出版社で働きたい理由。120〜190語で書いてください。",
+  taskEn:"You are applying for an internship at a children's book publisher. Write a cover letter: the position you are applying for, your experience and skills, and why you want to work there. Write 120–190 words.",
+  min:120,max:190,
+  req:[["zwrot grzecznościowy","丁寧な呼びかけ",["szanowni państwo","szanowna pani","szanowny panie"]],
+       ["stanowisko: staż","職種：インターン",["staż","stanowisko","aplikuję","ubiegam się"]],
+       ["doświadczenie","経験",["doświadczenie","pracowałem","pracowałam","studiowałem","studiowałam"]],
+       ["umiejętności","技能",["umiejętności","potrafię","znam","język"]],
+       ["motywacja","志望理由",["ponieważ","dlatego","zależy mi","chciałbym","chciałabym"]],
+       ["zakończenie formalne","正式な結び",["z poważaniem","z wyrazami szacunku"]]],
+  model:"Szanowni Państwo,\n\nubiegam się o staż w dziale redakcji książek dla dzieci w Państwa wydawnictwie. Jestem studentką polonistyki i od dawna interesuję się literaturą dziecięcą, dlatego oferta Państwa firmy szczególnie mnie zainteresowała.\n\nPodczas studiów zdobyłam doświadczenie w pracy z tekstem: współpracowałam z gazetą studencką, gdzie redagowałam artykuły i przeprowadzałam wywiady. Pracowałam także jako wolontariuszka w bibliotece, organizując zajęcia czytelnicze dla dzieci. Do moich umiejętności należą dokładna korekta tekstu, dobra organizacja pracy oraz znajomość języka angielskiego i japońskiego.\n\nChciałabym pracować właśnie u Państwa, ponieważ wydawnictwo od lat publikuje książki łączące wysoką jakość literacką z pięknymi ilustracjami. Staż pozwoliłby mi poznać proces powstawania książki od środka i rozwinąć umiejętności redakcyjne.\n\nBędę wdzięczna za możliwość rozmowy i chętnie przedstawię próbki swoich tekstów oraz referencje z biblioteki, w której pracowałam jako wolontariuszka.\n\nZ poważaniem\nAnna Kowalska"}}
+],
+C1: [
+{id:"ex-c1-1",pl:"Test próbny C1 · 1",ja:"模擬試験 C1・1",en:"Mock exam C1 · 1",minutes:60,
+ L:{lines:[
+  ["Wykładowczyni","Muzeum nie jest jedynie magazynem przedmiotów. To instytucja, która opowiada historię — a każda opowieść zakłada wybór.","博物館は単なる物の倉庫ではありません。歴史を語る機関であり、あらゆる物語には選択が伴います。"],
+  ["Wykładowczyni","Decydując, które eksponaty pokazać, a które zostawić w magazynie, muzeum kształtuje pamięć zbiorową społeczeństwa.","どの展示品を見せ、どれを収蔵庫に残すかを決めることで、博物館は社会の集合的記憶を形作ります。"],
+  ["Wykładowczyni","Dlatego spory o wystawy historyczne są w istocie sporami o to, kim jesteśmy i kim chcemy być.","だから歴史展示をめぐる論争は、本質的には私たちが何者であり、何者でありたいかをめぐる論争なのです。"],
+  ["Wykładowczyni","Współczesne muzea coraz częściej oddają głos grupom, które dawniej były w narracji nieobecne: kobietom, mniejszościom, zwykłym mieszkańcom.","現代の博物館は、かつて物語に不在だった女性、マイノリティ、普通の住民に声を与えることが増えています。"],
+  ["Wykładowczyni","Nie oznacza to rezygnacji z rzetelności. Przeciwnie: wielogłosowość wymaga jeszcze staranniejszej pracy ze źródłami.","それは正確さの放棄を意味しません。むしろ多声性は、史料への一層入念な取り組みを要求します。"],
+  ["Wykładowczyni","Eksponat bez kontekstu jest niemy. Dopiero opowieść — i pytania zwiedzających — przywracają mu znaczenie.","文脈のない展示品は無言です。物語と来館者の問いがあって初めて意味を取り戻します。"],
+  ["Wykładowczyni","Zadaniem edukacji muzealnej nie jest więc podawanie gotowych odpowiedzi, lecz uczenie krytycznego patrzenia na przeszłość.","したがって博物館教育の課題は、既成の答えを与えることではなく、過去への批判的なまなざしを教えることです。"]],
+  qs:[
+  ["Czym według wykładowczyni jest muzeum?",["magazynem przedmiotów","instytucją opowiadającą historię","miejscem tylko dla naukowców"],1,"博物館は歴史を語る機関だと述べられています。"],
+  ["W jaki sposób muzeum kształtuje pamięć zbiorową?",["wybierając eksponaty do pokazania","sprzedając bilety","organizując koncerty"],0,"展示品の選択によって集合的記憶を形作ります。"],
+  ["Czego w istocie dotyczą spory o wystawy historyczne?",["cen biletów","tożsamości społeczeństwa","wielkości sal"],1,"私たちが何者かというアイデンティティをめぐる論争です。"],
+  ["Co robią współczesne muzea?",["oddają głos grupom dawniej nieobecnym w narracji","rezygnują z wystaw historycznych","pokazują tylko eksponaty z magazynu"],0,"かつて不在だった集団に声を与えています。"],
+  ["Jakie jest zadanie edukacji muzealnej?",["podawać gotowe odpowiedzi","uczyć krytycznego patrzenia na przeszłość","uczyć dat na pamięć"],1,"過去への批判的なまなざしを教えることです。"]]},
+ R:{text:"Automatyczne tłumaczenie osiągnęło poziom, który jeszcze dekadę temu wydawał się nieosiągalny. Programy radzą sobie z tekstami technicznymi, a nawet z prostą literaturą. Czy oznacza to koniec zawodu tłumacza? Odpowiedź zależy od tego, co rozumiemy przez tłumaczenie. Jeśli jest to wyłącznie zamiana słów jednego języka na słowa drugiego, maszyna rzeczywiście wygrywa szybkością i ceną. Tłumaczenie jest jednak także interpretacją: wymaga rozpoznania ironii, aluzji kulturowych i intencji autora, a niekiedy świadomego odejścia od dosłowności. Błąd maszyny w instrukcji obsługi bywa kłopotliwy, lecz błąd w umowie międzynarodowej lub w tekście literackim może mieć poważne konsekwencje. Dlatego rola tłumacza przesuwa się z tworzenia tekstu ku jego weryfikacji i odpowiedzialności za ostateczny kształt. Technologia zmienia zawód, ale go nie likwiduje — pod warunkiem że tłumacze nauczą się z nią współpracować, zamiast z nią konkurować.",
+  qs:[
+  ["Jaki poziom osiągnęło automatyczne tłumaczenie?",["nie radzi sobie z żadnym tekstem","radzi sobie z tekstami technicznymi i prostą literaturą","tłumaczy tylko pojedyncze słowa"],1,"技術文書や簡単な文学にも対応できるようになりました。"],
+  ["Kiedy maszyna wygrywa z tłumaczem?",["gdy tłumaczenie rozumiemy jako zamianę słów","gdy tekst jest literacki","gdy potrzebna jest interpretacja"],0,"単なる語の置換と理解すれば機械が勝ちます。"],
+  ["Czego wymaga tłumaczenie jako interpretacja?",["szybkości","rozpoznania ironii, aluzji i intencji autora","dosłowności za wszelką cenę"],1,"皮肉や文化的暗示、著者の意図の把握が必要です。"],
+  ["Jak zmienia się rola tłumacza?",["znika całkowicie","przesuwa się ku weryfikacji i odpowiedzialności za tekst","polega tylko na obsłudze programów"],1,"作成から検証と最終形への責任へ移っています。"],
+  ["Jaki warunek stawia autor na końcu?",["tłumacze muszą konkurować z technologią","tłumacze muszą nauczyć się współpracować z technologią","technologia musi zniknąć"],1,"技術と競うのではなく協力することを学ぶ必要があります。"]]},
+ G:[
+  ["___ wszystkie dokumenty, dyrektor podpisał umowę.",["Przeczytawszy","Czytana","Przeczytany przez"],0,"完了の副分詞 Przeczytawszy です。"],
+  ["Gdyby nie pomoc sąsiadów, nie ___ sobie rady po powodzi.",["dalibyśmy","dajemy wczoraj","daliśmy jutro"],0,"非現実条件文の条件法です。"],
+  ["W świetle ___ danych wniosek wydaje się oczywisty.",["przedstawionych","przedstawiając","przedstawili"],0,"過去分詞の生格複数 przedstawionych です。"],
+  ["Nie ulega wątpliwości, ___ projekt wymaga zmian.",["że","żeby wczoraj","czy wczoraj"],0,"nie ulega wątpliwości, że… です。"],
+  ["Autor odwołuje się ___ wcześniejszych badań.",["do","na","za"],0,"odwoływać się do + 生格です。"],
+  ["Zamiast ___ decyzję, zarząd odłożył ją na później.",["podjąć","podjęta","podejmując wczoraj"],0,"zamiast + 不定詞 podjąć です。"],
+  ["Słowo „rzetelny” jest najbliższe znaczeniu ___.",["solidny i uczciwy","szybki","popularny"],0,"rzetelny は「確実で誠実な」です。"],
+  ["Im bardziej szczegółowa analiza, ___ trafniejsze wnioski.",["tym","jak","niż"],0,"im…, tym… の構文です。"],
+  ["Kwestia ta budzi ___ kontrowersje.",["liczne","licznych wczoraj","licznym"],0,"budzić liczne kontrowersje という結合です。"],
+  ["Komisja odrzuciła wniosek. Wniosek został ___ przez komisję.",["odrzucony","odrzucili","odrzucając"],0,"受動態への書き換えです。"]],
+ W:{type:["Esej akademicki","学術エッセイ","Academic essay"],pl:"Tłumaczenie automatyczne a zawód tłumacza",ja:"自動翻訳と翻訳者の職業",en:"Machine translation and the translator's profession",
+  taskPl:"Napisz esej akademicki na temat: „Czy automatyczne tłumaczenie zagrozi zawodowi tłumacza?” Przedstaw tezę, argumenty, kontrargument i wniosek. Napisz 170–270 słów.",
+  taskJa:"「自動翻訳は翻訳者の職業を脅かすか」というテーマで学術エッセイを書きましょう。主張、論拠、反論、結論を含めてください。170〜270語で書いてください。",
+  taskEn:"Write an academic essay on the topic: “Will machine translation threaten the translator's profession?” Present a thesis, arguments, a counterargument and a conclusion. Write 170–270 words.",
+  min:170,max:270,
+  req:[["teza","主張",["teza","uważam, że","sądzę, że","twierdzę, że"]],
+       ["argumenty o możliwościach technologii","技術の可能性の論拠",["automatyczne tłumaczenie","programy","szybkość","technologia"]],
+       ["kontrargument: interpretacja i odpowiedzialność","反論：解釈と責任",["jednak","interpretacja","odpowiedzialność","kontekst","ironia"]],
+       ["przykład","例",["na przykład","przykładem","przykładowo"]],
+       ["wniosek","結論",["podsumowując","konkludując","ostatecznie","wniosek"]]],
+  model:"Rozwój automatycznego tłumaczenia budzi pytanie, czy zawód tłumacza przetrwa kolejną dekadę. Twierdzę, że technologia zmieni ten zawód w sposób zasadniczy, lecz go nie zlikwiduje.\n\nNie ulega wątpliwości, że programy tłumaczące osiągnęły imponującą sprawność. W tekstach technicznych, administracyjnych czy handlowych ich szybkość i niski koszt sprawiają, że człowiek nie jest w stanie z nimi konkurować. Na przykład instrukcje obsługi czy korespondencja firmowa już dziś powstają głównie przy udziale maszyn, a tłumacz jedynie je weryfikuje.\n\nNiemniej jednak tłumaczenie nie sprowadza się do zamiany słów. Wymaga interpretacji kontekstu, rozpoznawania ironii i aluzji kulturowych oraz odpowiedzialności za ostateczny kształt tekstu. Błąd w umowie międzynarodowej może kosztować miliony, a żaden program nie poniesie za niego odpowiedzialności. Podobnie literatura, w której liczy się styl i wieloznaczność, pozostaje domeną człowieka.\n\nW konsekwencji rola tłumacza przesuwa się z tworzenia tekstu ku jego krytycznej weryfikacji i redakcji. Ci, którzy nauczą się współpracować z technologią, zyskają narzędzie; ci, którzy będą z nią konkurować na polu szybkości, przegrają.\n\nKonkludując, automatyczne tłumaczenie nie zagrozi zawodowi tłumacza jako takiemu, lecz wymusi jego głęboką przemianę — od rzemieślnika słów do eksperta odpowiedzialnego za sens."}}
+,
+{id:"ex-c1-2",pl:"Test próbny C1 · 2",ja:"模擬試験 C1・2",en:"Mock exam C1 · 2",minutes:60,
+ L:{lines:[
+  ["Prowadzący","Witamy w debacie o mieście przyszłości. Pani architekt, od czego powinniśmy zacząć?","未来の都市についての討論へようこそ。建築家の方、何から始めるべきですか？"],
+  ["Architektka","Od pytania, dla kogo budujemy miasto. Jeśli projektujemy je pod samochody, otrzymamy korki i hałas. Jeśli pod ludzi — przestrzenie, w których chce się przebywać.","誰のために都市を造るのかという問いからです。車のために設計すれば渋滞と騒音、人々のためなら居たくなる空間が得られます。"],
+  ["Prowadzący","Mieszkańcy domagają się jednak miejsc parkingowych.","しかし住民は駐車場を求めています。"],
+  ["Architektka","Bo transport publiczny jest niewygodny. Gdy tramwaj przyjeżdża co pięć minut, samochód przestaje być koniecznością.","公共交通が不便だからです。路面電車が5分ごとに来れば、車は必需品でなくなります。"],
+  ["Prowadzący","A zieleń? Czy parki to luksus, na który miasta nie stać?","緑地はどうですか。公園は都市に余裕のない贅沢でしょうか？"],
+  ["Architektka","Przeciwnie. Drzewa obniżają temperaturę ulic latem i zatrzymują wodę po ulewach. Zieleń to infrastruktura, nie dekoracja.","逆です。木々は夏に通りの気温を下げ、豪雨の水を保持します。緑は装飾ではなくインフラです。"],
+  ["Prowadzący","Władze chętnie powołują się na dane. Czy liczby wystarczą do podejmowania decyzji?","当局はデータを引き合いに出したがります。数字だけで決定できますか？"],
+  ["Architektka","Dane są niezbędne, ale nie zastąpią rozmowy z mieszkańcami. To oni wiedzą, gdzie czują się niebezpiecznie i czego im brakuje.","データは不可欠ですが、住民との対話の代わりにはなりません。どこが危険で何が不足しているかを知っているのは住民です。"],
+  ["Prowadzący","Podsumujmy: miasto przyszłości to nie technologia, lecz decyzje.","まとめると、未来の都市は技術ではなく決定なのですね。"],
+  ["Architektka","Tak. Technologia jest narzędziem. O jakości życia decydują priorytety, które wybieramy wspólnie.","はい。技術は道具です。生活の質を決めるのは、私たちが共に選ぶ優先順位です。"]],
+  qs:[
+  ["Od jakiego pytania należy zacząć projektowanie miasta?",["ile kosztuje budowa","dla kogo budujemy miasto","jakie technologie zastosować"],1,"誰のために都市を造るのかから始めるべきだと述べています。"],
+  ["Dlaczego mieszkańcy domagają się parkingów?",["bo lubią samochody","bo transport publiczny jest niewygodny","bo ulice są szerokie"],1,"公共交通が不便だからです。"],
+  ["Jaką funkcję pełni zieleń w mieście?",["jest tylko dekoracją","obniża temperaturę i zatrzymuje wodę","zastępuje transport"],1,"気温を下げ、水を保持するインフラです。"],
+  ["Dlaczego dane nie wystarczą do decyzji?",["są zawsze błędne","nie zastąpią rozmowy z mieszkańcami","mieszkańcy ich nie rozumieją"],1,"住民との対話の代わりにはならないからです。"],
+  ["Jaki jest główny wniosek debaty?",["o jakości życia decydują wspólnie wybrane priorytety","technologia rozwiąże wszystkie problemy","miasta powinny rosnąć bez ograniczeń"],0,"生活の質を決めるのは共に選ぶ優先順位です。"]]},
+ R:{text:"Sztuczna inteligencja coraz częściej wspiera lekarzy w stawianiu diagnoz. Algorytmy analizują zdjęcia rentgenowskie szybciej niż człowiek i wykrywają zmiany, które umykają ludzkiemu oku. Rodzi to jednak pytania etyczne. Po pierwsze, pacjent ma prawo wiedzieć, czy o jego leczeniu współdecydowała maszyna, i wyrazić na to zgodę. Po drugie, algorytmy uczą się na danych historycznych, które mogą zawierać uprzedzenia — na przykład gorszą jakość badań wykonywanych w biedniejszych regionach. Po trzecie wreszcie, pozostaje kwestia odpowiedzialności: gdy system się pomyli, kto odpowiada — lekarz, szpital czy producent oprogramowania? Zwolennicy technologii podkreślają, że ostateczna decyzja zawsze należy do lekarza, a maszyna jest jedynie narzędziem. Krytycy odpowiadają, że narzędzie, którego działania nie rozumiemy, trudno kontrolować. Spór ten pokazuje, że w medycynie nie wystarczy skuteczność; równie ważne są przejrzystość i zaufanie.",
+  qs:[
+  ["W czym sztuczna inteligencja wspiera lekarzy?",["w prowadzeniu dokumentacji","w stawianiu diagnoz","w operacjach"],1,"診断を支援しています。"],
+  ["Jakie prawo ma pacjent według tekstu?",["prawo do darmowego leczenia","prawo do wiedzy o udziale maszyny i wyrażenia zgody","prawo do wyboru algorytmu"],1,"機械が関与したかを知り、同意する権利です。"],
+  ["Dlaczego dane historyczne mogą być problemem?",["są zbyt stare","mogą zawierać uprzedzenia","jest ich za mało"],1,"偏見を含んでいる可能性があるためです。"],
+  ["Na czym polega kwestia odpowiedzialności?",["nie wiadomo, kto odpowiada za błąd systemu","lekarze nie chcą pracować","szpitale nie mają pieniędzy"],0,"システムの誤りに誰が責任を負うか不明です。"],
+  ["Jaki wniosek kończy tekst?",["w medycynie liczy się tylko skuteczność","obok skuteczności ważne są przejrzystość i zaufanie","technologia powinna zniknąć ze szpitali"],1,"有効性に加え、透明性と信頼が重要です。"]]},
+ G:[
+  ["___ się na wcześniejsze ustalenia, przewodniczący zamknął dyskusję.",["Powołując","Powołana","Powołany przez"],0,"同時進行の副分詞 Powołując się です。"],
+  ["Gdyby mieszkańcy zostali wysłuchani wcześniej, konflikt nie ___ tak ostrej formy.",["przybrałby","przybrał jutro","przybrać"],0,"非現実条件文の条件法です。"],
+  ["W obliczu ___ kryzysu władze podjęły nadzwyczajne środki.",["narastającego","narastając","narastał"],0,"現在分詞の生格 narastającego kryzysu です。"],
+  ["Autor stawia tezę, ___ edukacja jest kluczem do rozwoju.",["że","żeby wczoraj","czy wczoraj"],0,"teza, że… の構文です。"],
+  ["Decyzja spotkała się ___ sprzeciwem mieszkańców.",["ze","na","za"],0,"spotkać się ze sprzeciwem です。"],
+  ["Biorąc pod uwagę ___, projekt należy odrzucić.",["koszty","kosztów wczoraj","kosztami wczoraj"],0,"biorąc pod uwagę + 対格 koszty です。"],
+  ["Słowo „nieodzowny” znaczy tyle co ___.",["niezbędny","zbędny","tymczasowy"],0,"nieodzowny ≒ niezbędny（不可欠な）です。"],
+  ["Nie chodzi o to, ___ wygrać spór, lecz by znaleźć rozwiązanie.",["by","że wczoraj","czy wczoraj"],0,"nie chodzi o to, by… の構文です。"],
+  ["Badania rzucają nowe ___ na przyczyny zjawiska.",["światło","światła wczoraj","światłem wczoraj"],0,"rzucać światło na coś という慣用句です。"],
+  ["Rada przyjęła uchwałę. Uchwała została ___ przez radę.",["przyjęta","przyjęli","przyjmując"],0,"受動態への書き換えです。"]],
+ W:{type:["List do redakcji","編集部への手紙","Letter to the editor"],pl:"W obronie biblioteki osiedlowej",ja:"地区図書館を守るために",en:"In defence of the local library",
+  taskPl:"Władze miasta planują zamknąć bibliotekę osiedlową. Napisz list do redakcji lokalnej gazety: odnieś się do planów, przedstaw argumenty przeciw zamknięciu i zaproponuj rozwiązanie. Napisz 170–270 słów.",
+  taskJa:"市当局が地区図書館の閉鎖を計画しています。地元紙の編集部に手紙を書きましょう：計画への言及、閉鎖に反対する論拠、解決策の提案。170〜270語で書いてください。",
+  taskEn:"The city authorities plan to close the local library. Write a letter to the editor of a local newspaper: refer to the plans, present arguments against the closure and propose a solution. Write 170–270 words.",
+  min:170,max:270,
+  req:[["zwrot do redakcji","編集部への呼びかけ",["szanowna redakcjo","szanowni państwo"]],
+       ["odniesienie do planów zamknięcia","閉鎖計画への言及",["zamknięcia biblioteki","zamknąć bibliotekę","planów","decyzji"]],
+       ["argumenty przeciw zamknięciu","閉鎖反対の論拠",["mieszkańcy","dzieci","seniorzy","dostęp","spotkań"]],
+       ["propozycja rozwiązania","解決策の提案",["proponuję","rozwiązaniem","zamiast","można"]],
+       ["zakończenie formalne","正式な結び",["z poważaniem","z wyrazami szacunku","łączę wyrazy"]]],
+  model:"Szanowna Redakcjo,\n\nz niepokojem przeczytałem informację o planach zamknięcia biblioteki osiedlowej przy ulicy Lipowej. Decyzja ta, uzasadniana względami oszczędnościowymi, budzi sprzeciw wielu mieszkańców, w tym także mój.\n\nBiblioteka to znacznie więcej niż miejsce wypożyczania książek. Dla dzieci jest bezpieczną przestrzenią do odrabiania lekcji i rozwijania pasji czytelniczych, dla seniorów — często jedynym miejscem spotkań i kontaktu z kulturą. Odbywają się tu warsztaty, spotkania autorskie i zajęcia komputerowe, z których korzystają osoby niemające własnego sprzętu. Zamknięcie placówki uderzy więc najsilniej w tych, którzy i tak mają najtrudniejszy dostęp do kultury: dzieci z uboższych rodzin oraz osoby starsze.\n\nRozumiem, że budżet miasta jest ograniczony. Proponuję jednak rozwiązanie kompromisowe: zamiast likwidować bibliotekę, można ograniczyć godziny otwarcia w dni powszednie, połączyć ją administracyjnie z biblioteką główną i poszukać wsparcia sponsorów lokalnych. Koszty spadną, a mieszkańcy nie stracą miejsca, które od trzydziestu lat buduje więzi na naszym osiedlu.\n\nApeluję do władz miasta o ponowne rozważenie decyzji i o konsultacje z mieszkańcami, zanim zapadnie ostateczne rozstrzygnięcie. Miasto, które zamyka biblioteki, oszczędza na papierze, ale płaci za to kapitałem społecznym, którego nie da się łatwo odbudować.\n\nZ poważaniem\nMarek Zieliński, mieszkaniec osiedla"}}
+]
+};
+
+const EXAM_PART_KEYS = ["l","r","g","w"];
+let examTimer = null;
+let examSeq = 0;
+const examTest = () => (EXAMS[state.exam.level] || [])
+  .find(x => x.id === state.exam.id) || null;
+const examTitle = x => LANG === "pl" ? x.pl : LANG === "en" ? x.en : x.ja;
+const examPartName = i => t(["examPartListen","examPartRead",
+  "examPartGram","examPartWrite"][i]);
+const examQs = (test, key) =>
+  key === "l" ? test.L.qs : key === "r" ? test.R.qs : test.G;
+const examPartTotal = (test, i) =>
+  i === 3 ? 1 : examQs(test, EXAM_PART_KEYS[i]).length;
+function examPartAnswered(test, i){
+  const E = state.exam;
+  if (i === 3)
+    return writeWords(E.writeText).length >= Math.ceil(test.W.min / 2) ? 1 : 0;
+  return Object.keys(E.answers[EXAM_PART_KEYS[i]]).length;
+}
+const examTotalItems = test =>
+  [0,1,2,3].reduce((n, i) => n + examPartTotal(test, i), 0);
+const examAnswered = test =>
+  [0,1,2,3].reduce((n, i) => n + examPartAnswered(test, i), 0);
+const examFmtClock = sec => {
+  sec = Math.max(0, Math.ceil(sec));
+  return String(Math.floor(sec / 60)).padStart(2, "0") + ":" +
+         String(sec % 60).padStart(2, "0");
+};
+function stopExamAudio(){
+  examSeq++;
+  stopListening();
+  if (state.exam) state.exam.playing = false;
+}
+function stopExamClock(){
+  if (examTimer){ clearInterval(examTimer); examTimer = null; }
+  stopExamAudio();
+}
+function examTick(){
+  const E = state.exam;
+  if (E.phase !== "run" || !E.deadline) return;
+  const left = (E.deadline - Date.now()) / 1000;
+  const el = $("#examTimer");
+  if (el){
+    el.textContent = examFmtClock(left);
+    el.className = "examtimer" +
+      (left <= 60 ? " danger" : left <= 300 ? " warn" : "");
+  }
+  if (left <= 300 && left > 60 && !E.warned5){
+    E.warned5 = true; toast(t("examWarn5"));
+  }
+  if (left <= 60 && left > 0 && !E.warned1){
+    E.warned1 = true; toast(t("examWarn1"));
+  }
+  if (left <= 0) finishExam(true);
+}
+function startExamClock(){
+  if (examTimer) return;
+  examTimer = setInterval(examTick, 500);
+  examTick();
+}
+function openExam(level, id){
+  if (!canAccessLevel(level)){ openLoginLock(level); return; }
+  stopExamClock();
+  state.exam = { level, id, phase:"intro", part:0,
+    answers:{l:{},r:{},g:{}}, flags:{}, writeText:"",
+    order:{l:[],r:[],g:[]},
+    deadline:0, startedAt:0, warned5:false, warned1:false,
+    playing:false, plays:0, result:null, earned:0, timeUsed:0 };
+  if (state.view !== "exam") switchView("exam"); else renderExam();
+  window.scrollTo({top:0});
+}
+function startExam(){
+  const test = examTest(), E = state.exam;
+  if (!test) return;
+  if (!canAccessLevel(E.level)){ openLoginLock(E.level); return; }
+  E.phase = "run"; E.part = 0;
+  E.answers = {l:{},r:{},g:{}}; E.flags = {}; E.writeText = "";
+  /* Option order is shuffled per attempt so the correct answer is not
+     always in the same position; answers store the original index. */
+  E.order = { l:test.L.qs.map(q => shuffle(q[1].map((_, i) => i))),
+              r:test.R.qs.map(q => shuffle(q[1].map((_, i) => i))),
+              g:test.G.map(q => shuffle(q[1].map((_, i) => i))) };
+  E.startedAt = Date.now();
+  E.deadline = E.startedAt + test.minutes * 60 * 1000;
+  E.warned5 = false; E.warned1 = false; E.plays = 0; E.playing = false;
+  E.result = null; E.earned = 0;
+  renderExam();
+  startExamClock();
+  window.scrollTo({top:0});
+}
+function renderExam(){
+  const E = state.exam;
+  if (!canAccessLevel(E.level)) E.level = "A1";
+  if (E.phase === "intro" && examTest()) return renderExamIntro();
+  if (E.phase === "run" && examTest()) return renderExamRun();
+  if (E.phase === "result" && examTest() && E.result)
+    return renderExamResult();
+  E.phase = "list";
+  renderExamList();
+}
+function renderExamList(){
+  const E = state.exam;
+  const levels = ["A1","A2","B1","B2","C1"];
+  const list = EXAMS[E.level] || [];
+  const doneCount = list.filter(x => state.completedExams.has(x.id)).length;
+  $("#view-exam").innerHTML =
+    "<h1>" + t("modeExam") + "</h1>" +
+    '<p class="sub">' + t("examSub") + "</p>" +
+    "<h2>" + t("listenChooseLevel") + "</h2>" +
+    '<div class="chiprow">' + levels.map(lv => {
+      const locked = !canAccessLevel(lv);
+      const done = (EXAMS[lv] || [])
+        .filter(x => state.completedExams.has(x.id)).length;
+      return '<button class="chip' + (E.level===lv ? " active" : "") +
+        '" data-exam-level="' + lv + '">' + lv + (locked ? " 🔒" : "") +
+        '<span class="chipcount">' + done + "/" +
+        (EXAMS[lv] || []).length + "</span></button>";
+    }).join("") + "</div>" +
+    '<p class="sub">' + E.level + " · " +
+      t("listenDoneCount").replace("{n}", doneCount)
+        .replace("{tot}", list.length) + "</p>" +
+    '<div class="dlggrid">' + list.map(x => {
+      const done = state.completedExams.has(x.id);
+      const best = state.examScores[x.id];
+      return '<button class="dlgcard" data-exam-test="' + x.id + '">' +
+        '<span class="dlghead"><b>' + esc(x.pl) + "</b>" +
+        (done ? '<span class="dlgdone">' + ICONS.check + "</span>" : "") +
+        "</span>" +
+        '<span class="dlgsub">' + esc(LANG === "pl" ? x.ja : examTitle(x)) +
+        "</span>" +
+        '<span class="dlgmeta">' +
+        t("examMinutes").replace("{n}", x.minutes) + " · " +
+        t("examItems").replace("{n}", examTotalItems(x)) + " · " +
+        [0,1,2,3].map(examPartName).join(" / ") +
+        (best != null ? " · " + t("speakBest") + " " + best + "%" : "") +
+        "</span></button>";
+    }).join("") + "</div>";
+  $$("#view-exam [data-exam-level]").forEach(b =>
+    b.addEventListener("click", () => {
+      const lv = b.dataset.examLevel;
+      if (!canAccessLevel(lv)){ openLoginLock(lv); return; }
+      state.exam.level = lv;
+      renderExam();
+    }));
+  $$("#view-exam [data-exam-test]").forEach(b =>
+    b.addEventListener("click", () =>
+      openExam(state.exam.level, b.dataset.examTest)));
+}
+function examHead(test){
+  const E = state.exam;
+  return '<button class="btn ghost" id="examBackBtn">← ' +
+    t("listenBackList") + "</button>" +
+    '<h1 style="margin-top:14px">' + esc(test.pl) + "</h1>" +
+    '<p class="sub">' + esc(LANG === "pl" ? test.ja : examTitle(test)) +
+    " · " + E.level + " · " +
+    t("examMinutes").replace("{n}", test.minutes) + " · " +
+    t("examItems").replace("{n}", examTotalItems(test)) + "</p>";
+}
+function renderExamIntro(){
+  const test = examTest();
+  $("#view-exam").innerHTML =
+    examHead(test) +
+    '<div class="card"><h2 style="margin-top:0">' + t("examRules") +
+      "</h2><ul class=\"reqlist\">" +
+      [t("examRule1").replace("{n}", test.minutes), t("examRule2"),
+       t("examRule3"), t("examRule4")].map((r, i) =>
+        '<li><span class="reqmark">' + (i + 1) + "</span><span>" +
+        esc(r) + "</span></li>").join("") + "</ul></div>" +
+    "<h2>" + [0,1,2,3].map(examPartName).join(" · ") + "</h2>" +
+    '<div class="card">' + [0,1,2,3].map(i =>
+      '<div class="scorerow"><span>' + (i + 1) + ". " + examPartName(i) +
+      '</span><b>' + t("examItems")
+        .replace("{n}", examPartTotal(test, i)) + "</b></div>").join("") +
+      "</div>" +
+    '<button class="btn block" id="examStartBtn" style="margin-top:18px">' +
+      ICONS.trophy + t("examStart") + " · " +
+      t("examMinutes").replace("{n}", test.minutes) + "</button>";
+  $("#examBackBtn").addEventListener("click", () => {
+    state.exam.phase = "list"; renderExam();
+  });
+  $("#examStartBtn").addEventListener("click", startExam);
+}
+function examBarHtml(test){
+  const E = state.exam;
+  const answered = examAnswered(test), total = examTotalItems(test);
+  const left = E.deadline ? (E.deadline - Date.now()) / 1000
+                          : test.minutes * 60;
+  const flagged = Object.keys(E.flags).filter(k => E.flags[k]);
+  const partOf = k => EXAM_PART_KEYS.indexOf(k[0]);
+  const numOf = k => {
+    const i = partOf(k), qi = Number(k.slice(1));
+    return [0,1,2].slice(0, i).reduce((n, j) =>
+      n + examPartTotal(test, j), 0) + qi + 1;
+  };
+  return '<div class="exambar"><div class="exambar-top">' +
+    "<b>" + esc(test.pl) + "</b>" +
+    '<span id="examAnswered">' + t("examAnswered")
+      .replace("{n}", answered).replace("{tot}", total) + "</span>" +
+    '<span class="examtimer' +
+      (left <= 60 ? " danger" : left <= 300 ? " warn" : "") +
+      '" id="examTimer" role="timer" aria-label="' + t("examTimeLeft") +
+      '">' + examFmtClock(left) + "</span></div>" +
+    '<div class="bar" style="margin-top:10px"><i id="examProgressBar" ' +
+      'style="width:' + Math.round(answered / total * 100) + '%"></i></div>' +
+    '<div class="examparts">' + [0,1,2,3].map(i =>
+      '<button class="exampartbtn' + (E.part === i ? " active" : "") +
+      '" data-exam-part="' + i + '">' + (i + 1) + ". " + examPartName(i) +
+      '<small id="examPartCount' + i + '">' +
+      examPartAnswered(test, i) + " / " + examPartTotal(test, i) +
+      "</small></button>").join("") + "</div>" +
+    (flagged.length
+      ? '<div class="chiprow" style="margin:10px 0 0"><span><b>' +
+        t("examFlagged") + ":</b></span>" + flagged
+          .sort((a, b) => numOf(a) - numOf(b)).map(k =>
+            '<button class="chip" data-exam-jump="' + k + '">⚑ ' +
+            numOf(k) + "</button>").join("") + "</div>"
+      : "") +
+    "</div>";
+}
+function examQuestionsHtml(test, key, offset){
+  const E = state.exam;
+  const qs = examQs(test, key);
+  return qs.map((q, qi) => {
+    const flagKey = key + qi;
+    const order = (E.order && E.order[key] && E.order[key][qi]) ||
+      q[1].map((_, i) => i);
+    return '<div class="card qblock" id="exam-q-' + flagKey + '">' +
+      '<div class="examqhead"><p class="qtext"><b>' + (offset + qi + 1) +
+      ".</b> " + esc(q[0]) + "</p>" +
+      '<button class="flagbtn' + (E.flags[flagKey] ? " on" : "") +
+      '" data-exam-flag="' + flagKey + '" aria-pressed="' +
+      !!E.flags[flagKey] + '">' + t("examFlag") + "</button></div>" +
+      '<div class="optgrid">' + order.map((oi, pos) =>
+        '<button class="optbtn' +
+        (E.answers[key][qi] === oi ? " sel" : "") +
+        '" data-exam-q="' + key + ":" + qi + '" data-exam-opt="' + oi +
+        '"><b>' + "ABC"[pos] + ".</b> " + esc(q[1][oi]) +
+        "</button>").join("") + "</div></div>";
+  }).join("");
+}
+function renderExamRunKeepScroll(){
+  const y = window.scrollY;
+  renderExamRun();
+  window.scrollTo({top:y});
+}
+function renderExamRun(){
+  const test = examTest(), E = state.exam;
+  if (!test) return;
+  startExamClock();
+  const part = E.part;
+  const offset = [0,1,2].slice(0, part)
+    .reduce((n, j) => n + examPartTotal(test, j), 0);
+  let body = "";
+  if (part === 0){
+    const hasTts = "speechSynthesis" in window;
+    body = '<p class="sub">' + t("examListenNote") + "</p>" +
+      (hasTts
+        ? '<div class="card" style="text-align:center">' +
+          '<div class="listenbtns" style="justify-content:center">' +
+          '<button class="btn blue" id="examPlayBtn">' + ICONS.speaker +
+            (E.playing ? t("listenPlaying")
+              : E.plays ? t("examListenReplay") : t("examListenPlay")) +
+            "</button>" +
+          (E.playing
+            ? '<button class="btn ghost" id="examStopBtn">' +
+              t("examListenStop") + "</button>" : "") +
+          "</div></div>"
+        : '<div class="hintbox">' + t("examNoTts") + "</div>") +
+      examQuestionsHtml(test, "l", offset);
+  } else if (part === 1){
+    body = '<p class="sub">' + t("examReadNote") + "</p>" +
+      '<div class="card qblock"><p class="examread">' +
+      esc(test.R.text) + "</p></div>" +
+      examQuestionsHtml(test, "r", offset);
+  } else if (part === 2){
+    body = '<p class="sub">' + t("examGramNote") + "</p>" +
+      examQuestionsHtml(test, "g", offset);
+  } else {
+    const w = test.W;
+    const words = writeWords(E.writeText).length;
+    body = '<p class="sub">' + t("examWriteNote") + "</p>" +
+      '<div class="card writeprompt"><h2 style="margin-top:0">' +
+      (offset + 1) + ". " + esc(w.pl) + "</h2>" +
+      '<p class="writepl">' + esc(w.taskPl) + "</p>" +
+      '<p class="sub">' + esc(LANG === "pl" ? w.taskJa
+        : LANG === "en" ? w.taskEn : w.taskJa) + "</p>" +
+      "<h2>" + t("writeRequired") + "</h2>" + writeReqHtml(w, null) +
+      "</div>" +
+      '<div class="card" style="margin-top:14px">' +
+      '<label for="examWriteTa"><b>' + t("writeYourText") + "</b></label>" +
+      '<textarea class="field writeta" id="examWriteTa" rows="12" ' +
+      'placeholder="' + esc(t("writePlaceholder")) + '">' +
+      esc(E.writeText) + "</textarea>" +
+      '<div class="writemeta"><span id="examWriteCount">' + words + " / " +
+      w.min + "–" + w.max + " " + t("writeWords") + "</span></div></div>";
+  }
+  $("#view-exam").innerHTML =
+    examBarHtml(test) +
+    "<h1>" + (part + 1) + ". " + examPartName(part) + "</h1>" + body +
+    '<div class="examnav">' +
+    (part > 0 ? '<button class="btn ghost" id="examPrevBtn">' +
+      t("examPrevPart") + "</button>" : "") +
+    (part < 3 ? '<button class="btn navy" id="examNextBtn">' +
+      t("examNextPart") + "</button>" : "") +
+    '<button class="btn red" id="examFinishBtn">' + t("examFinish") +
+    "</button></div>" +
+    '<div style="margin-top:14px"><button class="btn ghost" ' +
+    'id="examAbandonBtn">' + t("examAbandon") + "</button></div>";
+  $$("#view-exam [data-exam-part]").forEach(b =>
+    b.addEventListener("click", () => {
+      stopExamAudio();
+      state.exam.part = Number(b.dataset.examPart);
+      renderExamRun();
+      window.scrollTo({top:0});
+    }));
+  $$("#view-exam [data-exam-jump]").forEach(b =>
+    b.addEventListener("click", () => {
+      const k = b.dataset.examJump;
+      stopExamAudio();
+      state.exam.part = EXAM_PART_KEYS.indexOf(k[0]);
+      renderExamRun();
+      const el = document.getElementById("exam-q-" + k);
+      if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
+    }));
+  $$("#view-exam [data-exam-q]").forEach(b =>
+    b.addEventListener("click", () => {
+      const [key, qi] = b.dataset.examQ.split(":");
+      state.exam.answers[key][Number(qi)] = Number(b.dataset.examOpt);
+      renderExamRunKeepScroll();
+    }));
+  $$("#view-exam [data-exam-flag]").forEach(b =>
+    b.addEventListener("click", () => {
+      const k = b.dataset.examFlag;
+      state.exam.flags[k] = !state.exam.flags[k];
+      renderExamRunKeepScroll();
+    }));
+  const prev = $("#examPrevBtn"), next = $("#examNextBtn");
+  if (prev) prev.addEventListener("click", () => {
+    stopExamAudio(); state.exam.part--; renderExamRun();
+    window.scrollTo({top:0});
+  });
+  if (next) next.addEventListener("click", () => {
+    stopExamAudio(); state.exam.part++; renderExamRun();
+    window.scrollTo({top:0});
+  });
+  $("#examFinishBtn").addEventListener("click", confirmFinishExam);
+  $("#examAbandonBtn").addEventListener("click", confirmAbandonExam);
+  const playBtn = $("#examPlayBtn");
+  if (playBtn) playBtn.addEventListener("click", playExamAudio);
+  const stopBtn = $("#examStopBtn");
+  if (stopBtn) stopBtn.addEventListener("click", () => {
+    stopExamAudio(); renderExamRunKeepScroll();
+  });
+  const ta = $("#examWriteTa");
+  if (ta) ta.addEventListener("input", () => {
+    state.exam.writeText = ta.value;
+    const words = writeWords(ta.value).length;
+    const wc = $("#examWriteCount");
+    if (wc) wc.textContent = words + " / " + test.W.min + "–" +
+      test.W.max + " " + t("writeWords");
+    const answered = examAnswered(test), total = examTotalItems(test);
+    const ae = $("#examAnswered");
+    if (ae) ae.textContent = t("examAnswered")
+      .replace("{n}", answered).replace("{tot}", total);
+    const bar = $("#examProgressBar");
+    if (bar) bar.style.width = Math.round(answered / total * 100) + "%";
+    const pc = $("#examPartCount3");
+    if (pc) pc.textContent = examPartAnswered(test, 3) + " / 1";
+  });
+}
+function playExamAudio(){
+  const test = examTest(), E = state.exam;
+  if (!test || !("speechSynthesis" in window)) return;
+  stopExamAudio();
+  const seq = ++examSeq;
+  E.playing = true; E.plays++;
+  renderExamRunKeepScroll();
+  const lines = test.L.lines;
+  const step = i => {
+    if (seq !== examSeq) return;
+    if (i >= lines.length){
+      E.playing = false;
+      renderExamRunKeepScroll();
+      return;
+    }
+    speakListenLine(lines[i][1], SPEECH_RATE_DEFAULT, () => {
+      if (seq !== examSeq) return;
+      clearTimeout(listenTimer);
+      listenTimer = setTimeout(() => step(i + 1), 450);
+    });
+  };
+  step(0);
+}
+function confirmFinishExam(){
+  const test = examTest(), E = state.exam;
+  const unanswered = examTotalItems(test) - examAnswered(test);
+  const flagged = Object.keys(E.flags).filter(k => E.flags[k]).length;
+  openModal("<h2>" + t("examFinishTitle") + "</h2>" +
+    '<p class="sub">' + t("examFinishMsg")
+      .replace("{n}", unanswered).replace("{f}", flagged) + "</p>" +
+    '<div class="examnav"><button class="btn ghost" id="examModalKeep">' +
+    t("examKeepWorking") + '</button>' +
+    '<button class="btn red" id="examModalFinish">' +
+    t("examFinishYes") + "</button></div>");
+  $("#examModalKeep").addEventListener("click", closeModal);
+  $("#examModalFinish").addEventListener("click", () => {
+    closeModal(); finishExam(false);
+  });
+}
+function confirmAbandonExam(){
+  openModal("<h2>" + t("examAbandon") + "</h2>" +
+    '<p class="sub">' + t("examAbandonMsg") + "</p>" +
+    '<div class="examnav"><button class="btn ghost" id="examModalKeep">' +
+    t("examKeepWorking") + '</button>' +
+    '<button class="btn red" id="examModalAbandon">' +
+    t("examAbandon") + "</button></div>");
+  $("#examModalKeep").addEventListener("click", closeModal);
+  $("#examModalAbandon").addEventListener("click", () => {
+    closeModal();
+    stopExamClock();
+    state.exam.phase = "list";
+    state.exam.id = null;
+    renderExam();
+    window.scrollTo({top:0});
+  });
+}
+function finishExam(auto){
+  const test = examTest(), E = state.exam;
+  if (!test || E.phase !== "run") return;
+  stopExamClock();
+  E.timeUsed = Math.min(test.minutes * 60,
+    Math.round((Date.now() - E.startedAt) / 1000));
+  const partPct = [0,1,2].map(i => {
+    const key = EXAM_PART_KEYS[i], qs = examQs(test, key);
+    const correct = qs.reduce((n, q, qi) =>
+      n + (E.answers[key][qi] === q[2] ? 1 : 0), 0);
+    return { correct, total:qs.length,
+             pct:Math.round(correct / qs.length * 100) };
+  });
+  const writeResult = scoreWriting(E.level, test.W, E.writeText);
+  partPct.push({ correct:null, total:1, pct:writeResult.score });
+  const overall = Math.round(
+    partPct.reduce((n, p) => n + p.pct, 0) / 4);
+  const pass = partPct.every(p => p.pct >= 60);
+  const prevBest = state.examScores[test.id];
+  const first = prevBest == null;
+  const earned = (first ? 25 : 0) +
+    Math.max(0, Math.round((overall - (prevBest || 0)) * 0.5)) +
+    (pass && (first || prevBest < 60) ? 15 : 0);
+  E.result = { partPct, overall, pass, writeResult, auto:!!auto };
+  E.earned = earned;
+  E.phase = "result";
+  state.user.xp += earned;
+  syncUserLevel();
+  touchStudyDay();
+  state.stats.sessions++;
+  state.stats.examTests = (state.stats.examTests || 0) + 1;
+  if (pass) state.stats.examPassed = (state.stats.examPassed || 0) + 1;
+  state.completedExams.add(test.id);
+  state.examScores[test.id] = Math.max(prevBest || 0, overall);
+  saveProgress(true);
+  renderChrome();
+  if (auto) toast(t("examTimeUp"));
+  renderExam();
+  window.scrollTo({top:0});
+}
+function examReviewQsHtml(test, key, offset){
+  const E = state.exam;
+  return examQs(test, key).map((q, qi) => {
+    const your = E.answers[key][qi];
+    const ok = your === q[2];
+    return '<div class="card qblock"><p class="qtext"><b>' +
+      (offset + qi + 1) + ".</b> " + esc(q[0]) + "</p>" +
+      '<div class="optgrid">' + q[1].map((opt, oi) =>
+        '<div class="optbtn static' +
+        (oi === q[2] ? " correct" : your === oi ? " wrong" : "") +
+        '">' + esc(opt) +
+        (oi === q[2] ? " ✓" : your === oi ? " ✕" : "") +
+        "</div>").join("") + "</div>" +
+      '<p class="qexplain">' +
+      (your == null ? t("examNoAnswer") + "。" :
+        ok ? t("correct") : t("wrong")) +
+      " " + t("correctAnswer") + ": " + esc(q[1][q[2]]) + "。" +
+      esc(q[3]) + "</p></div>";
+  }).join("");
+}
+function renderExamResult(){
+  const test = examTest(), E = state.exam, r = E.result;
+  const list = EXAMS[E.level] || [];
+  const idx = list.findIndex(x => x.id === test.id);
+  const next = list[(idx + 1) % list.length];
+  const wr = r.writeResult;
+  $("#view-exam").innerHTML =
+    examHead(test) +
+    '<div class="card result"><div class="medal" style="width:72px;height:72px;margin:0 auto;border-radius:50%;background:linear-gradient(140deg,#f5b53f,#e08e00);color:#fff;display:grid;place-items:center">' +
+      '<span style="width:36px;height:36px;display:block">' + ICONS.trophy +
+      "</span></div>" +
+      "<h1>" + (r.pass ? t("examResultPass") : t("examResultFail")) +
+      "</h1>" +
+      '<div class="bigscore">' + r.overall + "%</div>" +
+      '<p class="sub">' + t("examOverall") + " · " + t("examPassMark") +
+      "<br>" + t("examTimeUsed") + " " + examFmtClock(E.timeUsed) +
+      " / " + examFmtClock(test.minutes * 60) +
+      "<br>" + t("earnedXp") + " +" + E.earned + " " + t("xp") +
+      "</p></div>" +
+    '<div class="card" style="margin-top:14px">' +
+    r.partPct.map((p, i) =>
+      '<div class="scorerow examrow"><span>' + (i + 1) + ". " + examPartName(i) +
+      (p.correct != null ? " (" + p.correct + "/" + p.total + ")" : "") +
+      '</span><div class="bar"><i style="width:' + p.pct +
+      '%"></i></div><b>' + p.pct + '%</b>' +
+      '<span class="passchip ' + (p.pct >= 60 ? "ok" : "bad") + '">' +
+      (p.pct >= 60 ? t("examPartPass") : t("examPartFail")) +
+      "</span></div>").join("") + "</div>" +
+    "<h2>" + t("examReview") + "</h2>" +
+    "<h2>1. " + examPartName(0) + " — " + r.partPct[0].pct + "%</h2>" +
+    examReviewQsHtml(test, "l", 0) +
+    "<h2>" + t("listenTranscript") + '</h2><div class="transcript">' +
+    test.L.lines.map(l =>
+      '<div class="tline"><div class="thead"><b>' + esc(l[0]) + "</b>" +
+      '<button class="iconbtn" data-exam-speak="' + esc(l[1]) +
+      '" aria-label="' + t("listenWord") + '">' + ICONS.speaker +
+      "</button></div>" +
+      '<p class="tpl">' + esc(l[1]) + '</p><p class="tja">' + esc(l[2]) +
+      "</p></div>").join("") + "</div>" +
+    "<h2>2. " + examPartName(1) + " — " + r.partPct[1].pct + "%</h2>" +
+    '<div class="card qblock"><p class="examread">' +
+    esc(test.R.text) + "</p></div>" +
+    examReviewQsHtml(test, "r", test.L.qs.length) +
+    "<h2>3. " + examPartName(2) + " — " + r.partPct[2].pct + "%</h2>" +
+    examReviewQsHtml(test, "g", test.L.qs.length + test.R.qs.length) +
+    "<h2>4. " + examPartName(3) + " — " + r.partPct[3].pct + "%</h2>" +
+    "<h2>" + t("examWritingReview") + "</h2>" +
+    '<div class="card">' + wr.parts.map(p =>
+      '<div class="scorerow"><span>' + t("writePart_" + p.id) + "</span>" +
+      '<div class="bar"><i style="width:' +
+      Math.round(p.got / p.max * 100) + '%"></i></div>' +
+      "<b>" + p.got + "/" + p.max + "</b></div>").join("") +
+    (wr.mistakes.length
+      ? '<ul class="reqlist" style="margin-top:12px">' +
+        wr.mistakes.map(m =>
+          '<li><span class="reqmark bad">!</span><span>' +
+          esc(t("writeTip_" + m.code)) +
+          (m.examples.length
+            ? " <small>" + esc(m.examples.join(", ")) + "</small>" : "") +
+          "</span></li>").join("") + "</ul>"
+      : "") +
+    '<p class="sub" style="margin-top:12px">' + t("writePrelimSub") +
+    "</p></div>" +
+    "<h2>" + t("writeYourText") + "</h2>" +
+    '<div class="card"><p class="modeltext">' +
+    esc(E.writeText || "—") + "</p></div>" +
+    "<h2>" + t("writeModel") + "</h2>" +
+    '<div class="card"><p class="modeltext">' +
+    esc(test.W.model) + "</p></div>" +
+    '<div class="grid2" style="margin-top:18px">' +
+    '<button class="btn ghost" id="examListBtn">' +
+    t("listenBackList") + "</button>" +
+    '<button class="btn ghost" id="examRetryBtn">' + t("playAgain") +
+    "</button>" +
+    '<button class="btn" id="examNextBtn">' + t("examNextTest") +
+    "</button></div>";
+  $("#examBackBtn").addEventListener("click", () => {
+    state.exam.phase = "list"; renderExam();
+    window.scrollTo({top:0});
+  });
+  $("#examListBtn").addEventListener("click", () => {
+    state.exam.phase = "list"; renderExam();
+    window.scrollTo({top:0});
+  });
+  $("#examRetryBtn").addEventListener("click", () =>
+    openExam(E.level, test.id));
+  $("#examNextBtn").addEventListener("click", () =>
+    openExam(E.level, next.id));
+  $$("#view-exam [data-exam-speak]").forEach(b =>
+    b.addEventListener("click", () => speak(b.dataset.examSpeak)));
+}
+
 function renderTeacher(){
   const th = state.teacher;
   const typeDefs = [["flash","typeFlash"],["quiz","typeQuiz"],["typing","typeTyping"],["listening","typeListening"],["speaking","typeSpeaking"]];
@@ -8802,6 +10014,8 @@ function serializeProgress(){
     writingScores: state.writingScores,
     completedConversations: Array.from(state.completedConversations),
     conversationScores: state.conversationScores,
+    completedExams: Array.from(state.completedExams),
+    examScores: state.examScores,
     savedWords: Array.from(state.myVocab),
     customWords: state.customWords,
     srs, stats: state.stats,
@@ -8837,6 +10051,9 @@ function applyUserData(data, fbUser){
   (data.completedConversations || []).forEach(id => state.completedConversations.add(id));
   for (const [id, sc] of Object.entries(data.conversationScores || {}))
     state.conversationScores[id] = Math.max(state.conversationScores[id] || 0, sc || 0);
+  (data.completedExams || []).forEach(id => state.completedExams.add(id));
+  for (const [id, sc] of Object.entries(data.examScores || {}))
+    state.examScores[id] = Math.max(state.examScores[id] || 0, sc || 0);
   (data.savedWords || []).forEach(id => state.myVocab.add(id));
   const cloudDate = data.lastStudyDate || null;
   if (cloudDate && (!state.user.lastStudyDate ||
@@ -9013,6 +10230,13 @@ function resetSessionState(){
   state.writingScores = {};
   state.completedConversations = new Set();
   state.conversationScores = {};
+  state.completedExams = new Set();
+  state.examScores = {};
+  if (typeof stopExamClock === "function") stopExamClock();
+  state.exam = { level:"A1", id:null, phase:"list", part:0,
+                 answers:{l:{},r:{},g:{}}, flags:{}, writeText:"", order:{l:[],r:[],g:[]},
+                 deadline:0, startedAt:0, warned5:false, warned1:false,
+                 playing:false, plays:0, result:null, earned:0, timeUsed:0 };
   state.conv = { level:"A1", id:null, phase:"list", step:0, history:[],
                  order:[0,1,2], showJa:false, hint:false, feedback:null,
                  pendingVoice:null, micState:"idle", micMsg:"",
@@ -9021,7 +10245,7 @@ function resetSessionState(){
   state.listen = { level:"A1", id:null, phase:"list", answers:{},
                    listened:false, playing:false, line:-1, earned:0, correct:0 };
   state.currentLessonId = null;
-  state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0 };
+  state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0, examTests:0, examPassed:0 };
   state.vocabFilter = "all"; state.vocabQuery = ""; state.grammarQuery = "";
   state.setup = { mode:"study", setId:"all" };
   state.settings = { speechRate: SPEECH_RATE_DEFAULT };
