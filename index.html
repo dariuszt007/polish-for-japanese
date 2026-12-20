@@ -218,7 +218,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .levelbox.cur{border:2px solid var(--green);background:color-mix(in srgb,var(--green) 10%,var(--card))}
 .levelbox.lock{opacity:.5}
 /* path */
-.pathlevel{margin:26px 0 4px;display:flex;align-items:center;gap:12px}
+.pathlevel{margin:26px 0 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;scroll-margin-top:120px}
 .pathlevel .lv{font-family:Sora;font-weight:800;background:var(--navy);color:#fff;border-radius:12px;padding:8px 14px;font-size:17px}
 @media(prefers-color-scheme:dark){.pathlevel .lv{background:var(--purple)}}
 .pathlevel p{margin:0;color:var(--muted);font-size:13px;font-weight:700}
@@ -510,6 +510,45 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .btn>svg{width:20px;height:20px;flex:none}
 .hintbox{background:#fff8e6;color:#6b4a00;border:2px solid var(--amber);border-radius:14px;padding:13px 16px;line-height:1.7;font-weight:700;margin:0 0 14px}
 @media(prefers-color-scheme:dark){.hintbox{background:#3d2f0e;color:#ffe1a1;border-color:#8a6a14}}
+/* placement test (Sprawdź swój poziom) */
+.placecard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0}
+.placecard-main{flex:1;min-width:min(260px,100%)}
+.placecard h3{margin:0 0 4px;font-size:19px;font-weight:900}
+.placecard p{margin:0;color:var(--muted);line-height:1.65}
+.placecard .btn{flex:none}
+.placebadge{font-family:Sora;font-weight:800;font-size:20px;background:var(--navy);color:#fff;border-radius:14px;padding:10px 16px;flex:none}
+@media(prefers-color-scheme:dark){.placebadge{background:var(--purple)}}
+.placewrap{max-width:680px;margin:0 auto}
+.placehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.placechips{display:flex;gap:6px;flex-wrap:wrap}
+.placechip{font-family:Sora;font-weight:800;font-size:13px;border:2px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:4px 11px}
+.placechip.done{background:var(--green);border-color:var(--green);color:#fff}
+.placechip.cur{border-color:var(--red);color:var(--red-d);background:color-mix(in srgb,var(--red) 10%,var(--card))}
+@media(prefers-color-scheme:dark){.placechip.cur{color:#ff8fa3}}
+.placechip.target{border-style:dashed}
+.placekind{margin-left:auto;font-size:12.5px;font-weight:900;color:var(--purple);background:color-mix(in srgb,var(--purple) 12%,var(--card));border-radius:99px;padding:4px 12px}
+@media(prefers-color-scheme:dark){.placekind{color:#c9b8ff}}
+.placeqmeta{color:var(--muted);font-weight:800;margin:4px 0 14px}
+.placeword{text-align:center;font-family:Sora;font-size:clamp(30px,8vw,44px);font-weight:800;margin:18px 0 22px;overflow-wrap:anywhere}
+.placeinstr{color:var(--muted);font-weight:800;text-align:center;margin:10px 0 14px;line-height:1.6}
+.placenext{position:sticky;bottom:calc(84px + var(--bottom-pad));z-index:20;margin-top:16px}
+@media(min-width:1024px){.placenext{bottom:20px}}
+.placequit{margin-top:14px}
+.placebtns{display:grid;gap:10px;margin-top:18px}
+.placerule{line-height:1.7;margin:10px 0}
+.placerule b{color:var(--purple)}
+.welcomeopts{display:grid;gap:12px;margin-top:18px}
+.welcomeopt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);min-height:64px;width:100%}
+.welcomeopt b{display:block;font-size:17px;line-height:1.45}
+.welcomeopt span{display:block;color:var(--muted);font-weight:700;margin-top:3px;line-height:1.55}
+.welcomeopt.primary{border-color:var(--purple);background:color-mix(in srgb,var(--purple) 8%,var(--card))}
+.placeresult{text-align:center;padding:30px 22px}
+.placeresult .placebig{font-family:Sora;font-size:64px;font-weight:800;line-height:1.1;color:var(--purple)}
+.blockrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:11px 15px;margin:9px 0;background:var(--card);flex-wrap:wrap}
+.blockrow b{font-family:Sora}
+.blockrow .bscore{margin-left:auto;font-weight:800;color:var(--muted)}
+.skipbtn{margin-left:auto;flex:none}
+@media(max-width:560px){.skipbtn{margin-left:0}}
 </style>
 </head>
 <body>
@@ -531,6 +570,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
     <section class="view" id="view-achievements"></section>
     <section class="view" id="view-play"></section>
     <section class="view" id="view-lesson"></section>
+    <section class="view" id="view-placement"></section>
   </main>
 </div>
 <nav class="bottomnav" id="bottomnav"></nav>
@@ -576,7 +616,10 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
                                     completedLessons/Units, savedWords,
                                     customWords, srs (daty i interwały),
                                     stats, settings.speechRate (szybkość
-                                    wymowy); opcjonalnie role (tylko odczyt)
+                                    wymowy), placement (ostatni wynik testu
+                                    poziomującego + data), onboarding (wybór
+                                    z ekranu powitalnego), startLevel (poziom
+                                    startu nauki); opcjonalnie role (tylko odczyt)
      teachers/{email}               role:"teacher" (nadaje właściciel
                                     w konsoli, nie aplikacja)
      publicSets/{setId}             publiczne zestawy tematyczne (odczyt
@@ -839,6 +882,59 @@ ja:{
   examTimeUsed:"かかった時間", examNextTest:"次の模擬試験へ",
   examWritingReview:"作文の見直し（予備評価）",
   achConv:"会話上手", achConvSub:"会話シナリオを3つ終える",
+  placeTitle:"レベル判定テスト", placeStartBtn:"レベルをチェックする",
+  placeCardSub:"A1〜C2の短い適応型テストです。ゼロからではなく、あなたに合ったレベルから学習を始めましょう。",
+  placeCardSubGuest:"レベル判定テストはログイン後に使えます。ログインして自分のレベルを確認し、合ったところから学習を始めましょう。",
+  placeLastResult:"前回の結果：{level}・{date}。もう一度テストできます。",
+  placeIntroSub:"テストはあなたに合わせて進みます。A1から始めて、答えられる間は上のレベルへ進みます。",
+  placeRule1:"各レベルは6問のブロックです：文法・単語・読解・リスニング。",
+  placeRule2:"1問間違えてもテストは終わりません。ブロック全体で判定し、境界の結果では追加で4問出題されます。",
+  placeRule3:"制限時間はありません。テスト中に正解は表示されません。",
+  placeRule4:"最後におすすめの開始レベルと説明が表示されます。結果はアカウントに保存され、最終的な決定はあなた次第です。",
+  placeQuestionOf:"{cur} / {tot} 問目", placeTiebreak:"追加問題",
+  placeQuit:"テストをやめる", placeQuitTitle:"テストを中断しますか？",
+  placeQuitMsg:"中断したテストの結果は保存されません。ホーム画面やモードタブからいつでも再開できます。",
+  placeQuitYes:"はい、中断する", placeKeepGoing:"テストをつづける",
+  placeKindGrammar:"文法", placeKindVocab:"単語", placeKindReading:"読解", placeKindListening:"リスニング",
+  placeInstrGrammar:"正しい形・言葉を選んでください。",
+  placeInstrVocab:"この単語の意味は？",
+  placeInstrReading:"テキストを読んで質問に答えてください。",
+  placeInstrListening:"音声を聞いて質問に答えてください。何度でも聞けます。",
+  placeWelcomeTitle:"ようこそ！どこから始めますか？",
+  placeWelcomeSub:"すでに少しポーランド語を知っているなら、ゼロから始める必要はありません。短いテストでレベルを確認するか、最初から始めましょう。",
+  placeWelcomeZero:"ゼロから始める", placeWelcomeZeroSub:"A1レベル、テストなし",
+  placeWelcomeTest:"少しポーランド語を知っている — レベルをチェック", placeWelcomeTestSub:"A1〜C2の短い適応型テスト、制限時間なし",
+  placeWelcomeSkip:"今はスキップ", placeWelcomeSkipSub:"テストは後でホーム画面とモードタブから受けられます",
+  placeResultTitle:"あなたのレベル：{level}",
+  placeResultSub:"{level}レベルから学習を始めることをおすすめします。それ以前のレッスンは完了として記録されますが、いつでも見直せます。",
+  placeCanDo:"すでにできること", placeReview:"復習するとよいこと",
+  placeBeginnerCanDo:"基礎から始めます。発音と文法のよい習慣を最初から作るのに最適なタイミングです。",
+  placeAdvancedNote:"C2レベルまでの内容を理解しています。C2を復習して、文体やレジスターを磨きましょう。",
+  placeLevelTopics:"{level}レベルの内容：{info}",
+  placeWeakSkill:"特に注意しましょう：{kind}（{correct}/{total}問正解）。",
+  placeDisclaimer:"これはこのサイトで学習するための目安のレベルであり、公式の資格証明ではありません。",
+  placeStartFrom:"{level}から学習を始める",
+  placeStartA1:"最初から始める（A1）",
+  placeChooseOther:"または別のレベルを選ぶ：",
+  placeRetake:"もう一度テストする",
+  placeBlocksTitle:"ブロックごとの結果", placePassed:"合格", placeNotPassed:"不合格",
+  placeTiebreakScore:"追加問題 {correct}/{total}",
+  placeStartedToast:"{level}レベルから学習を始めます。それ以前のレッスンは完了として記録され、いつでも見直せます。",
+  placeStartedA1Toast:"A1レベルから始めます。がんばってください！",
+  placeSkipBtn:"このレベルから始める",
+  placeSkipTitle:"{level}レベルから始めますか？",
+  placeSkipBody:"{level}から学習を始めて、{skipped}を飛ばしますか？まず{skipped}の内容を理解しているか確認しましょう。確認テストは6問×{n}ブロック、制限時間なしです。結果は助言のみで、最終的な決定はあなた次第です。",
+  placeSkipStart:"確認テストを受ける",
+  placeSkipSavedBody:"保存された結果は{result}なので、テストなしで{level}から始められます。それ以前のレッスンは完了として記録されますが、いつでも見直せます。",
+  placeSkipTeacherBody:"先生はテストなしで{level}レベルに設定できます。それ以前のレッスンは完了として記録されますが、いつでも見直せます。",
+  placeSkipPassTitle:"すばらしい！{skipped}の内容を理解しています",
+  placeSkipPassBody:"{level}レベルから学習を始められます。それ以前のレッスンは完了として記録されますが、いつでも見直せます。",
+  placeSkipFailTitle:"確認テストの結果",
+  placeSkipFailBody:"{rec}レベルから始めることをおすすめします。テストは助言のみです。希望すれば、それでも{level}から始めることができます。",
+  placeStartRec:"{level}から始める — おすすめ",
+  placeStartAnyway:"それでも{level}から始める",
+  placeLoginTitle:"ログインしてレベルを確認",
+  placeLoginBody:"レベル判定テストと、選んだレベルからの学習は、ログインした生徒が使えます。ゲストはアカウントなしでA1を学習できます。",
 },
 en:{
   appTitle:"Polish for Japanese Learners Dashboard", brandName:"Polish", listenWord:"Listen to pronunciation", qrCode:"QR code", copyFailed:"Could not copy. PIN: ", appSub:"Learn Polish", guest:"Guest", login:"Log in", hello:"Hello",
@@ -1053,6 +1149,59 @@ en:{
   examTimeUsed:"Time used", examNextTest:"Next mock exam",
   examWritingReview:"Writing review (preliminary assessment)",
   achConv:"Conversationalist", achConvSub:"Finish 3 conversation scenarios",
+  placeTitle:"Check your level", placeStartBtn:"Check your level",
+  placeCardSub:"A short adaptive A1–C2 test. Start learning at the right level instead of from zero.",
+  placeCardSubGuest:"The placement test is available after logging in. Log in to check your level and start at the right place.",
+  placeLastResult:"Last result: {level} · {date}. You can take the test again.",
+  placeIntroSub:"The test adapts to you: it starts at A1 and moves up while you keep answering well.",
+  placeRule1:"Each level is a block of 6 questions: grammar, vocabulary, reading and listening.",
+  placeRule2:"One mistake never ends the test. The whole block counts, and a borderline score adds 4 extra questions.",
+  placeRule3:"No time limit. Correct answers are not shown during the test.",
+  placeRule4:"At the end you will see a recommended starting level with an explanation. The result is saved to your account, and the final decision is always yours.",
+  placeQuestionOf:"Question {cur} of {tot}", placeTiebreak:"Extra questions",
+  placeQuit:"Stop the test", placeQuitTitle:"Stop the test?",
+  placeQuitMsg:"A stopped test does not save a result. You can come back to it any time from the home screen or the Modes tab.",
+  placeQuitYes:"Yes, stop", placeKeepGoing:"Keep going",
+  placeKindGrammar:"Grammar", placeKindVocab:"Vocabulary", placeKindReading:"Reading", placeKindListening:"Listening",
+  placeInstrGrammar:"Choose the correct form or word.",
+  placeInstrVocab:"What does this word mean?",
+  placeInstrReading:"Read the text and answer the question.",
+  placeInstrListening:"Listen to the recording and answer the question. You can listen several times.",
+  placeWelcomeTitle:"Welcome! Where shall we start?",
+  placeWelcomeSub:"If you already know some Polish, you do not have to start from zero. Check your level with a short test, or start from the beginning.",
+  placeWelcomeZero:"I am starting from zero", placeWelcomeZeroSub:"Level A1, no test",
+  placeWelcomeTest:"I already know some Polish — check my level", placeWelcomeTestSub:"A short adaptive A1–C2 test, no time limit",
+  placeWelcomeSkip:"Skip for now", placeWelcomeSkipSub:"You will find the test later on the home screen and in the Modes tab",
+  placeResultTitle:"Your level: {level}",
+  placeResultSub:"We recommend starting at level {level}. Earlier lessons will be marked as completed — they will still be available.",
+  placeCanDo:"What you can already do", placeReview:"What is worth reviewing",
+  placeBeginnerCanDo:"You are starting from the basics. This is the best moment to build good pronunciation and grammar habits from the start.",
+  placeAdvancedNote:"You know the material up to level C2. You can review C2 and polish your style and register.",
+  placeLevelTopics:"Level {level} material: {info}",
+  placeWeakSkill:"Pay attention to: {kind} ({correct}/{total} correct answers).",
+  placeDisclaimer:"This is an indicative level for learning on this site, not an official certificate.",
+  placeStartFrom:"Start learning from {level}",
+  placeStartA1:"Start from the beginning (A1)",
+  placeChooseOther:"Or choose a different level:",
+  placeRetake:"Take the test again",
+  placeBlocksTitle:"Block results", placePassed:"passed", placeNotPassed:"not passed",
+  placeTiebreakScore:"extra questions {correct}/{total}",
+  placeStartedToast:"You are starting at level {level}. Earlier lessons are marked as completed and remain available.",
+  placeStartedA1Toast:"You are starting at level A1. Good luck!",
+  placeSkipBtn:"Start from this level",
+  placeSkipTitle:"Start from level {level}?",
+  placeSkipBody:"Do you want to start learning from {level} and skip {skipped}? Let us first check whether you know the {skipped} material. The check test has {n} blocks of 6 questions, with no time limit. The result only advises — the final decision is yours.",
+  placeSkipStart:"Take the check test",
+  placeSkipSavedBody:"Your saved result is {result}, so you can start from {level} without a test. Earlier lessons will be marked as completed — they will still be available.",
+  placeSkipTeacherBody:"As a teacher you can set yourself at level {level} without a test. Earlier lessons will be marked as completed — they will still be available.",
+  placeSkipPassTitle:"Well done! You know the {skipped} material",
+  placeSkipPassBody:"You can start learning from level {level}. Earlier lessons will be marked as completed — they will still be available.",
+  placeSkipFailTitle:"Check test result",
+  placeSkipFailBody:"We recommend starting from level {rec}. The test only advises — if you prefer, you can still start from {level}.",
+  placeStartRec:"Start from {level} — recommended",
+  placeStartAnyway:"Start from {level} anyway",
+  placeLoginTitle:"Log in to check your level",
+  placeLoginBody:"The placement test and starting from a chosen level are available to logged-in students. Guests can learn level A1 without an account.",
 },
 pl:{
   appTitle:"Panel nauki polskiego", brandName:"Polski", listenWord:"Posłuchaj wymowy", qrCode:"Kod QR", copyFailed:"Nie udało się skopiować. PIN: ", appSub:"Nauka polskiego", guest:"Gość", login:"Zaloguj", hello:"Cześć",
@@ -1267,6 +1416,59 @@ pl:{
   examTimeUsed:"Wykorzystany czas", examNextTest:"Następny test próbny",
   examWritingReview:"Przegląd pisania (ocena wstępna)",
   achConv:"Rozmówca", achConvSub:"Ukończ 3 scenariusze rozmowy",
+  placeTitle:"Sprawdź swój poziom", placeStartBtn:"Sprawdź swój poziom",
+  placeCardSub:"Krótki test adaptacyjny A1–C2. Zacznij naukę od właściwego poziomu, a nie od zera.",
+  placeCardSubGuest:"Test poziomujący jest dostępny po zalogowaniu. Zaloguj się, aby sprawdzić swój poziom i zacząć naukę od właściwego miejsca.",
+  placeLastResult:"Ostatni wynik: {level} · {date}. Możesz zrobić test jeszcze raz.",
+  placeIntroSub:"Test dopasowuje się do Ciebie: zaczyna od A1 i idzie wyżej, dopóki radzisz sobie z pytaniami.",
+  placeRule1:"Każdy poziom to blok 6 pytań: gramatyka, słownictwo, czytanie i słuchanie.",
+  placeRule2:"Jedna pomyłka nie kończy testu. Liczy się cały blok, a przy wyniku na granicy dostaniesz 4 dodatkowe pytania.",
+  placeRule3:"Bez limitu czasu. Poprawnych odpowiedzi nie pokazujemy w trakcie testu.",
+  placeRule4:"Na końcu zobaczysz zalecany poziom startu i wyjaśnienie. Wynik zapisze się na Twoim koncie, a ostateczna decyzja zawsze należy do Ciebie.",
+  placeQuestionOf:"Pytanie {cur} z {tot}", placeTiebreak:"Pytania dodatkowe",
+  placeQuit:"Przerwij test", placeQuitTitle:"Przerwać test?",
+  placeQuitMsg:"Przerwany test nie zapisze wyniku. Możesz wrócić do niego w każdej chwili ze strony głównej lub zakładki Tryby.",
+  placeQuitYes:"Tak, przerwij", placeKeepGoing:"Kontynuuj test",
+  placeKindGrammar:"Gramatyka", placeKindVocab:"Słownictwo", placeKindReading:"Czytanie", placeKindListening:"Słuchanie",
+  placeInstrGrammar:"Wybierz poprawną formę lub słowo.",
+  placeInstrVocab:"Co znaczy to słowo?",
+  placeInstrReading:"Przeczytaj tekst i odpowiedz na pytanie.",
+  placeInstrListening:"Posłuchaj nagrania i odpowiedz na pytanie. Możesz słuchać kilka razy.",
+  placeWelcomeTitle:"Witaj! Od czego zaczynamy?",
+  placeWelcomeSub:"Jeśli znasz już trochę polski, nie musisz zaczynać od zera. Sprawdź swój poziom krótkim testem albo zacznij od początku.",
+  placeWelcomeZero:"Zaczynam od zera", placeWelcomeZeroSub:"Poziom A1, bez testu",
+  placeWelcomeTest:"Znam już trochę polski — sprawdź mój poziom", placeWelcomeTestSub:"Krótki test adaptacyjny A1–C2, bez limitu czasu",
+  placeWelcomeSkip:"Pomiń na razie", placeWelcomeSkipSub:"Test znajdziesz później na stronie głównej i w zakładce Tryby",
+  placeResultTitle:"Twój poziom: {level}",
+  placeResultSub:"Zalecamy zacząć naukę od poziomu {level}. Wcześniejsze lekcje oznaczymy jako ukończone — nadal będą dostępne.",
+  placeCanDo:"Co już umiesz", placeReview:"Co warto powtórzyć",
+  placeBeginnerCanDo:"Zaczynasz od podstaw. To najlepszy moment, żeby od początku budować dobre nawyki wymowy i gramatyki.",
+  placeAdvancedNote:"Znasz materiał aż do poziomu C2. Możesz powtarzać C2 i doskonalić styl oraz rejestr.",
+  placeLevelTopics:"Materiał poziomu {level}: {info}",
+  placeWeakSkill:"Zwróć uwagę na: {kind} ({correct}/{total} poprawnych odpowiedzi).",
+  placeDisclaimer:"To orientacyjny poziom do nauki na tej stronie, a nie oficjalny certyfikat.",
+  placeStartFrom:"Zacznij naukę od {level}",
+  placeStartA1:"Zacznij od początku (A1)",
+  placeChooseOther:"Albo wybierz inny poziom:",
+  placeRetake:"Zrób test jeszcze raz",
+  placeBlocksTitle:"Wynik bloków", placePassed:"zaliczony", placeNotPassed:"niezaliczony",
+  placeTiebreakScore:"dogrywka {correct}/{total}",
+  placeStartedToast:"Zaczynasz naukę od poziomu {level}. Wcześniejsze lekcje są oznaczone jako ukończone i nadal dostępne.",
+  placeStartedA1Toast:"Zaczynasz od poziomu A1. Powodzenia!",
+  placeSkipBtn:"Zacznij od tego poziomu",
+  placeSkipTitle:"Zacząć od poziomu {level}?",
+  placeSkipBody:"Chcesz zacząć naukę od {level} i pominąć {skipped}? Sprawdźmy najpierw, czy znasz materiał {skipped}. Test sprawdzający ma {n} bloków po 6 pytań, bez limitu czasu. Wynik tylko doradza — ostateczna decyzja należy do Ciebie.",
+  placeSkipStart:"Zrób test sprawdzający",
+  placeSkipSavedBody:"Twój zapisany wynik to {result}, więc możesz zacząć od {level} bez testu. Wcześniejsze lekcje oznaczymy jako ukończone — nadal będą dostępne.",
+  placeSkipTeacherBody:"Jako nauczyciel możesz ustawić się na poziomie {level} bez testu. Wcześniejsze lekcje oznaczymy jako ukończone — nadal będą dostępne.",
+  placeSkipPassTitle:"Brawo! Znasz materiał {skipped}",
+  placeSkipPassBody:"Możesz zacząć naukę od poziomu {level}. Wcześniejsze lekcje oznaczymy jako ukończone — nadal będą dostępne.",
+  placeSkipFailTitle:"Wynik testu sprawdzającego",
+  placeSkipFailBody:"Zalecamy zacząć od poziomu {rec}. Test tylko doradza — jeśli wolisz, możesz mimo to zacząć od {level}.",
+  placeStartRec:"Zacznij od {level} — zalecane",
+  placeStartAnyway:"Mimo to zacznij od {level}",
+  placeLoginTitle:"Zaloguj się, aby sprawdzić poziom",
+  placeLoginBody:"Test poziomujący i nauka od wybranego poziomu są dostępne dla zalogowanych uczniów. Gość może uczyć się poziomu A1 bez konta.",
 }};
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.ja[k] || k;
 document.title = APP_NAME;
@@ -5109,6 +5311,10 @@ const state = {
   vocabFilter: "all", vocabQuery: "", grammarQuery: "",
   setup: { mode:"study", setId:"all" },
   settings: { speechRate: SPEECH_RATE_DEFAULT },
+  placement: null,         // running placement/skip test (in-memory)
+  placementResult: null,   // {level, date, at, mode, target, passedAll, blocks}
+  onboarding: null,        // {choice:"zero"|"test"|"skip", date, at}
+  startLevel: null,        // chosen start level (path anchor)
   teacher: { id:"", pin:"", selected:new Set(DB.publicSets.map(s=>s.id)),
              order:"random", types:new Set(["flash","quiz"]), session:null },
   play: null
@@ -5334,6 +5540,7 @@ function renderChrome(){
 function switchView(v){
   if (v === "teacher" && state.auth.role !== "teacher") v = "home";
   stopTimer(); stopSpeaking(); stopListening();
+  if (v !== "placement") stopPlacementAudio();
   if (v !== "exam" && typeof stopExamClock === "function") stopExamClock();
   if (v !== "play"){ state.play = null; state.exPlay = null; $("#view-play").innerHTML = ""; }
   state.view = v;
@@ -5341,7 +5548,7 @@ function switchView(v){
   renderChrome();
   ({home:renderHome, path:renderPath, vocab:renderVocab, grammar:renderGrammar,
     review:renderReview, modes:renderModes, listen:renderListen, write:renderWrite, conv:renderConv, exam:renderExam, teacher:renderTeacher, lesson:renderLesson,
-    achievements:renderAchievements}[v] || (()=>{}))();
+    achievements:renderAchievements, placement:renderPlacement}[v] || (()=>{}))();
   window.scrollTo({top:0});
 }
 
@@ -5541,6 +5748,7 @@ function renderHome(){
       '</span><span>' + t("minutes") + "</span></div>" +
       '<button class="btn red" id="continueBtn">' + t("continueBtn") + "</button></div>" +
 
+    placementCardHtml() +
     "<h2>" + t("dailyReview") + "</h2>" +
     '<div class="card"><p style="margin:0 0 6px;font-weight:900;font-size:17px">' +
       (due > 0 ? due + " " + t("dueCards") : t("noDue")) + "</p>" +
@@ -5576,6 +5784,7 @@ function renderHome(){
   $("#reviewBtn").addEventListener("click", () => switchView("review"));
   $$("#view-home [data-goto]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.goto)));
   bindModeCards($("#view-home"));
+  bindPlacementCard($("#view-home"));
   bindWordCards($("#view-home"));
   bindStatusBanners($("#view-home"));
 }
@@ -5586,9 +5795,14 @@ function renderPath(){
     "<h1>" + t("learningPath") + '</h1><p class="sub">' + t("pathSub") + "</p>" +
     statusBanners() +
     DB.levels.map(L =>
-      '<div class="pathlevel"><span class="lv">' + L.level + "</span><p>" +
+      '<div class="pathlevel" id="path-level-' + L.level +
+        '"><span class="lv">' + L.level + "</span><p>" +
         L.units.filter(u => state.completedUnits.has(u.id)).length + " / " + L.units.length +
-        " " + t("completed") + "</p></div>" +
+        " " + t("completed") + "</p>" +
+        (!isGuest() && L.level !== "A1"
+          ? '<button class="chip skipbtn" data-skip-level="' + L.level +
+            '">' + t("placeSkipBtn") + "</button>" : "") +
+        "</div>" +
       '<div class="path">' + L.units.map(u => {
         const st = unitState(u);
         const inner = st === "done" ? ICONS.check : st === "locked" ? ICONS.lock : u.unit;
@@ -5606,6 +5820,8 @@ function renderPath(){
     ).join("");
   $$("#view-path [data-unit]").forEach(b =>
     b.addEventListener("click", () => openUnit(b.dataset.unit)));
+  $$("#view-path [data-skip-level]").forEach(b =>
+    b.addEventListener("click", () => openSkipLevel(b.dataset.skipLevel)));
   bindStatusBanners($("#view-path"));
 }
 function findUnit(id){
@@ -5952,7 +6168,7 @@ function renderModes(){
     '" data-set="' + s.id + '">' + esc(setName(s)) + countBadge(s.words.length) +
     "</button>").join("");
   $("#view-modes").innerHTML =
-    "<h1>" + t("modes") + "</h1>" +
+    "<h1>" + t("modes") + "</h1>" + placementCardHtml() +
     "<h2>" + t("chooseMode") + "</h2>" + modeCards() +
     "<h2>" + t("chooseSet") + "</h2>" +
     (speaking
@@ -5966,6 +6182,8 @@ function renderModes(){
     '<button class="btn block ' + m.btn + '" id="startModeBtn" style="margin-top:10px">' +
       t(m.key) + " · " + t("start") + "</button>";
   bindModeCards($("#view-modes"));
+  bindPlacementCard($("#view-modes"));
+  bindStatusBanners($("#view-modes"));
   $$("#view-modes [data-set]").forEach(b => b.addEventListener("click", () => {
     state.setup.setId = b.dataset.set; renderModes();
   }));
@@ -10103,6 +10321,625 @@ function renderExamResult(){
     b.addEventListener("click", () => speak(b.dataset.examSpeak)));
 }
 
+/* PLACEMENT-MODULE-START */
+/* ---------------- placement test: Sprawdź swój poziom ----------------
+   Adaptive, block by block A1→C2, 6 questions per block (grammar,
+   vocabulary, reading, listening TTS pl-PL), drawn without repeats
+   from a per-level pool: the certificate-format mock-exam banks
+   (20 grammar + 10 reading + 10 listening per level) plus vocabulary
+   generated from that level's lesson words. Block scoring: 5-6
+   correct = passed, go higher; 3-4 = 4 tie-break questions from the
+   same level (passed at 3+ of 4); 0-2 = too hard, test ends. One
+   mistake never ends the test. No time limit, no correct answers
+   shown during the test. Logged-in only (student/teacher); the
+   result, the welcome-screen choice and the chosen start level
+   persist in Firestore users/{uid} (no localStorage). The test only
+   advises: after a failed skip test the learner may still start
+   from the chosen higher level. Opening lessons out of curiosity
+   never triggers the test and nothing is blocked. */
+const PLACE_LEVELS = ["A1","A2","B1","B2","C1","C2"];
+const placeIdx = lv => PLACE_LEVELS.indexOf(lv);
+const PLACE_LEVEL_INFO = {
+  A1:{ pl:"Potrafisz się przedstawić, mówić o rodzinie, domu i pracy, kupować w sklepie, pytać o drogę i godzinę oraz używać podstawowych form czasowników i przypadków.",
+       ja:"自己紹介、家族・家・仕事の話、買い物、道や時刻を聞くこと、そして基本的な動詞の活用と格の使い方ができます。",
+       en:"You can introduce yourself, talk about family, home and work, shop, ask for directions and the time, and use basic verb forms and cases." },
+  A2:{ pl:"Poradzisz sobie u lekarza, na dworcu i w urzędzie, opowiesz o przeszłości i planach, porównasz rzeczy i załatwisz codzienne sprawy.",
+       ja:"病院・駅・役所でのやり取り、過去や予定の話、ものの比較、日常の用事を済ませることができます。",
+       en:"You can cope at the doctor's, the station and an office, talk about the past and plans, compare things and handle everyday matters." },
+  B1:{ pl:"Swobodnie rozmawiasz o podróżach, pracy i zainteresowaniach, rozumiesz główne myśli tekstów, piszesz e-maile i opowiadasz historie z użyciem aspektu i trybu przypuszczającego.",
+       ja:"旅行・仕事・趣味について自由に話し、テキストの要点を理解し、メールを書き、体の区別や仮定法を使って物語を語ることができます。",
+       en:"You can talk freely about travel, work and interests, grasp the main points of texts, write e-mails and tell stories using aspect and the conditional." },
+  B2:{ pl:"Dyskutujesz o społeczeństwie, mediach i pracy, argumentujesz, rozumiesz niuanse i piszesz uporządkowane teksty, także formalne.",
+       ja:"社会・メディア・仕事について議論し、意見を主張し、ニュアンスを理解し、フォーマルな文章も含めて構成のしっかりしたテキストを書くことができます。",
+       en:"You can discuss society, media and work, argue a point, catch nuances and write well-structured texts, including formal ones." },
+  C1:{ pl:"Płynnie i precyzyjnie wypowiadasz się na tematy zawodowe i akademickie, rozumiesz złożone teksty i subtelne znaczenia, piszesz eseje i raporty.",
+       ja:"仕事や学術の話題について流暢かつ正確に話し、複雑なテキストや微妙な意味を理解し、エッセイやレポートを書くことができます。",
+       en:"You speak fluently and precisely on professional and academic topics, understand complex texts and subtle meanings, and write essays and reports." },
+  C2:{ pl:"Władasz polszczyzną niemal jak rodzimy użytkownik: styl, rejestr, idiomy, ironia i specjalistyczne odmiany języka nie sprawiają Ci trudności.",
+       ja:"文体・レジスター・イディオム・皮肉・専門分野の言語まで、ほぼ母語話者のようにポーランド語を使いこなせます。",
+       en:"You use Polish almost like a native speaker: style, register, idioms, irony and specialised varieties pose no difficulty." }
+};
+function placeSkippedLabel(target){
+  const below = PLACE_LEVELS.slice(0, placeIdx(target));
+  return below.length === 1 ? below[0] : below[0] + "–" + below[below.length - 1];
+}
+function placeDateLabel(iso){
+  try{
+    return new Date(iso + "T12:00:00").toLocaleDateString(
+      LANG === "ja" ? "ja-JP" : LANG === "pl" ? "pl-PL" : "en-GB",
+      {day:"numeric", month:"numeric", year:"numeric"});
+  }catch(e){ return iso; }
+}
+/* ---- question pool ---- */
+function placePool(level){
+  const tests = EXAMS[level] || [];
+  const grammar = [], reading = [], listening = [];
+  tests.forEach(test => {
+    (test.G || []).forEach((q, i) => grammar.push({
+      id:test.id + "-g" + i, level, kind:"grammar",
+      prompt:q[0], options:q[1].slice(), answer:q[2] }));
+    ((test.R && test.R.qs) || []).forEach((q, i) => reading.push({
+      id:test.id + "-r" + i, level, kind:"reading", text:test.R.text,
+      prompt:q[0], options:q[1].slice(), answer:q[2] }));
+    ((test.L && test.L.qs) || []).forEach((q, i) => listening.push({
+      id:test.id + "-l" + i, level, kind:"listening", lines:test.L.lines,
+      prompt:q[0], options:q[1].slice(), answer:q[2] }));
+  });
+  return {grammar, reading, listening};
+}
+function placeVocabQuestion(level, usedIds){
+  const L = DB.levels.find(x => x.level === level);
+  if (!L) return null;
+  const words = [];
+  L.units.forEach(u => u.lessons.forEach(l =>
+    l.vocabulary.forEach(w => words.push(w))));
+  const candidates = shuffle(words.filter(w =>
+    w.pl && w.ja && !usedIds.has("vocab:" + w.id)));
+  for (const w of candidates){
+    const distractors = [], seenJa = new Set([w.ja]);
+    for (const d of shuffle(words)){
+      if (distractors.length >= 3) break;
+      if (d.id === w.id || seenJa.has(d.ja)) continue;
+      seenJa.add(d.ja); distractors.push(d.ja);
+    }
+    if (distractors.length < 3) continue;
+    const options = shuffle([w.ja].concat(distractors));
+    return { id:"vocab:" + w.id, level, kind:"vocab", prompt:w.pl,
+             options, answer:options.indexOf(w.ja) };
+  }
+  return null;
+}
+function placeDrawBlock(P, level, tiebreak){
+  const pool = placePool(level);
+  const take = (arr, n) => {
+    const drawn = shuffle(arr.filter(q => !P.usedIds.has(q.id))).slice(0, n);
+    drawn.forEach(q => P.usedIds.add(q.id));
+    return drawn;
+  };
+  let qs = tiebreak
+    ? take(pool.grammar, 1).concat(take(pool.reading, 1), take(pool.listening, 1))
+    : take(pool.grammar, 2).concat(take(pool.reading, 1), take(pool.listening, 1));
+  const vocabCount = tiebreak ? 1 : 2;
+  for (let i = 0; i < vocabCount; i++){
+    const v = placeVocabQuestion(level, P.usedIds);
+    if (v){ P.usedIds.add(v.id); qs.push(v); }
+  }
+  /* Fallback fill (the current banks never run dry within one test). */
+  const target = tiebreak ? 4 : 6;
+  let guard = 0;
+  while (qs.length < target && guard++ < 24){
+    const extra = take(pool.grammar.concat(pool.reading, pool.listening), 1)[0]
+      || placeVocabQuestion(level, P.usedIds);
+    if (!extra) break;
+    P.usedIds.add(extra.id); qs.push(extra);
+  }
+  return shuffle(qs);
+}
+/* ---- test state machine ---- */
+function newPlacement(mode, targetLevel){
+  return { phase:"intro", mode, targetLevel:targetLevel || null,
+    levels: mode === "skip"
+      ? PLACE_LEVELS.slice(0, placeIdx(targetLevel))
+      : PLACE_LEVELS.slice(),
+    levelIdx:0, block:[], qIdx:0, selected:null, tiebreak:false,
+    blockCorrect:0, tieCorrect:0, usedIds:new Set(), blocks:{},
+    kindStats:{}, result:null, selectedLevel:null, playing:false };
+}
+function placeBeginBlock(P){
+  const level = P.levels[P.levelIdx];
+  P.tiebreak = false; P.blockCorrect = 0; P.tieCorrect = 0;
+  P.qIdx = 0; P.selected = null;
+  P.block = placeDrawBlock(P, level, false);
+  P.phase = "question";
+}
+function startPlacement(mode, targetLevel){
+  if (isGuest()){ openPlacementLock(); return; }
+  state.placement = newPlacement(mode, targetLevel);
+  /* The skip modal already explained the check test, so it starts
+     right away; the full test first shows its rules. */
+  if (mode === "skip") placeBeginBlock(state.placement);
+  switchView("placement");
+}
+function retakePlacement(){
+  const P = state.placement;
+  const mode = P ? P.mode : "full", target = P ? P.targetLevel : null;
+  state.placement = newPlacement(mode, target);
+  placeBeginBlock(state.placement);
+  if (state.view !== "placement") switchView("placement");
+  else { renderPlacement(); window.scrollTo({top:0}); }
+}
+function placeAnswerNext(){
+  const P = state.placement, q = P && P.block[P.qIdx];
+  if (!q || P.selected === null) return;
+  stopPlacementAudio();
+  const correct = P.selected === q.answer;
+  const ks = P.kindStats[q.kind] ||
+    (P.kindStats[q.kind] = {correct:0, total:0});
+  ks.total++; if (correct) ks.correct++;
+  if (P.tiebreak){ if (correct) P.tieCorrect++; }
+  else if (correct) P.blockCorrect++;
+  P.selected = null;
+  if (P.qIdx < P.block.length - 1){
+    P.qIdx++; renderPlacement(); window.scrollTo({top:0}); return;
+  }
+  const level = P.levels[P.levelIdx];
+  if (!P.tiebreak){
+    if (P.blockCorrect >= 5) return placeBlockPassed(P, level, false);
+    if (P.blockCorrect >= 3){
+      /* Borderline block: 4 tie-break questions from the same level. */
+      P.blocks[level] = {correct:P.blockCorrect, total:6,
+                         tiebreak:null, passed:false};
+      P.tiebreak = true; P.tieCorrect = 0; P.qIdx = 0;
+      P.block = placeDrawBlock(P, level, true);
+      renderPlacement(); window.scrollTo({top:0}); return;
+    }
+    P.blocks[level] = {correct:P.blockCorrect, total:6,
+                       tiebreak:null, passed:false};
+    return placeFinish(P, level);
+  }
+  const passed = P.tieCorrect >= 3;
+  P.blocks[level] = {correct:P.blockCorrect, total:6,
+    tiebreak:{correct:P.tieCorrect, total:4}, passed};
+  if (passed) return placeBlockPassed(P, level, true);
+  return placeFinish(P, level);
+}
+function placeBlockPassed(P, level, viaTiebreak){
+  if (!viaTiebreak)
+    P.blocks[level] = {correct:P.blockCorrect, total:6,
+                       tiebreak:null, passed:true};
+  if (P.levelIdx < P.levels.length - 1){
+    P.levelIdx++; placeBeginBlock(P);
+    renderPlacement(); window.scrollTo({top:0}); return;
+  }
+  placeFinish(P, null);   /* every tested level passed */
+}
+function placeFinish(P, failedLevel){
+  const passedAll = !failedLevel;
+  const resultLevel = P.mode === "skip"
+    ? (passedAll ? P.targetLevel : failedLevel)
+    : (passedAll ? "C2" : failedLevel);
+  P.result = {level:resultLevel, failedLevel, passedAll};
+  P.selectedLevel = resultLevel;
+  P.phase = "result";
+  state.placementResult = { level:resultLevel, date:todayStr(),
+    at:Date.now(), mode:P.mode, target:P.targetLevel,
+    passedAll, blocks:P.blocks };
+  saveProgress(true);
+  renderPlacement();
+  window.scrollTo({top:0});
+}
+/* Start learning from a level: earlier lessons/units are marked as
+   completed (and stay available), the path points at this level. */
+function startFromLevel(level){
+  const idx = placeIdx(level);
+  DB.levels.forEach(L => {
+    if (placeIdx(L.level) < idx) L.units.forEach(u => {
+      state.completedUnits.add(u.id);
+      u.lessons.forEach(l => state.completedLessons.add(l.id));
+    });
+  });
+  state.startLevel = level;
+  saveProgress(true);
+  toast(level === "A1" ? t("placeStartedA1Toast")
+    : t("placeStartedToast").replace("{level}", level));
+  switchView("path");
+  const el = document.getElementById("path-level-" + level);
+  if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
+}
+/* ---- welcome screen on the first login of a new account ---- */
+function shouldShowWelcome(){
+  return !isGuest() && !state.onboarding && !state.placementResult &&
+    state.user.xp === 0 && state.completedLessons.size === 0 &&
+    state.completedUnits.size === 0 &&
+    !new URLSearchParams(location.search).get("join");
+}
+function openWelcome(){
+  state.placement = newPlacement("full", null);
+  state.placement.phase = "welcome";
+  switchView("placement");
+}
+function welcomeChoice(choice){
+  state.onboarding = {choice, date:todayStr(), at:Date.now()};
+  if (choice === "zero") state.startLevel = "A1";
+  saveProgress(true);
+  if (choice === "test"){ startPlacement("full", null); return; }
+  if (choice === "zero"){
+    toast(t("placeStartedA1Toast")); switchView("path"); return;
+  }
+  switchView("home");
+}
+/* ---- entry card (home + Modes tab) and guest lock ---- */
+function placementCardHtml(){
+  const res = state.placementResult;
+  if (isGuest())
+    return '<div class="card placecard"><div class="placecard-main">' +
+      "<h3>" + t("placeTitle") + "</h3><p>" + t("placeCardSubGuest") +
+      '</p></div><button class="btn navy" data-google-login>' +
+      t("googleLogin") + '</button>' +
+      '<button class="btn ghost" data-open-auth>' + t("emailLogin") +
+      "</button></div>";
+  return '<div class="card placecard"><div class="placecard-main">' +
+    "<h3>" + t("placeTitle") + "</h3><p>" +
+    (res ? t("placeLastResult").replace("{level}", res.level)
+             .replace("{date}", placeDateLabel(res.date))
+         : t("placeCardSub")) +
+    "</p></div>" +
+    (res ? '<span class="placebadge">' + res.level + "</span>" : "") +
+    '<button class="btn purple" data-placement-open>' +
+    t("placeStartBtn") + "</button></div>";
+}
+function bindPlacementCard(root){
+  root.querySelectorAll("[data-placement-open]").forEach(b =>
+    b.addEventListener("click", () => startPlacement("full", null)));
+  root.querySelectorAll("[data-open-auth]").forEach(b =>
+    b.addEventListener("click", openAuth));
+}
+function openPlacementLock(){
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    '<div class="lockcard"><div class="lockicon">' + ICONS.lock +
+    "</div><h3>" + t("placeLoginTitle") + "</h3><p>" +
+    t("placeLoginBody") + "</p>" +
+    '<button class="googlebtn" data-google-login style="max-width:380px;margin:0 auto">' +
+    ICONS.google + "<span>" + t("googleLogin") + "</span></button>" +
+    '<div style="margin-top:12px"><button class="btn ghost" data-open-auth>' +
+    t("emailLogin") + "</button></div></div>");
+  bindClose();
+  bindLockCard($("#sheet"));
+}
+/* ---- skip a level from the learning path ---- */
+function openSkipLevel(target){
+  if (isGuest()){ openPlacementLock(); return; }
+  const skipped = placeSkippedLabel(target);
+  const saved = state.placementResult;
+  const direct = state.auth.role === "teacher" ||
+    (saved && placeIdx(saved.level) >= placeIdx(target)) ||
+    (state.startLevel && placeIdx(state.startLevel) >= placeIdx(target));
+  const body = state.auth.role === "teacher"
+    ? t("placeSkipTeacherBody").replace("{level}", target)
+    : direct
+      ? t("placeSkipSavedBody")
+          .replace("{result}", saved && placeIdx(saved.level) >= placeIdx(target)
+            ? saved.level : state.startLevel)
+          .replace("{level}", target)
+      : t("placeSkipBody").replace("{level}", target)
+          .replace(/\{skipped\}/g, skipped)
+          .replace("{n}", placeIdx(target));
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    "<h3>" + t("placeSkipTitle").replace("{level}", target) + "</h3>" +
+    '<p class="sub">' + body + "</p>" +
+    '<div class="placebtns">' +
+    (direct
+      ? '<button class="btn" id="skipDirectBtn">' +
+        t("placeStartFrom").replace("{level}", target) + "</button>"
+      : '<button class="btn purple" id="skipTestBtn">' +
+        t("placeSkipStart") + "</button>") +
+    '<button class="btn ghost" data-close>' + t("cancel") +
+    "</button></div>");
+  bindClose();
+  const directBtn = $("#skipDirectBtn"), testBtn = $("#skipTestBtn");
+  if (directBtn) directBtn.addEventListener("click", () => {
+    closeModal(); startFromLevel(target);
+  });
+  if (testBtn) testBtn.addEventListener("click", () => {
+    closeModal(); startPlacement("skip", target);
+  });
+}
+/* ---- listening audio (TTS pl-PL, line by line like the exams) ---- */
+let placeAudioSeq = 0;
+function stopPlacementAudio(){
+  placeAudioSeq++;
+  clearTimeout(listenTimer); listenTimer = null;
+  try{ if ("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+  if (state.placement) state.placement.playing = false;
+}
+function playPlacementAudio(slow){
+  const P = state.placement, q = P && P.block[P.qIdx];
+  if (!q || q.kind !== "listening" || !("speechSynthesis" in window)) return;
+  stopPlacementAudio();
+  const seq = ++placeAudioSeq;
+  P.playing = true; renderPlacement();
+  const asked = slow ? 0.55 : SPEECH_RATE_DEFAULT;
+  const step = i => {
+    if (seq !== placeAudioSeq) return;
+    if (i >= q.lines.length){
+      P.playing = false; renderPlacement(); return;
+    }
+    speakListenLine(q.lines[i][1], asked, () => {
+      if (seq !== placeAudioSeq) return;
+      clearTimeout(listenTimer);
+      listenTimer = setTimeout(() => step(i + 1), slow ? 650 : 450);
+    });
+  };
+  step(0);
+}
+/* ---- rendering ---- */
+function renderPlacement(){
+  const P = state.placement, el = $("#view-placement");
+  if (!P){ el.innerHTML = ""; return; }
+  if (P.phase === "welcome") return renderPlaceWelcome(el);
+  if (P.phase === "intro") return renderPlaceIntro(el, P);
+  if (P.phase === "result") return renderPlaceResult(el, P);
+  renderPlaceQuestion(el, P);
+}
+function renderPlaceWelcome(el){
+  el.innerHTML =
+    '<div class="placewrap"><h1>' + t("placeWelcomeTitle") + "</h1>" +
+    '<p class="sub">' + t("placeWelcomeSub") + "</p>" +
+    '<div class="welcomeopts">' +
+    '<button class="welcomeopt" data-welcome="zero"><b>' +
+      t("placeWelcomeZero") + "</b><span>" + t("placeWelcomeZeroSub") +
+      "</span></button>" +
+    '<button class="welcomeopt primary" data-welcome="test"><b>' +
+      t("placeWelcomeTest") + "</b><span>" + t("placeWelcomeTestSub") +
+      "</span></button>" +
+    '<button class="welcomeopt" data-welcome="skip"><b>' +
+      t("placeWelcomeSkip") + "</b><span>" + t("placeWelcomeSkipSub") +
+      "</span></button></div></div>";
+  $$("#view-placement [data-welcome]").forEach(b =>
+    b.addEventListener("click", () => welcomeChoice(b.dataset.welcome)));
+}
+function renderPlaceIntro(el, P){
+  const res = state.placementResult;
+  el.innerHTML =
+    '<div class="placewrap"><h1>' + t("placeTitle") + "</h1>" +
+    '<p class="sub">' + t("placeIntroSub") + "</p>" +
+    (res ? '<p style="font-weight:900">' +
+      t("placeLastResult").replace("{level}", res.level)
+        .replace("{date}", placeDateLabel(res.date)) + "</p>" : "") +
+    '<div class="card">' +
+    [1,2,3,4].map(n => '<p class="placerule"><b>' + n + ".</b> " +
+      t("placeRule" + n) + "</p>").join("") +
+    "</div>" +
+    '<div class="placebtns">' +
+    '<button class="btn purple block" id="placeIntroStart">' +
+      t("placeStartBtn") + "</button>" +
+    '<button class="btn ghost block" id="placeIntroBack">' +
+      t("backHome") + "</button></div></div>";
+  $("#placeIntroStart").addEventListener("click", () => {
+    placeBeginBlock(P); renderPlacement(); window.scrollTo({top:0});
+  });
+  $("#placeIntroBack").addEventListener("click", () => switchView("home"));
+}
+function placeKindLabel(kind){
+  return t({grammar:"placeKindGrammar", vocab:"placeKindVocab",
+            reading:"placeKindReading",
+            listening:"placeKindListening"}[kind]);
+}
+function renderPlaceQuestion(el, P){
+  const q = P.block[P.qIdx], level = P.levels[P.levelIdx];
+  const chips = P.levels.map(lv => {
+    const b = P.blocks[lv];
+    const cls = b && b.passed ? "done" : lv === level ? "cur" : "";
+    return '<span class="placechip ' + cls + '">' + lv + "</span>";
+  }).join("") + (P.mode === "skip"
+    ? '<span class="placechip target">' + P.targetLevel + "</span>" : "");
+  let body = "";
+  if (q.kind === "grammar")
+    body = '<p class="placeinstr">' + t("placeInstrGrammar") + "</p>" +
+      '<p class="qtext" style="font-size:21px;text-align:center">' +
+      esc(q.prompt) + "</p>";
+  else if (q.kind === "vocab")
+    body = '<p class="placeinstr">' + t("placeInstrVocab") + "</p>" +
+      '<div class="placeword">' + esc(q.prompt) + "</div>";
+  else if (q.kind === "reading")
+    body = '<p class="placeinstr">' + t("placeInstrReading") + "</p>" +
+      '<div class="card" style="margin-bottom:16px">' +
+      '<p class="examread" style="margin:0">' + esc(q.text) + "</p></div>" +
+      '<p class="qtext">' + esc(q.prompt) + "</p>";
+  else {
+    const hasTts = "speechSynthesis" in window;
+    body = '<p class="placeinstr">' + t("placeInstrListening") + "</p>" +
+      (hasTts
+        ? '<div class="listenbtns" style="margin-bottom:16px">' +
+          '<button class="btn blue" id="placePlayBtn">' + ICONS.speaker +
+            t("examListenPlay") + "</button>" +
+          '<button class="btn ghost" id="placeSlowBtn">' +
+            t("speakSlow") + "</button>" +
+          (P.playing
+            ? '<button class="btn red" id="placeStopBtn">' +
+              t("listenStop") + "</button>" : "") +
+          "</div>"
+        : '<div class="card" style="margin-bottom:16px"><p class="sub">' +
+          t("examNoTts") + "</p>" +
+          q.lines.map(l => '<p class="tpl">' + esc(l[1]) + "</p>").join("") +
+          "</div>") +
+      '<p class="qtext">' + esc(q.prompt) + "</p>";
+  }
+  el.innerHTML =
+    '<div class="placewrap">' +
+    '<div class="placehead"><div class="placechips">' + chips + "</div>" +
+    '<span class="placekind">' + placeKindLabel(q.kind) + "</span></div>" +
+    '<p class="placeqmeta">' +
+    (P.tiebreak ? t("placeTiebreak") + " · " : "") +
+    t("level") + " " + level + " · " +
+    t("placeQuestionOf").replace("{cur}", P.qIdx + 1)
+      .replace("{tot}", P.block.length) + "</p>" +
+    body +
+    '<div class="optgrid">' + q.options.map((opt, oi) =>
+      '<button class="optbtn' + (P.selected === oi ? " sel" : "") +
+      '" data-place-opt="' + oi + '">' + esc(opt) + "</button>").join("") +
+    "</div>" +
+    '<button class="btn block placenext" id="placeNextBtn"' +
+    (P.selected === null ? " disabled" : "") + ">" + t("next") +
+    "</button>" +
+    '<button class="btn ghost block placequit" id="placeQuitBtn">' +
+    t("placeQuit") + "</button></div>";
+  $$("#view-placement [data-place-opt]").forEach(b =>
+    b.addEventListener("click", () => {
+      P.selected = Number(b.dataset.placeOpt); renderPlacement();
+    }));
+  $("#placeNextBtn").addEventListener("click", placeAnswerNext);
+  $("#placeQuitBtn").addEventListener("click", () => {
+    openModal("<h3>" + t("placeQuitTitle") + "</h3>" +
+      '<p class="sub">' + t("placeQuitMsg") + "</p>" +
+      '<div class="placebtns">' +
+      '<button class="btn" id="placeKeepBtn">' + t("placeKeepGoing") +
+      '</button><button class="btn red" id="placeQuitYesBtn">' +
+      t("placeQuitYes") + "</button></div>");
+    $("#placeKeepBtn").addEventListener("click", closeModal);
+    $("#placeQuitYesBtn").addEventListener("click", () => {
+      closeModal(); stopPlacementAudio();
+      switchView(P.mode === "skip" ? "path" : "home");
+    });
+  });
+  const playBtn = $("#placePlayBtn"), slowBtn = $("#placeSlowBtn"),
+        stopBtn = $("#placeStopBtn");
+  if (playBtn) playBtn.addEventListener("click",
+    () => playPlacementAudio(false));
+  if (slowBtn) slowBtn.addEventListener("click",
+    () => playPlacementAudio(true));
+  if (stopBtn) stopBtn.addEventListener("click", () => {
+    stopPlacementAudio(); renderPlacement();
+  });
+}
+function placeBlocksHtml(P){
+  const rows = P.levels.filter(lv => P.blocks[lv]).map(lv => {
+    const b = P.blocks[lv];
+    return '<div class="blockrow"><b>' + lv + "</b>" +
+      '<span class="passchip ' + (b.passed ? "ok" : "bad") + '">' +
+      t(b.passed ? "placePassed" : "placeNotPassed") + "</span>" +
+      '<span class="bscore">' + b.correct + "/" + b.total +
+      (b.tiebreak ? " · " + t("placeTiebreakScore")
+        .replace("{correct}", b.tiebreak.correct)
+        .replace("{total}", b.tiebreak.total) : "") +
+      "</span></div>";
+  }).join("");
+  return rows ? "<h2>" + t("placeBlocksTitle") + "</h2>" + rows : "";
+}
+function placeWeakKindHtml(P){
+  const entries = Object.entries(P.kindStats)
+    .filter(([, s]) => s.total >= 2)
+    .sort((a, b) => a[1].correct / a[1].total - b[1].correct / b[1].total);
+  if (!entries.length) return "";
+  const kind = entries[0][0], s = entries[0][1];
+  if (s.correct / s.total >= 0.6) return "";
+  return '<p style="font-weight:800;line-height:1.7;margin:10px 0 0">' +
+    t("placeWeakSkill").replace("{kind}", placeKindLabel(kind))
+      .replace("{correct}", s.correct).replace("{total}", s.total) + "</p>";
+}
+function renderPlaceResult(el, P){
+  const R = P.result;
+  const disclaimer = '<p class="sub" style="margin-top:16px">' +
+    t("placeDisclaimer") + "</p>";
+  if (P.mode === "skip" && R.passedAll){
+    el.innerHTML =
+      '<div class="placewrap"><div class="card placeresult">' +
+      '<div class="placebig">' + P.targetLevel + "</div>" +
+      "<h1>" + t("placeSkipPassTitle")
+        .replace("{skipped}", placeSkippedLabel(P.targetLevel)) + "</h1>" +
+      '<p class="sub">' + t("placeSkipPassBody")
+        .replace("{level}", P.targetLevel) + "</p></div>" +
+      placeBlocksHtml(P) + disclaimer +
+      '<div class="placebtns">' +
+      '<button class="btn block" id="placeStartBtn">' +
+        t("placeStartFrom").replace("{level}", P.targetLevel) + "</button>" +
+      '<button class="btn ghost block" id="placeBackPathBtn">' +
+        t("backToPath") + "</button></div></div>";
+    $("#placeStartBtn").addEventListener("click",
+      () => startFromLevel(P.targetLevel));
+    $("#placeBackPathBtn").addEventListener("click",
+      () => switchView("path"));
+    return;
+  }
+  if (P.mode === "skip"){
+    el.innerHTML =
+      '<div class="placewrap"><div class="card placeresult">' +
+      '<div class="placebig">' + R.level + "</div>" +
+      "<h1>" + t("placeSkipFailTitle") + "</h1>" +
+      '<p class="sub">' + t("placeSkipFailBody")
+        .replace("{rec}", R.level).replace("{level}", P.targetLevel) +
+      "</p></div>" +
+      placeWeakKindHtml(P) + placeBlocksHtml(P) + disclaimer +
+      '<div class="placebtns">' +
+      '<button class="btn block" id="placeRecBtn">' +
+        t("placeStartRec").replace("{level}", R.level) + "</button>" +
+      '<button class="btn ghost block" id="placeAnywayBtn">' +
+        t("placeStartAnyway").replace("{level}", P.targetLevel) +
+        "</button>" +
+      '<button class="btn ghost block" id="placeRetakeBtn">' +
+        t("placeRetake") + "</button>" +
+      '<button class="btn ghost block" id="placeBackPathBtn">' +
+        t("backToPath") + "</button></div></div>";
+    $("#placeRecBtn").addEventListener("click",
+      () => startFromLevel(R.level));
+    $("#placeAnywayBtn").addEventListener("click",
+      () => startFromLevel(P.targetLevel));
+    $("#placeRetakeBtn").addEventListener("click", retakePlacement);
+    $("#placeBackPathBtn").addEventListener("click",
+      () => switchView("path"));
+    return;
+  }
+  const passedLevels = P.levels.filter(lv =>
+    P.blocks[lv] && P.blocks[lv].passed);
+  const highestPassed = passedLevels[passedLevels.length - 1];
+  const canDo = R.passedAll ? t("placeAdvancedNote")
+    : highestPassed ? PLACE_LEVEL_INFO[highestPassed][LANG]
+    : t("placeBeginnerCanDo");
+  el.innerHTML =
+    '<div class="placewrap"><div class="card placeresult">' +
+    '<div class="placebig">' + R.level + "</div>" +
+    "<h1>" + t("placeResultTitle").replace("{level}", R.level) + "</h1>" +
+    '<p class="sub">' + t("placeResultSub").replace("{level}", R.level) +
+    "</p></div>" +
+    "<h2>" + t("placeCanDo") + "</h2>" +
+    '<div class="card"><p style="margin:0;line-height:1.8">' +
+    esc(canDo) + "</p></div>" +
+    "<h2>" + t("placeReview") + "</h2>" +
+    '<div class="card"><p style="margin:0;line-height:1.8">' +
+    esc(t("placeLevelTopics").replace("{level}", R.level)
+      .replace("{info}", PLACE_LEVEL_INFO[R.level][LANG])) + "</p>" +
+    placeWeakKindHtml(P) + "</div>" +
+    placeBlocksHtml(P) + disclaimer +
+    '<div class="placebtns">' +
+    '<button class="btn block" id="placeStartBtn">' +
+      t("placeStartFrom").replace("{level}", P.selectedLevel) +
+      "</button></div>" +
+    '<p style="font-weight:900;margin:18px 0 0;text-align:center">' +
+      t("placeChooseOther") + "</p>" +
+    '<div class="chiprow" style="justify-content:center">' +
+    PLACE_LEVELS.map(lv =>
+      '<button class="chip' + (P.selectedLevel === lv ? " active" : "") +
+      '" data-place-level="' + lv + '">' + lv + "</button>").join("") +
+    "</div>" +
+    '<div class="placebtns">' +
+    '<button class="btn ghost block" id="placeStartA1Btn">' +
+      t("placeStartA1") + "</button>" +
+    '<button class="btn ghost block" id="placeRetakeBtn">' +
+      t("placeRetake") + "</button></div></div>";
+  $("#placeStartBtn").addEventListener("click",
+    () => startFromLevel(P.selectedLevel));
+  $$("#view-placement [data-place-level]").forEach(b =>
+    b.addEventListener("click", () => {
+      P.selectedLevel = b.dataset.placeLevel; renderPlacement();
+    }));
+  $("#placeStartA1Btn").addEventListener("click",
+    () => startFromLevel("A1"));
+  $("#placeRetakeBtn").addEventListener("click", retakePlacement);
+}
+/* PLACEMENT-MODULE-END */
+
 function renderTeacher(){
   const th = state.teacher;
   const typeDefs = [["flash","typeFlash"],["quiz","typeQuiz"],["typing","typeTyping"],["listening","typeListening"],["speaking","typeSpeaking"]];
@@ -10526,6 +11363,9 @@ function serializeProgress(){
     customWords: state.customWords,
     srs, stats: state.stats,
     settings: { speechRate: clampSpeechRate(state.settings.speechRate) },
+    placement: state.placementResult || null,
+    onboarding: state.onboarding || null,
+    startLevel: state.startLevel || null,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
 }
@@ -10601,6 +11441,12 @@ function applyUserData(data, fbUser){
   state.user.nickname = cloudNick || sessionNick ||
     (fbUser && fbUser.displayName) ||
     (fbUser && fbUser.email ? fbUser.email.split("@")[0] : t("guest"));
+  if (data.placement && PLACE_LEVELS.includes(data.placement.level))
+    state.placementResult = data.placement;
+  if (data.onboarding && data.onboarding.choice)
+    state.onboarding = data.onboarding;
+  if (data.startLevel && PLACE_LEVELS.includes(data.startLevel))
+    state.startLevel = data.startLevel;
   syncUserLevel();
 }
 async function determineRole(fbUser, data){
@@ -10709,11 +11555,17 @@ async function handleAuthUser(fbUser){
   if (state.view === "teacher" && state.auth.role !== "teacher")
     switchView("home");
   else if (state.view !== "play") switchView(state.view);
+  /* First login of a new account: welcome screen with the choice
+     "start from zero / check my level / skip for now". The choice is
+     saved on the account, so the screen never comes back. */
+  const showWelcome = shouldShowWelcome();
   if (pendingWelcome){
     pendingWelcome = false;
     closeModal();
-    toast(t("welcome") + (LANG==="ja"?"、":", ") + state.user.nickname);
+    if (!showWelcome)
+      toast(t("welcome") + (LANG==="ja"?"、":", ") + state.user.nickname);
   }
+  if (showWelcome){ closeModal(); openWelcome(); }
 }
 function resetSessionState(){
   const customIds = new Set(state.customWords.map(w => w.id));
@@ -10751,6 +11603,10 @@ function resetSessionState(){
   state.listen = { level:"A1", id:null, phase:"list", answers:{},
                    listened:false, playing:false, line:-1, earned:0, correct:0 };
   state.currentLessonId = null;
+  state.placement = null;
+  state.placementResult = null;
+  state.onboarding = null;
+  state.startLevel = null;
   state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0, examTests:0, examPassed:0 };
   state.vocabFilter = "all"; state.vocabQuery = ""; state.grammarQuery = "";
   state.setup = { mode:"study", setId:"all" };
@@ -10777,6 +11633,7 @@ function previewLogin(role, nick){
     (role === "teacher" ? t("teacherNick") : t("studentNick"));
   syncUserLevel();
   closeModal();
+  if (shouldShowWelcome()){ openWelcome(); return; }
   switchView(state.view === "play" ? "home" : state.view);
   toast(t("welcome") + (LANG==="ja"?"、":", ") + state.user.nickname);
 }
