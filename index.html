@@ -597,7 +597,14 @@ const FIREBASE_CONFIG = {
   appId: "1:1234567890:web:abcdef"
 };
    Zostaw null, aby działał tryb podglądu bez Firebase. <<< */
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBBc6L-gS7tQd6Xye_XS8AtxWExDlRBrss",
+  authDomain: "polish-for-japanese.firebaseapp.com",
+  projectId: "polish-for-japanese",
+  storageBucket: "polish-for-japanese.firebasestorage.app",
+  messagingSenderId: "44074452676",
+  appId: "1:44074452676:web:dae1e62c5b3a35d0e02b91"
+};
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
