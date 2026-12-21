@@ -5850,8 +5850,10 @@ function renderHome(){
 function renderPath(){
   /* No start labels on the path: for logged-in learners the level
      header and each unit name are the entry points — clicking one
-     opens the start-choice dialog (openStartChoice). Guests keep the
-     plain path: A1 units open directly, higher levels stay locked. */
+     goes through openStartChoice, which opens completed/current/
+     earlier units directly and shows the start-choice dialog only
+     for a unit ahead of the current position. Guests keep the plain
+     path: A1 units open directly, higher levels stay locked. */
   $("#view-path").innerHTML =
     "<h1>" + t("learningPath") + '</h1><p class="sub">' + t("pathSub") + "</p>" +
     statusBanners() +
@@ -10718,20 +10720,42 @@ function openPlacementLock(){
 }
 /* ---- start choice: clicking a unit (or a level header, for its
    first unit) on the learning path ----
-   The path carries no start labels. The dialog asks first: start
-   with the advisory check test of the levels below (e.g. B1 unit 6
-   tests A1+A2; failing still allows starting there), start without
-   the test, just view the lessons, or cancel. Only after choosing
-   does learning start from that place: earlier units/lessons are
-   marked completed but stay available, and the chosen unit anchors
-   "continue learning". Teacher sees the same dialog and can choose
-   without the test. Inside A1 there is no level below to test, so
-   only the no-test start is offered. Guests never see the dialog:
-   A1 opens directly, higher levels show the login lock as before. */
+   The path carries no start labels. The dialog appears ONLY for a
+   genuine skip: a unit ahead of the learner's current position
+   (currentUnit(), the "continue" anchor). Clicking an already
+   completed unit, the current unit, or any unit at or before the
+   current position opens the lessons directly — a learner who
+   studies regularly just learns, with no test choice in the way.
+   For a unit ahead, the dialog asks first: start with the advisory
+   check test of the levels below (e.g. B1 unit 6 tests A1+A2;
+   failing still allows starting there), start without the test,
+   just view the lessons, or cancel. Only after choosing does
+   learning start from that place: earlier units/lessons are marked
+   completed but stay available, and the chosen unit anchors
+   "continue learning". Teacher sees the same dialog for units ahead
+   and can choose without the test. Inside A1 there is no level
+   below to test, so only the no-test start is offered. Guests never
+   see the dialog: A1 opens directly, higher levels show the login
+   lock as before. */
+function unitOrderIndex(unitId){
+  let idx = 0;
+  for (const L of DB.levels) for (const u of L.units){
+    if (u.id === unitId) return idx;
+    idx++;
+  }
+  return -1;
+}
 function openStartChoice(unitId){
   const u = findUnit(unitId);
   if (!u) return;
   if (isGuest()){ openUnit(u.id); return; }
+  /* Already done, current, or behind the current position: open the
+     lessons directly, no dialog. A level header passes its first
+     unit, so it follows the same rule. */
+  if (state.completedUnits.has(u.id) ||
+      unitOrderIndex(u.id) <= unitOrderIndex(currentUnit().id)){
+    openUnit(u.id); return;
+  }
   const place = placeLabel(u);
   const canTest = placeIdx(u.level) > 0;
   const body = canTest
