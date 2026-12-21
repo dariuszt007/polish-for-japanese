@@ -127,6 +127,8 @@ h2 .more{margin-left:auto;font-size:13px;color:var(--blue);font-weight:800;paddi
 .btn.blue{background:var(--blue);box-shadow:0 4px 0 var(--blue-d)}
 .btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
 .btn.block{width:100%}
+.btn.small{min-height:40px;padding:8px 14px;font-size:13.5px}
+.groupcode{font-family:Sora;letter-spacing:.06em}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chip{display:inline-flex;align-items:center;max-width:100%;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;min-height:42px;text-align:left}
@@ -641,7 +643,15 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
      publicSets/{setId}             publiczne zestawy tematyczne (odczyt
                                     dla wszystkich, zapis nauczyciel);
                                     8 zestawów startowych jest też w kodzie
-     teacherSets/{setId}            własne zestawy nauczyciela
+     teacherSets/{setId}            własne zestawy nauczyciela (+ shareMode:
+                                    "none"|"groups"|"all", sharedGroups)
+     teacherGroups/{kod}            grupa/klasa: name, ownerUid, members[],
+                                    memberNames{uid:nick}; kod = ID dokumentu
+     teacherGroups/{kod}/sharedSets/{setId}
+                                    kopia zestawu udostępnionego grupie do
+                                    powtórki w domu (czytają tylko członkowie)
+     sharedSetsAll/{setId}          kopia zestawu dla wszystkich zalogowanych
+                                    uczniów (gość nie czyta)
      teacherSessions/{pin}          sesja klasy: teacherId, ownerUid,
                                     setIds, sets (migawka słów), order, types
      teacherSessions/{pin}/results  wyniki uczniów z sesji
@@ -671,7 +681,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.1";
+const BUILD_VERSION = "2026-12-21.2";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -789,6 +799,31 @@ ja:{
   nickname:"ニックネーム", join:"参加する", needTeacherId:"先生IDを入力してください。",
   needSets:"セットを1つ以上選んでください。", needTypes:"問題タイプを1つ以上選んでください。",
   needWords:"単語を1つ以上入力してください。", needSetName:"セット名を入力してください。",
+  groupsTitle:"グループ／クラス", groupsSub:"グループを作成して、参加コードを生徒に伝えてください。生徒は自分のアカウントでコードを一度入力します。",
+  groupName:"グループ名", groupNameHint:"例：A1火曜クラス", groupCode:"参加コード", groupCodeHint:"空欄のままなら自動で作成します",
+  createGroup:"グループを作成", groupCreated:"グループを作成しました。生徒にコードを伝えてください：",
+  needGroupName:"グループ名を入力してください。", groupCodeTaken:"このコードはすでに使われています。別のコードにしてください。",
+  groupCodeInvalid:"コードは3〜24文字で、英字・数字・ハイフンが使えます。",
+  membersLabel:"生徒", noGroups:"まだグループがありません。", noMembers:"生徒はまだいません。コードを伝えると参加できます。",
+  removeMember:"グループから外す", memberRemoved:"生徒をグループから外しました。",
+  renameGroup:"名前を変更", deleteGroup:"グループを削除",
+  deleteGroupConfirm:"グループを削除しますか？このグループに共有したセットは生徒に見えなくなります。",
+  groupDeleted:"グループを削除しました。", groupRenamed:"グループ名を変更しました。", copyCode:"コードをコピー",
+  shareTitle:"自宅復習用にセットを共有",
+  shareSub:"共有したセットは、ログインした生徒の学習モードにPINなしで表示されます。ゲストには表示されません。",
+  shareNone:"共有しない", shareGroups:"選んだグループに共有", shareAll:"ログインした全生徒に共有",
+  shareNoSets:"まず上の欄で自分のセットを作成してください。", shareNoGroups:"まず上の欄でグループを作成してください。",
+  shareSaved:"共有設定を保存しました。",
+  myGroups:"マイグループ", myGroupsSub:"先生のコードを入力するとグループに参加でき、自宅復習用のセットが見られます。",
+  joinGroupCode:"グループコード", joinGroupBtn:"グループに参加",
+  groupJoined:"グループに参加しました：", groupNotFound:"このコードのグループが見つかりません。コードを確認してください。",
+  alreadyMember:"すでにこのグループに参加しています。", leaveGroup:"グループを離れる", groupLeft:"グループを離れました。",
+  guestGroupsPrompt:"ログインすると先生のグループに参加して、自宅でセットを復習できます。",
+  groupsNotActive:"グループ機能はまだ有効ではありません。先生が新しいFirestoreルールを公開する必要があります。",
+  sharedSetsLabel:"自宅復習用のセット",
+  updateSession:"セッションを更新（PINとQRはそのまま）",
+  sessionUpdated:"セッションを更新しました。再度参加した生徒には新しい内容が表示されます。",
+  updateSessionNote:"セットや問題タイプを変えたらセッションを更新してください。PINとQRコードは同じままです。すでにプレイ中の生徒は古い内容を最後まで続けます。",
   loginTitle:"ログイン", email:"メールアドレス", password:"パスワード",
   register:"新規登録", guestContinue:"ゲストでつづける",
   authNote:"Firebase接続設定が入るまで、アカウントと進捗はこのセッション内だけに保存されます。",
@@ -1081,6 +1116,31 @@ en:{
   nickname:"Nickname", join:"Join", needTeacherId:"Please enter a Teacher ID.",
   needSets:"Choose at least one set.", needTypes:"Choose at least one question type.",
   needWords:"Enter at least one word.", needSetName:"Please enter a set name.",
+  groupsTitle:"Groups / classes", groupsSub:"Create a group and give students the join code. A student enters the code once on their account.",
+  groupName:"Group name", groupNameHint:"e.g. Group A1 Tuesday", groupCode:"Join code", groupCodeHint:"Leave empty to generate it automatically",
+  createGroup:"Create group", groupCreated:"Group created. Give students the code:",
+  needGroupName:"Enter a group name.", groupCodeTaken:"This code is already taken. Choose another one.",
+  groupCodeInvalid:"The code may have 3-24 characters: letters, digits and hyphens.",
+  membersLabel:"Students", noGroups:"You have no groups yet.", noMembers:"No students yet - give them the code to join.",
+  removeMember:"Remove from group", memberRemoved:"Student removed from the group.",
+  renameGroup:"Rename", deleteGroup:"Delete group",
+  deleteGroupConfirm:"Delete this group? Students will lose access to sets shared with this group.",
+  groupDeleted:"Group deleted.", groupRenamed:"Group name changed.", copyCode:"Copy code",
+  shareTitle:"Share a set for homework review",
+  shareSub:"A shared set appears in logged-in students' learning modes, without a PIN. Guests never see it.",
+  shareNone:"Do not share", shareGroups:"Selected groups", shareAll:"All logged-in students",
+  shareNoSets:"First create your own set above.", shareNoGroups:"First create a group above.",
+  shareSaved:"Sharing saved.",
+  myGroups:"My groups", myGroupsSub:"Enter the teacher's code to join a group and see its sets for homework review.",
+  joinGroupCode:"Group code", joinGroupBtn:"Join group",
+  groupJoined:"Joined the group:", groupNotFound:"No group with this code. Check the code and try again.",
+  alreadyMember:"You already belong to this group.", leaveGroup:"Leave group", groupLeft:"Left the group.",
+  guestGroupsPrompt:"Log in to join the teacher's group and review its sets at home.",
+  groupsNotActive:"Groups are not active yet. The teacher must first publish the new Firestore rules.",
+  sharedSetsLabel:"Sets for homework review",
+  updateSession:"Update session (same PIN and QR)",
+  sessionUpdated:"Session updated. Students who join again will see the new version.",
+  updateSessionNote:"After changing sets or question types, update the session - the PIN and QR code stay the same. Students already playing finish the old version.",
   loginTitle:"Log in", email:"Email", password:"Password",
   register:"Create account", guestContinue:"Continue as guest",
   authNote:"Until the Firebase config is connected, account and progress live only in this session.",
@@ -1373,6 +1433,31 @@ pl:{
   nickname:"Nick", join:"Dołącz", needTeacherId:"Wpisz ID nauczyciela.",
   needSets:"Wybierz co najmniej jeden zestaw.", needTypes:"Wybierz co najmniej jeden typ pytania.",
   needWords:"Wpisz co najmniej jedno słowo.", needSetName:"Wpisz nazwę zestawu.",
+  groupsTitle:"Grupy / klasy", groupsSub:"Utwórz grupę i podaj uczniom kod dołączenia. Uczeń wpisuje kod raz na swoim koncie.",
+  groupName:"Nazwa grupy", groupNameHint:"np. Grupa A1 wtorek", groupCode:"Kod dołączenia", groupCodeHint:"Zostaw puste, aby wygenerować automatycznie",
+  createGroup:"Utwórz grupę", groupCreated:"Grupa utworzona. Podaj uczniom kod:",
+  needGroupName:"Wpisz nazwę grupy.", groupCodeTaken:"Ten kod jest już zajęty. Wybierz inny.",
+  groupCodeInvalid:"Kod może mieć 3–24 znaki: litery, cyfry i myślnik.",
+  membersLabel:"Uczniowie", noGroups:"Nie masz jeszcze żadnej grupy.", noMembers:"Brak uczniów — podaj kod, aby dołączyli.",
+  removeMember:"Usuń z grupy", memberRemoved:"Uczeń usunięty z grupy.",
+  renameGroup:"Zmień nazwę", deleteGroup:"Usuń grupę",
+  deleteGroupConfirm:"Usunąć grupę? Uczniowie stracą dostęp do zestawów udostępnionych tej grupie.",
+  groupDeleted:"Grupa usunięta.", groupRenamed:"Nazwa grupy zmieniona.", copyCode:"Kopiuj kod",
+  shareTitle:"Udostępnij zestaw do powtórki w domu",
+  shareSub:"Udostępniony zestaw pojawia się zalogowanym uczniom w trybach nauki, bez PIN-u. Goście nigdy go nie widzą.",
+  shareNone:"Nie udostępniaj", shareGroups:"Wybranym grupom", shareAll:"Wszystkim zalogowanym uczniom",
+  shareNoSets:"Najpierw utwórz własny zestaw powyżej.", shareNoGroups:"Najpierw utwórz grupę powyżej.",
+  shareSaved:"Udostępnianie zapisane.",
+  myGroups:"Moje grupy", myGroupsSub:"Wpisz kod od nauczyciela, aby dołączyć do grupy i widzieć jej zestawy do powtórki w domu.",
+  joinGroupCode:"Kod grupy", joinGroupBtn:"Dołącz do grupy",
+  groupJoined:"Dołączono do grupy:", groupNotFound:"Nie znaleziono grupy o tym kodzie. Sprawdź kod i spróbuj ponownie.",
+  alreadyMember:"Już należysz do tej grupy.", leaveGroup:"Opuść grupę", groupLeft:"Opuszczono grupę.",
+  guestGroupsPrompt:"Zaloguj się, aby dołączyć do grupy nauczyciela i powtarzać jej zestawy w domu.",
+  groupsNotActive:"Grupy nie są jeszcze aktywne. Nauczyciel musi najpierw opublikować nowe reguły Firestore.",
+  sharedSetsLabel:"Zestawy do powtórki w domu",
+  updateSession:"Zaktualizuj sesję (ten sam PIN i QR)",
+  sessionUpdated:"Sesja zaktualizowana. Uczniowie, którzy dołączą ponownie, zobaczą nową wersję.",
+  updateSessionNote:"Po zmianie zestawów lub typów pytań zaktualizuj sesję — PIN i kod QR zostają te same. Uczniowie już grający dokończą starą wersję.",
   loginTitle:"Logowanie", email:"E-mail", password:"Hasło",
   register:"Załóż konto", guestContinue:"Kontynuuj jako gość",
   authNote:"Do czasu podłączenia Firebase konto i postępy żyją tylko w tej sesji.",
@@ -4947,7 +5032,12 @@ const DB = {
   levels: buildLevels(),
   grammar: buildGrammar(),
   teacherSets: [],          // own sets of the signed-in teacher (Firestore teacherSets)
-  teacherSessions: {}
+  teacherSessions: {},
+  teacherGroups: [],        // groups owned by the signed-in teacher
+  myGroups: [],             // groups the signed-in student belongs to
+  sharedSets: [],           // sets shared with this student (group / all)
+  localGroups: {},          // preview mode only: code -> group + sharedSets
+  localSharedAll: {}        // preview mode only: setId -> shared copy
 };
 
 /* ---------------- listening comprehension: dialogues A1-C2 ----------------
@@ -5665,6 +5755,7 @@ const state = {
   startUnit: null,         // chosen start unit id, e.g. "B1-U6" (mid-level start)
   teacher: { id:"", pin:"", selected:new Set(DB.publicSets.map(s=>s.id)),
              order:"random", types:new Set(["flash","quiz"]), session:null },
+  groupsDenied: false,      // Firestore rules for groups not published yet
   play: null
 };
 function todayStr(d){
@@ -5707,12 +5798,16 @@ const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Mat
 const setName = s => LANG==="ja" ? s.themeJa : LANG==="pl" ? s.themePl : (s.themeEn || s.themeJa);
 /* Single public-set registry: every mode reads from allSets(), so a new
    public set (in code or in Firestore publicSets) appears in ALL modes.
-   Teacher custom sets join the registry only for the teacher; students
-   play them through the class session snapshot, never by browsing. */
+   Teacher custom sets join the registry only for the teacher. A student
+   sees the sets the teacher shared with their group (or with all
+   logged-in students) for homework review; guests see neither. */
 const allSets = () => DB.publicSets.concat(
-  state.auth.role === "teacher" ? DB.teacherSets : []);
-const getSet = id => DB.publicSets.concat(DB.teacherSets).find(s => s.id === id);
-const allWords = () => DB.publicSets.flatMap(s => s.words.map(w => ({...w, setId:s.id, set:s}))).concat(lessonWordsAll());
+  state.auth.role === "teacher" ? DB.teacherSets : DB.sharedSets);
+const getSet = id => DB.publicSets.concat(DB.teacherSets, DB.sharedSets)
+  .find(s => s.id === id);
+const allWords = () => DB.publicSets.concat(DB.sharedSets)
+  .flatMap(s => s.words.map(w => ({...w, setId:s.id, set:s})))
+  .concat(lessonWordsAll());
 const wordsForSets = ids => ids.flatMap(id => { const s=getSet(id); return s ? s.words.map(w=>({...w,setId:id,set:s})) : []; });
 /* ---- roles & level access: guest = A1 only; student/teacher = A1-C2 ---- */
 const isGuest = () => state.auth.role === "guest";
@@ -6156,6 +6251,8 @@ function renderHome(){
 
     "<h2>" + t("modes") + "</h2>" + modeCards() +
 
+    groupsCardHtml() +
+
     '<h2>' + t("learningPath") + '<button class="more" data-goto="path">' + t("seeAll") + "</button></h2>" +
     '<div class="levels">' + DB.levels.map(L => {
       const done = L.units.every(x => state.completedUnits.has(x.id));
@@ -6183,6 +6280,7 @@ function renderHome(){
   $("#reviewBtn").addEventListener("click", () => switchView("review"));
   $$("#view-home [data-goto]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.goto)));
   bindModeCards($("#view-home"), "home");
+  bindGroupsCard($("#view-home"));
   bindPlacementCard($("#view-home"), "home");
   bindWordCards($("#view-home"));
   bindStatusBanners($("#view-home"));
@@ -6384,7 +6482,7 @@ function renderVocab(){
   const levelChips = [{id:"all",label:t("all"),count:visibleWords().length},
     {id:"my",label:t("myOnly"),count:state.myVocab.size},
     levelChip("A1"),levelChip("A2"),levelChip("B1"),levelChip("B2"),levelChip("C1"),levelChip("C2")];
-  const themeChips = DB.publicSets.map(s =>
+  const themeChips = DB.publicSets.concat(DB.sharedSets).map(s =>
     ({id:s.id, label:setName(s), count:s.words.length}));
   const chipBtn = c =>
     '<button class="chip' + (state.vocabFilter===c.id?" active":"") + '" data-filter="' + c.id + '">' +
@@ -11818,6 +11916,9 @@ function renderTeacher(){
         '<button class="btn ghost" id="genPinBtn">' + t("generatePin") + "</button></div>" +
       '<p class="err" id="pinErr"></p></div>' +
 
+    "<h2>" + t("groupsTitle") + '</h2><p class="sub">' + t("groupsSub") +
+    '</p><div id="groupsBox"></div>' +
+
     "<h2>" + t("createSet") + "</h2>" +
     '<div class="card"><label class="flabel" style="margin-top:0">' + t("setName") + "</label>" +
       '<input class="field" id="customSetName" aria-label="' + t("setName") + '">' +
@@ -11831,6 +11932,9 @@ function renderTeacher(){
     '<div style="margin-bottom:12px"><button class="btn ghost" id="selectAllBtn">' + t("selectAll") + "</button></div>" +
     '<div class="checkgrid" id="teacherSets"></div>' +
     '<p class="err" id="setsErr"></p>' +
+
+    "<h2>" + t("shareTitle") + '</h2><p class="sub">' + t("shareSub") +
+    '</p><div id="shareBox"></div>' +
 
     "<h2>" + t("order") + "</h2>" +
     '<div class="chiprow">' +
@@ -11882,13 +11986,14 @@ function renderTeacher(){
     });
     const set = { id, themePl:name, themeJa:name, themeEn:name,
       color:"#232c6b", public:false, custom:true, ownerUid: state.auth.uid,
-      words: customWords };
+      shareMode:"none", sharedGroups:[], words: customWords };
     if (firebaseReady()){
       try{
         await fbDb.collection("teacherSets").doc(id).set({
           ownerUid: state.auth.uid, ownerEmail: state.auth.email,
           teacherId: th.id || "", name,
           themePl:name, themeJa:name, themeEn:name,
+          shareMode:"none", sharedGroups:[],
           words: customWords.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})),
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -11904,6 +12009,8 @@ function renderTeacher(){
   });
 
   renderTeacherSets();
+  renderTeacherGroups();
+  renderShareSection();
   $("#selectAllBtn").addEventListener("click", () => {
     allSets().forEach(s => th.selected.add(s.id)); renderTeacherSets();
   });
@@ -12033,6 +12140,10 @@ function renderSession(){
         t("typesLabel") + (LANG==="ja"?"：":": ") + s.types.map(x => typeLabel[x]).join((LANG==="ja"?"、":", ")) + "</p>" +
       '<div class="grid2"><button class="btn ghost" id="copyPinBtn">' + t("copyPin") + "</button>" +
       '<button class="btn" id="studentPreviewBtn">' + t("studentPreview") + "</button></div>" +
+      '<button class="btn block navy" id="updateSessionBtn" style="margin-top:14px">' +
+        t("updateSession") + "</button>" +
+      '<p class="sub" style="text-align:left;margin-top:10px">' +
+        t("updateSessionNote") + "</p>" +
       '<h3 style="margin:24px 0 4px;font-size:18px;text-align:left">' + t("studentResults") + "</h3>" +
       '<div id="sessionResults" style="text-align:left"><p class="sub">' +
       t("noStudentResults") + "</p></div>" +
@@ -12061,6 +12172,7 @@ function renderSession(){
     toast(ok ? t("copied") + (LANG==="ja"?"：":": ") + s.pin : t("copyFailed") + s.pin);
   });
   $("#studentPreviewBtn").addEventListener("click", () => openJoin(s));
+  $("#updateSessionBtn").addEventListener("click", updateSession);
   const refreshBtn = $("#refreshResultsBtn");
   if (refreshBtn){
     refreshBtn.addEventListener("click", loadTeacherResults);
@@ -12083,6 +12195,580 @@ function renderResultRows(rows){
       '<div class="rscore">' + (r.score || 0) + "<small>" +
       (r.correct || 0) + " / " + (r.total || 0) + "</small></div></div>";
   }).join("");
+}
+/* ---------------- groups/classes + sharing sets for homework ----------------
+   Teacher groups live in Firestore teacherGroups/{code} (the join code is
+   the document id): {name, ownerUid, ownerEmail, members:[uid],
+   memberNames:{uid:name}}. A logged-in (non-anonymous) student joins by
+   entering the code once; rules let a student add/remove only themselves.
+   A teacher set shared for homework review is COPIED where students may
+   read it, so the private teacherSets stay private:
+     teacherGroups/{code}/sharedSets/{setId}  selected groups only
+     sharedSetsAll/{setId}                    all logged-in students
+   Guests (signed out or anonymous) can read neither. The teacher's
+   choice is also kept on teacherSets/{setId} as shareMode
+   ("none"|"groups"|"all") + sharedGroups:[code]; copies are re-synced
+   from the set whenever sharing changes and when the teacher loads the
+   panel, so editing a shared set updates what students see.
+   In preview mode (no Firebase) the same logic runs on an in-memory
+   store (DB.localGroups / DB.localSharedAll) for the session only. */
+const groupsLocal = () => !firebaseReady() || state.auth.preview;
+const normalizeGroupCode = raw => String(raw || "").trim().toUpperCase()
+  .replace(/\s+/g, "-").replace(/[^A-Z0-9-]/g, "").replace(/-+/g, "-")
+  .replace(/^-|-$/g, "");
+function suggestGroupCode(name){
+  const slug = foldPlDiacritics(name).toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 16)
+    .replace(/-$/, "") || "GRUPA";
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let i = 0; i < 4; i++)
+    suffix += chars[Math.floor(Math.random() * chars.length)];
+  return slug + "-" + suffix;
+}
+const groupMemberName = () =>
+  state.user.nickname && !GENERIC_NICKS.includes(state.user.nickname)
+    ? state.user.nickname
+    : (state.auth.email ? state.auth.email.split("@")[0] : t("studentNick"));
+function setCopyPayload(set){
+  return { sourceSetId: set.id, ownerUid: state.auth.uid,
+    name: set.themePl, themePl: set.themePl, themeJa: set.themeJa,
+    themeEn: set.themeEn || set.themeJa, color: set.color || "#232c6b",
+    words: set.words.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})) };
+}
+function seedSharedSrs(){
+  DB.sharedSets.forEach(set => set.words.forEach(w => {
+    if (!state.srs[w.id]) state.srs[w.id] =
+      {box:0, dueAt:todayStr(), intervalDays:0, lastReviewedAt:null,
+       seen:0, correct:0};
+  }));
+}
+function noteGroupsError(e){
+  if (e && e.code === "permission-denied") state.groupsDenied = true;
+  else console.warn("groups", e);
+}
+/* Load everything group-related for the current role. Teacher: own
+   groups + which sets are shared where (derived from the copies, then
+   re-synced so edits reach students). Student: groups they belong to
+   + the shared sets they may practise at home. */
+async function loadGroupsData(){
+  if (isGuest()){ DB.myGroups = []; DB.sharedSets = []; return; }
+  if (groupsLocal()){
+    const all = Object.values(DB.localGroups);
+    if (state.auth.role === "teacher"){
+      DB.teacherGroups = all.filter(g => g.ownerUid === state.auth.uid);
+      deriveShareState(
+        code => Object.keys((DB.localGroups[code] || {}).sharedSets || {}),
+        Object.keys(DB.localSharedAll), null);
+    } else {
+      DB.myGroups = all.filter(g => g.members.includes(state.auth.uid));
+      const copies = [];
+      DB.myGroups.forEach(g => Object.values(g.sharedSets || {})
+        .forEach(c => copies.push(c)));
+      Object.values(DB.localSharedAll).forEach(c => copies.push(c));
+      DB.sharedSets = dedupeSharedSets(copies);
+      seedSharedSrs();
+    }
+    return;
+  }
+  if (!state.auth.uid) return;
+  try{
+    if (state.auth.role === "teacher"){
+      const snap = await fbDb.collection("teacherGroups")
+        .where("ownerUid", "==", state.auth.uid).get();
+      DB.teacherGroups = snap.docs.map(d => ({code:d.id, ...d.data()}));
+      const perGroup = {}, stale = [];
+      for (const g of DB.teacherGroups){
+        const cs = await fbDb.collection("teacherGroups").doc(g.code)
+          .collection("sharedSets").get();
+        perGroup[g.code] = cs.docs.map(d => d.id);
+        cs.docs.forEach(d => stale.push([d.id, d.data()]));
+      }
+      const allSnap = await fbDb.collection("sharedSetsAll")
+        .where("ownerUid", "==", state.auth.uid).get();
+      allSnap.docs.forEach(d => stale.push([d.id, d.data()]));
+      deriveShareState(code => perGroup[code] || [],
+        allSnap.docs.map(d => d.id), stale);
+      /* Editing a shared set updates the copies students read. */
+      for (const set of DB.teacherSets)
+        if (set.shareMode && set.shareMode !== "none" &&
+            copyIsStale(set, stale))
+          await applyShare(set);
+    } else {
+      const snap = await fbDb.collection("teacherGroups")
+        .where("members", "array-contains", state.auth.uid).get();
+      DB.myGroups = snap.docs.map(d => ({code:d.id, ...d.data()}));
+      const copies = [];
+      for (const g of DB.myGroups){
+        const cs = await fbDb.collection("teacherGroups").doc(g.code)
+          .collection("sharedSets").get();
+        cs.docs.forEach(d => copies.push({id:d.id, ...d.data()}));
+      }
+      const allSnap = await fbDb.collection("sharedSetsAll").get();
+      allSnap.docs.forEach(d => copies.push({id:d.id, ...d.data()}));
+      DB.sharedSets = dedupeSharedSets(copies);
+      seedSharedSrs();
+    }
+    state.groupsDenied = false;
+  }catch(e){ noteGroupsError(e); }
+}
+function dedupeSharedSets(copies){
+  const byId = new Map();
+  copies.forEach(c => {
+    const set = normalizeSet(c.sourceSetId || c.id, c, true);
+    set.shared = true;
+    if (!byId.has(set.id)) byId.set(set.id, set);
+  });
+  return Array.from(byId.values());
+}
+function deriveShareState(codesOfGroup, allIds, stale){
+  DB.teacherSets.forEach(set => {
+    if (allIds.includes(set.id)){ set.shareMode = "all"; set.sharedGroups = []; }
+    else {
+      const codes = DB.teacherGroups.map(g => g.code)
+        .filter(code => codesOfGroup(code).includes(set.id));
+      set.shareMode = codes.length ? "groups" : "none";
+      set.sharedGroups = codes;
+    }
+  });
+}
+function copyIsStale(set, stale){
+  const mine = JSON.stringify(setCopyPayload(set).words);
+  return stale.some(([id, data]) => id === set.id &&
+    JSON.stringify((data.words || []).map(w =>
+      ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana}))) !== mine);
+}
+/* Write/delete the student-readable copies so they match the teacher's
+   current choice for this set, and record the choice on the set doc. */
+async function applyShare(set){
+  const mode = set.shareMode || "none";
+  const codes = mode === "groups" ? (set.sharedGroups || []) : [];
+  if (groupsLocal()){
+    Object.values(DB.localGroups).forEach(g => {
+      g.sharedSets = g.sharedSets || {};
+      if (codes.includes(g.code)) g.sharedSets[set.id] = setCopyPayload(set);
+      else delete g.sharedSets[set.id];
+    });
+    if (mode === "all") DB.localSharedAll[set.id] = setCopyPayload(set);
+    else delete DB.localSharedAll[set.id];
+    return;
+  }
+  const batch = fbDb.batch();
+  const payload = { ...setCopyPayload(set),
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+  DB.teacherGroups.forEach(g => {
+    const ref = fbDb.collection("teacherGroups").doc(g.code)
+      .collection("sharedSets").doc(set.id);
+    if (codes.includes(g.code)) batch.set(ref, payload);
+    else batch.delete(ref);
+  });
+  const allRef = fbDb.collection("sharedSetsAll").doc(set.id);
+  if (mode === "all") batch.set(allRef, payload); else batch.delete(allRef);
+  batch.update(fbDb.collection("teacherSets").doc(set.id), {
+    shareMode: mode, sharedGroups: codes,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+  await batch.commit();
+}
+async function createGroup(name, rawCode){
+  name = String(name || "").trim();
+  if (!name) return {error: t("needGroupName")};
+  let code = normalizeGroupCode(rawCode);
+  const auto = !code;
+  if (code && !/^[A-Z0-9][A-Z0-9-]{2,23}$/.test(code))
+    return {error: t("groupCodeInvalid")};
+  for (let attempt = 0; attempt < 6; attempt++){
+    if (auto) code = suggestGroupCode(name);
+    const exists = groupsLocal()
+      ? !!DB.localGroups[code]
+      : (await fbDb.collection("teacherGroups").doc(code).get()).exists;
+    if (!exists) break;
+    if (!auto) return {error: t("groupCodeTaken")};
+    if (attempt === 5) return {error: t("groupCodeTaken")};
+  }
+  const group = { code, name, ownerUid: state.auth.uid,
+    ownerEmail: state.auth.email || "", members: [], memberNames: {} };
+  if (groupsLocal()){
+    DB.localGroups[code] = { ...group, sharedSets: {} };
+  } else {
+    await fbDb.collection("teacherGroups").doc(code).set({
+      name, ownerUid: group.ownerUid, ownerEmail: group.ownerEmail,
+      members: [], memberNames: {},
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+  }
+  DB.teacherGroups.push(group);
+  return {group};
+}
+async function renameGroup(code, name){
+  name = String(name || "").trim();
+  if (!name) return false;
+  if (groupsLocal()) DB.localGroups[code].name = name;
+  else await fbDb.collection("teacherGroups").doc(code).update({
+    name, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+  const g = DB.teacherGroups.find(x => x.code === code);
+  if (g) g.name = name;
+  return true;
+}
+async function deleteGroup(code){
+  if (groupsLocal()){
+    delete DB.localGroups[code];
+  } else {
+    const cs = await fbDb.collection("teacherGroups").doc(code)
+      .collection("sharedSets").get();
+    const batch = fbDb.batch();
+    cs.docs.forEach(d => batch.delete(d.ref));
+    batch.delete(fbDb.collection("teacherGroups").doc(code));
+    await batch.commit();
+  }
+  DB.teacherGroups = DB.teacherGroups.filter(g => g.code !== code);
+  for (const set of DB.teacherSets){
+    if ((set.sharedGroups || []).includes(code)){
+      set.sharedGroups = set.sharedGroups.filter(c => c !== code);
+      if (set.shareMode === "groups" && !set.sharedGroups.length)
+        set.shareMode = "none";
+      try{ await applyShare(set); }catch(e){ noteGroupsError(e); }
+    }
+  }
+}
+async function removeGroupMember(code, uid){
+  if (groupsLocal()){
+    const g = DB.localGroups[code];
+    g.members = g.members.filter(m => m !== uid);
+    delete g.memberNames[uid];
+  } else {
+    const upd = { members: firebase.firestore.FieldValue.arrayRemove(uid),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+    upd["memberNames." + uid] = firebase.firestore.FieldValue.delete();
+    await fbDb.collection("teacherGroups").doc(code).update(upd);
+  }
+  const g = DB.teacherGroups.find(x => x.code === code);
+  if (g){ g.members = (g.members || []).filter(m => m !== uid);
+          if (g.memberNames) delete g.memberNames[uid]; }
+}
+async function joinGroup(rawCode){
+  const code = normalizeGroupCode(rawCode);
+  if (!code) return {error: t("groupCodeInvalid")};
+  let group;
+  if (groupsLocal()){
+    group = DB.localGroups[code];
+    if (!group) return {error: t("groupNotFound")};
+    if (group.members.includes(state.auth.uid))
+      return {error: t("alreadyMember")};
+    group.members.push(state.auth.uid);
+    group.memberNames[state.auth.uid] = groupMemberName();
+  } else {
+    const ref = fbDb.collection("teacherGroups").doc(code);
+    const doc = await ref.get();
+    if (!doc.exists) return {error: t("groupNotFound")};
+    group = {code, ...doc.data()};
+    if ((group.members || []).includes(state.auth.uid))
+      return {error: t("alreadyMember")};
+    const upd = {
+      members: firebase.firestore.FieldValue.arrayUnion(state.auth.uid),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+    upd["memberNames." + state.auth.uid] = groupMemberName();
+    await ref.update(upd);
+  }
+  await loadGroupsData();
+  return {group};
+}
+async function leaveGroup(code){
+  if (groupsLocal()){
+    const g = DB.localGroups[code];
+    if (g){ g.members = g.members.filter(m => m !== state.auth.uid);
+            delete g.memberNames[state.auth.uid]; }
+  } else {
+    const upd = {
+      members: firebase.firestore.FieldValue
+        .arrayRemove(state.auth.uid),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+    upd["memberNames." + state.auth.uid] =
+      firebase.firestore.FieldValue.delete();
+    await fbDb.collection("teacherGroups").doc(code).update(upd);
+  }
+  await loadGroupsData();
+}
+/* ---- teacher panel: groups section ---- */
+function renderTeacherGroups(){
+  const box = $("#groupsBox"); if (!box) return;
+  box.innerHTML =
+    '<div class="card"><label class="flabel" style="margin-top:0">' +
+      t("groupName") + '</label>' +
+      '<input class="field" id="groupName" aria-label="' + t("groupName") +
+        '" placeholder="' + t("groupNameHint") + '">' +
+      '<label class="flabel">' + t("groupCode") + "</label>" +
+      '<input class="field" id="groupCode" aria-label="' + t("groupCode") +
+        '" autocomplete="off" autocapitalize="characters" placeholder="A1-WTOREK">' +
+      '<p class="sub" style="margin:7px 0 0;font-size:13px">' +
+        t("groupCodeHint") + "</p>" +
+      '<p class="err" id="groupErr"></p>' +
+      (state.groupsDenied
+        ? '<p class="err">' + t("groupsNotActive") + "</p>" : "") +
+      '<button class="btn navy" id="createGroupBtn">' + t("createGroup") +
+      "</button></div>" +
+    (DB.teacherGroups.length
+      ? DB.teacherGroups.map(g =>
+        '<div class="card" style="margin-top:14px">' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+            "<b style='font-size:17px;flex:1;min-width:140px'>" + esc(g.name) +
+              "<small style='display:block;color:var(--muted);font-weight:700'>" +
+              t("groupCode") + (LANG==="ja"?"：":": ") +
+              '<span class="groupcode">' + esc(g.code) + "</span> · " +
+              t("membersLabel") + " " + (g.members || []).length + "</small></b>" +
+            '<button class="btn ghost small" data-copy-code="' + esc(g.code) +
+              '">' + t("copyCode") + "</button>" +
+            '<button class="btn ghost small" data-rename-group="' + esc(g.code) +
+              '">' + t("renameGroup") + "</button>" +
+            '<button class="btn ghost small" data-delete-group="' + esc(g.code) +
+              '">' + t("deleteGroup") + "</button></div>" +
+          ((g.members || []).length
+            ? g.members.map(uid =>
+              '<div class="resultrow"><div style="flex:1;min-width:0"><b>' +
+                esc((g.memberNames || {})[uid] || uid) + "</b></div>" +
+                '<button class="btn ghost small" data-remove-member="' +
+                esc(g.code) + "|" + esc(uid) + '">' + t("removeMember") +
+                "</button></div>").join("")
+            : '<p class="sub" style="margin:12px 0 0">' + t("noMembers") +
+              "</p>") +
+        "</div>").join("")
+      : '<p class="sub" style="margin-top:14px">' + t("noGroups") + "</p>");
+  $("#createGroupBtn").addEventListener("click", async () => {
+    const err = $("#groupErr"); err.textContent = "";
+    try{
+      const res = await createGroup($("#groupName").value,
+                                    $("#groupCode").value);
+      if (res.error){ err.textContent = res.error; return; }
+      toast(t("groupCreated") + " " + res.group.code);
+      renderTeacherGroups(); renderShareSection();
+    }catch(e){ noteGroupsError(e);
+      err.textContent = state.groupsDenied
+        ? t("groupsNotActive") : t("saveFailed"); }
+  });
+  box.querySelectorAll("[data-copy-code]").forEach(b =>
+    b.addEventListener("click", () => copyText(b.dataset.copyCode)));
+  box.querySelectorAll("[data-rename-group]").forEach(b =>
+    b.addEventListener("click", () => {
+      const g = DB.teacherGroups.find(x => x.code === b.dataset.renameGroup);
+      openModal('<button class="iconbtn close" data-close aria-label="' +
+        t("close") + '">✕</button><h3>' + t("renameGroup") + "</h3>" +
+        '<label class="flabel">' + t("groupName") + '</label>' +
+        '<input class="field" id="renameGroupName" aria-label="' +
+        t("groupName") + '" value="' + esc(g ? g.name : "") + '">' +
+        '<p class="err" id="renameGroupErr"></p>' +
+        '<button class="btn block" id="renameGroupSave">' + t("save") +
+        "</button>");
+      bindClose();
+      $("#renameGroupSave").addEventListener("click", async () => {
+        try{
+          if (!await renameGroup(b.dataset.renameGroup,
+                                 $("#renameGroupName").value)){
+            $("#renameGroupErr").textContent = t("needGroupName"); return;
+          }
+          closeModal(); toast(t("groupRenamed")); renderTeacherGroups();
+        }catch(e){ noteGroupsError(e);
+          $("#renameGroupErr").textContent = state.groupsDenied
+            ? t("groupsNotActive") : t("saveFailed"); }
+      });
+    }));
+  box.querySelectorAll("[data-delete-group]").forEach(b =>
+    b.addEventListener("click", () => {
+      const g = DB.teacherGroups.find(x => x.code === b.dataset.deleteGroup);
+      openModal('<button class="iconbtn close" data-close aria-label="' +
+        t("close") + '">✕</button><h3>' + t("deleteGroup") + "</h3>" +
+        '<p class="sub">' + esc(g ? g.name : "") + " — " +
+        t("deleteGroupConfirm") + "</p>" +
+        '<div class="grid2"><button class="btn ghost" data-close>' +
+        t("cancel") + '</button><button class="btn red" id="deleteGroupYes">' +
+        t("deleteGroup") + "</button></div>");
+      bindClose();
+      $("#deleteGroupYes").addEventListener("click", async () => {
+        try{
+          await deleteGroup(b.dataset.deleteGroup);
+          closeModal(); toast(t("groupDeleted"));
+          renderTeacherGroups(); renderShareSection();
+        }catch(e){ noteGroupsError(e);
+          toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
+      });
+    }));
+  box.querySelectorAll("[data-remove-member]").forEach(b =>
+    b.addEventListener("click", async () => {
+      const [code, uid] = b.dataset.removeMember.split("|");
+      try{
+        await removeGroupMember(code, uid);
+        toast(t("memberRemoved")); renderTeacherGroups();
+      }catch(e){ noteGroupsError(e);
+        toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
+    }));
+}
+/* ---- teacher panel: share each own set (none / groups / all) ---- */
+function renderShareSection(){
+  const box = $("#shareBox"); if (!box) return;
+  if (!DB.teacherSets.length){
+    box.innerHTML = '<div class="card"><p class="sub" style="margin:0">' +
+      t("shareNoSets") + "</p></div>";
+    return;
+  }
+  box.innerHTML = DB.teacherSets.map(set => {
+    const mode = set.shareMode || "none";
+    const radio = (value, label) =>
+      '<label class="checkitem' + (mode === value ? " sel" : "") + '">' +
+      '<input type="radio" name="share-' + esc(set.id) + '" value="' +
+      value + '" data-share-mode="' + esc(set.id) + '"' +
+      (mode === value ? " checked" : "") + "><span>" + label +
+      "</span></label>";
+    return '<div class="card" style="margin-bottom:14px"><b style="font-size:17px">' +
+      esc(setName(set)) + "<small style='display:block;color:var(--muted);" +
+      "font-weight:700'>" + set.words.length + " " + t("wordsCount") +
+      "</small></b>" +
+      '<div class="checkgrid" style="margin-top:12px">' +
+        radio("none", t("shareNone")) +
+        radio("groups", t("shareGroups")) +
+        radio("all", t("shareAll")) + "</div>" +
+      (mode === "groups"
+        ? (DB.teacherGroups.length
+          ? '<div class="checkgrid" style="margin-top:10px">' +
+            DB.teacherGroups.map(g =>
+              '<label class="checkitem' +
+              ((set.sharedGroups || []).includes(g.code) ? " sel" : "") +
+              '"><input type="checkbox" data-share-group="' + esc(set.id) +
+              "|" + esc(g.code) + '"' +
+              ((set.sharedGroups || []).includes(g.code) ? " checked" : "") +
+              "><span>" + esc(g.name) + "<small>" + esc(g.code) +
+              "</small></span></label>").join("") + "</div>"
+          : '<p class="sub" style="margin:12px 0 0">' + t("shareNoGroups") +
+            "</p>")
+        : "") +
+      "</div>";
+  }).join("");
+  box.querySelectorAll("[data-share-mode]").forEach(r =>
+    r.addEventListener("change", async () => {
+      const set = DB.teacherSets.find(s => s.id === r.dataset.shareMode);
+      if (!set) return;
+      set.shareMode = r.value;
+      if (r.value !== "groups") set.sharedGroups = [];
+      try{ await applyShare(set); toast(t("shareSaved")); }
+      catch(e){ noteGroupsError(e);
+        toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
+      renderShareSection();
+    }));
+  box.querySelectorAll("[data-share-group]").forEach(c =>
+    c.addEventListener("change", async () => {
+      const [setId, code] = c.dataset.shareGroup.split("|");
+      const set = DB.teacherSets.find(s => s.id === setId);
+      if (!set) return;
+      set.sharedGroups = set.sharedGroups || [];
+      if (c.checked && !set.sharedGroups.includes(code))
+        set.sharedGroups.push(code);
+      if (!c.checked)
+        set.sharedGroups = set.sharedGroups.filter(x => x !== code);
+      try{ await applyShare(set); toast(t("shareSaved")); }
+      catch(e){ noteGroupsError(e);
+        toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
+      renderShareSection();
+    }));
+}
+/* ---- student home card: my groups + join by code ---- */
+function groupsCardHtml(){
+  if (state.auth.role === "teacher") return "";
+  if (isGuest())
+    return "<h2>" + t("myGroups") + "</h2>" +
+      '<div class="card"><p class="sub" style="margin-bottom:14px">' +
+      t("guestGroupsPrompt") + "</p>" +
+      '<button class="btn" id="groupsLoginBtn">' + t("login") +
+      "</button></div>";
+  return "<h2>" + t("myGroups") + "</h2>" +
+    '<div class="card"><p class="sub" style="margin-bottom:14px">' +
+      t("myGroupsSub") + "</p>" +
+      (state.groupsDenied
+        ? '<p class="err">' + t("groupsNotActive") + "</p>" : "") +
+      DB.myGroups.map(g =>
+        '<div class="resultrow"><div style="flex:1;min-width:0"><b>' +
+          esc(g.name) + "</b><small>" + t("groupCode") +
+          (LANG==="ja"?"：":": ") + esc(g.code) + "</small></div>" +
+          '<button class="btn ghost small" data-leave-group="' + esc(g.code) +
+          '">' + t("leaveGroup") + "</button></div>").join("") +
+      (DB.sharedSets.length
+        ? '<p class="sub" style="margin:12px 0 0"><b style="color:var(--ink)">' +
+          t("sharedSetsLabel") + (LANG==="ja"?"：":": ") + "</b>" +
+          DB.sharedSets.map(s => esc(setName(s))).join(LANG==="ja"?"、":", ") +
+          "</p>" : "") +
+      '<label class="flabel">' + t("joinGroupCode") + "</label>" +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+        '<input class="field" id="joinGroupCode" aria-label="' +
+          t("joinGroupCode") + '" autocomplete="off" ' +
+          'autocapitalize="characters" placeholder="A1-WTOREK" ' +
+          'style="flex:1;min-width:160px">' +
+        '<button class="btn navy" id="joinGroupBtn">' + t("joinGroupBtn") +
+        "</button></div>" +
+      '<p class="err" id="joinGroupErr"></p></div>';
+}
+function bindGroupsCard(root){
+  const loginBtn = root.querySelector("#groupsLoginBtn");
+  if (loginBtn) loginBtn.addEventListener("click", openAuth);
+  const joinBtn = root.querySelector("#joinGroupBtn");
+  if (joinBtn) joinBtn.addEventListener("click", async () => {
+    const err = root.querySelector("#joinGroupErr");
+    err.textContent = "";
+    try{
+      const res = await joinGroup(root.querySelector("#joinGroupCode").value);
+      if (res.error){ err.textContent = res.error; return; }
+      toast(t("groupJoined") + " " + res.group.name);
+      switchView("home");
+    }catch(e){ noteGroupsError(e);
+      err.textContent = state.groupsDenied
+        ? t("groupsNotActive") : t("saveFailed"); }
+  });
+  root.querySelectorAll("[data-leave-group]").forEach(b =>
+    b.addEventListener("click", async () => {
+      try{
+        await leaveGroup(b.dataset.leaveGroup);
+        toast(t("groupLeft")); switchView("home");
+      }catch(e){ noteGroupsError(e);
+        toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
+    }));
+}
+async function copyText(text){
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      ok = document.execCommand("copy"); ta.remove();
+    }catch(e2){}
+  }
+  toast(ok ? t("copied") + (LANG==="ja"?"：":": ") + text
+           : t("copyFailed") + text);
+}
+/* Re-snapshot the currently selected sets/types into the existing
+   session: same PIN and QR. Students already playing keep the old
+   questions; anyone joining again gets the new version. */
+async function updateSession(){
+  const th = state.teacher, s = th.session;
+  if (!s) return;
+  if (!th.selected.size){ toast(t("needSets")); return; }
+  if (!th.types.size){ toast(t("needTypes")); return; }
+  const setIds = Array.from(th.selected);
+  s.setIds = setIds;
+  s.order = th.order;
+  s.types = Array.from(th.types);
+  s.sets = setIds.map(id => { const st = getSet(id); return st ? {
+    id: st.id, themePl: st.themePl, themeJa: st.themeJa,
+    themeEn: st.themeEn || st.themeJa,
+    words: st.words.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana}))
+  } : null; }).filter(Boolean);
+  DB.teacherSessions[s.pin] = s;
+  if (firebaseReady() && !state.auth.preview){
+    try{
+      await fbDb.collection("teacherSessions").doc(s.pin).set({
+        setIds: s.setIds, sets: s.sets, order: s.order, types: s.types,
+        active: true,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, {merge:true});
+    }catch(e){ toast(t("saveFailed")); return; }
+  }
+  toast(t("sessionUpdated"));
+  renderSession();
 }
 /* Teacher-only view of student results stored under the session in
    Firestore (teacherSessions/{pin}/results). Rules let only the session
@@ -12236,7 +12922,7 @@ function serializeProgress(){
   };
 }
 function saveProgress(immediate){
-  if (!firebaseReady() || !state.auth.uid) return;
+  if (!firebaseReady() || !state.auth.uid || state.auth.preview) return;
   const write = () => {
     if (!firebaseReady() || !state.auth.uid) return;
     fbDb.collection("users").doc(state.auth.uid)
@@ -12344,6 +13030,8 @@ function normalizeSet(id, d, isTeacherSet){
            themeEn: d.themeEn || d.name || id,
            color: d.color || "#232c6b", public: !isTeacherSet,
            custom: !!isTeacherSet, ownerUid: d.ownerUid || null,
+           shareMode: d.shareMode || "none",
+           sharedGroups: d.sharedGroups || [],
            words: (d.words || []).map(w => {
              const word = W(w.pl, w.ja, w.kana || kanaFor(w.pl));
              word.id = w.id || (id + ":" + w.pl);
@@ -12427,6 +13115,8 @@ async function handleAuthUser(fbUser){
   syncUserLevel();
   await loadTeacherData();
   if (seq !== authSeq) return;
+  await loadGroupsData();
+  if (seq !== authSeq) return;
   saveProgress(true);   // creates users/{uid} on first login, merges session
   renderChrome();
   if (state.view === "teacher" && state.auth.role !== "teacher")
@@ -12449,6 +13139,8 @@ function resetSessionState(){
   DB.publicSets.forEach(set =>
     set.words = set.words.filter(w => !customIds.has(w.id)));
   DB.teacherSets = [];
+  DB.teacherGroups = []; DB.myGroups = []; DB.sharedSets = [];
+  state.groupsDenied = false;
   state.auth = { uid:null, email:null, role:"guest",
                  preview:false, ready:true };
   state.user = { nickname:t("guest"), level:"A1", xp:0, streak:0,
@@ -12507,11 +13199,16 @@ async function signOutFlow(){
   switchView("home");
   toast(t("signedOut"));
 }
-function previewLogin(role, nick){
-  state.auth = { uid:null, email:null, role, preview:true, ready:true };
+function previewLogin(role, nick, uid){
+  state.auth = { uid: uid || ("preview-" + role), email:null, role,
+                 preview:true, ready:true };
   state.user.nickname = nick ||
     (role === "teacher" ? t("teacherNick") : t("studentNick"));
   syncUserLevel();
+  loadGroupsData().then(() => {
+    if (["home","modes","vocab","teacher"].includes(state.view) &&
+        state.auth.preview) switchView(state.view);
+  });
   closeModal();
   if (shouldShowWelcome()){ openWelcome(); return; }
   switchView(state.view === "play" ? "home" : state.view);

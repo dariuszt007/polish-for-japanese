@@ -36,9 +36,10 @@ service cloud.firestore {
       allow read: if true;
       allow create, update, delete: if isTeacher();
     }
-    // Własne zestawy nauczyciela
+    // Własne zestawy nauczyciela (uczniowie czytają kopie udostępnione)
     match /teacherSets/{setId} {
-      allow read: if signedIn();
+      allow read: if isTeacher()
+        && resource.data.ownerUid == request.auth.uid;
       allow create: if isTeacher()
         && request.resource.data.ownerUid == request.auth.uid;
       allow update, delete: if isTeacher()
@@ -62,6 +63,51 @@ service cloud.firestore {
               && get(/databases/$(database)/documents/teacherSessions/$(pin))
                    .data.ownerUid == request.auth.uid);
       }
+    }
+    function signedInReal() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    // Grupy/klasy nauczyciela; kod dołączenia = ID dokumentu
+    match /teacherGroups/{code} {
+      allow get: if signedInReal();
+      allow list: if signedInReal()
+        && (resource.data.ownerUid == request.auth.uid
+            || request.auth.uid in resource.data.members);
+      allow create: if isTeacher()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if (isTeacher()
+            && resource.data.ownerUid == request.auth.uid)
+        || (signedInReal()
+            && request.resource.data.diff(resource.data)
+                 .affectedKeys().hasOnly(['members','memberNames','updatedAt'])
+            && request.resource.data.members.toSet()
+                 .difference(resource.data.members.toSet())
+                 .hasOnly([request.auth.uid])
+            && resource.data.members.toSet()
+                 .difference(request.resource.data.members.toSet())
+                 .hasOnly([request.auth.uid])
+            && request.resource.data.memberNames
+                 .diff(resource.data.memberNames)
+                 .affectedKeys().hasOnly([request.auth.uid]));
+      allow delete: if isTeacher()
+        && resource.data.ownerUid == request.auth.uid;
+      // Kopia zestawu udostępnionego tej grupie do powtórki w domu
+      match /sharedSets/{setId} {
+        allow read: if signedInReal()
+          && (request.auth.uid in get(/databases/$(database)/documents/teacherGroups/$(code)).data.members
+              || get(/databases/$(database)/documents/teacherGroups/$(code)).data.ownerUid == request.auth.uid);
+        allow create, update, delete: if isTeacher()
+          && get(/databases/$(database)/documents/teacherGroups/$(code)).data.ownerUid == request.auth.uid;
+      }
+    }
+    // Kopia zestawu dla wszystkich zalogowanych uczniów (gość nie czyta)
+    match /sharedSetsAll/{setId} {
+      allow read: if signedInReal();
+      allow create, update: if isTeacher()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if isTeacher()
+        && resource.data.ownerUid == request.auth.uid;
     }
   }
 }
