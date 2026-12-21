@@ -792,7 +792,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.7";
+const BUILD_VERSION = "2026-12-21.8";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -15147,6 +15147,10 @@ async function handleAuthUser(fbUser){
   }catch(e){ console.warn("load user", e); }
   if (seq !== authSeq) return;
   applyUserData(data, fbUser);
+  if (fbUser.email && !fbUser.isAnonymous)
+    saveLoginHint(fbUser.displayName ||
+      (GENERIC_NICKS.includes(state.user.nickname)
+        ? "" : state.user.nickname), fbUser.email);
   const access = await determineAccess(fbUser, data);
   if (seq !== authSeq) return;
   state.auth.role = access.role;
@@ -15295,6 +15299,26 @@ async function googleLoginFlow(){
     showAuthError(authErrorMessage(e));
   }
 }
+/* Login hint: nickname + email remembered on THIS device only, so after
+   signing out the login form is already filled in and the student types
+   only the password. Never the password (that is the browser password
+   manager's job), never progress or settings. */
+const LOGIN_HINT_KEY = "pfj-login-hint";
+function loadLoginHint(){
+  try{
+    const h = JSON.parse(localStorage.getItem(LOGIN_HINT_KEY) || "{}");
+    return { nick: typeof h.nick === "string" ? h.nick : "",
+             email: typeof h.email === "string" ? h.email : "" };
+  }catch(e){ return { nick:"", email:"" }; }
+}
+function saveLoginHint(nick, email){
+  try{
+    const h = loadLoginHint();
+    if (nick && !GENERIC_NICKS.includes(nick)) h.nick = nick;
+    if (email) h.email = email;
+    localStorage.setItem(LOGIN_HINT_KEY, JSON.stringify(h));
+  }catch(e){}
+}
 async function emailAuthFlow(register){
   const nick = $("#authNick").value.trim();
   const email = $("#authEmail").value.trim();
@@ -15303,6 +15327,7 @@ async function emailAuthFlow(register){
     showAuthError(t("loginErr")); return;
   }
   if (!firebaseConfigured()){
+    saveLoginHint(nick, email);
     previewLogin("student", nick || email.split("@")[0]);
     return;
   }
@@ -15322,6 +15347,7 @@ async function emailAuthFlow(register){
     } else {
       await fbAuth.signInWithEmailAndPassword(email, pass);
     }
+    saveLoginHint(nick, email);
   }catch(e){
     pendingWelcome = false;
     showAuthError(authErrorMessage(e));
@@ -15380,20 +15406,25 @@ function openAuth(){
     $("#signOutBtn").addEventListener("click", signOutFlow);
     return;
   }
+  const hint = loadLoginHint();
+  const prefillNick = GENERIC_NICKS.includes(state.user.nickname)
+    ? hint.nick : state.user.nickname;
   openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
     "<h3>" + t("loginTitle") + "</h3>" +
     '<p class="sub">' + t("guestA1") + "</p>" +
-    '<button class="googlebtn" id="authGoogle">' + ICONS.google +
+    '<button type="button" class="googlebtn" id="authGoogle">' + ICONS.google +
       "<span>" + t("googleLogin") + "</span></button>" +
     '<div class="divider">' + t("orDivider") + "</div>" +
-    '<label class="flabel">' + t("nickname") + '</label><input class="field" id="authNick" aria-label="' + t("nickname") + '" value="' +
-      (GENERIC_NICKS.includes(state.user.nickname) ? "" : esc(state.user.nickname)) + '">' +
-    '<label class="flabel">' + t("email") + '</label><input class="field" id="authEmail" aria-label="' + t("email") + '" type="email" autocomplete="email">' +
-    '<label class="flabel">' + t("password") + '</label><input class="field" id="authPass" aria-label="' + t("password") + '" type="password" autocomplete="current-password">' +
+    '<form id="authForm" autocomplete="on" style="margin:0">' +
+    '<label class="flabel">' + t("nickname") + '</label><input class="field" id="authNick" name="nickname" autocomplete="nickname" aria-label="' + t("nickname") + '" value="' +
+      esc(prefillNick) + '">' +
+    '<label class="flabel">' + t("email") + '</label><input class="field" id="authEmail" name="email" aria-label="' + t("email") + '" type="email" inputmode="email" autocomplete="username" value="' +
+      esc(hint.email) + '">' +
+    '<label class="flabel">' + t("password") + '</label><input class="field" id="authPass" name="password" aria-label="' + t("password") + '" type="password" autocomplete="current-password">' +
     '<p class="err" id="authErr"></p>' +
-    '<button class="btn block" id="authLogin">' + t("emailLogin") + "</button>" +
-    '<div style="height:10px"></div><button class="btn block navy" id="authRegister">' + t("register") + "</button>" +
-    '<div style="height:10px"></div><button class="btn block ghost" id="authGuest">' + t("guestContinue") + "</button>" +
+    '<button type="submit" class="btn block" id="authLogin">' + t("emailLogin") + "</button>" +
+    '<div style="height:10px"></div><button type="button" class="btn block navy" id="authRegister">' + t("register") + "</button>" +
+    '<div style="height:10px"></div><button type="button" class="btn block ghost" id="authGuest">' + t("guestContinue") + "</button></form>" +
     (firebaseConfigured()
       ? ""
       : '<div class="previewbox"><p><b>' + t("firebaseOffTitle") + "</b><br>" +
@@ -15405,8 +15436,15 @@ function openAuth(){
     (firebaseConfigured() ? t("guestA1") : t("authNote")) + "</p>");
   bindClose();
   $("#authGoogle").addEventListener("click", googleLoginFlow);
-  $("#authLogin").addEventListener("click", () => emailAuthFlow(false));
-  $("#authRegister").addEventListener("click", () => emailAuthFlow(true));
+  $("#authForm").addEventListener("submit", e => {
+    e.preventDefault();
+    $("#authPass").setAttribute("autocomplete", "current-password");
+    emailAuthFlow(false);
+  });
+  $("#authRegister").addEventListener("click", () => {
+    $("#authPass").setAttribute("autocomplete", "new-password");
+    emailAuthFlow(true);
+  });
   $("#authGuest").addEventListener("click", guestFlow);
   const ps = $("#previewStudentBtn"), pt = $("#previewTeacherBtn");
   if (ps) ps.addEventListener("click", () =>
@@ -15569,6 +15607,10 @@ function initFirebase(){
   try{
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     fbAuth = firebase.auth();
+    /* Stay signed in across refresh / close / reopen until the student
+       signs out explicitly (Firebase default, set here on purpose). */
+    fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+      .catch(() => {});
     fbDb = firebase.firestore();
     fbAuth.onAuthStateChanged(handleAuthUser);
     loadPublicSets();
