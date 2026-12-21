@@ -797,7 +797,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.9";
+const BUILD_VERSION = "2026-12-21.10";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -5354,7 +5354,10 @@ const DB = {
   sharedLessons: [],        // materials shared with this student (group / all)
   localGroups: {},          // preview mode only: code -> group + sharedSets
   localSharedAll: {},       // preview mode only: setId -> shared copy
-  localSharedAllLessons: {} // preview mode only: lessonId -> shared copy
+  localSharedAllLessons: {}, // preview mode only: lessonId -> shared copy
+  knownSharedCopies: {sets:{}, lessons:{}} // copies known to exist in
+  // Firestore per set/lesson id: {all:bool, groups:[code]}. Only these
+  // may be deleted (see planShareOps below).
 };
 
 /* ---------------- listening comprehension: dialogues A1-C2 ----------------
@@ -6343,6 +6346,7 @@ function renderChrome(){
 }
 function switchView(v){
   if (v === "teacher" && state.auth.role !== "teacher") v = "home";
+  if (v !== "teacher") state._teacherRetryArmed = true;
   stopTimer(); stopSpeaking(); stopListening();
   if (v !== "placement") stopPlacementAudio();
   if (v !== "exam" && typeof stopExamClock === "function") stopExamClock();
@@ -12287,6 +12291,7 @@ function renderPlaceResult(el, P){
 /* PLACEMENT-MODULE-END */
 
 function renderTeacher(){
+  maybeRetryTeacherData();
   const th = state.teacher;
   const typeDefs = [["flash","typeFlash"],["quiz","typeQuiz"],["typing","typeTyping"],["listening","typeListening"],["speaking","typeSpeaking"]];
   $("#view-teacher").innerHTML =
@@ -12657,6 +12662,56 @@ function noteGroupsError(e){
   if (e && e.code === "permission-denied") state.groupsDenied = true;
   else console.warn("groups", e);
 }
+/* Which student-readable copies are known to exist, per set/lesson.
+   The Firestore delete rules read resource.data.ownerUid, so deleting
+   a copy that does not exist errors and denies the WHOLE batch — a new
+   unshared material used to fail exactly this way. Copies are therefore
+   only ever deleted when known to exist: learned from the copies found
+   on load, seeded from the shareMode stored on the source document,
+   and updated after every successful share/save/delete. */
+function knownCopies(kind, id){
+  const k = DB.knownSharedCopies[kind][id];
+  return { all: !!(k && k.all),
+           groups: (k && k.groups ? k.groups : []).slice() };
+}
+function rememberCopies(kind, id, mode, codes){
+  DB.knownSharedCopies[kind][id] = { all: mode === "all",
+    groups: mode === "groups" ? (codes || []).slice() : [] };
+}
+function forgetCopies(kind, id){
+  delete DB.knownSharedCopies[kind][id];
+}
+function seedKnownCopies(kind, item){
+  if (item && !DB.knownSharedCopies[kind][item.id])
+    rememberCopies(kind, item.id, item.shareMode || "none",
+                   item.sharedGroups || []);
+}
+/* Known copies, widened by what the source document itself records —
+   covers a load that was denied before the copies could be listed. */
+function unionKnownCopies(kind, item){
+  const known = knownCopies(kind, item.id);
+  if (item.shareMode === "all") known.all = true;
+  if (item.shareMode === "groups")
+    (item.sharedGroups || []).forEach(code => {
+      if (!known.groups.includes(code)) known.groups.push(code);
+    });
+  return known;
+}
+function dropKnownGroupCopy(kind, id, code){
+  const k = DB.knownSharedCopies[kind][id];
+  if (k) k.groups = (k.groups || []).filter(c => c !== code);
+}
+/* Pure plan for one share change: which copies to write, and which
+   KNOWN copies to delete because they are no longer shared there.
+   A brand-new unshared item plans no copy writes and no deletes. */
+function planShareOps(known, mode, codes){
+  const targetGroups = mode === "groups" ? (codes || []).slice() : [];
+  return { setGroups: targetGroups,
+    deleteGroups: (known.groups || [])
+      .filter(code => !targetGroups.includes(code)),
+    setAll: mode === "all",
+    deleteAll: !!known.all && mode !== "all" };
+}
 /* Load everything group-related for the current role. Teacher: own
    groups + which sets are shared where (derived from the copies, then
    re-synced so edits reach students). Student: groups they belong to
@@ -12674,6 +12729,10 @@ async function loadGroupsData(){
       deriveLessonShareState(
         code => Object.keys((DB.localGroups[code] || {}).sharedLessons || {}),
         Object.keys(DB.localSharedAllLessons));
+      DB.teacherSets.forEach(set => rememberCopies("sets", set.id,
+        set.shareMode, set.sharedGroups));
+      DB.teacherLessons.forEach(lesson => rememberCopies("lessons",
+        lesson.id, lesson.shareMode, lesson.sharedGroups));
     } else {
       DB.myGroups = all.filter(g => g.members.includes(state.auth.uid));
       const copies = [], lessonCopies = [];
@@ -12710,6 +12769,8 @@ async function loadGroupsData(){
       allSnap.docs.forEach(d => stale.push([d.id, d.data()]));
       deriveShareState(code => perGroup[code] || [],
         allSnap.docs.map(d => d.id), stale);
+      DB.teacherSets.forEach(set => rememberCopies("sets", set.id,
+        set.shareMode, set.sharedGroups));
       /* Editing a shared set updates the copies students read. */
       for (const set of DB.teacherSets)
         if (set.shareMode && set.shareMode !== "none" &&
@@ -12731,6 +12792,8 @@ async function loadGroupsData(){
           staleLessons.push([d.id, d.data()]));
         deriveLessonShareState(code => perGroupLessons[code] || [],
           allLessonsSnap.docs.map(d => d.id));
+        DB.teacherLessons.forEach(lesson => rememberCopies("lessons",
+          lesson.id, lesson.shareMode, lesson.sharedGroups));
         /* Editing a shared material (or its attached set) updates the
            copies students read. */
         for (const lesson of DB.teacherLessons)
@@ -12811,23 +12874,28 @@ async function applyShare(set){
     });
     if (mode === "all") DB.localSharedAll[set.id] = setCopyPayload(set);
     else delete DB.localSharedAll[set.id];
+    rememberCopies("sets", set.id, mode, codes);
     return;
   }
   const batch = fbDb.batch();
   const payload = { ...setCopyPayload(set),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
-  DB.teacherGroups.forEach(g => {
-    const ref = fbDb.collection("teacherGroups").doc(g.code)
-      .collection("sharedSets").doc(set.id);
-    if (codes.includes(g.code)) batch.set(ref, payload);
-    else batch.delete(ref);
-  });
+  const plan = planShareOps(knownCopies("sets", set.id), mode, codes);
+  plan.setGroups.forEach(code => batch.set(
+    fbDb.collection("teacherGroups").doc(code)
+      .collection("sharedSets").doc(set.id), payload));
+  plan.deleteGroups.forEach(code => batch.delete(
+    fbDb.collection("teacherGroups").doc(code)
+      .collection("sharedSets").doc(set.id)));
   const allRef = fbDb.collection("sharedSetsAll").doc(set.id);
-  if (mode === "all") batch.set(allRef, payload); else batch.delete(allRef);
+  if (plan.setAll) batch.set(allRef, payload);
+  else if (plan.deleteAll) batch.delete(allRef);
   batch.update(fbDb.collection("teacherSets").doc(set.id), {
     shareMode: mode, sharedGroups: codes,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
   await batch.commit();
+  rememberCopies("sets", set.id, mode, codes);
+  state.groupsDenied = false;
 }
 async function createGroup(name, rawCode){
   name = String(name || "").trim();
@@ -12894,6 +12962,7 @@ async function deleteGroup(code){
   if (state.teacher.sessionGroup === code)
     state.teacher.sessionGroup = "";
   for (const set of DB.teacherSets){
+    dropKnownGroupCopy("sets", set.id, code);
     if ((set.sharedGroups || []).includes(code)){
       set.sharedGroups = set.sharedGroups.filter(c => c !== code);
       if (set.shareMode === "groups" && !set.sharedGroups.length)
@@ -12902,6 +12971,7 @@ async function deleteGroup(code){
     }
   }
   for (const lesson of DB.teacherLessons){
+    dropKnownGroupCopy("lessons", lesson.id, code);
     if ((lesson.sharedGroups || []).includes(code)){
       lesson.sharedGroups = lesson.sharedGroups.filter(c => c !== code);
       if (lesson.shareMode === "groups" && !lesson.sharedGroups.length)
@@ -13624,7 +13694,8 @@ function renderShareSection(){
       if (r.value !== "groups") set.sharedGroups = [];
       try{ await applyShare(set); toast(t("shareSaved")); }
       catch(e){ noteGroupsError(e);
-        toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
+        toast(e && e.code === "permission-denied"
+          ? t("groupsNotActive") : t("saveFailed")); }
       renderShareSection(); renderTeacherGroups();
     }));
   box.querySelectorAll("[data-share-group]").forEach(c =>
@@ -13639,7 +13710,8 @@ function renderShareSection(){
         set.sharedGroups = set.sharedGroups.filter(x => x !== code);
       try{ await applyShare(set); toast(t("shareSaved")); }
       catch(e){ noteGroupsError(e);
-        toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
+        toast(e && e.code === "permission-denied"
+          ? t("groupsNotActive") : t("saveFailed")); }
       renderShareSection(); renderTeacherGroups();
     }));
 }
@@ -13761,23 +13833,28 @@ async function applyLessonShare(lesson){
       DB.localSharedAllLessons[lesson.id] =
         { ...lessonCopyPayload(lesson), updatedAtMs: Date.now() };
     else delete DB.localSharedAllLessons[lesson.id];
+    rememberCopies("lessons", lesson.id, mode, codes);
     return;
   }
   const batch = fbDb.batch();
   const payload = { ...lessonCopyPayload(lesson),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
-  DB.teacherGroups.forEach(g => {
-    const ref = fbDb.collection("teacherGroups").doc(g.code)
-      .collection("sharedLessons").doc(lesson.id);
-    if (codes.includes(g.code)) batch.set(ref, payload);
-    else batch.delete(ref);
-  });
+  const plan = planShareOps(knownCopies("lessons", lesson.id), mode, codes);
+  plan.setGroups.forEach(code => batch.set(
+    fbDb.collection("teacherGroups").doc(code)
+      .collection("sharedLessons").doc(lesson.id), payload));
+  plan.deleteGroups.forEach(code => batch.delete(
+    fbDb.collection("teacherGroups").doc(code)
+      .collection("sharedLessons").doc(lesson.id)));
   const allRef = fbDb.collection("sharedLessonsAll").doc(lesson.id);
-  if (mode === "all") batch.set(allRef, payload); else batch.delete(allRef);
+  if (plan.setAll) batch.set(allRef, payload);
+  else if (plan.deleteAll) batch.delete(allRef);
   batch.update(fbDb.collection("teacherLessons").doc(lesson.id), {
     shareMode: mode, sharedGroups: codes,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
   await batch.commit();
+  rememberCopies("lessons", lesson.id, mode, codes);
+  state.materialsDenied = false;
 }
 async function deleteMaterialById(id){
   if (groupsLocal()){
@@ -13786,14 +13863,20 @@ async function deleteMaterialById(id){
     });
     delete DB.localSharedAllLessons[id];
   } else {
+    const existing = DB.teacherLessons.find(l => l.id === id);
+    const known = existing ? unionKnownCopies("lessons", existing)
+                           : knownCopies("lessons", id);
     const batch = fbDb.batch();
-    DB.teacherGroups.forEach(g => batch.delete(
-      fbDb.collection("teacherGroups").doc(g.code)
+    known.groups.forEach(code => batch.delete(
+      fbDb.collection("teacherGroups").doc(code)
         .collection("sharedLessons").doc(id)));
-    batch.delete(fbDb.collection("sharedLessonsAll").doc(id));
+    if (known.all)
+      batch.delete(fbDb.collection("sharedLessonsAll").doc(id));
     batch.delete(fbDb.collection("teacherLessons").doc(id));
     await batch.commit();
+    state.materialsDenied = false;
   }
+  forgetCopies("lessons", id);
   DB.teacherLessons = DB.teacherLessons.filter(l => l.id !== id);
   const draft = state.teacher.materialDraft;
   if (draft && draft.id === id) state.teacher.materialDraft = null;
@@ -14056,7 +14139,7 @@ function renderTeacherMaterials(){
           renderTeacherMaterials();
           renderTeacherGroups();
         }catch(e){ noteMaterialsError(e);
-          toast(state.materialsDenied
+          toast(e && e.code === "permission-denied"
             ? t("materialsNotActive") : t("saveFailed")); }
       });
     }));
@@ -14104,6 +14187,7 @@ async function saveMaterialFromDraft(){
       if (i >= 0) DB.teacherLessons[i] = lesson;
       else DB.teacherLessons.push(lesson);
       await applyLessonShare(lesson);
+      state.materialsDenied = false;
     } else {
       const batch = fbDb.batch();
       const source = { ownerUid: state.auth.uid,
@@ -14121,23 +14205,30 @@ async function saveMaterialFromDraft(){
         ? lesson.sharedGroups : [];
       const payload = { ...lessonCopyPayload(lesson),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
-      DB.teacherGroups.forEach(g => {
-        const ref = fbDb.collection("teacherGroups").doc(g.code)
-          .collection("sharedLessons").doc(id);
-        if (codes.includes(g.code)) batch.set(ref, payload);
-        else batch.delete(ref);
-      });
+      /* Only copies known to exist may be deleted; a new unshared
+         material is a single set of its teacherLessons document. */
+      const known = existing ? unionKnownCopies("lessons", existing)
+                             : { all:false, groups:[] };
+      const plan = planShareOps(known, lesson.shareMode, codes);
+      plan.setGroups.forEach(code => batch.set(
+        fbDb.collection("teacherGroups").doc(code)
+          .collection("sharedLessons").doc(id), payload));
+      plan.deleteGroups.forEach(code => batch.delete(
+        fbDb.collection("teacherGroups").doc(code)
+          .collection("sharedLessons").doc(id)));
       const allRef = fbDb.collection("sharedLessonsAll").doc(id);
-      if (lesson.shareMode === "all") batch.set(allRef, payload);
-      else batch.delete(allRef);
+      if (plan.setAll) batch.set(allRef, payload);
+      else if (plan.deleteAll) batch.delete(allRef);
       await batch.commit();
+      rememberCopies("lessons", id, lesson.shareMode, codes);
+      state.materialsDenied = false;
       const i = DB.teacherLessons.findIndex(l => l.id === id);
       if (i >= 0) DB.teacherLessons[i] = lesson;
       else DB.teacherLessons.push(lesson);
     }
   }catch(e){
     noteMaterialsError(e);
-    err.textContent = state.materialsDenied
+    err.textContent = e && e.code === "permission-denied"
       ? t("materialsNotActive") : t("saveFailed");
     return;
   }
@@ -15113,6 +15204,27 @@ async function loadPublicSets(){
     }
   }catch(e){ console.warn("publicSets", e); }
 }
+/* A denied flag can be stale — e.g. the rules were published after the
+   page loaded, or an earlier save failed for a reason since fixed.
+   Opening the Teacher Panel retries the load once per visit instead of
+   showing "not active" forever; success clears the flags, and a fresh
+   denial simply shows the message again without looping. */
+function maybeRetryTeacherData(){
+  if (groupsLocal() || state.auth.role !== "teacher") return;
+  if (!state.materialsDenied && !state.groupsDenied) return;
+  if (state._teacherRetryArmed === false || state._teacherRetrying) return;
+  state._teacherRetryArmed = false;
+  state._teacherRetrying = true;
+  (async () => {
+    try{ await loadTeacherData(); await loadGroupsData(); }
+    catch(e){ console.warn("teacher data retry", e); }
+    state._teacherRetrying = false;
+    if (state.view === "teacher" && state.auth.role === "teacher"){
+      captureMaterialDraft();
+      renderTeacher();
+    }
+  })();
+}
 async function loadTeacherData(){
   if (!firebaseReady() || state.auth.role !== "teacher") return;
   try{
@@ -15120,6 +15232,7 @@ async function loadTeacherData(){
       .where("ownerUid", "==", state.auth.uid).get();
     DB.teacherSets = setsSnap.docs.map(doc =>
       normalizeSet(doc.id, doc.data(), true));
+    DB.teacherSets.forEach(set => seedKnownCopies("sets", set));
     DB.teacherSets.forEach(set => {
       state.teacher.selected.add(set.id);
       set.words.forEach(w => { if (!state.srs[w.id]) state.srs[w.id] =
@@ -15131,6 +15244,8 @@ async function loadTeacherData(){
         .where("ownerUid", "==", state.auth.uid).get();
       DB.teacherLessons = lessonsSnap.docs.map(doc =>
         normalizeLesson(doc.id, doc.data()));
+      DB.teacherLessons.forEach(lesson =>
+        seedKnownCopies("lessons", lesson));
       state.materialsDenied = false;
     }catch(e){ noteMaterialsError(e); }
     const sessSnap = await fbDb.collection("teacherSessions")
@@ -15217,6 +15332,8 @@ function resetSessionState(){
   DB.teacherSets = [];
   DB.teacherGroups = []; DB.myGroups = []; DB.sharedSets = [];
   DB.teacherLessons = []; DB.sharedLessons = [];
+  DB.knownSharedCopies = {sets:{}, lessons:{}};
+  state._teacherRetryArmed = true;
   state.groupsDenied = false; state.materialsDenied = false;
   state.progressDenied = false;
   state.groupProgress = { byGroup:{}, sessionByUid:{}, sessionByNick:{},
