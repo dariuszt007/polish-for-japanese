@@ -370,6 +370,10 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .toast{position:fixed;left:50%;bottom:calc(104px + var(--bottom-pad));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);font-weight:800;padding:14px 22px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;font-size:14.5px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(min-width:1024px){.toast{bottom:34px}}
+.updatebar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:90;background:var(--navy);color:#fff;font-weight:800;font-size:14.5px;padding:13px 22px;border-radius:999px;box-shadow:0 12px 30px rgba(23,30,77,.35);max-width:92vw;text-align:center;animation:updatebar-in .3s ease}
+.updatebar[hidden]{display:none}
+@keyframes updatebar-in{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.updatebar{animation:none}}
 .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
 .statbox{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;text-align:center}
 .statbox b{font-family:Sora;font-size:26px;display:block}
@@ -583,6 +587,7 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 <nav class="bottomnav" id="bottomnav"></nav>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<button class="updatebar" id="updateBar" hidden></button>
 <script>
 "use strict";
 /* =====================================================================
@@ -659,6 +664,14 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "44074452676",
   appId: "1:44074452676:web:dae1e62c5b3a35d0e02b91"
 };
+/* >>> WERSJA STRONY — przy KAŻDYM wgraniu na GitHub podbij ten numer
+   i wgraj obok index.html plik version.json z DOKŁADNIE tym samym
+   numerem, np. {"version":"2026-12-21.2"}. Strona sama sprawdza
+   version.json (przy otwarciu i powrocie do niej) i odświeża się
+   automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
+   więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
+   wersję bez ręcznego odświeżania. <<< */
+const BUILD_VERSION = "2026-12-21.1";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -835,7 +848,7 @@ ja:{
   authErrProvider:"このログイン方法はまだ有効になっていません。Firebaseコンソールで有効にしてください。",
   authErrDomain:"このドメインはFirebaseで許可されていません。Authorized domainsに追加してください。",
   authErrGeneric:"ログインできませんでした。もう一度お試しください。",
-  authWorking:"ログイン中…", signedOut:"ログアウトしました",
+  authWorking:"ログイン中…", signedOut:"ログアウトしました", newVersionBanner:"新しいバージョンがあります。タップして更新",
   sessionNotFound:"このクラスセッションが見つかりませんでした。先生に新しいQRコードを確認してください。",
   studentResults:"生徒の結果", noStudentResults:"まだ結果がありません。生徒が参加すると、ここに表示されます。",
   refresh:"更新", resultsLoading:"結果を読み込み中…",
@@ -1127,7 +1140,7 @@ en:{
   authErrProvider:"This login method is not enabled yet. Enable it in the Firebase console.",
   authErrDomain:"This domain is not authorized in Firebase. Add it under Authorized domains.",
   authErrGeneric:"Could not log in. Please try again.",
-  authWorking:"Logging in…", signedOut:"Signed out",
+  authWorking:"Logging in…", signedOut:"Signed out", newVersionBanner:"New version — tap to refresh",
   sessionNotFound:"This class session was not found. Ask your teacher for a new QR code.",
   studentResults:"Student results", noStudentResults:"No results yet. They will appear here when students join.",
   refresh:"Refresh", resultsLoading:"Loading results…",
@@ -1419,7 +1432,7 @@ pl:{
   authErrProvider:"Ta metoda logowania nie jest jeszcze włączona. Włącz ją w konsoli Firebase.",
   authErrDomain:"Ta domena nie jest autoryzowana w Firebase. Dodaj ją w Authorized domains.",
   authErrGeneric:"Nie udało się zalogować. Spróbuj ponownie.",
-  authWorking:"Logowanie…", signedOut:"Wylogowano",
+  authWorking:"Logowanie…", signedOut:"Wylogowano", newVersionBanner:"Nowa wersja — dotknij, aby odświeżyć",
   sessionNotFound:"Nie znaleziono tej sesji klasowej. Poproś nauczyciela o nowy kod QR.",
   studentResults:"Wyniki uczniów", noStudentResults:"Brak wyników. Pojawią się tutaj, gdy uczniowie dołączą.",
   refresh:"Odśwież", resultsLoading:"Wczytywanie wyników…",
@@ -12638,6 +12651,136 @@ function openAuth(){
   if (pt) pt.addEventListener("click", () =>
     previewLogin("teacher", $("#authNick").value.trim()));
 }
+
+/* ---------------- automatic update at a safe moment ----------------
+   On open and on return to the page (visibilitychange / focus /
+   pageshow, throttled) the page fetches version.json sitting next to
+   it on GitHub Pages, bypassing the cache, and compares it with
+   BUILD_VERSION above. A newer version reloads the page by itself —
+   but only at a safe moment: never mid-exercise (lesson exercises,
+   mode play, placement questions, a running mock exam, conversation,
+   listening quiz, writing editor, an open dialog, or typed text).
+   While busy the pending update stays silent; on a result screen
+   the student is still reading, a tappable banner waits instead,
+   and leaving for a safe screen lets the update apply on its own. One automatic reload per version
+   (sessionStorage flag + the ?v= in the reloaded address), so a
+   stale cached copy can never loop. Offline, a missing version.json
+   (e.g. the Muse preview) or an equal/older version: silent no-op.
+   Progress lives in Firebase, so the reload loses nothing saved. */
+let pendingUpdateVersion = null;
+let lastVersionCheckAt = 0;
+let versionCheckInFlight = false;
+function versionParts(v){
+  return String(v).split(/[^0-9]+/).filter(Boolean).map(Number);
+}
+function isNewerVersion(remote, local){
+  const a = versionParts(remote), b = versionParts(local);
+  if (!a.length || !b.length) return false;
+  for (let i = 0; i < Math.max(a.length, b.length); i++){
+    const d = (a[i] || 0) - (b[i] || 0);
+    if (d) return d > 0;
+  }
+  return false;
+}
+function alreadyAutoUpdatedTo(v){
+  try{ if (sessionStorage.getItem("pfj-auto-updated") === v) return true; }catch(e){}
+  try{ return new URLSearchParams(location.search).get("v") === v; }catch(e){ return false; }
+}
+function reloadForUpdate(v){
+  try{ sessionStorage.setItem("pfj-auto-updated", v); }catch(e){}
+  const params = new URLSearchParams(location.search);
+  params.set("v", v);   /* fresh address = bypasses the cached copy */
+  location.replace(location.pathname + "?" + params.toString() + location.hash);
+}
+function updateBusy(){
+  if (document.querySelector(".overlay.on")) return true;
+  if (state.play) return true;
+  if (state.exPlay && state.exPlay.i < state.exPlay.list.length) return true;
+  /* A running mock exam stays resumable from the modes screen, so it
+     counts as busy even while another tab is showing. The other
+     modes reset on re-entry, so they only count in their own view. */
+  if (state.exam.phase === "run") return true;
+  if (state.view === "placement" && state.placement &&
+      state.placement.phase === "question") return true;
+  if (state.view === "conv" && state.conv.phase === "play") return true;
+  if (state.view === "listen" &&
+      (state.listen.phase === "play" || state.listen.phase === "quiz")) return true;
+  if (state.view === "write" && state.write.phase === "edit") return true;
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT") &&
+      ae.value && ae.value.trim()) return true;
+  return false;
+}
+function onResultScreen(){
+  /* The play view holds exercise setup (#setupStart, safe to reload)
+     and result screens (no setup button — let the student read). */
+  if (state.view === "play") return !document.querySelector("#setupStart");
+  if (state.view === "placement")
+    return !!(state.placement && state.placement.phase === "result");
+  if (state.view === "exam") return state.exam.phase === "result";
+  if (state.view === "conv") return state.conv.phase === "result";
+  if (state.view === "write") return state.write.phase === "result";
+  if (state.view === "listen") return state.listen.phase === "result";
+  return false;
+}
+function showUpdateBanner(){
+  const bar = $("#updateBar");
+  if (!bar) return;
+  const label = t("newVersionBanner");
+  if (bar.textContent !== label) bar.textContent = label;
+  bar.hidden = false;
+}
+function hideUpdateBanner(){
+  const bar = $("#updateBar");
+  if (bar) bar.hidden = true;
+}
+function maybeApplyUpdate(){
+  if (!pendingUpdateVersion) return;
+  /* Mid-exercise the pending update stays completely silent — no
+     banner to tap by accident and lose the current set. */
+  if (updateBusy()){ hideUpdateBanner(); return; }
+  if (!onResultScreen() && !alreadyAutoUpdatedTo(pendingUpdateVersion)){
+    reloadForUpdate(pendingUpdateVersion);
+    return;
+  }
+  showUpdateBanner();
+}
+async function checkForUpdate(){
+  const now = Date.now();
+  if (versionCheckInFlight || now - lastVersionCheckAt < 30000) return;
+  lastVersionCheckAt = now;
+  versionCheckInFlight = true;
+  try{
+    const res = await fetch("version.json?t=" + now, {cache:"no-store"});
+    if (!res.ok) return;
+    const data = await res.json();
+    const remote = data && typeof data.version === "string"
+      ? data.version.trim() : "";
+    if (remote && isNewerVersion(remote, BUILD_VERSION)){
+      pendingUpdateVersion = remote;
+      maybeApplyUpdate();
+    }
+  }catch(e){ /* offline or no version.json: stay silent */ }
+  finally{ versionCheckInFlight = false; }
+}
+(function initVersionCheck(){
+  const bar = $("#updateBar");
+  if (bar) bar.addEventListener("click", () => {
+    if (pendingUpdateVersion && !updateBusy())
+      reloadForUpdate(pendingUpdateVersion);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkForUpdate();
+  });
+  window.addEventListener("focus", checkForUpdate);
+  window.addEventListener("pageshow", checkForUpdate);
+  /* While an update waits, watch for the safe moment: finishing a set
+     lands on the result screen (banner only); moving on to a safe
+     screen lets the update apply by itself. */
+  setInterval(() => { if (pendingUpdateVersion) maybeApplyUpdate(); }, 4000);
+  setInterval(checkForUpdate, 15 * 60 * 1000);
+  setTimeout(checkForUpdate, 1200);
+})();
 
 /* ---------------- init ---------------- */
 function initFirebase(){
