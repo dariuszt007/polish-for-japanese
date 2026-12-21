@@ -629,6 +629,11 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
 .sessionbtns{display:grid;gap:10px;margin-top:14px}
 @media(min-width:560px){.sessionbtns{grid-template-columns:1fr 1fr}}
 .sessionearly{font-weight:900;color:var(--ink);line-height:1.55;margin:14px 0 0}
+.sessionvideobtn{margin-top:14px;text-decoration:none;font-size:16.5px;min-height:56px}
+.sessionvideobtn svg{width:24px;height:24px;flex:none}
+.sessionvideopass{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:900;color:var(--ink);line-height:1.5}
+.sessionvideopass code{font:inherit;overflow-wrap:anywhere}
+.sessionvideopass .btn{margin-left:auto}
 .material-body{line-height:1.75;font-size:16px;overflow-wrap:anywhere}
 .material-body h3{font-size:19px;margin:20px 0 8px;font-weight:900}
 .material-body h4{font-size:16.5px;margin:16px 0 6px;font-weight:900}
@@ -785,7 +790,8 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     memberNames{uid:nick}; kod = ID dokumentu;
                                     opcjonalnie activeSession {pin, teacherId,
                                     ownerUid, groupName, scheduledAt,
-                                    reminderMinutes, createdAt, updatedAt}
+                                    reminderMinutes, videoUrl,
+                                    videoPassword, createdAt, updatedAt}
                                     (ms) — ogłoszenie sesji połączonej z grupą:
                                     członkowie widzą ją w dzwonku (sesja
                                     planowana: zaplanowany termin, do końca
@@ -835,7 +841,12 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     scheduledAt (ms, 0 = sesja na teraz) +
                                     reminderMinutes (0/15/60/1440) — termin
                                     planowanej sesji i przypomnienie
-                                    kalendarza ucznia
+                                    kalendarza ucznia; videoUrl +
+                                    videoPassword (opcjonalny link
+                                    rozmowy wideo Zoom/Meet/Teams i hasło
+                                    spotkania; uczeń widzi przycisk na
+                                    ekranie sesji i karcie nadchodzącej
+                                    sesji, link+hasło też w pliku .ics)
      teacherSessions/{pin}/results  wyniki uczniów z sesji
    ===================================================================== */
 /* >>> WKLEJ TUTAJ konfigurację swojego projektu Firebase, np.:
@@ -863,7 +874,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.5";
+const BUILD_VERSION = "2026-12-22.6";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1019,7 +1030,7 @@ ja:{
   sharedSetsLabel:"自宅復習用のセット",
   updateSession:"セッションを更新（PINとQRはそのまま）",
   sessionUpdated:"セッションを更新しました。再度参加した生徒には新しい内容が表示されます。",
-  updateSessionNote:"教材・セット・問題タイプを変えたらセッションを更新してください。PINとQRコードは同じままです。すでにプレイ中の生徒は古い内容を最後まで続けます。",
+  updateSessionNote:"教材・セット・問題タイプ・日時・ビデオリンクを変えたらセッションを更新してください。PINとQRコードは同じままです。すでにプレイ中の生徒は古い内容を最後まで続けます。",
   sessionGroup:"このレッスンのグループ（任意）",
   sessionGroupHint:"グループを選ぶと、そのグループの生徒のお知らせ（ベル）に新しいセッションが表示され、PINなしで参加できます。まだグループに入っていない生徒には、QR参加時にグループへの参加確認が表示されます。",
   sessionGroupNone:"グループなし（レッスンのみ）", sessionGroupSummary:"グループ",
@@ -1030,6 +1041,14 @@ ja:{
   sessionReminder:"リマインダー", reminderNone:"なし", reminder15:"15分前",
   reminder60:"1時間前", reminderDay:"1日前",
   upcomingSession:"次のセッション", addToCalendar:"カレンダーに追加",
+  sessionVideo:"ビデオ通話",
+  sessionVideoHint:"任意で会議のリンク（Zoom・Google Meet・Teams）を追加できます。生徒にはセッション画面と次のセッションのカードに大きな「ビデオ通話に参加」ボタンが表示され、リンクとパスワードはカレンダーの予定にも入ります。",
+  sessionVideoUrl:"ビデオ通話のリンク",
+  sessionVideoPassword:"会議のパスワード（任意）",
+  sessionVideoInvalid:"このビデオリンクは正しくありません。会議のアドレスを入力してください。例：https://zoom.us/j/…",
+  joinVideo:"ビデオ通話に参加", videoPassword:"会議のパスワード",
+  copyPassword:"パスワードをコピー",
+  sessionCalendarVideo:"ビデオ通話：", sessionCalendarPassword:"パスワード：",
   joinSession:"セッションに参加", joinAnyway:"はい、今参加します",
   sessionStartsAt:"セッションは {when} に始まります",
   joinEarlyQuestion:"開始時刻より前に参加しますか？",
@@ -1429,7 +1448,7 @@ en:{
   sharedSetsLabel:"Sets for homework review",
   updateSession:"Update session (same PIN and QR)",
   sessionUpdated:"Session updated. Students who join again will see the new version.",
-  updateSessionNote:"After changing materials, sets or question types, update the session - the PIN and QR code stay the same. Students already playing finish the old version.",
+  updateSessionNote:"After changing materials, sets, question types, the date/time or the video link, update the session - the PIN and QR code stay the same. Students already playing finish the old version.",
   sessionGroup:"Group for this lesson (optional)",
   sessionGroupHint:"With a group selected, students in that group see the new session in their bell and can join without a PIN. A logged-in student who is not in it yet is asked to join it when entering via QR.",
   sessionGroupNone:"No group (lesson only)", sessionGroupSummary:"Group",
@@ -1440,6 +1459,14 @@ en:{
   sessionReminder:"Reminder", reminderNone:"No reminder", reminder15:"15 minutes before",
   reminder60:"1 hour before", reminderDay:"1 day before",
   upcomingSession:"Upcoming session", addToCalendar:"Add to calendar",
+  sessionVideo:"Video call",
+  sessionVideoHint:"Optionally add a meeting link (Zoom, Google Meet, Teams). Students get a big \"Join the video call\" button on the session screen and the upcoming-session card, and the link and password also go into their calendar event.",
+  sessionVideoUrl:"Video call link",
+  sessionVideoPassword:"Meeting password (optional)",
+  sessionVideoInvalid:"This video link is not valid. Enter the meeting address, e.g. https://zoom.us/j/...",
+  joinVideo:"Join the video call", videoPassword:"Meeting password",
+  copyPassword:"Copy password",
+  sessionCalendarVideo:"Video call:", sessionCalendarPassword:"Password:",
   joinSession:"Join the session", joinAnyway:"Yes, join now",
   sessionStartsAt:"The session starts {when}",
   joinEarlyQuestion:"Join before the scheduled time?",
@@ -1839,7 +1866,7 @@ pl:{
   sharedSetsLabel:"Zestawy do powtórki w domu",
   updateSession:"Zaktualizuj sesję (ten sam PIN i QR)",
   sessionUpdated:"Sesja zaktualizowana. Uczniowie, którzy dołączą ponownie, zobaczą nową wersję.",
-  updateSessionNote:"Po zmianie materiałów, zestawów lub typów pytań zaktualizuj sesję — PIN i kod QR zostają te same. Uczniowie już grający dokończą starą wersję.",
+  updateSessionNote:"Po zmianie materiałów, zestawów, typów pytań, terminu lub linku wideo zaktualizuj sesję — PIN i kod QR zostają te same. Uczniowie już grający dokończą starą wersję.",
   sessionGroup:"Grupa tej lekcji (opcjonalnie)",
   sessionGroupHint:"Po wybraniu grupy uczniowie tej grupy zobaczą nową sesję w dzwonku i wejdą bez PIN-u. Zalogowany uczeń spoza grupy zobaczy przy dołączaniu przez QR pytanie o dołączenie do niej.",
   sessionGroupNone:"Bez grupy (tylko lekcja)", sessionGroupSummary:"Grupa",
@@ -1850,6 +1877,14 @@ pl:{
   sessionReminder:"Przypomnienie", reminderNone:"Brak przypomnienia", reminder15:"15 minut przed",
   reminder60:"1 godzinę przed", reminderDay:"1 dzień przed",
   upcomingSession:"Nadchodząca sesja", addToCalendar:"Dodaj do kalendarza",
+  sessionVideo:"Rozmowa wideo",
+  sessionVideoHint:"Opcjonalnie dodaj link do spotkania (Zoom, Google Meet, Teams). Uczeń zobaczy duży przycisk „Dołącz do rozmowy wideo” na ekranie sesji i na karcie nadchodzącej sesji, a link i hasło trafią też do wydarzenia w jego kalendarzu.",
+  sessionVideoUrl:"Link do rozmowy wideo",
+  sessionVideoPassword:"Hasło do spotkania (opcjonalnie)",
+  sessionVideoInvalid:"Ten link wideo jest nieprawidłowy. Wpisz adres spotkania, np. https://zoom.us/j/…",
+  joinVideo:"Dołącz do rozmowy wideo", videoPassword:"Hasło do spotkania",
+  copyPassword:"Kopiuj hasło",
+  sessionCalendarVideo:"Rozmowa wideo:", sessionCalendarPassword:"Hasło:",
   joinSession:"Dołącz do sesji", joinAnyway:"Tak, dołącz teraz",
   sessionStartsAt:"Sesja zaczyna się {when}",
   joinEarlyQuestion:"Dołączyć już teraz, przed terminem?",
@@ -6234,6 +6269,8 @@ const state = {
              sessionGroup:"",     // group code linked to the next session
              sessionWhen:"",      // datetime-local value, "" = session now
              sessionReminder:60,  // calendar reminder minutes (0/15/60/1440)
+             sessionVideoUrl:"",  // optional Zoom/Meet/Teams link
+             sessionVideoPassword:"", // optional meeting password
              tab:"session",       // visible panel tab (session only)
              setDraft:null,       // custom-set form being written
              materialDraft:null },// lesson material being written/edited
@@ -6461,6 +6498,7 @@ const ICONS = {
   calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5z"/></svg>',
   cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/></svg>',
+  video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></svg>',
   chat:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12.5 10.5h.01M16.5 10.5h.01"/></svg>',
 };
 const NAV = [
@@ -12597,6 +12635,23 @@ function renderTeacher(){
         ">" + t(o[1]) + "</option>").join("") + "</select>" +
     '<p class="err" id="sessionWhenErr"></p>' +
 
+    "<h2>" + t("sessionVideo") + '</h2><p class="sub">' +
+    t("sessionVideoHint") + "</p>" +
+    '<label class="flabel" for="sessionVideoUrl">' +
+      t("sessionVideoUrl") + "</label>" +
+    '<input class="field" type="url" inputmode="url" ' +
+      'id="sessionVideoUrl" autocomplete="off" ' +
+      'placeholder="https://zoom.us/j/…" aria-label="' +
+      t("sessionVideoUrl") + '" value="' +
+      esc(th.sessionVideoUrl || "") + '">' +
+    '<label class="flabel" for="sessionVideoPassword">' +
+      t("sessionVideoPassword") + "</label>" +
+    '<input class="field" type="text" id="sessionVideoPassword" ' +
+      'autocomplete="off" aria-label="' +
+      t("sessionVideoPassword") + '" value="' +
+      esc(th.sessionVideoPassword || "") + '">' +
+    '<p class="err" id="sessionVideoErr"></p>' +
+
     '<button class="btn block red" id="genSessionBtn" style="margin-top:18px">' + t("generateSession") + "</button>" +
     '<div id="sessionOut" style="margin-top:20px"></div>';
 
@@ -12779,6 +12834,15 @@ function renderTeacher(){
     });
     $("#sessionReminder").addEventListener("change", e => {
       th.sessionReminder = Number(e.target.value);
+    });
+    const videoUrlInput = $("#sessionVideoUrl");
+    videoUrlInput.addEventListener("input", () => {
+      th.sessionVideoUrl = videoUrlInput.value;
+      $("#sessionVideoErr").textContent = "";
+    });
+    const videoPassInput = $("#sessionVideoPassword");
+    videoPassInput.addEventListener("input", () => {
+      th.sessionVideoPassword = videoPassInput.value;
     });
     $("#genSessionBtn").addEventListener("click", generateSession);
     if (th.session) renderSession();
@@ -13003,6 +13067,21 @@ function readSessionSchedule(){
     return { error:t("sessionWhenPast") };
   return { scheduledAt, reminderMinutes };
 }
+/* Optional video call: link (Zoom/Meet/Teams, https:// added when
+   the teacher pastes a bare address) + meeting password. Both may
+   stay empty; an invalid link blocks generating/updating. */
+function readSessionVideo(){
+  const th = state.teacher;
+  const urlInput = $("#sessionVideoUrl");
+  const passInput = $("#sessionVideoPassword");
+  if (urlInput) th.sessionVideoUrl = urlInput.value;
+  if (passInput) th.sessionVideoPassword = passInput.value;
+  const videoUrl = normalizeVideoUrl(th.sessionVideoUrl);
+  if (videoUrl === null) return { error:t("sessionVideoInvalid") };
+  return { videoUrl,
+           videoPassword: normalizeVideoPassword(
+             th.sessionVideoPassword) };
+}
 async function generateSession(){
   const th = state.teacher;
   th.id = $("#teacherId").value.trim();
@@ -13017,6 +13096,9 @@ async function generateSession(){
   const schedule = readSessionSchedule();
   if (schedule.error){ $("#sessionWhenErr").textContent = schedule.error; ok = false; }
   else $("#sessionWhenErr").textContent = "";
+  const video = readSessionVideo();
+  if (video.error){ $("#sessionVideoErr").textContent = video.error; ok = false; }
+  else $("#sessionVideoErr").textContent = "";
   if (!ok) return;
   if (firebaseReady()){
     try{
@@ -13044,6 +13126,8 @@ async function generateSession(){
                  groupName: group ? group.name : "",
                  scheduledAt: schedule.scheduledAt,
                  reminderMinutes: schedule.reminderMinutes,
+                 videoUrl: video.videoUrl,
+                 videoPassword: video.videoPassword,
                  order: th.order, types: Array.from(th.types),
                  ownerUid: state.auth.uid,
                  /* word snapshot of the final, deduplicated set list:
@@ -13062,6 +13146,8 @@ async function generateSession(){
         groupCode: th.session.groupCode, groupName: th.session.groupName,
         scheduledAt: th.session.scheduledAt,
         reminderMinutes: th.session.reminderMinutes,
+        videoUrl: th.session.videoUrl,
+        videoPassword: th.session.videoPassword,
         materialIds: th.session.materialIds,
         materials: th.session.materials,
         selectedSetIds: th.session.selectedSetIds,
@@ -13116,7 +13202,12 @@ function renderSession(){
           esc(formatSessionWhen(s.scheduledAt)) + "</b> · " +
           t("sessionReminder") + (LANG==="ja"?"：":": ") +
           t(reminderLabelKey(normalizeReminderMinutes(
-            s.reminderMinutes))) : "") + "</p>" +
+            s.reminderMinutes))) : "") +
+        (s.videoUrl ? "<br>" + t("sessionVideoUrl") +
+          (LANG==="ja"?"：":": ") + "<b>" + esc(s.videoUrl) + "</b>" +
+          (s.videoPassword ? "<br>" + t("videoPassword") +
+            (LANG==="ja"?"：":": ") + "<b>" +
+            esc(s.videoPassword) + "</b>" : "") : "") + "</p>" +
       '<div class="grid2"><button class="btn ghost" id="copyPinBtn">' + t("copyPin") + "</button>" +
       '<button class="btn" id="studentPreviewBtn">' + t("studentPreview") + "</button></div>" +
       '<button class="btn block navy" id="updateSessionBtn" style="margin-top:14px">' +
@@ -14874,6 +14965,24 @@ function normalizeReminderMinutes(v){
   const n = Number(v);
   return [0, 15, 60, 1440].includes(n) ? n : 0;
 }
+/* Pure core: the optional video-call link (Zoom/Meet/Teams/...).
+   Empty = no video call. A bare address without a scheme gets
+   https:// added; only http/https links with a real host pass,
+   anything else (javascript:, data:, plain text) is rejected. */
+function normalizeVideoUrl(raw){
+  let url = String(raw || "").trim();
+  if (!url) return "";
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = "https://" + url;
+  try{
+    const u = new URL(url);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+    if (!u.hostname.includes(".") && u.hostname !== "localhost")
+      return null;
+    return u.href;
+  }catch(e){ return null; }
+}
+const normalizeVideoPassword = v =>
+  String(v == null ? "" : v).trim().slice(0, 200);
 function endOfDayMs(ms){
   const d = new Date(ms);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(),
@@ -14919,6 +15028,9 @@ function sessionNewsItems(groups, seen, now, uid){
                announcedAt, scheduledAt,
                reminderMinutes: normalizeReminderMinutes(
                  a.reminderMinutes),
+               videoUrl: normalizeVideoUrl(a.videoUrl) || "",
+               videoPassword: normalizeVideoPassword(
+                 a.videoPassword),
                seen: teacherNewsKey("session", id) in (seen || {}) });
   });
   return out;
@@ -14954,6 +15066,8 @@ function planSessionAnnouncement(session, prev, existing, now, fresh,
     scheduledAt: stampMs(session.scheduledAt),
     reminderMinutes: normalizeReminderMinutes(
       session.reminderMinutes),
+    videoUrl: normalizeVideoUrl(session.videoUrl) || "",
+    videoPassword: normalizeVideoPassword(session.videoPassword),
     createdAt, updatedAt: now } } };
 }
 /* Pure core: the session fetched by PIN must still be the announced
@@ -15036,6 +15150,8 @@ function buildSessionIcs(opts){
     "DESCRIPTION:" + icsEscape(opts.description || ""),
     "URL:" + (opts.url || "")
   ];
+  if (opts.location)
+    lines.push("LOCATION:" + icsEscape(opts.location));
   if (trigger) lines.push("BEGIN:VALARM", "ACTION:DISPLAY",
     "DESCRIPTION:" + icsEscape(opts.title || ""),
     "TRIGGER:" + trigger, "END:VALARM");
@@ -15170,10 +15286,12 @@ async function openTeacherNews(){
         const item = items.find(it => it.kind === "session" &&
                                       it.id === id);
         if (!item) return;
-        /* Planned: open the session screen (calendar + join).
-           No date: enter at once, as before. Either way the item
-           stays on this list as read until its window ends. */
-        if (item.scheduledAt) openSessionScreen(item);
+        /* Planned or with a video link: open the session screen
+           (calendar / video button + join). Otherwise enter at
+           once, as before. Either way the item stays on this list
+           as read until its window ends. */
+        if (item.scheduledAt || item.videoUrl)
+          openSessionScreen(item);
         else enterSessionFromNews(item);
         return;
       }
@@ -15184,6 +15302,31 @@ async function openTeacherNews(){
         state.setup.setId = id;
         openModeSetup(state.setup.mode || "study", "home");
       }
+    }));
+}
+/* Big video-call button with the meeting password under it and
+   one-tap copy; nothing at all when the session has no link. The
+   link opens in a new tab / the meeting app. */
+function sessionVideoHtml(item){
+  if (!item.videoUrl) return "";
+  return '<a class="btn purple block sessionvideobtn" href="' +
+    esc(item.videoUrl) + '" target="_blank" ' +
+    'rel="noopener noreferrer">' + ICONS.video +
+    t("joinVideo") + "</a>" +
+    (item.videoPassword
+      ? '<div class="sessionvideopass"><span>' +
+        t("videoPassword") + (LANG==="ja"?"：":": ") +
+        "<code>" + esc(item.videoPassword) + "</code></span>" +
+        '<button class="btn ghost small" data-video-copy="' +
+        esc(item.id) + '">' + t("copyPassword") +
+        "</button></div>"
+      : "");
+}
+function bindSessionVideoCopy(root, findItem){
+  root.querySelectorAll("[data-video-copy]").forEach(b =>
+    b.addEventListener("click", () => {
+      const item = findItem(b.dataset.videoCopy);
+      if (item && item.videoPassword) copyText(item.videoPassword);
     }));
 }
 /* ---- student home card: upcoming planned session ---- */
@@ -15207,6 +15350,7 @@ function upcomingSessionCardHtml(){
         ? '<p class="sub" style="margin:0;font-weight:800;color:var(--ink)">' +
           t("sessionReminder") + (LANG==="ja"?"：":": ") +
           t(reminderLabelKey(it.reminderMinutes)) + "</p>" : "") +
+      sessionVideoHtml(it) +
       '<div class="sessionbtns">' +
       '<button class="btn navy" data-upcoming-cal="' + esc(it.id) +
         '">' + ICONS.calendar + t("addToCalendar") + "</button>" +
@@ -15215,6 +15359,8 @@ function upcomingSessionCardHtml(){
       "</div></div>").join("");
 }
 function bindUpcomingSessions(root){
+  bindSessionVideoCopy(root, id => upcomingSessionItems()
+    .find(it => it.id === id));
   root.querySelectorAll("[data-upcoming-cal]").forEach(b =>
     b.addEventListener("click", () => {
       const item = upcomingSessionItems()
@@ -15496,8 +15642,13 @@ function downloadSessionCalendar(item){
   const ics = buildSessionIcs({
     uid: "session-" + item.id + "@polish-for-japanese",
     title,
-    description: t("sessionCalendarDesc") + " " + SESSION_SITE_URL,
+    description: t("sessionCalendarDesc") + " " + SESSION_SITE_URL +
+      (item.videoUrl ? "\n" + t("sessionCalendarVideo") + " " +
+        item.videoUrl : "") +
+      (item.videoPassword ? "\n" + t("sessionCalendarPassword") +
+        " " + item.videoPassword : ""),
     url: SESSION_SITE_URL,
+    location: item.videoUrl || "",
     scheduledAt: item.scheduledAt,
     reminderMinutes: item.reminderMinutes,
     now: Date.now()
@@ -15534,8 +15685,9 @@ function openSessionScreen(item){
     '<span class="newslabel" style="background:var(--purple-d)">' +
       esc(t("teacherNewsSession")) + "</span>" +
     "<h3 style=\"margin-top:12px\">" + esc(item.title) + "</h3>" +
-    '<p class="sessionwhen">' +
-      esc(formatSessionWhen(item.scheduledAt)) + "</p>" +
+    (item.scheduledAt
+      ? '<p class="sessionwhen">' +
+        esc(formatSessionWhen(item.scheduledAt)) + "</p>" : "") +
     '<p class="sub" style="font-weight:800;color:var(--ink)">' +
       t("sessionGroupSummary") + (LANG==="ja"?"：":": ") +
       esc(item.title) +
@@ -15546,13 +15698,17 @@ function openSessionScreen(item){
     (early ? '<p class="sessionearly">' +
       esc(t("sessionStartsAt").replace("{when}",
         formatSessionWhen(item.scheduledAt))) + "</p>" : "") +
+    sessionVideoHtml(item) +
     '<div class="sessionbtns">' +
-    '<button class="btn navy" id="sessionCalBtn">' + ICONS.calendar +
-      t("addToCalendar") + "</button>" +
+    (item.scheduledAt
+      ? '<button class="btn navy" id="sessionCalBtn">' +
+        ICONS.calendar + t("addToCalendar") + "</button>" : "") +
     '<button class="btn" id="sessionJoinBtn">' + ICONS.play +
       t("joinSession") + "</button></div></div>");
   bindClose();
-  $("#sessionCalBtn").addEventListener("click", () =>
+  bindSessionVideoCopy($("#sheet"), () => item);
+  const calBtn = $("#sessionCalBtn");
+  if (calBtn) calBtn.addEventListener("click", () =>
     downloadSessionCalendar(item));
   $("#sessionJoinBtn").addEventListener("click", () =>
     requestJoinSession(item, true));
@@ -15628,12 +15784,20 @@ async function updateSession(){
     if (err) err.textContent = schedule.error;
     toast(schedule.error); return;
   }
+  const video = readSessionVideo();
+  if (video.error){
+    const err = $("#sessionVideoErr");
+    if (err) err.textContent = video.error;
+    toast(video.error); return;
+  }
   const prevSession = { groupCode: s.groupCode || "", pin: s.pin };
   const group = selectedSessionGroup();
   s.groupCode = group ? group.code : "";
   s.groupName = group ? group.name : "";
   s.scheduledAt = schedule.scheduledAt;
   s.reminderMinutes = schedule.reminderMinutes;
+  s.videoUrl = video.videoUrl;
+  s.videoPassword = video.videoPassword;
   s.materialIds = content.materialIds;
   s.materials = content.materials;
   s.selectedSetIds = content.selectedSetIds;
@@ -15651,6 +15815,8 @@ async function updateSession(){
         groupCode: s.groupCode, groupName: s.groupName,
         scheduledAt: s.scheduledAt,
         reminderMinutes: s.reminderMinutes,
+        videoUrl: s.videoUrl,
+        videoPassword: s.videoPassword,
         /* purge the teacher address older versions stored here:
            the session document is readable by anyone with the PIN */
         ownerEmail: firebase.firestore.FieldValue.delete(),
@@ -16597,6 +16763,8 @@ async function loadTeacherData(){
         ? toLocalInputValue(s.scheduledAt) : "";
       state.teacher.sessionReminder =
         normalizeReminderMinutes(s.reminderMinutes);
+      state.teacher.sessionVideoUrl = s.videoUrl || "";
+      state.teacher.sessionVideoPassword = s.videoPassword || "";
     }
   }catch(e){ console.warn("teacher data", e); }
 }
