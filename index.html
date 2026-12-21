@@ -287,7 +287,7 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .playbtns{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:0 auto}
 .choices{display:grid;gap:12px;max-width:620px;margin:0 auto}
 @media(min-width:720px){.choices{grid-template-columns:1fr 1fr}}
-.choice{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;font-size:18px;font-weight:800;text-align:center;box-shadow:0 4px 0 var(--line);min-height:64px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;font-size:18px;font-weight:800;text-align:center;box-shadow:0 4px 0 var(--line);min-height:64px;overflow-wrap:anywhere}
 .choice:active{transform:translateY(2px)}
 .choice.correct{background:color-mix(in srgb,var(--green) 16%,var(--card));border-color:var(--green);color:var(--green-d)}
 .choice.wrong{background:color-mix(in srgb,var(--red) 13%,var(--card));border-color:var(--red);color:var(--red-d)}
@@ -797,7 +797,15 @@ ja:{
   startExercises:"練習をはじめる", mistakesReview:"間違えた問題の復習",
   retryMistakes:"間違えた問題だけ再挑戦", noMistakes:"間違いはありません。完璧です！",
   yourAnswer:"あなたの答え", tapWords:"単語を順番にタップしてください",
-  lessonDone:"レッスン完了！", openLesson:"レッスンを開く", grammarPoint:"文法ポイント",
+  lessonDone:"レッスン完了！",
+  exRule:"レッスン完了には、単語と文法を含む10問以上（単語3問以上・文法3問以上）で60%以上が必要です。",
+  exCounts:"この練習でレッスンを完了できます（単語{v}問・文法{g}問）",
+  exPracticeOnly:"練習のみ：この設定ではレッスンは完了しません（{reason}）",
+  exNeedCount:"10問以上を選んでください", exNeedVocab:"単語の問題が3問以上必要です",
+  exNeedGrammar:"文法の問題が3問以上必要です",
+  exNeedScore:"完了には60%以上が必要です。もう一度挑戦しましょう。",
+  exNeedFullRun:"完了には、単語と文法を含む10問以上の練習が必要です。",
+  lessonNotDone:"レッスンはまだ完了していません", openLesson:"レッスンを開く", grammarPoint:"文法ポイント",
   newWords:"新しい単語", resultScore:"結果", perfectBonus:"パーフェクトボーナス", reading:"読解テキスト", readingQ:"質問（日本語）", discussion:"討論の質問", writingTask:"作文課題", writingExample:"模範解答",
   googleLogin:"Googleでログイン", orDivider:"または", emailLogin:"メールでログイン",
   firebaseOffTitle:"プレビューモード（Firebase未接続）",
@@ -1079,7 +1087,15 @@ en:{
   startExercises:"Start exercises", mistakesReview:"Review your mistakes",
   retryMistakes:"Retry mistakes only", noMistakes:"No mistakes. Perfect!",
   yourAnswer:"Your answer", tapWords:"Tap the words in order",
-  lessonDone:"Lesson complete!", openLesson:"Open lesson", grammarPoint:"Grammar point",
+  lessonDone:"Lesson complete!",
+  exRule:"To complete a lesson you need at least 10 exercises mixing vocabulary and grammar (at least 3 of each) with a score of 60% or more.",
+  exCounts:"This run can complete the lesson (vocabulary {v} + grammar {g})",
+  exPracticeOnly:"Practice only: this setup will not complete the lesson ({reason})",
+  exNeedCount:"choose at least 10 exercises", exNeedVocab:"at least 3 vocabulary exercises are needed",
+  exNeedGrammar:"at least 3 grammar exercises are needed",
+  exNeedScore:"You need 60% or more to complete the lesson. Try again.",
+  exNeedFullRun:"To complete the lesson, do a full run of at least 10 exercises mixing vocabulary and grammar.",
+  lessonNotDone:"Lesson not completed yet", openLesson:"Open lesson", grammarPoint:"Grammar point",
   newWords:"New words", resultScore:"Result", perfectBonus:"Perfect bonus", reading:"Reading text", readingQ:"Questions (Japanese)", discussion:"Discussion questions", writingTask:"Writing task", writingExample:"Example answer",
   googleLogin:"Log in with Google", orDivider:"or", emailLogin:"Log in with email",
   firebaseOffTitle:"Preview mode (Firebase not connected)",
@@ -1361,7 +1377,15 @@ pl:{
   startExercises:"Zacznij ćwiczenia", mistakesReview:"Powtórka błędów",
   retryMistakes:"Powtórz tylko błędy", noMistakes:"Bez błędów. Perfekcyjnie!",
   yourAnswer:"Twoja odpowiedź", tapWords:"Dotknij słów w kolejności",
-  lessonDone:"Lekcja ukończona!", openLesson:"Otwórz lekcję", grammarPoint:"Zagadnienie gramatyczne",
+  lessonDone:"Lekcja ukończona!",
+  exRule:"Aby ukończyć lekcję, trzeba zrobić co najmniej 10 ćwiczeń mieszających słownictwo i gramatykę (po co najmniej 3 z każdego) na co najmniej 60%.",
+  exCounts:"Ten zestaw może ukończyć lekcję (słownictwo {v} + gramatyka {g})",
+  exPracticeOnly:"Tylko trening: ten zestaw nie ukończy lekcji ({reason})",
+  exNeedCount:"wybierz co najmniej 10 ćwiczeń", exNeedVocab:"potrzeba co najmniej 3 ćwiczeń ze słownictwa",
+  exNeedGrammar:"potrzeba co najmniej 3 ćwiczeń z gramatyki",
+  exNeedScore:"Do ukończenia lekcji potrzeba co najmniej 60%. Spróbuj jeszcze raz.",
+  exNeedFullRun:"Aby ukończyć lekcję, zrób pełny zestaw co najmniej 10 ćwiczeń mieszających słownictwo i gramatykę.",
+  lessonNotDone:"Lekcja jeszcze nieukończona", openLesson:"Otwórz lekcję", grammarPoint:"Zagadnienie gramatyczne",
   newWords:"Nowe słowa", resultScore:"Wynik", perfectBonus:"Bonus za perfekcję", reading:"Tekst do czytania", readingQ:"Pytania (po japońsku)", discussion:"Pytania do dyskusji", writingTask:"Zadanie pisemne", writingExample:"Przykładowa odpowiedź",
   googleLogin:"Zaloguj przez Google", orDivider:"lub", emailLogin:"Zaloguj e-mailem",
   firebaseOffTitle:"Tryb podglądu (Firebase niepodłączony)",
@@ -1685,48 +1709,292 @@ function buildLesson(level, unitNo, lessonNo, raw, unit){
   lesson.exercises = buildExercises(lesson);
   return lesson;
 }
-function buildExercises(lesson){
-  const v = lesson.vocabulary, ex = lesson.grammar.examples, mi = lesson.grammar.commonMistakes;
-  const list = [];
-  const optsJa = i => [0,1,2,3].map(k => v[(i+k) % v.length].ja);
-  const rotate = (arr, n) => arr.slice(n % arr.length).concat(arr.slice(0, n % arr.length));
-  [0,3,6,9].forEach((i,n) => list.push({ type:"mc", prompt: v[i].pl, promptJa:"意味を選んでください",
-    options: rotate(optsJa(i), n+1), answer: v[i].ja,
-    explanationJa: "「" + v[i].pl + "」（" + v[i].kana + "）は「" + v[i].ja + "」です。例：" + v[i].examplePl + "（" + v[i].exampleJa + "）" }));
-  [1,4,7].forEach((i,n) => list.push({ type:"listening", speakText: v[i].pl,
-    promptJa:"聞こえた単語の意味を選んでください",
-    options: rotate(optsJa(i), n+2), answer: v[i].ja,
-    explanationJa: "聞こえたのは「" + v[i].pl + "」（" + v[i].kana + "）で、「" + v[i].ja + "」という意味です。" }));
-  [2,5,8].forEach(i => list.push({ type:"typing", prompt: v[i].ja, kana: v[i].kana,
-    promptJa:"ポーランド語で入力してください", answer: v[i].pl,
-    explanationJa: "正解は「" + v[i].pl + "」（" + v[i].kana + "）です。例：" + v[i].examplePl }));
-  [0,1,2].forEach((i,n) => {
-    const others = ex.map(e => e.highlight).filter(h => h && h !== ex[i].highlight);
-    const pool = Array.from(new Set([ex[i].highlight].concat(others))).slice(0,4);
-    list.push({ type:"fill", prompt: ex[i].pl.replace(ex[i].highlight, "＿＿＿"),
-      promptJa: ex[i].ja + " — 空欄に入るものを選んでください",
-      options: rotate(pool, n+1), answer: ex[i].highlight,
-      explanationJa: "正解は「" + ex[i].highlight + "」です。" + ex[i].pl + "（" + ex[i].kana + "）— " + ex[i].ja });
+/* ---------------- lesson exercises ----------------
+   The pool covers the WHOLE lesson: every vocabulary word (as a flexible
+   multiple-choice / listening / typing item, re-typed per attempt), matching
+   groups over all words, a fill-in and a sentence-build for every grammar
+   example, a form-table question per table row, and a correct-form question
+   for every common mistake. selectExercises() (near the exercise setup)
+   rotates through the pool so repeats practise new words, and a lesson is
+   only completed by a mixed run of 10+ exercises at 60%+. */
+function exRand(seed){
+  let x = (seed >>> 0) || 1;
+  return function(){ x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+}
+function exShuffle(arr, rand){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+const exHasJa = str => /[\u3040-\u30ff\u4e00-\u9fff]/.test(String(str));
+const exWords = str => String(str).trim().split(/\s+/).filter(Boolean);
+/* Options must not differ from the answer by terminal punctuation alone,
+   or the correct one can be picked without knowing the grammar. */
+const exStripPunct = str => String(str).trim().replace(/[.。!?]+$/, "");
+/* Distractor meanings: other words of the same lesson, distinct meanings,
+   preferring a similar length so the answer does not stand out. */
+function vocabOptions(v, word, rand){
+  const seen = new Set([word.ja]);
+  const others = [];
+  v.forEach(w => { if (!seen.has(w.ja)){ seen.add(w.ja); others.push(w); } });
+  others.sort((a, b) =>
+    (Math.abs(a.ja.length - word.ja.length) + rand() * 6) -
+    (Math.abs(b.ja.length - word.ja.length) + rand() * 6));
+  return exShuffle([word.ja].concat(others.slice(0, 3).map(w => w.ja)), rand);
+}
+function makeVocabExercise(lesson, word, type, rand){
+  const v = lesson.vocabulary;
+  if (type === "listening")
+    return { type:"listening", cat:"vocab", flexible:true, wordId:word.id,
+      speakText: word.pl, promptJa:"聞こえた単語の意味を選んでください",
+      options: vocabOptions(v, word, rand), answer: word.ja,
+      explanationJa:"聞こえたのは「" + word.pl + "」（" + word.kana + "）で、「" +
+        word.ja + "」という意味です。例：" + word.examplePl + "（" + word.exampleJa + "）" };
+  if (type === "typing")
+    return { type:"typing", cat:"vocab", flexible:true, wordId:word.id,
+      prompt: word.ja, kana: word.kana, promptJa:"ポーランド語で入力してください",
+      answer: word.pl,
+      explanationJa:"正解は「" + word.pl + "」（" + word.kana + "）です。例：" + word.examplePl };
+  return { type:"mc", cat:"vocab", flexible:true, wordId:word.id,
+    prompt: word.pl, promptJa:"意味を選んでください",
+    options: vocabOptions(v, word, rand), answer: word.ja,
+    explanationJa:"「" + word.pl + "」（" + word.kana + "）は「" + word.ja +
+      "」です。例：" + word.examplePl + "（" + word.exampleJa + "）" };
+}
+/* The form-table column whose cells make the best same-type options:
+   many distinct Polish forms, not digits and not Japanese glosses. */
+function formColumn(rows){
+  if (!rows.length) return -1;
+  const ncol = Math.max.apply(null, rows.map(r => r.length));
+  let best = -1, bestScore = -999;
+  for (let c = 0; c < ncol; c++){
+    const vals = rows.map(r => String(r[c] || "").trim()).filter(Boolean);
+    const distinct = Array.from(new Set(vals));
+    if (distinct.length < 3) continue;
+    const ja = vals.filter(exHasJa).length / vals.length;
+    const num = vals.filter(x => /^[\d\s\-–—./]+$/.test(x)).length / vals.length;
+    const pl = vals.filter(x => /[a-ząćęłńóśźż]/i.test(x)).length / vals.length;
+    const avg = vals.reduce((a, x) => a + x.length, 0) / vals.length;
+    let score = distinct.length * 2 + pl * 6 - ja * 8 - num * 8;
+    if (avg > 28) score -= (avg - 28) / 4;
+    if (avg < 2) score -= 2;
+    if (score > bestScore){ bestScore = score; best = c; }
+  }
+  return best;
+}
+/* Tokens that appear only in the wrong / only in the correct version of a
+   common mistake — the wrong ones are exactly the plausible wrong forms
+   for this lesson's grammar point. */
+function mistakeDiff(m){
+  const tok = str => exWords(String(str).replace(/[„"«»().!?;:、。…]/g, " "));
+  const wrong = tok(m.wrong), correct = tok(m.correct);
+  const used = new Array(correct.length).fill(false);
+  const wrongOnly = [];
+  wrong.forEach(w => {
+    const i = correct.findIndex((c, k) => !used[k] && c.toLowerCase() === w.toLowerCase());
+    if (i >= 0) used[i] = true; else wrongOnly.push(w);
   });
-  [2,3,4].forEach(i => {
-    const words = ex[i].pl.replace(/[.!?。]/g,"").split(/\s+/).filter(Boolean);
-    list.push({ type:"build", promptJa: ex[i].ja + " — 単語を順番にタップしてください",
-      words, answer: words.join(" "),
-      explanationJa: "正解は「" + ex[i].pl + "」（" + ex[i].kana + "）です。" });
-  });
-  [[0,1,2,3],[8,9,10,11]].forEach((idxs,n) => {
-    const seen = new Set(), pairs = [];
-    idxs.concat([4,5,6,7,12,13,14]).forEach(i => {
-      if (pairs.length < 4 && v[i] && !seen.has(v[i].ja)){ seen.add(v[i].ja); pairs.push({pl:v[i].pl, ja:v[i].ja}); }
+  const correctOnly = correct.filter((c, k) => !used[k]);
+  return { wrongOnly, correctOnly };
+}
+function exCommonPrefix(a, b){
+  a = a.toLowerCase(); b = b.toLowerCase();
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i;
+}
+function exCommonSuffix(a, b){
+  a = a.toLowerCase(); b = b.toLowerCase();
+  let i = 0;
+  while (i < a.length && i < b.length && a[a.length-1-i] === b[b.length-1-i]) i++;
+  return i;
+}
+/* Fill-in distractors must be plausible same-type forms from this lesson:
+   the wrong forms of its common mistakes, other forms from the same
+   form-table column, and the other examples' highlighted forms — scored by
+   word count, shared stem/ending and length. Never unrelated vocabulary. */
+function fillDistractors(lesson, answer, promptPl){
+  const cand = new Map();
+  const add = (value, bonus) => {
+    const val = String(value || "").trim();
+    if (!val || val.toLowerCase() === answer.toLowerCase()) return;
+    cand.set(val, Math.max(cand.get(val) || 0, bonus));
+  };
+  lesson.grammar.examples.forEach(e => add(e.highlight, 10));
+  const rows = lesson.grammar.formTable.rows;
+  const ncol = rows.length ? Math.max.apply(null, rows.map(r => r.length)) : 0;
+  for (let c = 0; c < ncol; c++){
+    const colVals = rows.map(r => String(r[c] || "").trim()).filter(Boolean);
+    const sameCol = colVals.some(x => x === answer || x.indexOf(answer) >= 0);
+    colVals.forEach(x => add(x, sameCol ? 35 : 5));
+  }
+  lesson.grammar.commonMistakes.forEach(m => {
+    const d = mistakeDiff(m);
+    const related = d.correctOnly.some(c =>
+      answer.indexOf(c) >= 0 || c.indexOf(answer) >= 0 ||
+      exCommonPrefix(c, answer) >= 3);
+    d.wrongOnly.forEach(w => {
+      const similar = d.correctOnly.some(c =>
+        exCommonPrefix(w, c) >= 2 || exCommonSuffix(w, c) >= 2 ||
+        (w.length >= 4 && c.length >= 4 && Math.abs(w.length - c.length) <= 3));
+      if (similar) add(w, related ? 45 : 15);
     });
-    list.push({ type:"matching", promptJa:"ポーランド語と日本語を合わせてください", pairs,
+  });
+  const aWords = exWords(answer).length;
+  const norm = x => x.toLowerCase().replace(/[.!?。]+$/, "").trim();
+  const usable = (val, strict) => {
+    if (exHasJa(val) || /[…/]/.test(val) || val.indexOf("...") >= 0) return false;
+    if (norm(val) === norm(answer)) return false;
+    if (val.indexOf(answer) >= 0 || answer.indexOf(val) >= 0) return false;
+    const w = exWords(val).length;
+    if (strict && w !== aWords) return false;
+    if (Math.abs(val.length - answer.length) > (strict ? 22 : 45)) return false;
+    return true;
+  };
+  const score = (val, bonus) => bonus +
+    (exWords(val).length === aWords ? 30 : 0) -
+    Math.abs(val.length - answer.length) * 1.5 +
+    Math.min(exCommonPrefix(val, answer), 8) * 4 +
+    Math.min(exCommonSuffix(val, answer), 5) * 2 +
+    ((/^[A-ZĄĆĘŁŃÓŚŹŻ]/.test(val) === /^[A-ZĄĆĘŁŃÓŚŹŻ]/.test(answer)) ? 5 : 0) -
+    (promptPl && promptPl.indexOf(val) >= 0 ? 20 : 0);
+  let pool = Array.from(cand.entries()).filter(([val]) => usable(val, true));
+  if (new Set(pool.map(([val]) => norm(val))).size < 3)
+    pool = Array.from(cand.entries()).filter(([val]) => usable(val, false));
+  pool.sort((a, b) => score(b[0], b[1]) - score(a[0], a[1]));
+  const picked = [], pickedNorm = new Set();
+  for (const [val] of pool){
+    if (picked.length >= 3) break;
+    if (pickedNorm.has(norm(val))) continue;
+    pickedNorm.add(norm(val));
+    picked.push(val);
+  }
+  return picked;
+}
+function buildExercises(lesson){
+  const v = lesson.vocabulary, ex = lesson.grammar.examples,
+        mi = lesson.grammar.commonMistakes, rows = lesson.grammar.formTable.rows;
+  const rand = exRand(lesson.id.split("").reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7));
+
+  /* vocabulary: every word once, type rotating; matching groups over all */
+  const primaries = v.map((w, i) =>
+    makeVocabExercise(lesson, w, ["mc","listening","typing"][i % 3], rand));
+  const matching = [];
+  const groupCount = Math.max(1, Math.ceil(v.length / 4));
+  const deferred = [];
+  const groups = Array.from({length: groupCount}, () => []);
+  v.forEach(w => {
+    const g = groups.find(g => g.length < 4 && !g.some(x => x.ja === w.ja));
+    if (g) g.push(w); else deferred.push(w);
+  });
+  deferred.forEach(w => {
+    const g = groups.slice().sort((a, b) => a.length - b.length)[0];
+    if (g) g.push(w);
+  });
+  groups.filter(g => g.length >= 2).forEach(g => {
+    const pairs = g.map(w => ({ pl: w.pl, ja: w.ja }));
+    matching.push({ type:"matching", cat:"vocab",
+      promptJa:"ポーランド語と日本語を合わせてください", pairs,
       answer: pairs.map(p => p.pl + " = " + p.ja).join("、"),
       explanationJa: pairs.map(p => p.pl + "（" + kanaFor(p.pl) + "）＝" + p.ja).join("、") });
   });
-  [0,1].forEach((i,n) => list.push({ type:"mc", promptJa:"どちらが正しいですか？",
-    options: n ? [mi[i].correct, mi[i].wrong] : [mi[i].wrong, mi[i].correct],
-    answer: mi[i].correct, explanationJa: mi[i].whyJa }));
-  return list.map((e,i) => Object.assign({ id: lesson.id + "-ex" + (i+1) }, e));
+  const vocabPool = [];
+  primaries.forEach((e, i) => {
+    vocabPool.push(e);
+    if ((i + 1) % 8 === 0 && matching.length) vocabPool.push(matching.shift());
+  });
+  while (matching.length) vocabPool.push(matching.shift());
+
+  /* grammar: every example, every mistake, every form-table row */
+  const fills = [], builds = [], forms = [], mistakeMc = [];
+  ex.forEach((e, i) => {
+    if (!e.highlight || e.pl.indexOf(e.highlight) < 0) return;
+    const distractors = fillDistractors(lesson, e.highlight, e.pl)
+      .map(exStripPunct)
+      .filter((x, i, a) => x && x !== exStripPunct(e.highlight) && a.indexOf(x) === i);
+    if (distractors.length >= 2)
+      fills.push({ type:"fill", cat:"grammar",
+        prompt: e.pl.replace(e.highlight, "＿＿＿"),
+        promptJa: e.ja + " — 空欄に入るものを選んでください",
+        options: exShuffle([exStripPunct(e.highlight)].concat(distractors), rand),
+        answer: exStripPunct(e.highlight),
+        explanationJa:"正解は「" + e.highlight + "」です。" + e.pl +
+          "（" + e.kana + "）— " + e.ja });
+    const words = exWords(e.pl.replace(/[.!?。]/g, ""));
+    if (words.length >= 2)
+      builds.push({ type:"build", cat:"grammar",
+        promptJa: e.ja + " — 単語を順番にタップしてください",
+        words, answer: words.join(" "),
+        explanationJa:"正解は「" + e.pl + "」（" + e.kana + "）です。" });
+  });
+  const col = formColumn(rows);
+  if (col >= 0){
+    const headers = lesson.grammar.formTable.headers;
+    const colVals = Array.from(new Set(
+      rows.map(r => String(r[col] || "").trim()).filter(Boolean)));
+    const seenAnswers = new Set();
+    rows.forEach((row, ri) => {
+      const answer = String(row[col] || "").trim();
+      if (!answer || seenAnswers.has(answer)) return;
+      seenAnswers.add(answer);
+      const distractors = colVals.filter(x => exStripPunct(x) !== exStripPunct(answer))
+        .sort((a, b) =>
+          (Math.min(exCommonPrefix(b, answer), 8) * 4 +
+           Math.min(exCommonSuffix(b, answer), 5) * 2 -
+           Math.abs(b.length - answer.length)) -
+          (Math.min(exCommonPrefix(a, answer), 8) * 4 +
+           Math.min(exCommonSuffix(a, answer), 5) * 2 -
+           Math.abs(a.length - answer.length)))
+        .slice(0, 3).map(exStripPunct)
+        .filter((x, i, a) => x && a.indexOf(x) === i);
+      if (distractors.length < 2) return;
+      const prompt = row.map((cell, ci) => {
+        if (ci === col) return "＿＿＿";
+        const text = String(cell || "").trim();
+        if (answer.length > 2 && text.indexOf(answer) >= 0)
+          return text.length > answer.length + 12
+            ? text.split(answer).join("＿＿＿") : "＿＿＿";
+        return text;
+      }).filter(Boolean).join(" · ");
+      const header = String(headers[col] || "").trim();
+      forms.push({ type:"fill", cat:"grammar", form:true, prompt,
+        promptJa: lesson.grammar.titleJa + " — 表の" +
+          (header && header.indexOf(answer) < 0 ? "「" + header + "」" : "形") +
+          "を選んでください",
+        options: exShuffle([exStripPunct(answer)].concat(distractors), rand),
+        answer: exStripPunct(answer),
+        explanationJa:"正解は「" + answer + "」です。表：" +
+          row.map(c => String(c || "").trim()).filter(Boolean).join(" · ") +
+          "（" + lesson.grammar.titlePl + "）" });
+    });
+  }
+  mi.forEach(m => mistakeMc.push({ type:"mc", cat:"grammar",
+    promptJa:"どちらが正しいですか？",
+    options: exShuffle([exStripPunct(m.correct), exStripPunct(m.wrong)], rand),
+    answer: exStripPunct(m.correct), explanationJa: m.whyJa }));
+
+  /* interleave grammar types, then merge vocab/grammar proportionally */
+  const grammarPool = [];
+  const gGroups = [fills, forms, builds, mistakeMc];
+  let more = true;
+  while (more){
+    more = false;
+    gGroups.forEach(g => { if (g.length){ grammarPool.push(g.shift()); more = true; } });
+  }
+  const list = [];
+  let vi = 0, gi = 0;
+  while (vi < vocabPool.length || gi < grammarPool.length){
+    const takeGrammar = gi < grammarPool.length &&
+      (vi >= vocabPool.length ||
+       (gi + 1) / Math.max(1, grammarPool.length) <=
+       (vi + 1) / Math.max(1, vocabPool.length));
+    list.push(takeGrammar ? grammarPool[gi++] : vocabPool[vi++]);
+  }
+  return list.map((e, i) => Object.assign(
+    { id: lesson.id + "-ex" + (i + 1), poolIndex: i }, e));
 }
 function buildLevels(){
   const withContent = [[A1_UNITS,"A1"],[A2_UNITS,"A2"],[B1_UNITS,"B1"],[B2_UNITS,"B2"],[C1_UNITS,"C1"],[C2_UNITS,"C2"]].map(([units,level]) => ({
@@ -6906,6 +7174,7 @@ function renderLesson(){
     '<div class="card" style="margin-top:24px;text-align:center;padding:28px 22px">' +
       "<h2 style='justify-content:center;margin-top:0'>" + t("lessonExercises") + "（" + lesson.exercises.length + "）</h2>" +
       '<p class="sub">' + t("exerciseSetup") + "：" + t("chooseTypes") + "・" + t("howMany") + "・" + t("order") + "</p>" +
+      '<p class="sub">' + t("exRule") + "</p>" +
       '<button class="btn red" id="startExBtn">' + t("startExercises") + "</button></div>" + c1Reading;
   $("#lessonBack").addEventListener("click", () => switchView("path"));
   $("#startExBtn").addEventListener("click", () => renderExerciseSetup(lesson.id));
@@ -6918,6 +7187,133 @@ function exTypeLabel(type){
   const d = EX_TYPES.find(x => x[0] === type);
   return d ? t(d[1]) : type;
 }
+/* How many exercises of each type this lesson can offer. Every vocabulary
+   word can be asked as multiple choice, listening or typing, so those
+   counts cover the whole vocabulary; grammar counts are the pool items. */
+function exAvailableCounts(lesson){
+  const g = type => lesson.exercises.filter(e => e.cat === "grammar" && e.type === type).length;
+  return {
+    mc: lesson.vocabulary.length + g("mc"),
+    fill: g("fill"), build: g("build"),
+    listening: lesson.vocabulary.length, typing: lesson.vocabulary.length,
+    matching: lesson.exercises.filter(e => e.type === "matching").length
+  };
+}
+/* Planned vocabulary/grammar mix for a setup. A completing run needs
+   10+ exercises with at least 3 vocabulary and 3 grammar; the plan aims
+   for roughly 40% grammar whenever both kinds are available. */
+function exPlan(lesson, types, count){
+  const single = ["mc","listening","typing"].some(x => types.has(x));
+  const availVocab = (single ? lesson.vocabulary.length : 0) +
+    (types.has("matching")
+      ? lesson.exercises.filter(e => e.type === "matching").length : 0);
+  const availGrammar = lesson.exercises.filter(
+    e => e.cat === "grammar" && types.has(e.type)).length;
+  const totalAvail = availVocab + availGrammar;
+  if (count === "all")
+    return { vocab: availVocab, grammar: availGrammar,
+             total: totalAvail, totalAvail, availVocab, availGrammar };
+  const total = Math.min(count, totalAvail);
+  let grammar;
+  if (!availGrammar) grammar = 0;
+  else if (!availVocab) grammar = total;
+  else {
+    grammar = Math.round(total * 0.4);
+    if (total >= 10) grammar = Math.max(3, Math.min(total - 3, grammar));
+    grammar = Math.min(grammar, availGrammar, total);
+    if (total - grammar > availVocab) grammar = total - availVocab;
+  }
+  return { vocab: total - grammar, grammar, total, totalAvail,
+           availVocab, availGrammar };
+}
+function exerciseMix(list){
+  const vocab = list.filter(e => e.cat === "vocab").length;
+  const grammar = list.filter(e => e.cat === "grammar").length;
+  return { total: list.length, vocab, grammar,
+           ok: list.length >= 10 && vocab >= 3 && grammar >= 3 };
+}
+function exMixReasons(mix){
+  const reasons = [];
+  if (mix.total < 10) reasons.push(t("exNeedCount"));
+  if (mix.vocab < 3) reasons.push(t("exNeedVocab"));
+  if (mix.grammar < 3) reasons.push(t("exNeedGrammar"));
+  return reasons;
+}
+/* Draw one run from the pool. Candidates rotate through the whole lesson
+   (the offset advances by the run size), so repeats practise new words and
+   grammar items instead of the same first ones; duplicate answers within
+   a run are avoided where the pool allows. Vocabulary items are re-typed
+   among the chosen single-word types, so any type choice still reaches
+   every word over repeats. */
+function selectExercises(lesson, types, count, order){
+  const plan = exPlan(lesson, types, count);
+  if (!plan.total) return [];
+  state.exRotate = state.exRotate || {};
+  const rot = state.exRotate[lesson.id] ||
+    (state.exRotate[lesson.id] = { vocab: 0, grammar: 0, attempt: 0 });
+  rot.attempt++;
+  const singleTypes = ["mc","listening","typing"].filter(x => types.has(x));
+  const vocabCands = lesson.exercises.filter(e =>
+    (e.flexible && singleTypes.length) ||
+    (e.type === "matching" && types.has("matching")));
+  const grammarCands = lesson.exercises.filter(
+    e => e.cat === "grammar" && types.has(e.type));
+  const rotate = (arr, offset) => arr.length
+    ? arr.slice(offset % arr.length).concat(arr.slice(0, offset % arr.length))
+    : arr;
+  const vocabOrder = order === "random" ? shuffle(vocabCands)
+                                        : rotate(vocabCands, rot.vocab);
+  const grammarOrder = order === "random" ? shuffle(grammarCands)
+                                          : rotate(grammarCands, rot.grammar);
+  rot.vocab += Math.max(1, plan.vocab);
+  rot.grammar += Math.max(1, plan.grammar);
+
+  const usedAnswers = new Set(), usedWords = new Set();
+  const answerKey = e => e.type === "matching"
+    ? "match:" + e.pairs.map(x => x.pl).join("|")
+    : e.cat + ":" + String(e.answer).toLowerCase();
+  const pick = (cands, n) => {
+    const chosen = [];
+    const tryPick = strict => {
+      for (const e of cands){
+        if (chosen.length >= n) break;
+        if (chosen.indexOf(e) >= 0) continue;
+        if (strict){
+          if (usedAnswers.has(answerKey(e))) continue;
+          if (e.wordId && usedWords.has(e.wordId)) continue;
+          if (e.type === "matching" &&
+              e.pairs.some(x => usedWords.has(lesson.id + ":" + x.pl))) continue;
+        }
+        chosen.push(e);
+        usedAnswers.add(answerKey(e));
+        if (e.wordId) usedWords.add(e.wordId);
+        if (e.type === "matching")
+          e.pairs.forEach(x => usedWords.add(lesson.id + ":" + x.pl));
+      }
+    };
+    tryPick(true);
+    if (chosen.length < n) tryPick(false);
+    return chosen;
+  };
+  const picked = pick(vocabOrder, plan.vocab).concat(pick(grammarOrder, plan.grammar));
+
+  const rand = () => Math.random();
+  let singleIdx = 0;
+  const list = picked.map(e => {
+    if (e.flexible){
+      const word = lesson.vocabulary.find(w => w.id === e.wordId);
+      const type = singleTypes[(singleIdx++ + rot.attempt) % singleTypes.length];
+      const fresh = makeVocabExercise(lesson, word, type, rand);
+      fresh.id = e.id; fresh.poolIndex = e.poolIndex;
+      return fresh;
+    }
+    const clone = Object.assign({}, e);
+    if (clone.options) clone.options = shuffle(clone.options);
+    return clone;
+  });
+  if (order === "random") return shuffle(list);
+  return list.sort((a, b) => a.poolIndex - b.poolIndex);
+}
 function renderExerciseSetup(lessonId){
   const found = findLesson(lessonId); if (!found) return;
   if (!canAccessLevel(found.lesson.level)){
@@ -6927,26 +7323,35 @@ function renderExerciseSetup(lessonId){
   if (!state.exSetup)
     state.exSetup = { types: new Set(EX_TYPES.map(x => x[0])), count: 10, order: "lesson" };
   const s = state.exSetup;
-  const pool = lesson.exercises.filter(e => s.types.has(e.type));
+  const counts = exAvailableCounts(lesson);
+  const plan = exPlan(lesson, s.types, s.count);
+  const planMix = { total: plan.total, vocab: plan.vocab, grammar: plan.grammar,
+                    ok: plan.total >= 10 && plan.vocab >= 3 && plan.grammar >= 3 };
+  const statusHtml = !plan.total ? "" : planMix.ok
+    ? '<p style="font-weight:900;color:var(--green-d)">✓ ' +
+      t("exCounts").replace("{v}", plan.vocab).replace("{g}", plan.grammar) + "</p>"
+    : '<p style="font-weight:900;color:var(--amber-d,#b45309)">⚠ ' +
+      t("exPracticeOnly").replace("{reason}", exMixReasons(planMix).join("・")) + "</p>";
   state.view = "play";
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-play"));
   renderChrome();
   $("#view-play").innerHTML =
     '<button class="btn ghost backbtn" id="setupBack">← ' + t("backToLesson") + "</button>" +
     "<h1>" + t("exerciseSetup") + '</h1><p class="sub">' + esc(lesson.titlePl) + " · " + esc(lesson.titleJa) +
-      "（" + pool.length + " / " + lesson.exercises.length + "）</p>" +
+      "（" + plan.totalAvail + " / " + lesson.exercises.length + "）</p>" +
+    '<p class="sub">' + t("exRule") + "</p>" + statusHtml +
     "<h2>" + t("chooseTypes") + '</h2><div class="chiprow">' +
       EX_TYPES.map(d => '<button class="chip' + (s.types.has(d[0]) ? " active" : "") +
         '" data-extype="' + d[0] + '">' + t(d[1]) + "（" +
-        lesson.exercises.filter(e => e.type === d[0]).length + "）</button>").join("") + "</div>" +
+        counts[d[0]] + "）</button>").join("") + "</div>" +
     "<h2>" + t("howMany") + '</h2><div class="chiprow">' +
       [5,10,20,"all"].map(n => '<button class="chip' + (String(s.count) === String(n) ? " active" : "") +
-        '" data-excount="' + n + '">' + (n === "all" ? t("allExercises") : n) + "</button>").join("") + "</div>" +
+        '" data-excount="' + n + '">' + (n === "all" ? t("allExercises") + "（" + plan.totalAvail + "）" : n) + "</button>").join("") + "</div>" +
     "<h2>" + t("order") + '</h2><div class="chiprow">' +
       '<button class="chip' + (s.order === "lesson" ? " active" : "") + '" data-exorder="lesson">' + t("orderLesson") + "</button>" +
       '<button class="chip' + (s.order === "random" ? " active" : "") + '" data-exorder="random">' + t("orderRandom") + "</button></div>" +
     '<button class="btn block red" id="setupStart" style="margin-top:16px"' +
-      (pool.length ? "" : " disabled") + ">" + t("startExercises") + "</button>";
+      (plan.total ? "" : " disabled") + ">" + t("startExercises") + "</button>";
   $("#setupBack").addEventListener("click", () => openLesson(lesson.id));
   $$("#view-play [data-extype]").forEach(b => b.addEventListener("click", () => {
     if (s.types.has(b.dataset.extype)) s.types.delete(b.dataset.extype);
@@ -6961,11 +7366,8 @@ function renderExerciseSetup(lessonId){
     s.order = b.dataset.exorder; renderExerciseSetup(lesson.id);
   }));
   const startBtn = $("#setupStart");
-  if (pool.length) startBtn.addEventListener("click", () => {
-    let list = pool.slice();
-    if (s.order === "random") list = shuffle(list);
-    if (s.count !== "all") list = list.slice(0, s.count);
-    startExercises(lesson, list, false);
+  if (plan.total) startBtn.addEventListener("click", () => {
+    startExercises(lesson, selectExercises(lesson, s.types, s.count, s.order), false);
   });
   window.scrollTo({top:0});
 }
@@ -7148,9 +7550,24 @@ function finishExercises(){
   touchStudyDay();
   state.stats.sessions++;
   let lessonMsg = "", unitMsg = "";
-  if (!p.retry && pct >= 60){
+  const mix = exerciseMix(p.list);
+  const wasDone = state.completedLessons.has(p.lesson.id);
+  const qualifies = !p.retry && mix.ok && pct >= 60;
+  if (qualifies){
     state.completedLessons.add(p.lesson.id);
     lessonMsg = '<p style="font-weight:900;color:var(--green-d)">✓ ' + t("lessonDone") + "</p>";
+  } else if (wasDone){
+    lessonMsg = '<p style="font-weight:900;color:var(--green-d)">✓ ' + t("lessonDone") + "</p>";
+  } else {
+    const reasons = [];
+    if (p.retry || !mix.ok) reasons.push(p.retry ? t("exNeedFullRun")
+      : t("exPracticeOnly").replace("{reason}", exMixReasons(mix).join("・")));
+    if (pct < 60) reasons.push(t("exNeedScore"));
+    lessonMsg = '<p style="font-weight:900;color:var(--amber-d,#b45309)">⚠ ' +
+      t("lessonNotDone") + "</p>" +
+      reasons.map(r => '<p class="sub">' + r + "</p>").join("");
+  }
+  if (qualifies || wasDone){
     const found = findLesson(p.lesson.id);
     if (found && found.unit.lessons.every(l => state.completedLessons.has(l.id)) &&
         !state.completedUnits.has(found.unit.id)){
