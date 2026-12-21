@@ -134,5 +134,17 @@ service cloud.firestore {
       allow delete: if isTeacher()
         && resource.data.ownerUid == request.auth.uid;
     }
+    // Postępy ucznia w grupie (widzi tylko uczeń i nauczyciel-właściciel grupy)
+    match /teacherGroups/{code}/progress/{uid} {
+      allow get, list: if request.auth != null
+        && (request.auth.uid == uid
+            || request.auth.uid == get(/databases/$(database)/documents/teacherGroups/$(code)).data.ownerUid);
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && uid in get(/databases/$(database)/documents/teacherGroups/$(code)).data.members;
+      allow delete: if request.auth != null
+        && (request.auth.uid == uid
+            || request.auth.uid == get(/databases/$(database)/documents/teacherGroups/$(code)).data.ownerUid);
+    }
   }
 }

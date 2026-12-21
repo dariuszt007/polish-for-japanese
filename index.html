@@ -580,6 +580,27 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
 .material-link{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:15px;padding:13px 16px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--card);min-height:54px;overflow-wrap:anywhere}
 .material-link .ext{margin-left:auto;color:var(--muted);flex:none}
 .pdfbadge{background:var(--red);color:#fff;border-radius:7px;padding:2px 8px;font-size:11.5px;font-weight:900;letter-spacing:.05em;flex:none}
+/* teacher view of group progress */
+.proghead{display:flex;align-items:center;gap:10px;margin:18px 0 4px}
+.proghead b{flex:1;font-size:16px}
+.progrow{display:flex;gap:10px;align-items:stretch;margin:9px 0}
+.studentrow{flex:1;min-width:0;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 15px;font:inherit;color:inherit;cursor:pointer}
+.studentrow b{display:block}
+.studentrow small{color:var(--muted);font-weight:700;line-height:1.55;display:block;margin-top:2px}
+.itemrow{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 15px;font:inherit;color:inherit;cursor:pointer;margin:9px 0;display:flex;align-items:center;gap:12px}
+.itemrow b{display:block}
+.itemrow small{color:var(--muted);font-weight:700;line-height:1.55;display:block;margin-top:2px}
+.itemrow .arr{margin-left:auto;color:var(--muted);font-size:20px;flex:none}
+.progstats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+@media(min-width:560px){.progstats{grid-template-columns:repeat(3,1fr)}}
+.progstat{background:var(--card2);border-radius:14px;padding:12px;text-align:center}
+.progstat b{font-family:Sora;font-size:20px;display:block;overflow-wrap:anywhere}
+.progstat span{font-size:12px;color:var(--muted);font-weight:800}
+.progsec{margin:20px 0 6px;font-size:17px;font-weight:900}
+.statuspill{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:900;font-size:13px;flex:none}
+.statuspill.done{background:color-mix(in srgb,var(--green) 18%,var(--card));color:var(--green-d)}
+.statuspill.todo{background:var(--card2);color:var(--muted)}
+.privacynote{color:var(--muted);font-weight:700;font-size:13px;line-height:1.65;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -680,6 +701,17 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     (czytają tylko członkowie)
      sharedLessonsAll/{lessonId}    kopia materiału dla wszystkich
                                     zalogowanych uczniów (gość nie czyta)
+     teacherGroups/{kod}/progress/{uid}
+                                    podsumowanie postępów ucznia dla
+                                    nauczyciela-właściciela grupy: nick,
+                                    poziom/unit ścieżki, ukończone lekcje,
+                                    XP, seria, ostatnia aktywność oraz
+                                    results{sets,lessons} — zagregowane
+                                    wyniki zestawów/materiałów nauczyciela
+                                    (najlepszy %, liczba podejść, ostatnia
+                                    data). Pisze tylko sam uczeń-członek,
+                                    czyta tylko właściciel grupy (i uczeń
+                                    własny dokument); inni uczniowie nie.
      teacherSessions/{pin}          sesja klasy: teacherId, ownerUid,
                                     setIds, sets (migawka słów), order, types,
                                     groupCode/groupName (opcjonalna grupa:
@@ -708,12 +740,12 @@ const FIREBASE_CONFIG = {
 };
 /* >>> WERSJA STRONY — przy KAŻDYM wgraniu na GitHub podbij ten numer
    i wgraj obok index.html plik version.json z DOKŁADNIE tym samym
-   numerem, np. {"version":"2026-12-21.4"}. Strona sama sprawdza
+   numerem, np. {"version":"2026-12-21.5"}. Strona sama sprawdza
    version.json (przy otwarciu i powrocie do niej) i odświeża się
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.4";
+const BUILD_VERSION = "2026-12-21.5";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -880,6 +912,16 @@ ja:{
   materialPracticeSub:"この教材の単語をモードで練習できます。", backToMaterials:"教材一覧に戻る", backToMaterial:"教材に戻る",
   materialsNotActive:"教材機能はまだ有効ではありません。先生が新しいFirestoreルールを公開する必要があります。",
   materialWords:"語", materialLinksCount:"リンク", materialNeedGroup:"共有するグループを1つ以上選んでください。",
+  groupProgress:"グループの進捗", progressPrivacy:"グループの先生は、学習パス・XP・最終学習日と、先生の教材・セットの結果を見ることができます。他の生徒には見えません。",
+  progressNotActive:"進捗表示はまだ有効ではありません。先生が新しいFirestoreルールを公開する必要があります。",
+  progressNoData:"まだデータがありません（生徒が次にログインすると表示されます）",
+  progressLast:"最終学習", progressToday:"今日", progressYesterday:"昨日", progressDaysAgo:"{n}日前", progressNoActivity:"まだ学習記録がありません",
+  progressPath:"学習パス", progressMine:"先生の教材とセット", progressSessions:"レッスンセッション（PIN／QR）",
+  progressDone:"完了", progressNotDone:"まだ", progressBest:"最高", progressAttempts:"{n}回挑戦",
+  progressNoItems:"このグループに共有された教材・セットはまだありません。",
+  progressGroupItems:"グループの教材とセット", progressDid:"完了した生徒", progressDidNot:"まだの生徒",
+  progressKindLesson:"レッスン教材", progressKindSet:"セット", progressNoSessions:"セッションの結果はまだありません。",
+  progressCompletedLessons:"完了したレッスン",
   loginTitle:"ログイン", email:"メールアドレス", password:"パスワード",
   register:"新規登録", guestContinue:"ゲストでつづける",
   authNote:"Firebase接続設定が入るまで、アカウントと進捗はこのセッション内だけに保存されます。",
@@ -1221,6 +1263,16 @@ en:{
   materialPracticeSub:"Practise this material's words in a mode.", backToMaterials:"Back to materials", backToMaterial:"Back to material",
   materialsNotActive:"Materials are not active yet. The teacher must first publish the new Firestore rules.",
   materialWords:"words", materialLinksCount:"links", materialNeedGroup:"Choose at least one group to share with.",
+  groupProgress:"Group progress", progressPrivacy:"The group teacher can see your progress: learning path, XP, last activity and your results on the teacher's lessons and sets. Other students cannot see it.",
+  progressNotActive:"Group progress is not active yet. The teacher must first publish the new Firestore rules.",
+  progressNoData:"No data yet — it will appear after the student's next login",
+  progressLast:"last active", progressToday:"today", progressYesterday:"yesterday", progressDaysAgo:"{n} days ago", progressNoActivity:"no activity yet",
+  progressPath:"Learning path", progressMine:"My lessons and sets", progressSessions:"Lesson sessions (PIN/QR)",
+  progressDone:"Done", progressNotDone:"Not yet", progressBest:"best", progressAttempts:"attempts: {n}",
+  progressNoItems:"No lesson materials or sets shared with this group yet.",
+  progressGroupItems:"Group lesson materials and sets", progressDid:"Did it", progressDidNot:"Not done yet",
+  progressKindLesson:"Lesson material", progressKindSet:"Set", progressNoSessions:"No lesson-session results yet.",
+  progressCompletedLessons:"Completed lessons",
   loginTitle:"Log in", email:"Email", password:"Password",
   register:"Create account", guestContinue:"Continue as guest",
   authNote:"Until the Firebase config is connected, account and progress live only in this session.",
@@ -1562,6 +1614,16 @@ pl:{
   materialPracticeSub:"Powtórz słowa z tego materiału w wybranym trybie.", backToMaterials:"Wróć do materiałów", backToMaterial:"Wróć do materiału",
   materialsNotActive:"Materiały nie są jeszcze aktywne. Nauczyciel musi najpierw opublikować nowe reguły Firestore.",
   materialWords:"słów", materialLinksCount:"linków", materialNeedGroup:"Wybierz co najmniej jedną grupę do udostępnienia.",
+  groupProgress:"Postępy grupy", progressPrivacy:"Nauczyciel grupy widzi Twoje postępy: ścieżkę nauki, XP, ostatnią aktywność oraz wyniki jego lekcji i zestawów. Inni uczniowie ich nie widzą.",
+  progressNotActive:"Podgląd postępów nie jest jeszcze aktywny. Nauczyciel musi najpierw opublikować nowe reguły Firestore.",
+  progressNoData:"Brak danych — pojawią się po następnym zalogowaniu ucznia",
+  progressLast:"ostatnio", progressToday:"dziś", progressYesterday:"wczoraj", progressDaysAgo:"{n} dni temu", progressNoActivity:"brak aktywności",
+  progressPath:"Ścieżka nauki", progressMine:"Moje lekcje i zestawy", progressSessions:"Sesje na lekcji (PIN/QR)",
+  progressDone:"Zrobione", progressNotDone:"Jeszcze nie", progressBest:"najlepszy wynik", progressAttempts:"podejść: {n}",
+  progressNoItems:"Brak materiałów i zestawów udostępnionych tej grupie.",
+  progressGroupItems:"Materiały i zestawy grupy", progressDid:"Zrobili", progressDidNot:"Nie zrobili",
+  progressKindLesson:"Materiał lekcji", progressKindSet:"Zestaw", progressNoSessions:"Brak wyników z sesji na lekcji.",
+  progressCompletedLessons:"Ukończone lekcje",
   loginTitle:"Logowanie", email:"E-mail", password:"Hasło",
   register:"Załóż konto", guestContinue:"Kontynuuj jako gość",
   authNote:"Do czasu podłączenia Firebase konto i postępy żyją tylko w tej sesji.",
@@ -5865,6 +5927,9 @@ const state = {
              sessionGroup:"",     // group code linked to the next session
              materialDraft:null },// lesson material being written/edited
   groupsDenied: false,
+  progressDenied: false,    // Firestore rules for group progress not published yet
+  groupProgress: { byGroup:{}, sessionByUid:{}, sessionByNick:{},
+                   loading:false, loadedSig:"" },
   materialsDenied: false,   // Firestore rules for materials not published yet
   materialId: null,         // lesson material open in the reader
   materialFrom: "home",     // reader back target: "home" | "teacher"
@@ -7411,6 +7476,7 @@ function finishPlay(){
   touchStudyDay();
   state.stats.sessions++;
   if (p.sessionPin) saveSessionResult(p, earned);
+  recordTeacherPractice(p);
   saveProgress(true);
   if (p.mode === "quiz") state.stats.quizBest = Math.max(state.stats.quizBest, p.score);
   let unitMsg = "";
@@ -12416,6 +12482,7 @@ async function loadGroupsData(){
       DB.sharedLessons = dedupeSharedLessons(lessonCopies);
       seedSharedSrs();
     }
+    publishGroupProgress(true);
     return;
   }
   if (!state.auth.uid) return;
@@ -12495,6 +12562,7 @@ async function loadGroupsData(){
       }catch(e){ noteMaterialsError(e); }
     }
     state.groupsDenied = false;
+    publishGroupProgress(true);
   }catch(e){ noteGroupsError(e); }
 }
 function dedupeSharedSets(copies){
@@ -12573,7 +12641,7 @@ async function createGroup(name, rawCode){
   const group = { code, name, ownerUid: state.auth.uid,
     ownerEmail: state.auth.email || "", members: [], memberNames: {} };
   if (groupsLocal()){
-    DB.localGroups[code] = { ...group, sharedSets: {}, sharedLessons: {} };
+    DB.localGroups[code] = { ...group, sharedSets: {}, sharedLessons: {}, progress: {} };
   } else {
     await fbDb.collection("teacherGroups").doc(code).set({
       name, ownerUid: group.ownerUid, ownerEmail: group.ownerEmail,
@@ -12607,6 +12675,11 @@ async function deleteGroup(code){
         .collection("sharedLessons").get();
       ls.docs.forEach(d => batch.delete(d.ref));
     }catch(e){ noteMaterialsError(e); }
+    try{
+      const ps = await fbDb.collection("teacherGroups").doc(code)
+        .collection("progress").get();
+      ps.docs.forEach(d => batch.delete(d.ref));
+    }catch(e){ noteProgressError(e); }
     batch.delete(fbDb.collection("teacherGroups").doc(code));
     await batch.commit();
   }
@@ -12639,11 +12712,16 @@ async function removeGroupMember(code, uid){
     const g = DB.localGroups[code];
     g.members = g.members.filter(m => m !== uid);
     delete g.memberNames[uid];
+    if (g.progress) delete g.progress[uid];
   } else {
     const upd = { members: firebase.firestore.FieldValue.arrayRemove(uid),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
     upd["memberNames." + uid] = firebase.firestore.FieldValue.delete();
     await fbDb.collection("teacherGroups").doc(code).update(upd);
+    try{
+      await fbDb.collection("teacherGroups").doc(code)
+        .collection("progress").doc(uid).delete();
+    }catch(e){ noteProgressError(e); }
   }
   const g = DB.teacherGroups.find(x => x.code === code);
   if (g){ g.members = (g.members || []).filter(m => m !== uid);
@@ -12680,7 +12758,8 @@ async function leaveGroup(code){
   if (groupsLocal()){
     const g = DB.localGroups[code];
     if (g){ g.members = g.members.filter(m => m !== state.auth.uid);
-            delete g.memberNames[state.auth.uid]; }
+            delete g.memberNames[state.auth.uid];
+            if (g.progress) delete g.progress[state.auth.uid]; }
   } else {
     const upd = {
       members: firebase.firestore.FieldValue
@@ -12689,12 +12768,465 @@ async function leaveGroup(code){
     upd["memberNames." + state.auth.uid] =
       firebase.firestore.FieldValue.delete();
     await fbDb.collection("teacherGroups").doc(code).update(upd);
+    try{
+      await fbDb.collection("teacherGroups").doc(code)
+        .collection("progress").doc(state.auth.uid).delete();
+    }catch(e){ noteProgressError(e); }
   }
   await loadGroupsData();
+}
+/* ---- group progress: teacher sees members' path + own-item results ----
+   A student who belongs to a group publishes a small summary of their
+   own progress to teacherGroups/{code}/progress/{uid} — one doc per
+   group they belong to: nickname, path level + current unit, completed
+   lessons, XP, streak, last study date, and results{sets,lessons}
+   with the aggregated outcome of practising the teacher's shared sets
+   and lesson materials (best %, attempts, last %). Only the group
+   owner (the teacher) reads the collection; students never see each
+   other, and a student writes only their own doc (rules enforce both).
+   The summary is refreshed on login (loadGroupsData), on joining, and
+   after study activity (saveProgress hook); a finished practice of a
+   shared set/material updates its aggregate in a transaction.
+   Preview mode mirrors the same shape in DB.localGroups[].progress. */
+let progressPublishTimer = null;
+let cachedTotalLessons = 0;
+function totalLessonsCount(){
+  if (!cachedTotalLessons)
+    cachedTotalLessons = DB.levels.reduce((n, L) => n + L.units.reduce(
+      (m, u) => m + u.lessons.length, 0), 0);
+  return cachedTotalLessons;
+}
+function noteProgressError(e){
+  if (e && e.code === "permission-denied") state.progressDenied = true;
+  else console.warn("group progress", e);
+}
+function progressSummaryPayload(){
+  const u = currentUnit();
+  return { uid: state.auth.uid, nickname: groupMemberName(),
+    pathLevel: u.level, unit: u.unit, unitId: u.id,
+    completedLessons: state.completedLessons.size,
+    totalLessons: totalLessonsCount(),
+    xp: state.user.xp, streak: effectiveStreak(),
+    lastStudyDate: state.user.lastStudyDate || null };
+}
+function publishGroupProgress(immediate){
+  if (state.auth.role !== "student" || !state.auth.uid ||
+      !DB.myGroups.length) return;
+  clearTimeout(progressPublishTimer);
+  if (immediate) doPublishGroupProgress();
+  else progressPublishTimer = setTimeout(doPublishGroupProgress, 800);
+}
+async function doPublishGroupProgress(){
+  if (state.auth.role !== "student" || !state.auth.uid ||
+      !DB.myGroups.length) return;
+  const base = progressSummaryPayload();
+  for (const g of DB.myGroups){
+    try{
+      if (groupsLocal()){
+        const local = DB.localGroups[g.code];
+        if (!local) continue;
+        local.progress = local.progress || {};
+        local.progress[state.auth.uid] = {
+          ...(local.progress[state.auth.uid] || {}), ...base,
+          updatedAtMs: Date.now() };
+      } else {
+        await fbDb.collection("teacherGroups").doc(g.code)
+          .collection("progress").doc(state.auth.uid)
+          .set({ ...base,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
+            { merge:true });
+      }
+    }catch(e){ noteProgressError(e); }
+  }
+}
+const practicePct = (correct, total) =>
+  total ? Math.round(correct / total * 100) : 0;
+/* Progress docs are student-written: never interpolate their numeric
+   fields raw into the teacher's page. */
+const numOr0 = v => Number.isFinite(Number(v)) ? Number(v) : 0;
+function mergePracticeResult(prev, entry){
+  prev = prev || {};
+  return { title: entry.title, mode: entry.mode,
+    attempts: numOr0(prev.attempts) + 1,
+    bestPct: Math.max(numOr0(prev.bestPct), entry.pct),
+    lastPct: entry.pct, lastDate: entry.lastDate };
+}
+/* Which teacher item (if any) a finished practice belongs to. A shared
+   set practised on its own counts for that set; a material's attached
+   set counts for the material. Mixed "all sets" runs, public sets,
+   review and PIN-session play never count as homework. */
+function practiceTarget(p){
+  if (!p || p.sessionPin) return null;
+  if (p.fromMaterial){
+    const lesson = DB.sharedLessons.find(l => l.id === p.fromMaterial);
+    return lesson ? { kind:"lessons", id:lesson.id, title:lesson.title,
+                      ownerUid: lesson.ownerUid || null } : null;
+  }
+  if (p.setIds && p.setIds.length === 1){
+    const set = DB.sharedSets.find(x => x.id === p.setIds[0]);
+    return set ? { kind:"sets", id:set.id, title:set.themePl,
+                   ownerUid: set.ownerUid || null } : null;
+  }
+  return null;
+}
+async function recordTeacherPractice(p){
+  if (state.auth.role !== "student" || !state.auth.uid ||
+      !DB.myGroups.length) return;
+  const target = practiceTarget(p);
+  if (!target) return;
+  const entry = { title: target.title, mode: p.mode,
+    pct: practicePct(p.correct, p.words.length), lastDate: todayStr() };
+  const base = progressSummaryPayload();
+  /* The result goes only to groups of the teacher who owns the item,
+     never to another teacher's group the student also belongs to. */
+  const groups = DB.myGroups.filter(g =>
+    !target.ownerUid || !g.ownerUid || g.ownerUid === target.ownerUid);
+  for (const g of groups){
+    try{
+      if (groupsLocal()){
+        const local = DB.localGroups[g.code];
+        if (!local) continue;
+        local.progress = local.progress || {};
+        const doc = { ...(local.progress[state.auth.uid] || {}), ...base,
+                      updatedAtMs: Date.now() };
+        doc.results = doc.results || {};
+        doc.results[target.kind] = { ...(doc.results[target.kind] || {}) };
+        doc.results[target.kind][target.id] = mergePracticeResult(
+          doc.results[target.kind][target.id], entry);
+        local.progress[state.auth.uid] = doc;
+      } else {
+        const ref = fbDb.collection("teacherGroups").doc(g.code)
+          .collection("progress").doc(state.auth.uid);
+        await fbDb.runTransaction(async tx => {
+          const snap = await tx.get(ref);
+          const prev = snap.exists ? snap.data() : {};
+          const results = prev.results || {};
+          results[target.kind] = { ...(results[target.kind] || {}) };
+          results[target.kind][target.id] = mergePracticeResult(
+            results[target.kind][target.id], entry);
+          tx.set(ref, { ...base, results,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
+            { merge:true });
+        });
+      }
+    }catch(e){ noteProgressError(e); }
+  }
+}
+/* Items shared with this group (selected-groups sharing). Items shared
+   with all students are practised and recorded the same way, but the
+   group view lists what was shared with the group itself. */
+function groupSharedItems(code){
+  const lessons = DB.teacherLessons
+    .filter(l => l.shareMode === "groups" &&
+                 (l.sharedGroups || []).includes(code))
+    .map(l => ({ kind:"lessons", id:l.id, title:l.title }));
+  const sets = DB.teacherSets
+    .filter(x => x.shareMode === "groups" &&
+                 (x.sharedGroups || []).includes(code))
+    .map(x => ({ kind:"sets", id:x.id, title:setName(x) }));
+  return lessons.concat(sets);
+}
+function progressResultFor(doc, kind, id){
+  return doc && doc.results && doc.results[kind]
+    ? doc.results[kind][id] || null : null;
+}
+function progressMemberName(g, uid, doc){
+  return (doc && doc.nickname) || (g.memberNames || {})[uid] || uid;
+}
+function lastActivityLabel(doc){
+  const d = doc && doc.lastStudyDate;
+  if (!d) return t("progressNoActivity");
+  const parts = String(d).split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return String(d);
+  const then = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((today - then) / 86400000);
+  if (days <= 0) return t("progressToday");
+  if (days === 1) return t("progressYesterday");
+  return t("progressDaysAgo").replace("{n}", days);
+}
+function formatProgressDate(dateStr){
+  const parts = String(dateStr || "").split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return String(dateStr || "");
+  const locale = LANG === "ja" ? "ja-JP" : LANG === "pl" ? "pl-PL" : "en-US";
+  return new Date(parts[0], parts[1] - 1, parts[2])
+    .toLocaleDateString(locale);
+}
+function groupProgressSig(){
+  return DB.teacherGroups.map(g =>
+    g.code + ":" + (g.members || []).join(",")).join("|");
+}
+function ensureGroupProgressLoaded(){
+  if (state.auth.role !== "teacher" || !DB.teacherGroups.length) return;
+  if (state.groupProgress.loading) return;
+  if (state.groupProgress.loadedSig === groupProgressSig()) return;
+  loadGroupProgress(false);
+}
+async function loadGroupProgress(force){
+  const gp = state.groupProgress;
+  if (gp.loading) return;
+  const sig = groupProgressSig();
+  if (!force && gp.loadedSig === sig) return;
+  gp.loading = true;
+  try{
+    if (groupsLocal()){
+      DB.teacherGroups.forEach(g => {
+        gp.byGroup[g.code] =
+          (DB.localGroups[g.code] || {}).progress || {};
+      });
+      gp.sessionByUid = {}; gp.sessionByNick = {};
+      Object.values(DB.teacherSessions).forEach(sess =>
+        (sess.results || []).forEach(r => indexSessionResult(r)));
+      state.progressDenied = false;
+    } else {
+      for (const g of DB.teacherGroups){
+        try{
+          const snap = await fbDb.collection("teacherGroups").doc(g.code)
+            .collection("progress").get();
+          const map = {};
+          snap.docs.forEach(d => { map[d.id] = { uid:d.id, ...d.data() }; });
+          gp.byGroup[g.code] = map;
+          state.progressDenied = false;
+        }catch(e){ noteProgressError(e); gp.byGroup[g.code] = {}; }
+      }
+      /* PIN/QR session results for the student card: the teacher's
+         recent sessions, grouped by student. */
+      try{
+        const sessSnap = await fbDb.collection("teacherSessions")
+          .where("ownerUid", "==", state.auth.uid).get();
+        const sessions = sessSnap.docs.map(d => d.data()).sort((a,b) =>
+          ((b.createdAt && b.createdAt.seconds) || 0) -
+          ((a.createdAt && a.createdAt.seconds) || 0)).slice(0, 20);
+        gp.sessionByUid = {}; gp.sessionByNick = {};
+        for (const sess of sessions){
+          if (!sess.pin) continue;
+          try{
+            const rs = await fbDb.collection("teacherSessions")
+              .doc(sess.pin).collection("results").get();
+            rs.docs.forEach(d => indexSessionResult(d.data()));
+          }catch(e){ /* one unreadable session must not break the rest */ }
+        }
+      }catch(e){ console.warn("session results", e); }
+    }
+  }finally{
+    gp.loading = false;
+    gp.loadedSig = sig;
+    updateGroupProgressBoxes();
+  }
+}
+function indexSessionResult(r){
+  const gp = state.groupProgress;
+  if (r.uid) (gp.sessionByUid[r.uid] = gp.sessionByUid[r.uid] || []).push(r);
+  else if (r.nickname)
+    (gp.sessionByNick[r.nickname] = gp.sessionByNick[r.nickname] || []).push(r);
+}
+function sessionResultMs(r){
+  if (r.createdAt && r.createdAt.toDate) return r.createdAt.toDate().getTime();
+  if (r.createdAt && r.createdAt.seconds) return r.createdAt.seconds * 1000;
+  return r.createdAtMs || 0;
+}
+function studentSessionResults(uid, nickname){
+  const gp = state.groupProgress;
+  return (gp.sessionByUid[uid] || [])
+    .concat(gp.sessionByNick[nickname] || [])
+    .sort((a,b) => sessionResultMs(b) - sessionResultMs(a));
+}
+function updateGroupProgressBoxes(){
+  DB.teacherGroups.forEach(g => {
+    const el = document.getElementById("groupProgress-" + g.code);
+    if (el){ el.innerHTML = groupProgressHtml(g); bindGroupProgress(el); }
+  });
+}
+function groupProgressHtml(g){
+  const gp = state.groupProgress;
+  const docs = gp.byGroup[g.code];
+  const members = g.members || [];
+  const items = groupSharedItems(g.code);
+  return '<div class="proghead"><b>' + t("groupProgress") + "</b>" +
+      '<button class="btn ghost small" data-refresh-progress="1">' +
+      t("refresh") + "</button></div>" +
+    (state.progressDenied
+      ? '<p class="err">' + t("progressNotActive") + "</p>" : "") +
+    (gp.loading && !docs
+      ? '<p class="sub">' + t("resultsLoading") + "</p>"
+      : members.length
+        ? members.map(uid => {
+            const doc = docs ? docs[uid] : null;
+            const summary = doc
+              ? esc(doc.pathLevel || "A1") + " · " + t("unit") + " " +
+                (numOr0(doc.unit) || 1) + " · " +
+                numOr0(doc.completedLessons) +
+                " " + t("lessons") + " · " + numOr0(doc.xp) + " " + t("xp") +
+                " · " + t("progressLast") + (LANG==="ja"?"：":": ") +
+                esc(lastActivityLabel(doc))
+              : t("progressNoData");
+            return '<div class="progrow">' +
+              '<button class="studentrow" data-student-progress="' +
+                esc(g.code) + "|" + esc(uid) + '"><b>' +
+                esc(progressMemberName(g, uid, doc)) + "</b><small>" +
+                summary + "</small></button>" +
+              '<button class="btn ghost small" data-remove-member="' +
+                esc(g.code) + "|" + esc(uid) + '">' + t("removeMember") +
+                "</button></div>";
+          }).join("")
+        : '<p class="sub" style="margin:12px 0 0">' + t("noMembers") + "</p>") +
+    '<div class="proghead"><b>' + t("progressGroupItems") + "</b></div>" +
+    (items.length
+      ? items.map(item => {
+          const done = members.filter(uid =>
+            progressResultFor(docs ? docs[uid] : null,
+                              item.kind, item.id)).length;
+          return '<button class="itemrow" data-item-progress="' +
+            esc(g.code) + "|" + item.kind + "|" + esc(item.id) +
+            '"><span style="flex:1;min-width:0"><b>' + esc(item.title) +
+            "</b><small>" +
+            t(item.kind === "lessons" ? "progressKindLesson"
+                                      : "progressKindSet") +
+            " · " + t("progressDone") + " " + done + "/" + members.length +
+            '</small></span><span class="arr">›</span></button>';
+        }).join("")
+      : '<p class="sub" style="margin:8px 0 0">' + t("progressNoItems") +
+        "</p>");
+}
+function bindGroupProgress(root){
+  root.querySelectorAll("[data-student-progress]").forEach(b =>
+    b.addEventListener("click", () => {
+      const [code, uid] = b.dataset.studentProgress.split("|");
+      openStudentProgress(code, uid);
+    }));
+  root.querySelectorAll("[data-item-progress]").forEach(b =>
+    b.addEventListener("click", () => {
+      const [code, kind, id] = b.dataset.itemProgress.split("|");
+      openItemProgress(code, kind, id);
+    }));
+  root.querySelectorAll("[data-refresh-progress]").forEach(b =>
+    b.addEventListener("click", () => loadGroupProgress(true)));
+  root.querySelectorAll("[data-remove-member]").forEach(b =>
+    b.addEventListener("click", async () => {
+      const [code, uid] = b.dataset.removeMember.split("|");
+      try{
+        await removeGroupMember(code, uid);
+        toast(t("memberRemoved")); renderTeacherGroups();
+      }catch(e){ noteGroupsError(e);
+        toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
+    }));
+}
+function openStudentProgress(code, uid){
+  const g = DB.teacherGroups.find(x => x.code === code);
+  if (!g) return;
+  const docs = state.groupProgress.byGroup[code] || {};
+  const doc = docs[uid] || null;
+  const name = progressMemberName(g, uid, doc);
+  const items = groupSharedItems(code);
+  const modeLabel = {study:t("typeFlash"), quiz:t("typeQuiz"),
+    typing:t("typeTyping"), listening:t("typeListening"),
+    speaking:t("typeSpeaking")};
+  const sessions = studentSessionResults(uid, name).slice(0, 10);
+  const stat = (value, label) =>
+    '<div class="progstat"><b>' + esc(value) + "</b><span>" + label +
+    "</span></div>";
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button><h3>' + esc(name) + "</h3>" +
+    '<p class="sub">' + esc(g.name) + "</p>" +
+    (state.progressDenied
+      ? '<p class="err">' + t("progressNotActive") + "</p>" : "") +
+    '<div class="progsec">' + t("progressPath") + "</div>" +
+    (doc
+      ? '<div class="progstats">' +
+        stat((doc.pathLevel || "A1") + " · " + t("unit") + " " +
+             (numOr0(doc.unit) || 1), t("currentUnit")) +
+        stat(numOr0(doc.completedLessons) + "/" +
+             (numOr0(doc.totalLessons) || totalLessonsCount()),
+             t("progressCompletedLessons")) +
+        stat(numOr0(doc.xp) + " " + t("xp"), t("totalXp")) +
+        stat(String(numOr0(doc.streak)), t("streak")) +
+        stat(lastActivityLabel(doc), t("progressLast")) +
+        "</div>"
+      : '<p class="sub">' + t("progressNoData") + "</p>") +
+    '<div class="progsec">' + t("progressMine") + "</div>" +
+    (items.length
+      ? items.map(item => {
+          const r = progressResultFor(doc, item.kind, item.id);
+          return '<div class="resultrow"><div style="flex:1;min-width:0"><b>' +
+            esc(item.title) + "</b><small>" +
+            t(item.kind === "lessons" ? "progressKindLesson"
+                                      : "progressKindSet") +
+            (r ? " · " + t("progressBest") + " " + numOr0(r.bestPct) + "% · " +
+                 t("progressAttempts").replace("{n}", numOr0(r.attempts)) +
+                 " · " + t("progressLast") + (LANG==="ja"?"：":": ") +
+                 esc(formatProgressDate(r.lastDate)) : "") +
+            '</small></div><span class="statuspill ' +
+            (r ? "done" : "todo") + '">' +
+            t(r ? "progressDone" : "progressNotDone") + "</span></div>";
+        }).join("")
+      : '<p class="sub">' + t("progressNoItems") + "</p>") +
+    '<div class="progsec">' + t("progressSessions") + "</div>" +
+    (sessions.length
+      ? sessions.map(r => {
+          const ms = sessionResultMs(r);
+          const when = ms ? new Date(ms).toLocaleString() : "";
+          return '<div class="resultrow"><div style="flex:1;min-width:0"><b>' +
+            esc(modeLabel[r.mode] || r.mode || "") + "</b><small>" +
+            esc(when) + '</small></div><div class="rscore">' +
+            practicePct(numOr0(r.correct), numOr0(r.total)) + "%<small>" +
+            numOr0(r.correct) + " / " + numOr0(r.total) +
+            "</small></div></div>";
+        }).join("")
+      : '<p class="sub">' + t("progressNoSessions") + "</p>") +
+    '<button class="btn block" data-close style="margin-top:16px">' +
+    t("close") + "</button>");
+  bindClose();
+}
+function openItemProgress(code, kind, id){
+  const g = DB.teacherGroups.find(x => x.code === code);
+  if (!g) return;
+  const item = groupSharedItems(code)
+    .find(x => x.kind === kind && x.id === id);
+  if (!item) return;
+  const docs = state.groupProgress.byGroup[code] || {};
+  const members = g.members || [];
+  const did = [], didNot = [];
+  members.forEach(uid => {
+    const r = progressResultFor(docs[uid], kind, id);
+    const name = progressMemberName(g, uid, docs[uid]);
+    if (r) did.push({ name, r }); else didNot.push(name);
+  });
+  did.sort((a,b) => numOr0(b.r.bestPct) - numOr0(a.r.bestPct));
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button><h3>' + esc(item.title) + "</h3>" +
+    '<p class="sub">' + esc(g.name) + " · " +
+    t(kind === "lessons" ? "progressKindLesson" : "progressKindSet") +
+    "</p>" +
+    (state.progressDenied
+      ? '<p class="err">' + t("progressNotActive") + "</p>" : "") +
+    '<div class="progsec">' + t("progressDid") + " (" + did.length +
+      "/" + members.length + ")</div>" +
+    (did.length
+      ? did.map(x =>
+          '<div class="resultrow"><div style="flex:1;min-width:0"><b>' +
+          esc(x.name) + "</b><small>" +
+          t("progressAttempts").replace("{n}", numOr0(x.r.attempts)) +
+          " · " + t("progressLast") + (LANG==="ja"?"：":": ") +
+          esc(formatProgressDate(x.r.lastDate)) +
+          '</small></div><div class="rscore">' + numOr0(x.r.bestPct) +
+          "%</div></div>").join("")
+      : '<p class="sub">—</p>') +
+    '<div class="progsec">' + t("progressDidNot") + " (" + didNot.length +
+      ")</div>" +
+    (didNot.length
+      ? didNot.map(name =>
+          '<div class="resultrow"><div style="flex:1;min-width:0"><b>' +
+          esc(name) + "</b></div></div>").join("")
+      : '<p class="sub">—</p>') +
+    '<button class="btn block" data-close style="margin-top:16px">' +
+    t("close") + "</button>");
+  bindClose();
 }
 /* ---- teacher panel: groups section ---- */
 function renderTeacherGroups(){
   const box = $("#groupsBox"); if (!box) return;
+  ensureGroupProgressLoaded();
   box.innerHTML =
     '<div class="card"><label class="flabel" style="margin-top:0">' +
       t("groupName") + '</label>' +
@@ -12725,17 +13257,11 @@ function renderTeacherGroups(){
               '">' + t("renameGroup") + "</button>" +
             '<button class="btn ghost small" data-delete-group="' + esc(g.code) +
               '">' + t("deleteGroup") + "</button></div>" +
-          ((g.members || []).length
-            ? g.members.map(uid =>
-              '<div class="resultrow"><div style="flex:1;min-width:0"><b>' +
-                esc((g.memberNames || {})[uid] || uid) + "</b></div>" +
-                '<button class="btn ghost small" data-remove-member="' +
-                esc(g.code) + "|" + esc(uid) + '">' + t("removeMember") +
-                "</button></div>").join("")
-            : '<p class="sub" style="margin:12px 0 0">' + t("noMembers") +
-              "</p>") +
+'<div id="groupProgress-' + esc(g.code) + '">' +
+            groupProgressHtml(g) + "</div>" +
         "</div>").join("")
       : '<p class="sub" style="margin-top:14px">' + t("noGroups") + "</p>");
+  bindGroupProgress(box);
   $("#createGroupBtn").addEventListener("click", async () => {
     const err = $("#groupErr"); err.textContent = "";
     try{
@@ -12802,15 +13328,6 @@ function renderTeacherGroups(){
         }catch(e){ noteGroupsError(e);
           toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
       });
-    }));
-  box.querySelectorAll("[data-remove-member]").forEach(b =>
-    b.addEventListener("click", async () => {
-      const [code, uid] = b.dataset.removeMember.split("|");
-      try{
-        await removeGroupMember(code, uid);
-        toast(t("memberRemoved")); renderTeacherGroups();
-      }catch(e){ noteGroupsError(e);
-        toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
     }));
 }
 /* ---- teacher panel: optional group linked to the lesson session ----
@@ -12901,7 +13418,7 @@ function renderShareSection(){
       try{ await applyShare(set); toast(t("shareSaved")); }
       catch(e){ noteGroupsError(e);
         toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
-      renderShareSection();
+      renderShareSection(); renderTeacherGroups();
     }));
   box.querySelectorAll("[data-share-group]").forEach(c =>
     c.addEventListener("change", async () => {
@@ -12916,7 +13433,7 @@ function renderShareSection(){
       try{ await applyShare(set); toast(t("shareSaved")); }
       catch(e){ noteGroupsError(e);
         toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
-      renderShareSection();
+      renderShareSection(); renderTeacherGroups();
     }));
 }
 /* ---- teacher lesson materials: title + content + links + set ----
@@ -13330,6 +13847,7 @@ function renderTeacherMaterials(){
           await deleteMaterialById(b.dataset.deleteMaterial);
           closeModal(); toast(t("materialDeleted"));
           renderTeacherMaterials();
+          renderTeacherGroups();
         }catch(e){ noteMaterialsError(e);
           toast(state.materialsDenied
             ? t("materialsNotActive") : t("saveFailed")); }
@@ -13419,6 +13937,7 @@ async function saveMaterialFromDraft(){
   state.teacher.materialDraft = null;
   toast(t("materialSaved"));
   renderTeacherMaterials();
+  renderTeacherGroups();
 }
 /* ---- student home card + material reader ---- */
 function materialsCardHtml(){
@@ -13549,6 +14068,7 @@ function groupsCardHtml(){
           t("sharedSetsLabel") + (LANG==="ja"?"：":": ") + "</b>" +
           DB.sharedSets.map(s => esc(setName(s))).join(LANG==="ja"?"、":", ") +
           "</p>" : "") +
+      '<p class="privacynote">' + t("progressPrivacy") + "</p>" +
       '<label class="flabel">' + t("joinGroupCode") + "</label>" +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
         '<input class="field" id="joinGroupCode" aria-label="' +
@@ -13660,8 +14180,10 @@ async function saveSessionResult(p, earned){
     const local = DB.teacherSessions[p.sessionPin];
     if (local){
       local.results = local.results || [];
-      local.results.unshift({ nickname: state.user.nickname, mode: p.mode,
-        score: p.score, correct: p.correct, total: p.words.length });
+      local.results.unshift({ uid: state.auth.uid,
+        nickname: state.user.nickname, mode: p.mode,
+        score: p.score, correct: p.correct, total: p.words.length,
+        createdAtMs: Date.now() });
     }
     return;
   }
@@ -13729,6 +14251,7 @@ function openJoin(session){
     openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
       "<h3>" + esc(t("joinGroupPrompt").replace("{name}", group.name)) + "</h3>" +
       '<p class="sub">' + t("joinGroupPromptSub") + "</p>" +
+      '<p class="privacynote">' + t("progressPrivacy") + "</p>" +
       '<div class="grid2" style="margin-top:16px">' +
       '<button class="btn navy" id="joinGroupYesBtn">' + t("joinGroupYes") + "</button>" +
       '<button class="btn ghost" id="joinGroupNoBtn">' + t("joinGroupNo") + "</button></div>");
@@ -13855,6 +14378,7 @@ function serializeProgress(){
   };
 }
 function saveProgress(immediate){
+  publishGroupProgress();
   if (!firebaseReady() || !state.auth.uid || state.auth.preview) return;
   const write = () => {
     if (!firebaseReady() || !state.auth.uid) return;
@@ -14083,6 +14607,9 @@ function resetSessionState(){
   DB.teacherGroups = []; DB.myGroups = []; DB.sharedSets = [];
   DB.teacherLessons = []; DB.sharedLessons = [];
   state.groupsDenied = false; state.materialsDenied = false;
+  state.progressDenied = false;
+  state.groupProgress = { byGroup:{}, sessionByUid:{}, sessionByNick:{},
+                          loading:false, loadedSig:"" };
   state.materialId = null; state.materialFrom = "home";
   state.auth = { uid:null, email:null, role:"guest",
                  preview:false, ready:true };
