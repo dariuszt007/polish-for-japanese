@@ -144,6 +144,11 @@ h2 .more{margin-left:auto;font-size:13px;color:var(--blue);font-weight:800;paddi
 .field:focus{border-color:var(--blue);outline:none}
 label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .err{color:var(--red);font-size:13px;font-weight:700;margin-top:7px;min-height:18px}
+.err.ok{color:var(--green-d)}
+.err.info{color:var(--muted)}
+.forgotrow{display:flex;justify-content:flex-end;margin-top:6px}
+.forgotlink{color:var(--blue);font-size:13.5px;font-weight:800;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+.forgotlink:disabled{opacity:.45;cursor:not-allowed}
 .grid2{display:grid;gap:14px}
 @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
 .grid4{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -792,7 +797,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.8";
+const BUILD_VERSION = "2026-12-21.9";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -973,6 +978,10 @@ ja:{
   register:"新規登録", guestContinue:"ゲストでつづける",
   authNote:"Firebase接続設定が入るまで、アカウントと進捗はこのセッション内だけに保存されます。",
   loginErr:"メールアドレスとパスワード（6文字以上）を入力してください。",
+  forgotPassword:"パスワードを忘れた場合", forgotNeedEmail:"まずメールアドレスを入力してください。",
+  forgotWorking:"送信中…",
+  forgotSent:"そのメールアドレスのアカウントがある場合、パスワード再設定リンクを送信しました。受信トレイと迷惑メールフォルダを確認してください。",
+  forgotErr:"再設定リンクを送信できませんでした。しばらくしてからもう一度お試しください。",
   welcome:"ようこそ", savedWord:"マイ単語帳に追加しました", removedWord:"マイ単語帳から外しました",
   wordAdded:"単語を追加しました。すべてのモードで使えます。",
   achFirst:"はじめの一歩", achFirstSub:"はじめて学習を完了する",
@@ -1352,6 +1361,10 @@ en:{
   register:"Create account", guestContinue:"Continue as guest",
   authNote:"Until the Firebase config is connected, account and progress live only in this session.",
   loginErr:"Enter an email and a password (6+ characters).",
+  forgotPassword:"Forgot password?", forgotNeedEmail:"Enter your email address first.",
+  forgotWorking:"Sending…",
+  forgotSent:"If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.",
+  forgotErr:"Could not send the reset link. Please try again in a moment.",
   welcome:"Welcome", savedWord:"Added to my vocabulary", removedWord:"Removed from my vocabulary",
   wordAdded:"Word added. It is now available in every mode.",
   achFirst:"First step", achFirstSub:"Finish your first study session",
@@ -1731,6 +1744,10 @@ pl:{
   register:"Załóż konto", guestContinue:"Kontynuuj jako gość",
   authNote:"Do czasu podłączenia Firebase konto i postępy żyją tylko w tej sesji.",
   loginErr:"Wpisz e-mail i hasło (min. 6 znaków).",
+  forgotPassword:"Nie pamiętam hasła", forgotNeedEmail:"Najpierw wpisz adres e-mail.",
+  forgotWorking:"Wysyłanie…",
+  forgotSent:"Jeśli konto o tym adresie istnieje, wysłaliśmy link do ustawienia nowego hasła. Sprawdź skrzynkę i folder spam.",
+  forgotErr:"Nie udało się wysłać linku. Spróbuj ponownie za chwilę.",
   welcome:"Witaj", savedWord:"Dodano do mojego słownictwa", removedWord:"Usunięto z mojego słownictwa",
   wordAdded:"Słowo dodane. Działa we wszystkich trybach.",
   achFirst:"Pierwszy krok", achFirstSub:"Ukończ pierwszą sesję nauki",
@@ -14536,7 +14553,16 @@ function authErrorMessage(e){
 }
 function showAuthError(msg){
   const el = $("#authErr");
-  if (el) el.textContent = msg; else toast(msg);
+  if (el){ el.classList.remove("ok","info"); el.textContent = msg; }
+  else toast(msg);
+}
+function showAuthMessage(msg, kind){
+  const el = $("#authErr");
+  if (el){
+    el.classList.remove("ok","info");
+    if (kind) el.classList.add(kind);
+    el.textContent = msg;
+  } else toast(msg);
 }
 
 /* ---- progress <-> Firestore users/{uid} (never writes "role": the owner
@@ -15353,6 +15379,34 @@ async function emailAuthFlow(register){
     showAuthError(authErrorMessage(e));
   }
 }
+/* Password reset for e-mail accounts (Google accounts do not need it):
+   uses the address already in the form — including the remembered
+   login hint — and answers neutrally, so the reply never reveals
+   whether an account with that address exists. */
+async function forgotPasswordFlow(){
+  const emailEl = $("#authEmail");
+  const email = emailEl ? emailEl.value.trim() : "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+    showAuthError(t("forgotNeedEmail"));
+    if (emailEl) emailEl.focus();
+    return;
+  }
+  if (!firebaseReady()){ showAuthError(t("forgotErr")); return; }
+  const btn = $("#authForgot");
+  if (btn) btn.disabled = true;
+  showAuthMessage(t("forgotWorking"), "info");
+  try{
+    await fbAuth.sendPasswordResetEmail(email);
+    showAuthMessage(t("forgotSent"), "ok");
+  }catch(e){
+    if (e && e.code === "auth/user-not-found")
+      showAuthMessage(t("forgotSent"), "ok");
+    else
+      showAuthError(t("forgotErr"));
+  }finally{
+    if (btn) btn.disabled = false;
+  }
+}
 async function guestFlow(){
   const nick = $("#authNick") ? $("#authNick").value.trim() : "";
   if (nick) state.user.nickname = nick;
@@ -15421,7 +15475,9 @@ function openAuth(){
     '<label class="flabel">' + t("email") + '</label><input class="field" id="authEmail" name="email" aria-label="' + t("email") + '" type="email" inputmode="email" autocomplete="username" value="' +
       esc(hint.email) + '">' +
     '<label class="flabel">' + t("password") + '</label><input class="field" id="authPass" name="password" aria-label="' + t("password") + '" type="password" autocomplete="current-password">' +
-    '<p class="err" id="authErr"></p>' +
+    '<div class="forgotrow"><button type="button" class="forgotlink" id="authForgot">' +
+      t("forgotPassword") + "</button></div>" +
+    '<p class="err" id="authErr" role="status" aria-live="polite"></p>' +
     '<button type="submit" class="btn block" id="authLogin">' + t("emailLogin") + "</button>" +
     '<div style="height:10px"></div><button type="button" class="btn block navy" id="authRegister">' + t("register") + "</button>" +
     '<div style="height:10px"></div><button type="button" class="btn block ghost" id="authGuest">' + t("guestContinue") + "</button></form>" +
@@ -15446,6 +15502,7 @@ function openAuth(){
     emailAuthFlow(true);
   });
   $("#authGuest").addEventListener("click", guestFlow);
+  $("#authForgot").addEventListener("click", forgotPasswordFlow);
   const ps = $("#previewStudentBtn"), pt = $("#previewTeacherBtn");
   if (ps) ps.addEventListener("click", () =>
     previewLogin("student", $("#authNick").value.trim()));
