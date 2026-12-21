@@ -622,6 +622,13 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
 .newstitle{display:block;font-size:16.5px;font-weight:900;color:var(--ink);line-height:1.4;overflow-wrap:anywhere}
 .newssub{display:block;margin-top:2px;font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.5}
 .newsrow .arr{color:var(--ink);font-weight:900}
+.newsrow.news-read .newsicon{opacity:.55}
+.sessioncard{border:2px solid var(--purple-d);background:color-mix(in srgb,var(--purple) 9%,var(--card))}
+.sessioncard .sessionwhen,.sessionscreen .sessionwhen{font-size:20px;font-weight:900;color:var(--ink);line-height:1.45;margin:4px 0 6px}
+.sessioncard .sessiongroup{font-size:16.5px;font-weight:900;color:var(--ink);margin:0}
+.sessionbtns{display:grid;gap:10px;margin-top:14px}
+@media(min-width:560px){.sessionbtns{grid-template-columns:1fr 1fr}}
+.sessionearly{font-weight:900;color:var(--ink);line-height:1.55;margin:14px 0 0}
 .material-body{line-height:1.75;font-size:16px;overflow-wrap:anywhere}
 .material-body h3{font-size:19px;margin:20px 0 8px;font-weight:900}
 .material-body h4{font-size:16.5px;margin:16px 0 6px;font-weight:900}
@@ -777,9 +784,14 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
      teacherGroups/{kod}            grupa/klasa: name, ownerUid, members[],
                                     memberNames{uid:nick}; kod = ID dokumentu;
                                     opcjonalnie activeSession {pin, teacherId,
-                                    ownerUid, groupName, createdAt, updatedAt}
+                                    ownerUid, groupName, scheduledAt,
+                                    reminderMinutes, createdAt, updatedAt}
                                     (ms) — ogłoszenie sesji połączonej z grupą:
-                                    członkowie widzą ją w dzwonku przez 24 h
+                                    członkowie widzą ją w dzwonku (sesja
+                                    planowana: zaplanowany termin, do końca
+                                    dnia sesji, też jako przeczytana, plus
+                                    karta na stronie głównej i plik .ics
+                                    z przypomnieniem; bez terminu: 24 h)
                                     i wchodzą bez PIN-u/QR; sesja bez grupy
                                     niczego tu nie zapisuje
      teacherGroups/{kod}/sharedSets/{setId}
@@ -819,7 +831,11 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     ogłoszenie activeSession w dokumencie
                                     grupy i wchodzą bez PIN-u; zalogowany
                                     uczeń spoza grupy dostaje przy dołączaniu
-                                    przez QR pytanie o dołączenie do niej)
+                                    przez QR pytanie o dołączenie do niej),
+                                    scheduledAt (ms, 0 = sesja na teraz) +
+                                    reminderMinutes (0/15/60/1440) — termin
+                                    planowanej sesji i przypomnienie
+                                    kalendarza ucznia
      teacherSessions/{pin}/results  wyniki uczniów z sesji
    ===================================================================== */
 /* >>> WKLEJ TUTAJ konfigurację swojego projektu Firebase, np.:
@@ -847,7 +863,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.4";
+const BUILD_VERSION = "2026-12-22.5";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1007,6 +1023,19 @@ ja:{
   sessionGroup:"このレッスンのグループ（任意）",
   sessionGroupHint:"グループを選ぶと、そのグループの生徒のお知らせ（ベル）に新しいセッションが表示され、PINなしで参加できます。まだグループに入っていない生徒には、QR参加時にグループへの参加確認が表示されます。",
   sessionGroupNone:"グループなし（レッスンのみ）", sessionGroupSummary:"グループ",
+  sessionSchedule:"セッションの日時", sessionScheduleHint:"任意でレッスンの日付と時刻を選べます。選んだグループの生徒にはベルにその日時が表示され、リマインダー付きで自分のカレンダーに追加できます。空欄のままなら今すぐのセッションです。",
+  sessionWhen:"セッションの日付と時刻", sessionWhenClear:"日時を消す",
+  sessionWhenPast:"その日時はすでに過ぎています。今日かそれ以降の日を選んでください。",
+  sessionWhenInvalid:"正しい日付と時刻を入力してください。",
+  sessionReminder:"リマインダー", reminderNone:"なし", reminder15:"15分前",
+  reminder60:"1時間前", reminderDay:"1日前",
+  upcomingSession:"次のセッション", addToCalendar:"カレンダーに追加",
+  joinSession:"セッションに参加", joinAnyway:"はい、今参加します",
+  sessionStartsAt:"セッションは {when} に始まります",
+  joinEarlyQuestion:"開始時刻より前に参加しますか？",
+  sessionTapDetails:"タップしてカレンダー追加・参加",
+  sessionCalendarDesc:"先生とのライブレッスンです。次のページを開いて参加してください：",
+  sessionCalendarSaved:"カレンダーファイルをダウンロードしました。開いて予定を追加してください。",
   joinGroupPrompt:"グループ「{name}」に参加しますか？",
   joinGroupPromptSub:"グループにずっと参加でき、先生が共有した自宅復習用のセットが見られます。",
   joinGroupYes:"はい、参加します", joinGroupNo:"いいえ、レッスンのみ",
@@ -1404,6 +1433,19 @@ en:{
   sessionGroup:"Group for this lesson (optional)",
   sessionGroupHint:"With a group selected, students in that group see the new session in their bell and can join without a PIN. A logged-in student who is not in it yet is asked to join it when entering via QR.",
   sessionGroupNone:"No group (lesson only)", sessionGroupSummary:"Group",
+  sessionSchedule:"Session date and time", sessionScheduleHint:"Optionally pick the day and time of the lesson. Students in the selected group will see that time in their bell and can add it to their own calendar with a reminder. Leave it empty for a session starting now.",
+  sessionWhen:"Session day and time", sessionWhenClear:"Clear date",
+  sessionWhenPast:"That time has already passed. Pick today or a later day.",
+  sessionWhenInvalid:"Enter a valid session day and time.",
+  sessionReminder:"Reminder", reminderNone:"No reminder", reminder15:"15 minutes before",
+  reminder60:"1 hour before", reminderDay:"1 day before",
+  upcomingSession:"Upcoming session", addToCalendar:"Add to calendar",
+  joinSession:"Join the session", joinAnyway:"Yes, join now",
+  sessionStartsAt:"The session starts {when}",
+  joinEarlyQuestion:"Join before the scheduled time?",
+  sessionTapDetails:"Tap to add to calendar or join",
+  sessionCalendarDesc:"Live session with your teacher. Open this page and join the session:",
+  sessionCalendarSaved:"Calendar file downloaded - open it to add the event.",
   joinGroupPrompt:"Join the group {name}?",
   joinGroupPromptSub:"You will stay in the group and see sets the teacher shares for homework review.",
   joinGroupYes:"Yes, join", joinGroupNo:"No, lesson only",
@@ -1801,6 +1843,19 @@ pl:{
   sessionGroup:"Grupa tej lekcji (opcjonalnie)",
   sessionGroupHint:"Po wybraniu grupy uczniowie tej grupy zobaczą nową sesję w dzwonku i wejdą bez PIN-u. Zalogowany uczeń spoza grupy zobaczy przy dołączaniu przez QR pytanie o dołączenie do niej.",
   sessionGroupNone:"Bez grupy (tylko lekcja)", sessionGroupSummary:"Grupa",
+  sessionSchedule:"Termin sesji", sessionScheduleHint:"Opcjonalnie wybierz dzień i godzinę lekcji. Uczniowie wybranej grupy zobaczą ten termin w dzwonku i będą mogli dodać go do swojego kalendarza z przypomnieniem. Puste pole = sesja na teraz.",
+  sessionWhen:"Dzień i godzina sesji", sessionWhenClear:"Wyczyść datę",
+  sessionWhenPast:"Ten termin już minął. Wybierz dzisiejszy lub późniejszy dzień.",
+  sessionWhenInvalid:"Wpisz poprawny dzień i godzinę sesji.",
+  sessionReminder:"Przypomnienie", reminderNone:"Brak przypomnienia", reminder15:"15 minut przed",
+  reminder60:"1 godzinę przed", reminderDay:"1 dzień przed",
+  upcomingSession:"Nadchodząca sesja", addToCalendar:"Dodaj do kalendarza",
+  joinSession:"Dołącz do sesji", joinAnyway:"Tak, dołącz teraz",
+  sessionStartsAt:"Sesja zaczyna się {when}",
+  joinEarlyQuestion:"Dołączyć już teraz, przed terminem?",
+  sessionTapDetails:"Dotknij, aby dodać do kalendarza lub dołączyć",
+  sessionCalendarDesc:"Sesja na żywo z nauczycielem. Otwórz stronę i dołącz do sesji:",
+  sessionCalendarSaved:"Pobrano plik kalendarza — otwórz go, aby dodać wydarzenie.",
   joinGroupPrompt:"Dołączyć do grupy {name}?",
   joinGroupPromptSub:"Będziesz należeć do grupy na stałe i zobaczysz zestawy udostępnione przez nauczyciela do powtórki w domu.",
   joinGroupYes:"Tak, dołączam", joinGroupNo:"Nie, tylko lekcja",
@@ -6177,6 +6232,8 @@ const state = {
              selectedMaterials:new Set(), // materials attached to the session
              order:"random", types:new Set(["flash","quiz"]), session:null,
              sessionGroup:"",     // group code linked to the next session
+             sessionWhen:"",      // datetime-local value, "" = session now
+             sessionReminder:60,  // calendar reminder minutes (0/15/60/1440)
              tab:"session",       // visible panel tab (session only)
              setDraft:null,       // custom-set form being written
              materialDraft:null },// lesson material being written/edited
@@ -6401,6 +6458,7 @@ const ICONS = {
   pen:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>',
   bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5z"/></svg>',
   cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/></svg>',
   chat:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12.5 10.5h.01M16.5 10.5h.01"/></svg>',
@@ -6733,6 +6791,7 @@ function renderHome(){
       '<button class="btn red" id="continueBtn">' + t("continueBtn") + "</button></div>" +
 
     placementCardHtml("home") +
+    upcomingSessionCardHtml() +
     "<h2>" + t("dailyReview") + "</h2>" +
     '<div class="card"><p style="margin:0 0 6px;font-weight:900;font-size:17px">' +
       (due > 0 ? due + " " + t("dueCards") : t("noDue")) + "</p>" +
@@ -6772,6 +6831,7 @@ function renderHome(){
   bindModeCards($("#view-home"), "home");
   bindGroupsCard($("#view-home"));
   bindMaterialsCard($("#view-home"));
+  bindUpcomingSessions($("#view-home"));
   bindPlacementCard($("#view-home"), "home");
   bindWordCards($("#view-home"));
   bindStatusBanners($("#view-home"));
@@ -12516,6 +12576,27 @@ function renderTeacher(){
     "<h2>" + t("sessionGroup") + '</h2><p class="sub">' +
     t("sessionGroupHint") + '</p><div id="sessionGroupBox"></div>' +
 
+    "<h2>" + t("sessionSchedule") + '</h2><p class="sub">' +
+    t("sessionScheduleHint") + "</p>" +
+    '<label class="flabel" for="sessionWhen">' + t("sessionWhen") +
+      "</label>" +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+      '<input class="field" type="datetime-local" id="sessionWhen" ' +
+        'aria-label="' + t("sessionWhen") + '" value="' +
+        esc(th.sessionWhen || "") + '" style="flex:1;min-width:220px">' +
+      '<button class="btn ghost" id="clearSessionWhenBtn" type="button">' +
+        t("sessionWhenClear") + "</button></div>" +
+    '<label class="flabel" for="sessionReminder">' +
+      t("sessionReminder") + "</label>" +
+    '<select class="field" id="sessionReminder" aria-label="' +
+      t("sessionReminder") + '">' +
+      [[0,"reminderNone"],[15,"reminder15"],[60,"reminder60"],
+       [1440,"reminderDay"]].map(o =>
+        '<option value="' + o[0] + '"' +
+        (Number(th.sessionReminder) === o[0] ? " selected" : "") +
+        ">" + t(o[1]) + "</option>").join("") + "</select>" +
+    '<p class="err" id="sessionWhenErr"></p>' +
+
     '<button class="btn block red" id="genSessionBtn" style="margin-top:18px">' + t("generateSession") + "</button>" +
     '<div id="sessionOut" style="margin-top:20px"></div>';
 
@@ -12687,6 +12768,18 @@ function renderTeacher(){
       if (c.checked) th.types.add(c.dataset.type); else th.types.delete(c.dataset.type);
       c.closest(".checkitem").classList.toggle("sel", c.checked);
     }));
+    const whenInput = $("#sessionWhen");
+    whenInput.addEventListener("input", () => {
+      th.sessionWhen = whenInput.value;
+      $("#sessionWhenErr").textContent = "";
+    });
+    $("#clearSessionWhenBtn").addEventListener("click", () => {
+      th.sessionWhen = ""; whenInput.value = "";
+      $("#sessionWhenErr").textContent = "";
+    });
+    $("#sessionReminder").addEventListener("change", e => {
+      th.sessionReminder = Number(e.target.value);
+    });
     $("#genSessionBtn").addEventListener("click", generateSession);
     if (th.session) renderSession();
   }
@@ -12874,6 +12967,42 @@ function drawQr(el, text, size){
       esc(text) + "</div>";
   }
 }
+/* Planned session: the teacher may pick the day/time ahead (empty =
+   session now, as before) and a calendar reminder for students.
+   scheduledAt is epoch ms in the teacher's local time; the bell and
+   the .ics file show/convert that same instant in the student's
+   timezone. A time earlier today is fine (lesson already started);
+   a day that is already over is rejected. */
+function toLocalInputValue(ms){
+  const d = new Date(ms), pad = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" +
+    pad(d.getDate()) + "T" + pad(d.getHours()) + ":" +
+    pad(d.getMinutes());
+}
+function formatSessionWhen(ms){
+  if (!ms) return "";
+  return new Date(ms).toLocaleString(
+    LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB" : "ja-JP",
+    {weekday:"short", day:"numeric", month:"short", year:"numeric",
+     hour:"2-digit", minute:"2-digit"});
+}
+const reminderLabelKey = minutes =>
+  minutes === 15 ? "reminder15" : minutes === 60 ? "reminder60"
+  : minutes === 1440 ? "reminderDay" : "reminderNone";
+function readSessionSchedule(){
+  const th = state.teacher;
+  const whenInput = $("#sessionWhen"), remInput = $("#sessionReminder");
+  if (whenInput) th.sessionWhen = whenInput.value;
+  if (remInput) th.sessionReminder = Number(remInput.value);
+  const reminderMinutes = normalizeReminderMinutes(th.sessionReminder);
+  if (!th.sessionWhen) return { scheduledAt:0, reminderMinutes };
+  const scheduledAt = new Date(th.sessionWhen).getTime();
+  if (!isFinite(scheduledAt))
+    return { error:t("sessionWhenInvalid") };
+  if (endOfDayMs(scheduledAt) < Date.now())
+    return { error:t("sessionWhenPast") };
+  return { scheduledAt, reminderMinutes };
+}
 async function generateSession(){
   const th = state.teacher;
   th.id = $("#teacherId").value.trim();
@@ -12885,6 +13014,9 @@ async function generateSession(){
   const content = buildSessionContent();
   if (!content.materials.length && !content.setIds.length){ $("#setsErr").textContent = t("needSetsOrMaterials"); ok = false; } else $("#setsErr").textContent = "";
   if (content.setIds.length && !th.types.size){ $("#typesErr").textContent = t("needTypes"); ok = false; } else $("#typesErr").textContent = "";
+  const schedule = readSessionSchedule();
+  if (schedule.error){ $("#sessionWhenErr").textContent = schedule.error; ok = false; }
+  else $("#sessionWhenErr").textContent = "";
   if (!ok) return;
   if (firebaseReady()){
     try{
@@ -12910,6 +13042,8 @@ async function generateSession(){
                  setIds: content.setIds,
                  groupCode: group ? group.code : "",
                  groupName: group ? group.name : "",
+                 scheduledAt: schedule.scheduledAt,
+                 reminderMinutes: schedule.reminderMinutes,
                  order: th.order, types: Array.from(th.types),
                  ownerUid: state.auth.uid,
                  /* word snapshot of the final, deduplicated set list:
@@ -12926,6 +13060,8 @@ async function generateSession(){
            document, so it must never carry the teacher's address */
         ownerUid: state.auth.uid,
         groupCode: th.session.groupCode, groupName: th.session.groupName,
+        scheduledAt: th.session.scheduledAt,
+        reminderMinutes: th.session.reminderMinutes,
         materialIds: th.session.materialIds,
         materials: th.session.materials,
         selectedSetIds: th.session.selectedSetIds,
@@ -12974,7 +13110,13 @@ function renderSession(){
           : t("sessionNoSets")) +
         (s.groupCode ? "<br>" + t("sessionGroupSummary") +
           (LANG==="ja"?"：":": ") + esc(s.groupName || s.groupCode) +
-          " (" + esc(s.groupCode) + ")" : "") + "</p>" +
+          " (" + esc(s.groupCode) + ")" : "") +
+        (s.scheduledAt ? "<br>" + t("sessionWhen") +
+          (LANG==="ja"?"：":": ") + "<b>" +
+          esc(formatSessionWhen(s.scheduledAt)) + "</b> · " +
+          t("sessionReminder") + (LANG==="ja"?"：":": ") +
+          t(reminderLabelKey(normalizeReminderMinutes(
+            s.reminderMinutes))) : "") + "</p>" +
       '<div class="grid2"><button class="btn ghost" id="copyPinBtn">' + t("copyPin") + "</button>" +
       '<button class="btn" id="studentPreviewBtn">' + t("studentPreview") + "</button></div>" +
       '<button class="btn block navy" id="updateSessionBtn" style="margin-top:14px">' +
@@ -14690,13 +14832,22 @@ async function saveMaterialFromDraft(){
    sharing it again later therefore rings the bell again.
    A session linked to a group is announced on the group document
    itself (teacherGroups/{code}.activeSession), because students may
-   not list teacherSessions by group. Members see it in the bell for
-   24 hours after the announcement was last updated and enter it
-   without a PIN/QR; the seen key is "session:pin@createdAt", so
-   updating the same session never re-rings for a student who already
-   entered, while generating a new session (new createdAt) does. A
-   session without a group announces nothing and stays QR/PIN only.
-   The teacher never gets news about their own session. */
+   not list teacherSessions by group. The teacher may plan the
+   session ahead (scheduledAt + reminderMinutes): the bell then
+   shows the planned day/time, the item stays on the bell list (read
+   or not) until the end of the session day and on the student's
+   home card, and tapping it opens a session screen with
+   [Add to calendar] (.ics with the teacher's reminder) and
+   [Join the session] (joining early needs a confirmation). A
+   session without a date behaves as before (24 hours after the
+   announcement was last updated, tap enters at once) but likewise
+   stays listed as read until that period ends. The red badge counts
+   only unread items; the seen key is "session:pin@createdAt", so
+   updating the same session never re-rings for a student who
+   already opened it, while generating a new session (new
+   createdAt) does. A session without a group announces nothing and
+   stays QR/PIN only. The teacher never gets news about their own
+   session. */
 /* TEACHER-NEWS-START */
 const sharedItemStamp = item => item && item.updatedAt &&
     item.updatedAt.seconds ? item.updatedAt.seconds * 1000
@@ -14714,14 +14865,40 @@ function pickTeacherNews(items, seen){
    never wipe the seen state). Mutates tn, returns true if changed. */
 const stampMs = v => v && v.seconds ? v.seconds * 1000
   : (typeof v === "number" && isFinite(v) ? v : 0);
-/* A group session announcement rings for 24 hours after it was last
-   updated; older announcements stay silent even if never opened. */
+/* A group session announcement without a planned date rings for
+   24 hours after it was last updated; a planned session stays
+   visible from its announcement until the end of the session day
+   (student's local time), so it can be reopened on the day. */
 const SESSION_NEWS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+function normalizeReminderMinutes(v){
+  const n = Number(v);
+  return [0, 15, 60, 1440].includes(n) ? n : 0;
+}
+function endOfDayMs(ms){
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(),
+                  23, 59, 59, 999).getTime();
+}
+/* Pure core: when an announcement stops being listed. */
+function sessionVisibleUntil(a){
+  const scheduledAt = stampMs(a && a.scheduledAt);
+  if (scheduledAt) return endOfDayMs(scheduledAt);
+  const at = stampMs(a && a.updatedAt) || stampMs(a && a.createdAt);
+  return at ? at + SESSION_NEWS_MAX_AGE_MS : 0;
+}
+/* Pure core: joining a planned session before its time must be a
+   conscious confirmation, never a stray tap. */
+function sessionJoinNeedsConfirm(item, now){
+  return !!(item && item.scheduledAt && item.scheduledAt > now);
+}
 const activeSessionId = a => a && a.pin
   ? a.pin + "@" + (stampMs(a.createdAt) || stampMs(a.updatedAt)) : "";
-/* Pure core: session news from the student's own groups. groups are
-   the loaded group documents ({code, name, activeSession}); only a
-   fresh, unseen announcement of somebody else's session is news. */
+/* Pure core: session items from the student's own groups. groups
+   are the loaded group documents ({code, name, activeSession});
+   only somebody else's announcement still inside its visible
+   window is listed. Read items stay listed (seen:true) until the
+   window ends — only the badge ignores them. at is the planned
+   time for a planned session, else the announcement time. */
 function sessionNewsItems(groups, seen, now, uid){
   const out = [], done = new Set();
   (groups || []).forEach(g => {
@@ -14730,14 +14907,19 @@ function sessionNewsItems(groups, seen, now, uid){
     if (!id || done.has(id)) return;
     done.add(id);
     if (uid && a.ownerUid === uid) return;
-    const at = stampMs(a.updatedAt) || stampMs(a.createdAt);
-    const age = now - at;
-    if (!at || age > SESSION_NEWS_MAX_AGE_MS || age < -5 * 60 * 1000)
-      return;
-    if (teacherNewsKey("session", id) in seen) return;
+    const announcedAt = stampMs(a.updatedAt) || stampMs(a.createdAt);
+    const scheduledAt = stampMs(a.scheduledAt);
+    if (!announcedAt && !scheduledAt) return;
+    if (announcedAt && announcedAt - now > 5 * 60 * 1000) return;
+    if (now > sessionVisibleUntil(a)) return;
     out.push({ kind:"session", id, pin:a.pin,
                teacherId:a.teacherId || "", groupCode:g.code,
-               title:g.name || a.groupName || g.code, at });
+               title:g.name || a.groupName || g.code,
+               at: scheduledAt || announcedAt,
+               announcedAt, scheduledAt,
+               reminderMinutes: normalizeReminderMinutes(
+                 a.reminderMinutes),
+               seen: teacherNewsKey("session", id) in (seen || {}) });
   });
   return out;
 }
@@ -14769,6 +14951,9 @@ function planSessionAnnouncement(session, prev, existing, now, fresh,
   return { clear, set: { code: session.groupCode, announcement: {
     pin: session.pin, teacherId: session.teacherId || "",
     ownerUid: ownerUid || "", groupName: session.groupName || "",
+    scheduledAt: stampMs(session.scheduledAt),
+    reminderMinutes: normalizeReminderMinutes(
+      session.reminderMinutes),
     createdAt, updatedAt: now } } };
 }
 /* Pure core: the session fetched by PIN must still be the announced
@@ -14812,6 +14997,51 @@ function syncTeacherNewsState(tn, setIds, lessonIds, setsOk, lessonsOk, now,
   }
   return changed;
 }
+/* Pure core: the .ics calendar file for a planned session (one
+   hour, UTC times, the teacher's reminder as VALARM; no reminder
+   chosen = no VALARM). Text is escaped and long lines folded, so
+   iPhone/Android/desktop calendars import it as-is. */
+const icsEscape = v => String(v == null ? "" : v)
+  .replace(/\\/g, "\\\\").replace(/;/g, "\\;")
+  .replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const icsUtc = ms => {
+  const d = new Date(ms), pad = n => String(n).padStart(2, "0");
+  return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) +
+    pad(d.getUTCDate()) + "T" + pad(d.getUTCHours()) +
+    pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + "Z";
+};
+const icsFold = line => {
+  const out = [];
+  let rest = line;
+  while (rest.length > 72){ out.push(rest.slice(0, 72));
+    rest = " " + rest.slice(72); }
+  out.push(rest);
+  return out;
+};
+function buildSessionIcs(opts){
+  const start = opts.scheduledAt;
+  const reminder = normalizeReminderMinutes(opts.reminderMinutes);
+  const trigger = reminder === 15 ? "-PT15M"
+    : reminder === 60 ? "-PT1H" : reminder === 1440 ? "-P1D" : "";
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0",
+    "PRODID:-//Polski//Live session//PL", "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH", "BEGIN:VEVENT",
+    "UID:" + String(opts.uid || ("session-" + start))
+      .replace(/[^A-Za-z0-9@._-]/g, "-"),
+    "DTSTAMP:" + icsUtc(opts.now || Date.now()),
+    "DTSTART:" + icsUtc(start),
+    "DTEND:" + icsUtc(start + 60 * 60 * 1000),
+    "SUMMARY:" + icsEscape(opts.title || ""),
+    "DESCRIPTION:" + icsEscape(opts.description || ""),
+    "URL:" + (opts.url || "")
+  ];
+  if (trigger) lines.push("BEGIN:VALARM", "ACTION:DISPLAY",
+    "DESCRIPTION:" + icsEscape(opts.title || ""),
+    "TRIGGER:" + trigger, "END:VALARM");
+  lines.push("END:VEVENT", "END:VCALENDAR");
+  return lines.flatMap(icsFold).join("\r\n") + "\r\n";
+}
 /* TEACHER-NEWS-END */
 function teacherNewsItems(){
   if (isGuest() || !state.teacherNews.loaded) return [];
@@ -14827,11 +15057,13 @@ function teacherNewsItems(){
   if (state.auth.role === "student")
     news.push(...sessionNewsItems(DB.myGroups,
       state.teacherNews.seen, Date.now(), state.auth.uid));
-  /* A live session is urgent, so it always sits on top of the bell
-     list; sets and materials follow, newest first. */
+  /* Sessions always sit on top of the bell list (soonest planned
+     first); sets and materials follow, newest first. Read sessions
+     stay in the list until their day ends. */
   return news.sort((a,b) =>
     (a.kind === "session" ? 0 : 1) - (b.kind === "session" ? 0 : 1) ||
-    b.at - a.at);
+    (a.kind === "session" && b.kind === "session"
+      ? a.at - b.at : b.at - a.at));
 }
 function syncTeacherNews(setsOk, lessonsOk, groupsOk){
   if (isGuest() || !state.teacherNews.loaded) return;
@@ -14854,7 +15086,7 @@ function markTeacherNewsSeen(kind, id){
    pending accounts never get the bell. */
 function teacherNewsBellHtml(){
   if (isGuest()) return "";
-  const n = teacherNewsItems().length;
+  const n = teacherNewsItems().filter(it => !it.seen).length;
   return '<button class="bellbtn" id="teacherNewsBtn" aria-label="' +
     esc(t("teacherNewsTitle")) + (n ? " (" + n + ")" : "") +
     '" title="' + esc(t("teacherNewsTitle")) + '">' + ICONS.bell +
@@ -14897,14 +15129,15 @@ async function openTeacherNews(){
     set:    { icon:ICONS.cards, label:"teacherNewsSet" },
     lesson: { icon:ICONS.book,  label:"teacherNewsMaterial" }
   };
+  /* A planned session shows its planned day/time, never the time
+     the teacher created or updated it. */
   const newsDate = it => !it.at ? "" : esc(it.kind === "session"
-    ? new Date(it.at).toLocaleString(
-        LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB" : "ja-JP",
-        {day:"numeric", month:"numeric", year:"numeric",
-         hour:"2-digit", minute:"2-digit"})
+    ? formatSessionWhen(it.at)
     : new Date(it.at).toLocaleDateString(
         LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB" : "ja-JP"));
-  const newsSub = it => it.kind === "session" ? t("teacherNewsJoin")
+  const newsSub = it => it.kind === "session"
+      ? (it.scheduledAt ? t("sessionTapDetails")
+                        : t("teacherNewsJoin"))
     : it.kind === "lesson" ? t("teacherNewsMaterialSub")
     : it.words ? it.words + " " + t("wordsCount") : "";
   openModal('<button class="iconbtn close" data-close aria-label="' +
@@ -14915,6 +15148,7 @@ async function openTeacherNews(){
           const kind = NEWS_KINDS[it.kind] || NEWS_KINDS.set;
           const date = newsDate(it), sub = newsSub(it);
           return '<button class="materialrow newsrow news-' + it.kind +
+            (it.seen ? " news-read" : "") +
             '" data-news-kind="' + it.kind +
             '" data-news-id="' + esc(it.id) + '">' +
             '<span class="newsicon" aria-hidden="true">' + kind.icon +
@@ -14935,7 +15169,12 @@ async function openTeacherNews(){
       if (kind === "session"){
         const item = items.find(it => it.kind === "session" &&
                                       it.id === id);
-        if (item) enterSessionFromNews(item);
+        if (!item) return;
+        /* Planned: open the session screen (calendar + join).
+           No date: enter at once, as before. Either way the item
+           stays on this list as read until its window ends. */
+        if (item.scheduledAt) openSessionScreen(item);
+        else enterSessionFromNews(item);
         return;
       }
       markTeacherNewsSeen(kind, id);
@@ -14945,6 +15184,48 @@ async function openTeacherNews(){
         state.setup.setId = id;
         openModeSetup(state.setup.mode || "study", "home");
       }
+    }));
+}
+/* ---- student home card: upcoming planned session ---- */
+function upcomingSessionItems(){
+  if (state.auth.role !== "student") return [];
+  return sessionNewsItems(DB.myGroups, state.teacherNews.seen,
+                          Date.now(), state.auth.uid)
+    .filter(it => it.scheduledAt)
+    .sort((a,b) => a.scheduledAt - b.scheduledAt);
+}
+function upcomingSessionCardHtml(){
+  const items = upcomingSessionItems();
+  if (!items.length) return "";
+  return "<h2>" + t("upcomingSession") + "</h2>" +
+    items.map(it =>
+      '<div class="card sessioncard">' +
+      '<p class="sessiongroup">' + esc(it.title) + "</p>" +
+      '<p class="sessionwhen">' +
+        esc(formatSessionWhen(it.scheduledAt)) + "</p>" +
+      (it.reminderMinutes
+        ? '<p class="sub" style="margin:0;font-weight:800;color:var(--ink)">' +
+          t("sessionReminder") + (LANG==="ja"?"：":": ") +
+          t(reminderLabelKey(it.reminderMinutes)) + "</p>" : "") +
+      '<div class="sessionbtns">' +
+      '<button class="btn navy" data-upcoming-cal="' + esc(it.id) +
+        '">' + ICONS.calendar + t("addToCalendar") + "</button>" +
+      '<button class="btn" data-upcoming-join="' + esc(it.id) +
+        '">' + ICONS.play + t("joinSession") + "</button>" +
+      "</div></div>").join("");
+}
+function bindUpcomingSessions(root){
+  root.querySelectorAll("[data-upcoming-cal]").forEach(b =>
+    b.addEventListener("click", () => {
+      const item = upcomingSessionItems()
+        .find(it => it.id === b.dataset.upcomingCal);
+      if (item) downloadSessionCalendar(item);
+    }));
+  root.querySelectorAll("[data-upcoming-join]").forEach(b =>
+    b.addEventListener("click", () => {
+      const item = upcomingSessionItems()
+        .find(it => it.id === b.dataset.upcomingJoin);
+      if (item) requestJoinSession(item, false);
     }));
 }
 /* ---- student home card + material reader ---- */
@@ -15202,6 +15483,107 @@ async function announceSessionToGroup(session, prev, fresh){
     return false;
   }
 }
+/* Planned-session screen (bell tap / home card): planned day/time,
+   group, [Add to calendar] and [Join the session]. Opening it
+   clears the red badge, but the item stays on the bell list and
+   the home card until the end of the session day. */
+const SESSION_SITE_URL =
+  "https://dariuszt007.github.io/polish-for-japanese/";
+function downloadSessionCalendar(item){
+  if (!item.scheduledAt) return;
+  const title = t("teacherNewsSession") +
+    (LANG === "ja" ? "：" : ": ") + item.title;
+  const ics = buildSessionIcs({
+    uid: "session-" + item.id + "@polish-for-japanese",
+    title,
+    description: t("sessionCalendarDesc") + " " + SESSION_SITE_URL,
+    url: SESSION_SITE_URL,
+    scheduledAt: item.scheduledAt,
+    reminderMinutes: item.reminderMinutes,
+    now: Date.now()
+  });
+  const blob = new Blob([ics],
+    {type:"text/calendar;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" &&
+     navigator.maxTouchPoints > 1);
+  let opened = null;
+  /* iOS Safari ignores the download name for blob URLs and saves
+     the file instead of offering the calendar; opening the blob
+     lets iOS show the event with its add-to-calendar sheet. */
+  if (isIos) opened = window.open(url, "_blank");
+  if (!opened){
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "polski-sesja.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  toast(t("sessionCalendarSaved"));
+}
+function openSessionScreen(item){
+  markTeacherNewsSeen("session", item.id);
+  renderChrome();
+  const early = sessionJoinNeedsConfirm(item, Date.now());
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    '<div class="sessionscreen">' +
+    '<span class="newslabel" style="background:var(--purple-d)">' +
+      esc(t("teacherNewsSession")) + "</span>" +
+    "<h3 style=\"margin-top:12px\">" + esc(item.title) + "</h3>" +
+    '<p class="sessionwhen">' +
+      esc(formatSessionWhen(item.scheduledAt)) + "</p>" +
+    '<p class="sub" style="font-weight:800;color:var(--ink)">' +
+      t("sessionGroupSummary") + (LANG==="ja"?"：":": ") +
+      esc(item.title) +
+      (item.reminderMinutes
+        ? "<br>" + t("sessionReminder") +
+          (LANG==="ja"?"：":": ") +
+          t(reminderLabelKey(item.reminderMinutes)) : "") + "</p>" +
+    (early ? '<p class="sessionearly">' +
+      esc(t("sessionStartsAt").replace("{when}",
+        formatSessionWhen(item.scheduledAt))) + "</p>" : "") +
+    '<div class="sessionbtns">' +
+    '<button class="btn navy" id="sessionCalBtn">' + ICONS.calendar +
+      t("addToCalendar") + "</button>" +
+    '<button class="btn" id="sessionJoinBtn">' + ICONS.play +
+      t("joinSession") + "</button></div></div>");
+  bindClose();
+  $("#sessionCalBtn").addEventListener("click", () =>
+    downloadSessionCalendar(item));
+  $("#sessionJoinBtn").addEventListener("click", () =>
+    requestJoinSession(item, true));
+}
+/* Joining before the planned time asks first; in/after the time
+   (or a session without a date) enters straight away. */
+function requestJoinSession(item, fromScreen){
+  if (!sessionJoinNeedsConfirm(item, Date.now())){
+    enterSessionFromNews(item);
+    return;
+  }
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    "<h3>" + t("joinSession") + "</h3>" +
+    '<p class="sessionearly" style="margin-top:0">' +
+      esc(t("sessionStartsAt").replace("{when}",
+        formatSessionWhen(item.scheduledAt))) + "</p>" +
+    '<p class="sub">' + t("joinEarlyQuestion") + "</p>" +
+    '<div class="grid2" style="margin-top:16px">' +
+    '<button class="btn red" id="joinAnywayBtn">' +
+      t("joinAnyway") + "</button>" +
+    '<button class="btn ghost" id="joinWaitBtn">' +
+      t("cancel") + "</button></div>");
+  bindClose();
+  $("#joinAnywayBtn").addEventListener("click", () =>
+    enterSessionFromNews(item));
+  $("#joinWaitBtn").addEventListener("click", () => {
+    if (fromScreen) openSessionScreen(item);
+    else closeModal();
+  });
+}
 /* Bell tap on a group session: fetch the session by its PIN (the
    one read students are allowed), check it is still the announced
    session, mark the news seen and enter directly with the account
@@ -15240,10 +15622,18 @@ async function updateSession(){
   if (content.setIds.length && !th.types.size){
     toast(t("needTypes")); return;
   }
+  const schedule = readSessionSchedule();
+  if (schedule.error){
+    const err = $("#sessionWhenErr");
+    if (err) err.textContent = schedule.error;
+    toast(schedule.error); return;
+  }
   const prevSession = { groupCode: s.groupCode || "", pin: s.pin };
   const group = selectedSessionGroup();
   s.groupCode = group ? group.code : "";
   s.groupName = group ? group.name : "";
+  s.scheduledAt = schedule.scheduledAt;
+  s.reminderMinutes = schedule.reminderMinutes;
   s.materialIds = content.materialIds;
   s.materials = content.materials;
   s.selectedSetIds = content.selectedSetIds;
@@ -15259,6 +15649,8 @@ async function updateSession(){
         selectedSetIds: s.selectedSetIds,
         setIds: s.setIds, sets: s.sets, order: s.order, types: s.types,
         groupCode: s.groupCode, groupName: s.groupName,
+        scheduledAt: s.scheduledAt,
+        reminderMinutes: s.reminderMinutes,
         /* purge the teacher address older versions stored here:
            the session document is readable by anyone with the PIN */
         ownerEmail: firebase.firestore.FieldValue.delete(),
@@ -16201,6 +16593,10 @@ async function loadTeacherData(){
       state.teacher.types = new Set(s.types || ["flash","quiz"]);
       state.teacher.order = s.order || "random";
       state.teacher.sessionGroup = s.groupCode || "";
+      state.teacher.sessionWhen = s.scheduledAt
+        ? toLocalInputValue(s.scheduledAt) : "";
+      state.teacher.sessionReminder =
+        normalizeReminderMinutes(s.reminderMinutes);
     }
   }catch(e){ console.warn("teacher data", e); }
 }
