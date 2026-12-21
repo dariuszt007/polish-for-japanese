@@ -51,7 +51,8 @@ input[type="checkbox"]{min-height:0}
   .bottomnav{display:none!important}
 }
 .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 22px}
-.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(180deg,#fff 0 50%,var(--red) 50% 100%);border:2px solid var(--line);display:grid;place-items:center;font-family:Sora;font-weight:800;color:var(--navy);font-size:14px;flex:none;text-shadow:0 1px 0 #fff,0 -1px 0 #fff}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(180deg,#fff 0 50%,var(--red) 50% 100%);border:2px solid var(--line);display:grid;place-items:center;font-family:Sora;font-weight:800;color:var(--navy);font-size:14px;flex:none;text-shadow:0 1px 0 #fff,0 -1px 0 #fff;position:relative;overflow:hidden}
+.brand-icon{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .brand b{font-size:15px;line-height:1.25;display:block}
 .brand span{font-size:11px;color:var(--muted)}
 .navbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;font-weight:700;color:var(--muted);font-size:15px}
@@ -786,12 +787,12 @@ const FIREBASE_CONFIG = {
 };
 /* >>> WERSJA STRONY — przy KAŻDYM wgraniu na GitHub podbij ten numer
    i wgraj obok index.html plik version.json z DOKŁADNIE tym samym
-   numerem, np. {"version":"2026-12-21.6"}. Strona sama sprawdza
+   numerem, np. {"version":"2026-12-21.7"}. Strona sama sprawdza
    version.json (przy otwarciu i powrocie do niej) i odświeża się
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.6";
+const BUILD_VERSION = "2026-12-21.7";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -6289,7 +6290,7 @@ function visibleNav(){
 function renderChrome(){
   syncUserLevel();
   $("#sidebar").innerHTML =
-    '<div class="brand"><div class="brand-mark">PL</div><div><b>' + t("brandName") + '</b><span>' + t("appSub") + '</span></div></div>' +
+    '<div class="brand"><div class="brand-mark">PL<img class="brand-icon" src="icon.png" alt="" onerror="this.remove()"></div><div><b>' + t("brandName") + '</b><span>' + t("appSub") + '</span></div></div>' +
     visibleNav().map(n => '<button class="navbtn' + (state.view===n[0]?" active":"") + '" data-nav="' + n[0] + '">' +
       ICONS[n[2]] + "<span>" + t(n[1]) + "</span></button>").join("");
   $("#bottomnav").innerHTML = visibleNav().map(n =>
