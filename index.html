@@ -357,6 +357,7 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .checkitem input{width:22px;height:22px;accent-color:var(--green);flex:none}
 .checkitem small{display:block;color:var(--muted);font-weight:700}
 .checkitem.sel{border-color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--card))}
+.checkitem.disabled{cursor:not-allowed;border-style:dashed;background:color-mix(in srgb,var(--muted) 8%,var(--card))}
 .pinbig{font-family:Sora;font-size:52px;font-weight:800;letter-spacing:.18em;text-align:center}
 .qrbox{display:flex;justify-content:center;padding:14px}
 .qrbox button{background:#fff;padding:14px;border-radius:18px;border:1px solid var(--line)}
@@ -776,7 +777,12 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     czyta tylko właściciel grupy (i uczeń
                                     własny dokument); inni uczniowie nie.
      teacherSessions/{pin}          sesja klasy: teacherId, ownerUid,
-                                    setIds, sets (migawka słów), order, types,
+                                    materialIds, materials (migawka treści
+                                    i linków), selectedSetIds (zestawy
+                                    wybrane osobno), setIds + sets (finalna,
+                                    deduplikowana migawka słów: zestawy
+                                    z materiałów + wybrane osobno), order,
+                                    types,
                                     groupCode/groupName (opcjonalna grupa:
                                     zalogowany uczeń spoza grupy dostaje przy
                                     dołączaniu pytanie o dołączenie do niej —
@@ -808,7 +814,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.12";
+const BUILD_VERSION = "2026-12-22.1";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -913,7 +919,7 @@ ja:{
   backHome:"ホームに戻る", playAgain:"もう一度",
   teacherTitle:"先生パネル", teacherSub:"クラス用の単語セットと参加用PIN・QRコードを作成します。",
   tabSession:"セッション", tabSets:"セット", tabMaterials:"教材", tabGroups:"グループ", tabAdmin:"管理者",
-  tabSessionDesc:"ライブレッスン：先生ID・PIN・セット選択・問題タイプ・QRコード・生徒の結果。",
+  tabSessionDesc:"ライブレッスン：先生ID・PIN・教材とセットの選択・問題タイプ・QRコード・生徒の結果。",
   tabSetsDesc:"自分の単語セットを作成して、グループや全生徒に共有します。",
   tabMaterialsDesc:"レッスン教材：本文・リンク・付けた問題セットを生徒に共有します。",
   tabGroupsDesc:"グループ／クラス：参加コード、生徒、進捗の確認。",
@@ -931,6 +937,14 @@ ja:{
   joinTitle:"クラスに参加", joinSub:"ニックネームを入力してください（PINの入力は不要です）",
   nickname:"ニックネーム", join:"参加する", needTeacherId:"先生IDを入力してください。",
   needSets:"セットを1つ以上選んでください。", needTypes:"問題タイプを1つ以上選んでください。",
+  selectMaterials:"レッスン教材を選ぶ（任意）",
+  selectMaterialsHint:"生徒はまず教材の内容を見てから、問題に取り組みます。選んだ教材に付いているセットは自動でセッションに入り、別に選ぶことはできません。",
+  sessionNoMaterials:"教材はまだありません。「教材」タブで作成してください。",
+  setInMaterial:"教材「{title}」に含まれています",
+  needSetsOrMaterials:"セットか教材を1つ以上選んでください。",
+  sessionNoSets:"なし（教材のみ）", sessionStartExercises:"問題へ進む",
+  sessionDoneBtn:"終了する", sessionDoneTitle:"ありがとうございました！",
+  sessionDoneSub:"教材を読み終えました。ホームに戻れます。",
   needWords:"単語を1つ以上入力してください。", needSetName:"セット名を入力してください。",
   groupsTitle:"グループ／クラス", groupsSub:"グループを作成してください。生徒は参加コードを一度入力するか、グループとつながったレッスンのQRコードを1回スキャンして参加します。",
   groupName:"グループ名", groupNameHint:"例：A1火曜クラス", groupCode:"参加コード", groupCodeHint:"空欄のままなら自動で作成します",
@@ -956,7 +970,7 @@ ja:{
   sharedSetsLabel:"自宅復習用のセット",
   updateSession:"セッションを更新（PINとQRはそのまま）",
   sessionUpdated:"セッションを更新しました。再度参加した生徒には新しい内容が表示されます。",
-  updateSessionNote:"セットや問題タイプを変えたらセッションを更新してください。PINとQRコードは同じままです。すでにプレイ中の生徒は古い内容を最後まで続けます。",
+  updateSessionNote:"教材・セット・問題タイプを変えたらセッションを更新してください。PINとQRコードは同じままです。すでにプレイ中の生徒は古い内容を最後まで続けます。",
   sessionGroup:"このレッスンのグループ（任意）",
   sessionGroupHint:"グループを選ぶと、ログインしていてまだグループに入っていない生徒に、参加時にグループへの参加確認が表示されます。QRスキャンは1回だけです。",
   sessionGroupNone:"グループなし（レッスンのみ）", sessionGroupSummary:"グループ",
@@ -1302,7 +1316,7 @@ en:{
   backHome:"Back home", playAgain:"Play again",
   teacherTitle:"Teacher panel", teacherSub:"Create class word sets, a student PIN and a QR code.",
   tabSession:"Session", tabSets:"Sets", tabMaterials:"Materials", tabGroups:"Groups", tabAdmin:"Administrator",
-  tabSessionDesc:"Live lesson: teacher ID, PIN, set choice, question types, QR code and student results.",
+  tabSessionDesc:"Live lesson: teacher ID, PIN, material and set choice, question types, QR code and student results.",
   tabSetsDesc:"Create your own word sets and share them with groups or all students.",
   tabMaterialsDesc:"Lesson materials: content, links and an attached question set for students.",
   tabGroupsDesc:"Groups and classes: join codes, students and their progress.",
@@ -1320,6 +1334,14 @@ en:{
   joinTitle:"Join the class", joinSub:"Enter your nickname (no PIN needed)",
   nickname:"Nickname", join:"Join", needTeacherId:"Please enter a Teacher ID.",
   needSets:"Choose at least one set.", needTypes:"Choose at least one question type.",
+  selectMaterials:"Choose lesson materials (optional)",
+  selectMaterialsHint:"Students first see the material, then do the exercises. A set attached to a chosen material joins the session automatically and cannot be selected separately.",
+  sessionNoMaterials:"You have no materials yet. Create them in the Materials tab.",
+  setInMaterial:"already in the material “{title}”",
+  needSetsOrMaterials:"Choose at least one set or material.",
+  sessionNoSets:"none (material only)", sessionStartExercises:"Go to the exercises",
+  sessionDoneBtn:"Finish", sessionDoneTitle:"Thank you!",
+  sessionDoneSub:"You have read the material. You can go back home.",
   needWords:"Enter at least one word.", needSetName:"Please enter a set name.",
   groupsTitle:"Groups / classes", groupsSub:"Create a group. A student joins by entering the join code once, or with one scan of a lesson QR code linked to the group.",
   groupName:"Group name", groupNameHint:"e.g. Group A1 Tuesday", groupCode:"Join code", groupCodeHint:"Leave empty to generate it automatically",
@@ -1345,7 +1367,7 @@ en:{
   sharedSetsLabel:"Sets for homework review",
   updateSession:"Update session (same PIN and QR)",
   sessionUpdated:"Session updated. Students who join again will see the new version.",
-  updateSessionNote:"After changing sets or question types, update the session - the PIN and QR code stay the same. Students already playing finish the old version.",
+  updateSessionNote:"After changing materials, sets or question types, update the session - the PIN and QR code stay the same. Students already playing finish the old version.",
   sessionGroup:"Group for this lesson (optional)",
   sessionGroupHint:"With a group selected, a logged-in student who is not in it yet is asked to join it when entering the lesson - one QR scan for both.",
   sessionGroupNone:"No group (lesson only)", sessionGroupSummary:"Group",
@@ -1691,7 +1713,7 @@ pl:{
   backHome:"Wróć na start", playAgain:"Zagraj ponownie",
   teacherTitle:"Panel nauczyciela", teacherSub:"Twórz zestawy słów, PIN ucznia i kod QR.",
   tabSession:"Sesja", tabSets:"Zestawy", tabMaterials:"Materiały", tabGroups:"Grupy", tabAdmin:"Administrator",
-  tabSessionDesc:"Lekcja na żywo: ID nauczyciela, PIN, wybór zestawów, typy pytań, kod QR i wyniki uczniów.",
+  tabSessionDesc:"Lekcja na żywo: ID nauczyciela, PIN, wybór materiałów i zestawów, typy pytań, kod QR i wyniki uczniów.",
   tabSetsDesc:"Twórz własne zestawy słów i udostępniaj je grupom albo wszystkim uczniom.",
   tabMaterialsDesc:"Materiały lekcji: treść, linki i podpięty zestaw pytań dla uczniów.",
   tabGroupsDesc:"Grupy i klasy: kody dołączenia, uczniowie i podgląd ich postępów.",
@@ -1709,6 +1731,14 @@ pl:{
   joinTitle:"Dołącz do klasy", joinSub:"Wpisz swój nick (PIN nie jest potrzebny)",
   nickname:"Nick", join:"Dołącz", needTeacherId:"Wpisz ID nauczyciela.",
   needSets:"Wybierz co najmniej jeden zestaw.", needTypes:"Wybierz co najmniej jeden typ pytania.",
+  selectMaterials:"Wybierz materiały lekcji (opcjonalnie)",
+  selectMaterialsHint:"Uczeń najpierw zobaczy treść materiału, a potem zrobi ćwiczenia. Zestaw podpięty do wybranego materiału wchodzi do sesji automatycznie i nie można go wybrać osobno.",
+  sessionNoMaterials:"Nie masz jeszcze materiałów. Utwórz je w zakładce Materiały.",
+  setInMaterial:"już w materiale „{title}”",
+  needSetsOrMaterials:"Wybierz co najmniej jeden zestaw albo materiał.",
+  sessionNoSets:"brak (tylko materiał)", sessionStartExercises:"Przejdź do ćwiczeń",
+  sessionDoneBtn:"Zakończ", sessionDoneTitle:"Dziękuję!",
+  sessionDoneSub:"Materiał przeczytany. Możesz wrócić na start.",
   needWords:"Wpisz co najmniej jedno słowo.", needSetName:"Wpisz nazwę zestawu.",
   groupsTitle:"Grupy / klasy", groupsSub:"Utwórz grupę. Uczeń dołącza, wpisując kod raz na swoim koncie albo jednym skanowaniem QR lekcji połączonej z grupą.",
   groupName:"Nazwa grupy", groupNameHint:"np. Grupa A1 wtorek", groupCode:"Kod dołączenia", groupCodeHint:"Zostaw puste, aby wygenerować automatycznie",
@@ -1734,7 +1764,7 @@ pl:{
   sharedSetsLabel:"Zestawy do powtórki w domu",
   updateSession:"Zaktualizuj sesję (ten sam PIN i QR)",
   sessionUpdated:"Sesja zaktualizowana. Uczniowie, którzy dołączą ponownie, zobaczą nową wersję.",
-  updateSessionNote:"Po zmianie zestawów lub typów pytań zaktualizuj sesję — PIN i kod QR zostają te same. Uczniowie już grający dokończą starą wersję.",
+  updateSessionNote:"Po zmianie materiałów, zestawów lub typów pytań zaktualizuj sesję — PIN i kod QR zostają te same. Uczniowie już grający dokończą starą wersję.",
   sessionGroup:"Grupa tej lekcji (opcjonalnie)",
   sessionGroupHint:"Po wybraniu grupy zalogowany uczeń, który jeszcze do niej nie należy, zobaczy przy dołączaniu pytanie o dołączenie do grupy — jedno skanowanie QR na lekcję i grupę.",
   sessionGroupNone:"Bez grupy (tylko lekcja)", sessionGroupSummary:"Grupa",
@@ -6111,6 +6141,7 @@ const state = {
   startLevel: null,        // chosen start level (path anchor)
   startUnit: null,         // chosen start unit id, e.g. "B1-U6" (mid-level start)
   teacher: { id:"", pin:"", selected:new Set(DB.publicSets.map(s=>s.id)),
+             selectedMaterials:new Set(), // materials attached to the session
              order:"random", types:new Set(["flash","quiz"]), session:null,
              sessionGroup:"",     // group code linked to the next session
              tab:"session",       // visible panel tab (session only)
@@ -12421,6 +12452,9 @@ function renderTeacher(){
         '<button class="btn ghost" id="genPinBtn">' + t("generatePin") + "</button></div>" +
       '<p class="err" id="pinErr"></p></div>' +
 
+    "<h2>" + t("selectMaterials") + '</h2><p class="sub">' +
+    t("selectMaterialsHint") + '</p><div id="teacherMaterials"></div>' +
+
     "<h2>" + t("selectSets") + "</h2>" +
     '<div style="margin-bottom:12px"><button class="btn ghost" id="selectAllBtn">' + t("selectAll") + "</button></div>" +
     '<div class="checkgrid" id="teacherSets"></div>' +
@@ -12575,10 +12609,15 @@ function renderTeacher(){
   }
 
   if (tab === "session"){
+    renderSessionMaterials();
     renderTeacherSets();
     renderSessionGroupPicker();
     $("#selectAllBtn").addEventListener("click", () => {
-      allSets().forEach(s => th.selected.add(s.id)); renderTeacherSets();
+      const blocked = sessionBlockedSets();
+      allSets().forEach(s => {
+        if (!blocked.has(s.id)) th.selected.add(s.id);
+      });
+      renderTeacherSets();
     });
     const idInput = $("#teacherId");
     idInput.addEventListener("input", () => {
@@ -12623,14 +12662,154 @@ function renderTeacher(){
   }
   bindStatusBanners($("#view-teacher"));
 }
+/* ---- session pick: materials + sets, no double attachment ----
+   Next to question sets the teacher may attach lesson materials to the
+   live session. A set attached to a chosen material joins the session
+   automatically through the material, so on the set list it is disabled
+   ("already in the material ...") and any separate tick disappears --
+   its questions can never enter the session twice. Untick the material
+   and the set can be picked separately again. Two chosen materials
+   sharing one attached set still bring that set only once. */
+function selectedSessionMaterials(){
+  const th = state.teacher;
+  if (!th.selectedMaterials) th.selectedMaterials = new Set();
+  return DB.teacherLessons.filter(l => th.selectedMaterials.has(l.id));
+}
+/* setId -> title of the first chosen material carrying that set */
+function sessionBlockedSets(){
+  const blocked = new Map();
+  selectedSessionMaterials().forEach(lesson => {
+    const snap = attachedSetSnapshot(lesson);
+    if (snap && snap.id && !blocked.has(snap.id))
+      blocked.set(snap.id, lesson.title);
+  });
+  return blocked;
+}
+/* Drop picks that no longer exist and separate set ticks covered by a
+   chosen material. Runs before every render/generate/update, so edits
+   in the Materials tab (set swapped, material deleted) can never leave
+   a double attachment behind. */
+function pruneSessionSelection(){
+  const th = state.teacher;
+  if (!th.selectedMaterials) th.selectedMaterials = new Set();
+  const lessonIds = new Set(DB.teacherLessons.map(l => l.id));
+  Array.from(th.selectedMaterials).forEach(id => {
+    if (!lessonIds.has(id)) th.selectedMaterials.delete(id);
+  });
+  sessionBlockedSets().forEach((title, setId) =>
+    th.selected.delete(setId));
+}
+function sessionMaterialMeta(lesson){
+  const parts = [];
+  const snap = attachedSetSnapshot(lesson);
+  if (snap) parts.push(snap.name + " · " + snap.words.length + " " +
+    t("wordsCount"));
+  else parts.push(t("materialNoSet"));
+  if (lesson.links && lesson.links.length)
+    parts.push(lesson.links.length + " " + t("materialLinksCount"));
+  return parts.join(" · ");
+}
+function renderSessionMaterials(){
+  const box = $("#teacherMaterials"); if (!box) return;
+  const th = state.teacher;
+  pruneSessionSelection();
+  if (!DB.teacherLessons.length){
+    box.innerHTML = '<p class="sub" style="margin:0">' +
+      t(state.materialsDenied ? "materialsNotActive"
+                              : "sessionNoMaterials") + "</p>";
+    return;
+  }
+  box.innerHTML = '<div class="checkgrid">' +
+    DB.teacherLessons.map(lesson =>
+      '<label class="checkitem' +
+      (th.selectedMaterials.has(lesson.id) ? " sel" : "") + '">' +
+      '<input type="checkbox" aria-label="' + esc(lesson.title) +
+      '" data-material-check="' + esc(lesson.id) + '"' +
+      (th.selectedMaterials.has(lesson.id) ? " checked" : "") + ">" +
+      "<span>" + esc(lesson.title) + "<small>" +
+      esc(sessionMaterialMeta(lesson)) + "</small></span></label>"
+    ).join("") + "</div>";
+  $$("#teacherMaterials [data-material-check]").forEach(c =>
+    c.addEventListener("change", () => {
+      if (c.checked) th.selectedMaterials.add(c.dataset.materialCheck);
+      else th.selectedMaterials.delete(c.dataset.materialCheck);
+      /* a set carried by this material loses its separate tick */
+      pruneSessionSelection();
+      renderSessionMaterials();
+      renderTeacherSets();
+      const again = $$("#teacherMaterials [data-material-check]")
+        .find(x => x.dataset.materialCheck === c.dataset.materialCheck);
+      if (again) again.focus();
+    }));
+}
+/* Final, deduplicated session content: a snapshot of the chosen
+   materials (title, body, links) plus the set list students practise
+   -- sets carried by chosen materials first (the student reads the
+   material, then practises its words), then the separately ticked
+   sets. selectedSetIds keeps only the separate ticks, so restoring
+   the panel never resurrects a double attachment. */
+function buildSessionContent(){
+  pruneSessionSelection();
+  const th = state.teacher;
+  const materials = selectedSessionMaterials().map(lesson => ({
+    id: lesson.id, title: lesson.title, body: lesson.body || "",
+    links: (lesson.links || [])
+      .map(l => ({label: l.label || "", url: validMaterialUrl(l.url)}))
+      .filter(l => l.url),
+    setId: lesson.setId || ""
+  }));
+  const setIds = [], sets = [], seen = new Set();
+  const addSet = snap => {
+    if (!snap || !snap.id || seen.has(snap.id)) return;
+    seen.add(snap.id); setIds.push(snap.id); sets.push(snap);
+  };
+  const liveSnap = st => ({ id: st.id, themePl: st.themePl,
+    themeJa: st.themeJa, themeEn: st.themeEn || st.themeJa,
+    words: st.words.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})) });
+  selectedSessionMaterials().forEach(lesson => {
+    const snap = attachedSetSnapshot(lesson);
+    if (!snap) return;
+    const live = getSet(snap.id);
+    addSet(live ? liveSnap(live)
+      : { id: snap.id, themePl: snap.name, themeJa: snap.name,
+          themeEn: snap.name,
+          words: snap.words.map(w =>
+            ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})) });
+  });
+  Array.from(th.selected).forEach(id => {
+    const st = getSet(id);
+    if (st) addSet(liveSnap(st));
+  });
+  return { materialIds: materials.map(m => m.id), materials,
+           selectedSetIds: Array.from(th.selected)
+             .filter(id => getSet(id)),
+           setIds, sets };
+}
+function sessionSetName(session, id){
+  const snap = (session.sets || []).find(s => s.id === id);
+  if (snap) return setName(snap);
+  const live = getSet(id);
+  return live ? setName(live) : id;
+}
 function renderTeacherSets(){
   const th = state.teacher;
   if (!$("#teacherSets")) return;
-  $("#teacherSets").innerHTML = allSets().map(s =>
-    '<label class="checkitem' + (th.selected.has(s.id)?" sel":"") + '">' +
-    '<input type="checkbox" aria-label="' + esc(setName(s)) + '" data-set-check="' + s.id + '"' + (th.selected.has(s.id)?" checked":"") + ">" +
-    "<span>" + esc(setName(s)) + "<small>" + s.words.length + " " +
-    t("wordsCount") + "</small></span></label>").join("");
+  pruneSessionSelection();
+  const blocked = sessionBlockedSets();
+  $("#teacherSets").innerHTML = allSets().map(s => {
+    const inMaterial = blocked.has(s.id);
+    const sel = !inMaterial && th.selected.has(s.id);
+    return '<label class="checkitem' + (sel ? " sel" : "") +
+      (inMaterial ? " disabled" : "") + '">' +
+      '<input type="checkbox" aria-label="' + esc(setName(s)) +
+      '" data-set-check="' + s.id + '"' + (sel ? " checked" : "") +
+      (inMaterial ? " disabled" : "") + ">" +
+      "<span>" + esc(setName(s)) + "<small>" + s.words.length + " " +
+      t("wordsCount") +
+      (inMaterial ? " · " + esc(t("setInMaterial")
+        .replace("{title}", blocked.get(s.id))) : "") +
+      "</small></span></label>";
+  }).join("");
   $$("#teacherSets [data-set-check]").forEach(c => c.addEventListener("change", () => {
     if (c.checked) th.selected.add(c.dataset.setCheck);
     else th.selected.delete(c.dataset.setCheck);
@@ -12662,8 +12841,9 @@ async function generateSession(){
   if (!th.id || HIRAGANA.test(th.id)){ $("#teacherIdErr").textContent = th.id ? t("teacherIdErr") : t("needTeacherId"); ok = false; }
   if (!th.pin) th.pin = String(Math.floor(100000 + Math.random()*900000));
   if (!/^\d{4,6}$/.test(th.pin)){ $("#pinErr").textContent = t("pinErr"); ok = false; }
-  if (!th.selected.size){ $("#setsErr").textContent = t("needSets"); ok = false; } else $("#setsErr").textContent = "";
-  if (!th.types.size){ $("#typesErr").textContent = t("needTypes"); ok = false; } else $("#typesErr").textContent = "";
+  const content = buildSessionContent();
+  if (!content.materials.length && !content.setIds.length){ $("#setsErr").textContent = t("needSetsOrMaterials"); ok = false; } else $("#setsErr").textContent = "";
+  if (content.setIds.length && !th.types.size){ $("#typesErr").textContent = t("needTypes"); ok = false; } else $("#typesErr").textContent = "";
   if (!ok) return;
   if (firebaseReady()){
     try{
@@ -12675,28 +12855,36 @@ async function generateSession(){
     }catch(e){ /* rules/read errors surface again on save */ }
   }
   $("#studentPin").value = th.pin;
-  const setIds = Array.from(th.selected);
   const group = selectedSessionGroup();
-  th.session = { teacherId: th.id, pin: th.pin, setIds,
+  th.session = { teacherId: th.id, pin: th.pin,
+                 materialIds: content.materialIds,
+                 /* material snapshot: a student who scans the QR reads
+                    exactly this title/body/links, even if the material
+                    is edited or deleted afterwards */
+                 materials: content.materials,
+                 selectedSetIds: content.selectedSetIds,
+                 setIds: content.setIds,
                  groupCode: group ? group.code : "",
                  groupName: group ? group.name : "",
                  order: th.order, types: Array.from(th.types),
                  ownerUid: state.auth.uid,
-                 /* word snapshot: a student who scans the QR plays exactly
-                    these words, even from the teacher's custom sets */
-                 sets: setIds.map(id => { const st = getSet(id); return st ? {
-                   id: st.id, themePl: st.themePl, themeJa: st.themeJa,
-                   themeEn: st.themeEn || st.themeJa,
-                   words: st.words.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana}))
-                 } : null; }).filter(Boolean) };
+                 /* word snapshot of the final, deduplicated set list:
+                    a student who scans the QR plays exactly these
+                    words, even from the teacher's custom sets */
+                 sets: content.sets };
   DB.teacherSessions[th.pin] = th.session;
   if (firebaseReady()){
     try{
       await fbDb.collection("teacherSessions").doc(th.pin).set({
         teacherId: th.session.teacherId, pin: th.pin,
-        ownerUid: state.auth.uid, ownerEmail: state.auth.email,
+        /* no ownerEmail here: anyone with the PIN may read this
+           document, so it must never carry the teacher's address */
+        ownerUid: state.auth.uid,
         groupCode: th.session.groupCode, groupName: th.session.groupName,
-        setIds, sets: th.session.sets,
+        materialIds: th.session.materialIds,
+        materials: th.session.materials,
+        selectedSetIds: th.session.selectedSetIds,
+        setIds: th.session.setIds, sets: th.session.sets,
         order: th.session.order, types: th.session.types, active: true,
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -12716,10 +12904,22 @@ function renderSession(){
       '<div class="pinbig">' + esc(s.pin) + "</div>" +
       '<div class="qrbox"><button id="qrBtn" aria-label="' + t("qrCode") + '"></button></div>' +
       '<p class="sub">' + t("tapQrEnlarge") + "</p>" +
-      '<p class="sub" style="text-align:left">' + t("setsUsed") + (LANG==="ja"?"：":": ") +
-        s.setIds.map(id => esc(setName(getSet(id)))).join((LANG==="ja"?"、":", ")) + "<br>" +
-        t("orderLabel") + (LANG==="ja"?"：":": ") + (s.order === "random" ? t("orderRandom") : t("orderCreation")) + "<br>" +
-        t("typesLabel") + (LANG==="ja"?"：":": ") + s.types.map(x => typeLabel[x]).join((LANG==="ja"?"、":", ")) +
+      '<p class="sub" style="text-align:left">' +
+        (s.materials && s.materials.length
+          ? t("tabMaterials") + (LANG==="ja"?"：":": ") +
+            s.materials.map(m => esc(m.title))
+              .join((LANG==="ja"?"、":", ")) + "<br>"
+          : "") +
+        t("setsUsed") + (LANG==="ja"?"：":": ") +
+        (s.setIds && s.setIds.length
+          ? s.setIds.map(id => esc(sessionSetName(s, id)))
+              .join((LANG==="ja"?"、":", ")) +
+            "<br>" + t("orderLabel") + (LANG==="ja"?"：":": ") +
+            (s.order === "random" ? t("orderRandom") : t("orderCreation")) +
+            "<br>" + t("typesLabel") + (LANG==="ja"?"：":": ") +
+            (s.types || []).map(x => typeLabel[x])
+              .join((LANG==="ja"?"、":", "))
+          : t("sessionNoSets")) +
         (s.groupCode ? "<br>" + t("sessionGroupSummary") +
           (LANG==="ja"?"：":": ") + esc(s.groupName || s.groupCode) +
           " (" + esc(s.groupCode) + ")" : "") + "</p>" +
@@ -14048,6 +14248,8 @@ async function deleteMaterialById(id){
   }
   forgetCopies("lessons", id);
   DB.teacherLessons = DB.teacherLessons.filter(l => l.id !== id);
+  if (state.teacher.selectedMaterials)
+    state.teacher.selectedMaterials.delete(id);
   const draft = state.teacher.materialDraft;
   if (draft && draft.id === id) state.teacher.materialDraft = null;
 }
@@ -14590,32 +14792,40 @@ async function copyText(text){
   toast(ok ? t("copied") + (LANG==="ja"?"：":": ") + text
            : t("copyFailed") + text);
 }
-/* Re-snapshot the currently selected sets/types into the existing
-   session: same PIN and QR. Students already playing keep the old
-   questions; anyone joining again gets the new version. */
+/* Re-snapshot the currently selected materials/sets/types into the
+   existing session: same PIN and QR. Students already playing keep
+   the old content; anyone joining again gets the new version. */
 async function updateSession(){
   const th = state.teacher, s = th.session;
   if (!s) return;
-  if (!th.selected.size){ toast(t("needSets")); return; }
-  if (!th.types.size){ toast(t("needTypes")); return; }
-  const setIds = Array.from(th.selected);
+  const content = buildSessionContent();
+  if (!content.materials.length && !content.setIds.length){
+    toast(t("needSetsOrMaterials")); return;
+  }
+  if (content.setIds.length && !th.types.size){
+    toast(t("needTypes")); return;
+  }
   const group = selectedSessionGroup();
   s.groupCode = group ? group.code : "";
   s.groupName = group ? group.name : "";
-  s.setIds = setIds;
+  s.materialIds = content.materialIds;
+  s.materials = content.materials;
+  s.selectedSetIds = content.selectedSetIds;
+  s.setIds = content.setIds;
   s.order = th.order;
   s.types = Array.from(th.types);
-  s.sets = setIds.map(id => { const st = getSet(id); return st ? {
-    id: st.id, themePl: st.themePl, themeJa: st.themeJa,
-    themeEn: st.themeEn || st.themeJa,
-    words: st.words.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana}))
-  } : null; }).filter(Boolean);
+  s.sets = content.sets;
   DB.teacherSessions[s.pin] = s;
   if (firebaseReady() && !state.auth.preview){
     try{
       await fbDb.collection("teacherSessions").doc(s.pin).set({
+        materialIds: s.materialIds, materials: s.materials,
+        selectedSetIds: s.selectedSetIds,
         setIds: s.setIds, sets: s.sets, order: s.order, types: s.types,
         groupCode: s.groupCode, groupName: s.groupName,
+        /* purge the teacher address older versions stored here:
+           the session document is readable by anyone with the PIN */
+        ownerEmail: firebase.firestore.FieldValue.delete(),
         active: true,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, {merge:true});
@@ -14701,6 +14911,68 @@ async function sessionGroupToOffer(session){
     return {code, name: data.name || session.groupName || code};
   }catch(e){ noteGroupsError(e); return null; }
 }
+function sessionMaterialsOf(session){
+  return (session.materials || []).filter(m => m &&
+    (m.title || m.body || (m.links || []).length));
+}
+function sessionMaterialHtml(material, titleTag){
+  const links = (material.links || [])
+    .map(l => ({label: l.label || "", url: validMaterialUrl(l.url)}))
+    .filter(l => l.url);
+  const linksTag = titleTag === "h1" ? "h2" : "h3";
+  return "<" + titleTag + ">" + esc(material.title) + "</" + titleTag + ">" +
+    (material.body
+      ? '<div class="card material-body">' +
+        formatMaterialBody(material.body) + "</div>" : "") +
+    (links.length
+      ? "<" + linksTag + ">" + t("materialLinksTitle") + "</" + linksTag + ">" +
+        '<div class="material-links">' + links.map(link =>
+          '<a class="material-link" href="' + esc(link.url) +
+          '" target="_blank" rel="noopener noreferrer">' +
+          (isPdfLink(link) ? '<span class="pdfbadge">PDF</span>' : "") +
+          "<span>" + esc(link.label || link.url) + "</span>" +
+          '<span class="ext">↗</span></a>').join("") + "</div>"
+      : "");
+}
+/* Student side of a session with materials: read the material first
+   (same safe formatting as the material reader), then the exercises.
+   A material-only session ends on a thank-you screen -- never a dead
+   button. */
+function showSessionMaterials(session, onContinue){
+  const materials = sessionMaterialsOf(session);
+  state.view = "play";
+  $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-play"));
+  renderChrome();
+  $("#view-play").innerHTML =
+    '<div class="playhead"><button class="iconbtn" id="quitSessionMaterial" aria-label="' +
+      t("close") + '">✕</button></div>' +
+    (materials.length === 1 ? "" : "<h1>" + t("materialsFromTeacher") + "</h1>") +
+    materials.map(m =>
+      sessionMaterialHtml(m, materials.length === 1 ? "h1" : "h2")).join("") +
+    '<button class="btn block" id="sessionMaterialNextBtn" style="margin-top:20px">' +
+      t(onContinue ? "sessionStartExercises" : "sessionDoneBtn") + "</button>";
+  $("#quitSessionMaterial").addEventListener("click", () =>
+    switchView("home"));
+  $("#sessionMaterialNextBtn").addEventListener("click", () => {
+    if (onContinue) onContinue(); else finishSessionReading();
+  });
+  scrollTopNow();
+}
+function finishSessionReading(){
+  state.view = "play";
+  $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-play"));
+  renderChrome();
+  $("#view-play").innerHTML =
+    '<div class="card result"><div class="medal" style="width:72px;height:72px;margin:0 auto;border-radius:50%;background:linear-gradient(140deg,#f5b53f,#e08e00);color:#fff;display:grid;place-items:center">' +
+      '<span style="width:36px;height:36px;display:block">' + ICONS.trophy + "</span></div>" +
+      "<h1>" + t("sessionDoneTitle") + "</h1>" +
+      '<p class="sub">' + t("sessionDoneSub") + "</p>" +
+      '<button class="btn" id="sessionDoneHomeBtn" style="margin-top:14px">' +
+        t("backHome") + "</button></div>";
+  $("#sessionDoneHomeBtn").addEventListener("click", () =>
+    switchView("home"));
+  scrollTopNow();
+}
 function openJoin(session){
   const startLesson = nick => {
     closeModal(); renderChrome();
@@ -14708,7 +14980,8 @@ function openJoin(session){
     saveProgress();
     const first = (session.types || [])[0];
     const modeMap = {flash:"study", quiz:"quiz", typing:"typing", listening:"listening", speaking:"speaking"};
-    /* Prefer the session word snapshot (includes teacher custom sets);
+    /* Prefer the session word snapshot (includes teacher custom sets
+       and sets carried by attached materials, already deduplicated);
        fall back to registry sets in preview mode. */
     let words = null;
     if (session.sets && session.sets.length){
@@ -14716,9 +14989,19 @@ function openJoin(session){
         ({...w, setId: st.id, set: st})));
       words.forEach(w => { if (!state.srs[w.id]) state.srs[w.id] =
         {box:0, dueAt:null, intervalDays:0, lastReviewedAt:null, seen:0, correct:0}; });
+    } else if (session.setIds && session.setIds.length){
+      words = wordsForSets(session.setIds);
     }
-    startPlay(modeMap[first] || "study", session.setIds,
-      {order: session.order, words, sessionPin: session.pin});
+    const startExercises = () =>
+      startPlay(modeMap[first] || "study", session.setIds,
+        {order: session.order, words, sessionPin: session.pin});
+    /* Materials first, exercises after; a session with a material but
+       no set simply ends after reading. */
+    if (sessionMaterialsOf(session).length)
+      showSessionMaterials(session,
+        words && words.length ? startExercises : null);
+    else if (words && words.length) startExercises();
+    else finishSessionReading();
   };
   const offerGroup = (group, nick) => {
     openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
@@ -15422,7 +15705,17 @@ async function loadTeacherData(){
     }catch(e){ noteMaterialsError(e); }
     const sessSnap = await fbDb.collection("teacherSessions")
       .where("ownerUid", "==", state.auth.uid).get();
-    const sessions = sessSnap.docs.map(doc => doc.data()).sort((a,b) =>
+    /* Older versions stored the teacher's email in the session
+       document, which anyone with the PIN may read; purge it from
+       every existing session as soon as the teacher data loads. */
+    await Promise.all(sessSnap.docs
+      .filter(doc => doc.data().ownerEmail)
+      .map(doc => doc.ref.update({
+        ownerEmail: firebase.firestore.FieldValue.delete()
+      }).catch(e => console.warn("purge session email", e))));
+    const sessions = sessSnap.docs.map(doc => {
+      const data = doc.data(); delete data.ownerEmail; return data;
+    }).sort((a,b) =>
       ((b.createdAt && b.createdAt.seconds) || 0) -
       ((a.createdAt && a.createdAt.seconds) || 0));
     if (sessions.length && !state.teacher.session){
@@ -15430,7 +15723,11 @@ async function loadTeacherData(){
       state.teacher.session = s;
       state.teacher.id = s.teacherId || "";
       state.teacher.pin = s.pin || "";
-      state.teacher.selected = new Set(s.setIds || []);
+      state.teacher.selected =
+        new Set(s.selectedSetIds || s.setIds || []);
+      state.teacher.selectedMaterials = new Set(s.materialIds ||
+        (s.materials || []).map(m => m.id));
+      pruneSessionSelection();
       state.teacher.types = new Set(s.types || ["flash","quiz"]);
       state.teacher.order = s.order || "random";
       state.teacher.sessionGroup = s.groupCode || "";
@@ -15558,6 +15855,7 @@ function resetSessionState(){
   speechRateTouched = false;
   state.teacher = { id:"", pin:"",
     selected:new Set(DB.publicSets.map(s => s.id)),
+    selectedMaterials:new Set(),
     order:"random", types:new Set(["flash","quiz"]), session:null,
     sessionGroup:"", tab:"session", setDraft:null, materialDraft:null };
   state.declinedSessionGroups = new Set();
