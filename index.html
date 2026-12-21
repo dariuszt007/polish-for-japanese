@@ -453,6 +453,19 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .rolepill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:900;background:var(--card2);color:var(--muted)}
 .rolepill.teacher{background:color-mix(in srgb,var(--purple) 16%,var(--card));color:var(--purple-d)}
 @media(prefers-color-scheme:dark){.rolepill.teacher{color:#c9b8ff}}
+.rolepill.pending{background:#fff3d6;color:#8a5a00}
+.rolepill.rejected{background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--red-d)}
+@media(prefers-color-scheme:dark){.rolepill.pending{background:#3d2f0e;color:#ffe1a1}.rolepill.rejected{color:#ff8fa3}}
+/* admin account approval */
+.adminrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:9px 0;background:var(--card)}
+.adminrow-main{flex:1;min-width:min(220px,100%)}
+.adminrow-main b{display:block;overflow-wrap:anywhere}
+.adminrow-main small{color:var(--muted);font-weight:700;line-height:1.55;display:block;overflow-wrap:anywhere}
+.adminbtns{display:flex;gap:8px;flex-wrap:wrap}
+.adminsub{margin:16px 0 4px;font-size:16px;font-weight:900}
+.adminpre{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.adminpre .field{flex:1;min-width:min(220px,100%)}
+.adminpre select.field{flex:0 1 190px;min-width:150px}
 .node.open{background:var(--card);color:var(--navy);border-color:var(--blue)}
 @media(prefers-color-scheme:dark){.node.open{color:#b9c2ff}}
 .resultrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:9px 0;text-align:left}
@@ -655,6 +668,21 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
       teachers/twoj.adres@gmail.com z polem role = "teacher".
       Tylko taki nauczyciel widzi Panel Nauczyciela. Uczeń nie może sam
       nadać sobie tej roli (reguły Firestore tego pilnują).
+   6b. ADMINISTRATOR (akceptacja kont): utwórz kolekcję "admins" i dokument
+      admins/twoj.adres@gmail.com z polem role = "admin" (ten sam adres,
+      który ma dokument w "teachers"). Tylko administrator widzi w Panelu
+      Nauczyciela sekcję akceptacji kont: oczekujący -> uczeń /
+      nauczyciel / odrzuć, lista użytkowników, cofanie dostępu, zmiana
+      roli i wstępna akceptacja adresu e-mail. Nauczyciel bez dokumentu
+      w "admins" nie może akceptować kont ani tworzyć nauczycieli.
+      Nowe konto (Google/e-mail) po zalogowaniu jest "oczekujące": ma
+      dostęp jak gość (tylko A1, bez grup, materiałów i Panelu), dopóki
+      administrator go nie zaakceptuje. Dopóki nowe reguły Firestore nie
+      są opublikowane, aplikacja działa po staremu (zalogowany = uczeń,
+      nauczyciel z "teachers" = nauczyciel), więc nikt nie traci dostępu
+      przed publikacją reguł. Po publikacji dotychczasowi uczniowie bez
+      akceptacji staną się oczekujący przy następnym logowaniu (ich
+      postępy zostają); nauczyciele z kolekcji "teachers" zachowują rolę.
    7. Wgraj ten plik index.html na GitHub Pages. Kod QR nauczyciela
       prowadzi na adres bieżącej strony (?join=1&teacher=...&pin=...),
       więc po wgraniu skan otwiera aplikację, a uczeń wpisuje tylko nick.
@@ -679,7 +707,25 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     w połowie poziomu, np. "B1-U6"); opcjonalnie
                                     role (tylko odczyt)
      teachers/{email}               role:"teacher" (nadaje właściciel
-                                    w konsoli, nie aplikacja)
+                                    w konsoli albo administrator w Panelu
+                                    przy akceptacji nauczyciela)
+     admins/{email}                 role:"admin" (tylko właściciel
+                                    w konsoli; administrator akceptuje
+                                    konta, nauczyciel nie może)
+     accessRequests/{uid}           akceptacja konta: email, name,
+                                    status: "pending"|"approved"|
+                                    "rejected"|"revoked",
+                                    role: "student"|"teacher"|null,
+                                    requestedAt, decidedBy, decidedAt.
+                                    Tworzy właściciel konta przy pierwszym
+                                    logowaniu (pending, albo approved gdy
+                                    adres jest w preApprovals / konto ma
+                                    dokument teachers); status zmienia
+                                    tylko administrator.
+     preApprovals/{email}           wstępna akceptacja adresu: role
+                                    "student"|"teacher" (pisze tylko
+                                    administrator; konto aktywuje się
+                                    samo przy pierwszym logowaniu)
      publicSets/{setId}             publiczne zestawy tematyczne (odczyt
                                     dla wszystkich, zapis nauczyciel);
                                     8 zestawów startowych jest też w kodzie
@@ -740,12 +786,12 @@ const FIREBASE_CONFIG = {
 };
 /* >>> WERSJA STRONY — przy KAŻDYM wgraniu na GitHub podbij ten numer
    i wgraj obok index.html plik version.json z DOKŁADNIE tym samym
-   numerem, np. {"version":"2026-12-21.5"}. Strona sama sprawdza
+   numerem, np. {"version":"2026-12-21.6"}. Strona sama sprawdza
    version.json (przy otwarciu i powrocie do niej) i odświeża się
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.5";
+const BUILD_VERSION = "2026-12-21.6";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -971,6 +1017,34 @@ ja:{
   loginToUnlock:"ログインして解放する", available:"学習できます",
   account:"アカウント", signOut:"ログアウト", signedInAs:"ログイン中",
   roleGuest:"ゲスト", roleStudent:"生徒", roleTeacher:"先生",
+  rolePending:"承認待ち", roleRejected:"未承認", roleAdmin:"管理者",
+  pendingTitle:"アカウントは管理者の承認待ちです",
+  pendingBody:"ログインできました。管理者が承認するまで、ゲストと同じくA1のみ利用できます。承認されるとA1〜C2・グループ・教材が使えるようになります。次回開いたときに反映されます。",
+  rejectedTitle:"アカウントは承認されませんでした",
+  rejectedBody:"このアカウントは管理者に承認されていません。ゲストと同じくA1のみ利用できます。心当たりがない場合は先生に確認してください。",
+  revokedTitle:"アクセスが取り消されました",
+  revokedBody:"このアカウントのアクセスは管理者によって取り消されました。ゲストと同じくA1のみ利用できます。学習記録は削除されていません。",
+  pendingPrompt:"管理者の承認が終わると、先生のグループと教材が見られるようになります。",
+  adminTitle:"アカウント承認（管理者）",
+  adminSub:"新しいアカウントは承認するまでゲストと同じA1のみです。生徒・先生として承認するか、却下してください。アクセスはいつでも取り消せます。",
+  adminPending:"承認待ち", adminNoPending:"承認待ちのアカウントはありません。",
+  adminStudents:"生徒", adminTeachers:"先生", adminNoUsers:"まだいません。",
+  adminRejected:"却下・取り消し済み", adminNoRejected:"却下・取り消し済みのアカウントはありません。",
+  approveStudent:"生徒として承認", approveTeacher:"先生として承認", rejectBtn:"却下",
+  revokeBtn:"アクセスを取り消す", makeTeacher:"先生にする", makeStudent:"生徒に戻す",
+  requestedOn:"申請日", adminSelf:"あなた（管理者）",
+  adminStatusRejected:"却下済み", adminStatusRevoked:"取り消し済み",
+  adminPreTitle:"メールアドレスを事前承認",
+  adminPreSub:"アドレスを登録しておくと、その人が初めてログインしたときに自動で有効になります。すでに申請済みの人にも次回ログインで適用されます。",
+  adminPreEmail:"メールアドレス", adminPreBtn:"事前承認する",
+  adminPreList:"事前承認済みアドレス", adminNoPre:"事前承認済みのアドレスはありません。",
+  adminRemovePre:"取り消す",
+  adminNotActive:"承認機能はまだ有効ではありません。新しいFirestoreルールを公開してください。",
+  adminActionDone:"保存しました。", adminActionFailed:"保存できませんでした。接続とFirestoreルールを確認してください。",
+  adminConfirmReject:"このアカウントを却下しますか？ゲストと同じA1のみになります。",
+  adminConfirmRevoke:"このアカウントのアクセスを取り消しますか？ゲストと同じA1のみになります。学習記録は削除されません。",
+  adminConfirmDemote:"この先生を生徒に戻しますか？先生パネルは使えなくなります。",
+  adminEmailErr:"正しいメールアドレスを入力してください。",
   previewStudent:"生徒としてプレビュー（A1〜C2）", previewTeacher:"先生としてプレビュー",
   previewNote:"プレビュー専用：Firebase設定を貼り付けると、このボタンは表示されなくなります。生徒には先生パネルが見えません。",
   studentNick:"生徒", teacherNick:"先生",
@@ -1322,6 +1396,34 @@ en:{
   loginToUnlock:"Log in to unlock", available:"Available",
   account:"Account", signOut:"Sign out", signedInAs:"Signed in as",
   roleGuest:"Guest", roleStudent:"Student", roleTeacher:"Teacher",
+  rolePending:"Waiting for approval", roleRejected:"Not approved", roleAdmin:"Administrator",
+  pendingTitle:"Your account is waiting for the administrator's approval",
+  pendingBody:"You are signed in. Until the administrator approves your account you can use A1 only, like a guest. After approval, A1–C2, groups and materials will unlock — it takes effect the next time you open the app.",
+  rejectedTitle:"Your account was not approved",
+  rejectedBody:"The administrator has not approved this account, so you can use A1 only, like a guest. If this is a mistake, ask your teacher.",
+  revokedTitle:"Your access was revoked",
+  revokedBody:"The administrator revoked this account's access, so you can use A1 only, like a guest. Your learning progress has not been deleted.",
+  pendingPrompt:"Once the administrator approves your account, your teacher's groups and materials will appear here.",
+  adminTitle:"Account approval (administrator)",
+  adminSub:"A new account can use A1 only, like a guest, until you approve it. Approve as student or teacher, or reject. Access can be revoked at any time.",
+  adminPending:"Waiting for approval", adminNoPending:"No accounts are waiting for approval.",
+  adminStudents:"Students", adminTeachers:"Teachers", adminNoUsers:"Nobody yet.",
+  adminRejected:"Rejected / revoked", adminNoRejected:"No rejected or revoked accounts.",
+  approveStudent:"Approve as student", approveTeacher:"Approve as teacher", rejectBtn:"Reject",
+  revokeBtn:"Revoke access", makeTeacher:"Make teacher", makeStudent:"Back to student",
+  requestedOn:"Requested", adminSelf:"You (administrator)",
+  adminStatusRejected:"Rejected", adminStatusRevoked:"Revoked",
+  adminPreTitle:"Pre-approve an e-mail address",
+  adminPreSub:"Add an address in advance and the account activates by itself at first sign-in. It also applies to someone who already applied, at their next sign-in.",
+  adminPreEmail:"E-mail address", adminPreBtn:"Pre-approve",
+  adminPreList:"Pre-approved addresses", adminNoPre:"No pre-approved addresses.",
+  adminRemovePre:"Remove",
+  adminNotActive:"Account approval is not active yet. Publish the new Firestore rules first.",
+  adminActionDone:"Saved.", adminActionFailed:"Could not save. Check the connection and the Firestore rules.",
+  adminConfirmReject:"Reject this account? It will keep guest access (A1 only).",
+  adminConfirmRevoke:"Revoke this account's access? It will go back to guest access (A1 only). Learning progress is not deleted.",
+  adminConfirmDemote:"Turn this teacher back into a student? The teacher panel will no longer be available to them.",
+  adminEmailErr:"Enter a valid e-mail address.",
   previewStudent:"Preview as student (A1–C2)", previewTeacher:"Preview as teacher",
   previewNote:"Preview only: these buttons disappear once the Firebase config is pasted. Students never see the teacher panel.",
   studentNick:"Student", teacherNick:"Teacher",
@@ -1673,6 +1775,34 @@ pl:{
   loginToUnlock:"Zaloguj, aby odblokować", available:"Dostępne",
   account:"Konto", signOut:"Wyloguj", signedInAs:"Zalogowano jako",
   roleGuest:"Gość", roleStudent:"Uczeń", roleTeacher:"Nauczyciel",
+  rolePending:"Oczekuje na akceptację", roleRejected:"Niezaakceptowane", roleAdmin:"Administrator",
+  pendingTitle:"Konto oczekuje na akceptację administratora",
+  pendingBody:"Jesteś zalogowany. Do czasu akceptacji administratora masz dostęp jak gość, czyli tylko A1. Po akceptacji odblokują się poziomy A1–C2, grupy i materiały — zadziała przy następnym otwarciu strony.",
+  rejectedTitle:"Konto nie zostało zaakceptowane",
+  rejectedBody:"Administrator nie zaakceptował tego konta, więc masz dostęp jak gość, czyli tylko A1. Jeśli to pomyłka, zapytaj nauczyciela.",
+  revokedTitle:"Dostęp został cofnięty",
+  revokedBody:"Administrator cofnął dostęp tego konta, więc masz dostęp jak gość, czyli tylko A1. Twoje postępy nauki nie zostały usunięte.",
+  pendingPrompt:"Po akceptacji administratora pojawią się tu grupy i materiały od nauczyciela.",
+  adminTitle:"Akceptacja kont (administrator)",
+  adminSub:"Nowe konto do czasu akceptacji ma dostęp jak gość, czyli tylko A1. Zaakceptuj jako ucznia albo nauczyciela, albo odrzuć. Dostęp możesz cofnąć w każdej chwili.",
+  adminPending:"Oczekujący", adminNoPending:"Żadne konto nie oczekuje na akceptację.",
+  adminStudents:"Uczniowie", adminTeachers:"Nauczyciele", adminNoUsers:"Jeszcze nikogo tu nie ma.",
+  adminRejected:"Odrzuceni / cofnięci", adminNoRejected:"Brak odrzuconych lub cofniętych kont.",
+  approveStudent:"Akceptuj jako ucznia", approveTeacher:"Akceptuj jako nauczyciela", rejectBtn:"Odrzuć",
+  revokeBtn:"Cofnij dostęp", makeTeacher:"Zrób nauczycielem", makeStudent:"Wróć do ucznia",
+  requestedOn:"Zgłoszono", adminSelf:"Ty (administrator)",
+  adminStatusRejected:"Odrzucone", adminStatusRevoked:"Cofnięte",
+  adminPreTitle:"Akceptacja adresu e-mail z wyprzedzeniem",
+  adminPreSub:"Wpisz adres przed lekcją, a konto aktywuje się samo przy pierwszym logowaniu. Działa też dla osoby, która już się zgłosiła — przy jej następnym logowaniu.",
+  adminPreEmail:"Adres e-mail", adminPreBtn:"Akceptuj z wyprzedzeniem",
+  adminPreList:"Adresy zaakceptowane z wyprzedzeniem", adminNoPre:"Brak adresów zaakceptowanych z wyprzedzeniem.",
+  adminRemovePre:"Usuń",
+  adminNotActive:"Akceptacja kont nie jest jeszcze aktywna. Opublikuj najpierw nowe reguły Firestore.",
+  adminActionDone:"Zapisano.", adminActionFailed:"Nie udało się zapisać. Sprawdź połączenie i reguły Firestore.",
+  adminConfirmReject:"Odrzucić to konto? Zostanie na dostępie gościa, czyli tylko A1.",
+  adminConfirmRevoke:"Cofnąć dostęp tego konta? Wróci do dostępu gościa, czyli tylko A1. Postępy nauki nie zostaną usunięte.",
+  adminConfirmDemote:"Zmienić tego nauczyciela z powrotem w ucznia? Panel Nauczyciela przestanie być dla niego dostępny.",
+  adminEmailErr:"Wpisz poprawny adres e-mail.",
   previewStudent:"Podgląd jako uczeń (A1–C2)", previewTeacher:"Podgląd jako nauczyciel",
   previewNote:"Tylko podgląd: po wklejeniu konfiguracji Firebase te przyciski znikają. Uczeń nigdy nie widzi panelu nauczyciela.",
   studentNick:"Uczeń", teacherNick:"Nauczyciel",
@@ -5886,10 +6016,18 @@ const clampSpeechRate = v => {
 let speechRateTouched = false;  // changed this session before login -> wins over cloud
 const state = {
   view: "home",
-  /* role: "guest" (A1 only, no teacher panel) | "student" (A1-C2, panel
-     hidden) | "teacher" (A1-C2 + panel). Decided by Firebase Auth +
-     Firestore teachers/{email}; in preview by the explicit preview buttons. */
-  auth: { uid: null, email: null, role: "guest", preview: false, ready: false },
+  /* role: "guest" (A1 only, no teacher panel) | "pending" (signed in,
+     waiting for the administrator: guest access) | "rejected" (rejected
+     or revoked by the administrator: guest access) | "student" (A1-C2,
+     panel hidden) | "teacher" (A1-C2 + panel). admin=true only for the
+     account with an admins/{email} document (or teachers role "admin"):
+     only the administrator approves accounts. Decided by Firebase Auth
+     + Firestore accessRequests/teachers/admins; in preview by the
+     explicit preview buttons. */
+  auth: { uid: null, email: null, role: "guest", admin: false,
+          accessStatus: null, preview: false, ready: false },
+  admin: { requests: [], preApprovals: [], denied: false,
+           loading: false, loaded: false },
   user: { nickname: t("guest"), level: "A1", xp: 0, streak: 0, lastStudyDate: null, guest: true },
   myVocab: new Set(), customWords: [],
   srs: {},                 // wordId -> {box, due, seen, correct}
@@ -5987,8 +6125,15 @@ const allWords = () => DB.publicSets.concat(DB.sharedSets)
   .flatMap(s => s.words.map(w => ({...w, setId:s.id, set:s})))
   .concat(lessonWordsAll());
 const wordsForSets = ids => ids.flatMap(id => { const s=getSet(id); return s ? s.words.map(w=>({...w,setId:id,set:s})) : []; });
-/* ---- roles & level access: guest = A1 only; student/teacher = A1-C2 ---- */
-const isGuest = () => state.auth.role === "guest";
+/* ---- roles & level access: guest = A1 only; student/teacher = A1-C2.
+   A signed-in account that is pending approval, rejected or revoked is
+   guest-like: A1 only, no groups/materials, no own words or starring,
+   no placement test, no teacher panel — until the administrator
+   approves it (the change applies at the next sign-in). ---- */
+const GUEST_LIKE_ROLES = ["guest", "pending", "rejected"];
+const isGuest = () => GUEST_LIKE_ROLES.includes(state.auth.role);
+const isPending = () => state.auth.role === "pending";
+const isRejected = () => state.auth.role === "rejected";
 /* Adding an own word and starring a word into "My words" both need a
    real account (student/teacher): a guest (signed out or anonymous)
    has nowhere permanent to save them. In preview mode the
@@ -6170,7 +6315,7 @@ function renderChrome(){
         '" title="' + t("settings") + '">' + ICONS.gear +
         '<span class="settingslabel">' + t("settings") + '</span></button>' +
       '<button class="loginbtn" id="loginBtn">' +
-        (isGuest() ? t("login") : t("account")) + '</button>' +
+        (state.auth.role === "guest" ? t("login") : t("account")) + '</button>' +
     '</div>' +
     '<div class="progresswrap"><div class="plabel"><span>' + u.level + '</span><span>' +
       t("toNext") + " " + (XP_PER_LEVEL - (u.xp % XP_PER_LEVEL)) + " " + t("xp") + '</span></div>' +
@@ -6246,22 +6391,46 @@ function openSettings(){
 }
 
 /* ---------------- banners & login lock ---------------- */
+function accessBannerHtml(){
+  /* Pending / rejected / revoked: signed in, but guest access. */
+  if (isPending())
+    return '<div class="banner"><b>' + t("pendingTitle") + "</b>" +
+      t("pendingBody") + "</div>";
+  if (isRejected()){
+    const revoked = state.auth.accessStatus === "revoked";
+    return '<div class="banner"><b>' +
+      t(revoked ? "revokedTitle" : "rejectedTitle") + "</b>" +
+      t(revoked ? "revokedBody" : "rejectedBody") + "</div>";
+  }
+  return "";
+}
 function statusBanners(){
   let html = "";
   if (!firebaseReady())
     html += '<div class="banner"><b>' + t("firebaseOffTitle") + "</b>" +
       t("firebaseOff") + "</div>";
-  if (isGuest())
+  html += accessBannerHtml();
+  if (state.auth.role === "guest")
     html += '<div class="banner"><b>' + t("guestA1Title") + "</b>" + t("guestA1") +
       '<br><button class="btn navy" data-google-login>' + t("googleLogin") +
       "</button></div>";
   return html;
+}
+function accessLockCardHtml(){
+  const revoked = state.auth.accessStatus === "revoked";
+  const title = isPending() ? t("pendingTitle")
+    : t(revoked ? "revokedTitle" : "rejectedTitle");
+  const body = isPending() ? t("pendingBody")
+    : t(revoked ? "revokedBody" : "rejectedBody");
+  return '<div class="lockcard"><div class="lockicon">' + ICONS.lock +
+    "</div><h3>" + title + "</h3><p>" + body + "</p></div>";
 }
 function bindStatusBanners(root){
   root.querySelectorAll("[data-google-login]").forEach(b =>
     b.addEventListener("click", () => googleLoginFlow()));
 }
 function lockCardHtml(level){
+  if (isPending() || isRejected()) return accessLockCardHtml();
   return '<div class="lockcard"><div class="lockicon">' + ICONS.lock + "</div>" +
     "<h3>" + t("lockedLoginTitle") + "</h3><p>" +
     t("lockedLoginMsg").replace("{level}", level) + "</p>" +
@@ -6276,6 +6445,7 @@ function bindLockCard(root){
     b.addEventListener("click", openAuth));
 }
 function addWordLockHtml(){
+  if (isPending() || isRejected()) return accessLockCardHtml();
   return '<div class="lockcard"><div class="lockicon">' + ICONS.lock + "</div>" +
     "<h3>" + t("addWordLoginMsg") + "</h3><p>" + t("addWordLoginSub") + "</p>" +
     '<button class="googlebtn" data-addword-login style="max-width:380px;margin:0 auto">' +
@@ -6286,6 +6456,7 @@ function bindAddWordLock(root){
     b.addEventListener("click", openAuth));
 }
 function starLockHtml(){
+  if (isPending() || isRejected()) return accessLockCardHtml();
   return '<div class="lockcard"><div class="lockicon">' + ICONS.lock + "</div>" +
     "<h3>" + t("saveWordLoginMsg") + "</h3><p>" + t("saveWordLoginSub") + "</p>" +
     '<button class="googlebtn" data-star-login style="max-width:380px;margin:0 auto">' +
@@ -11662,6 +11833,12 @@ function welcomeChoice(choice){
 function placementCardHtml(where){
   const res = state.placementResult;
   if (where === "home" && res) return "";
+  if (isPending() || isRejected())
+    return '<div class="card placecard"><div class="placecard-main">' +
+      "<h3>" + t(isPending() ? "pendingTitle" :
+        (state.auth.accessStatus === "revoked" ? "revokedTitle" :
+         "rejectedTitle")) + "</h3><p>" + t("pendingPrompt") +
+      "</p></div></div>";
   if (isGuest())
     return '<div class="card placecard"><div class="placecard-main">' +
       "<h3>" + t("placeTitle") + "</h3><p>" + t("placeCardSubGuest") +
@@ -11690,6 +11867,12 @@ function bindPlacementCard(root, from){
     b.addEventListener("click", openAuth));
 }
 function openPlacementLock(){
+  if (isPending() || isRejected()){
+    openModal('<button class="iconbtn close" data-close aria-label="' +
+      t("close") + '">✕</button>' + accessLockCardHtml());
+    bindClose();
+    return;
+  }
   openModal('<button class="iconbtn close" data-close aria-label="' +
     t("close") + '">✕</button>' +
     '<div class="lockcard"><div class="lockicon">' + ICONS.lock +
@@ -12093,6 +12276,11 @@ function renderTeacher(){
     (firebaseReady() ? " " + t("teacherSaveNote") : "") + "</p>" +
     statusBanners() +
 
+    (state.auth.admin
+      ? "<h2>" + t("adminTitle") + '</h2><p class="sub">' + t("adminSub") +
+        '</p><div id="adminBox"></div>'
+      : "") +
+
     '<div class="card"><label class="flabel" style="margin-top:0">' + t("teacherId") + "</label>" +
       '<input class="field" id="teacherId" aria-label="' + t("teacherId") + '" autocomplete="off" value="' + esc(th.id) + '">' +
       '<p class="sub" style="margin:7px 0 0;font-size:13px">' + t("teacherIdHint") + "</p>" +
@@ -12203,6 +12391,7 @@ function renderTeacher(){
   });
 
   renderTeacherSets();
+  if (state.auth.admin) renderAdminSection();
   renderTeacherGroups();
   renderShareSection();
   renderTeacherMaterials();
@@ -13945,9 +14134,11 @@ function materialsCardHtml(){
   if (isGuest())
     return "<h2>" + t("materialsFromTeacher") + "</h2>" +
       '<div class="card"><p class="sub" style="margin-bottom:14px">' +
-      t("materialsGuestPrompt") + "</p>" +
-      '<button class="btn" id="materialsLoginBtn">' + t("login") +
-      "</button></div>";
+      ((isPending() || isRejected()) ? t("pendingPrompt")
+                                     : t("materialsGuestPrompt")) + "</p>" +
+      (state.auth.role === "guest"
+        ? '<button class="btn" id="materialsLoginBtn">' + t("login") +
+          "</button>" : "") + "</div>";
   if (!DB.sharedLessons.length && !state.materialsDenied) return "";
   return "<h2>" + t("materialsFromTeacher") + "</h2>" +
     (state.materialsDenied && !DB.sharedLessons.length
@@ -13985,8 +14176,9 @@ function renderMaterial(){
     $("#view-material").innerHTML = backBtn +
       "<h1>" + t("materialsFromTeacher") + "</h1>" +
       '<div class="card"><p class="sub" style="margin-bottom:14px">' +
-      t("materialsGuestPrompt") + "</p>" +
-      (isGuest()
+      ((isPending() || isRejected()) ? t("pendingPrompt")
+                                     : t("materialsGuestPrompt")) + "</p>" +
+      (state.auth.role === "guest"
         ? '<button class="btn" id="materialLoginBtn">' + t("login") +
           "</button>"
         : "") + "</div>";
@@ -14049,9 +14241,11 @@ function groupsCardHtml(){
   if (isGuest())
     return "<h2>" + t("myGroups") + "</h2>" +
       '<div class="card"><p class="sub" style="margin-bottom:14px">' +
-      t("guestGroupsPrompt") + "</p>" +
-      '<button class="btn" id="groupsLoginBtn">' + t("login") +
-      "</button></div>";
+      ((isPending() || isRejected()) ? t("pendingPrompt")
+                                     : t("guestGroupsPrompt")) + "</p>" +
+      (state.auth.role === "guest"
+        ? '<button class="btn" id="groupsLoginBtn">' + t("login") +
+          "</button>" : "") + "</div>";
   return "<h2>" + t("myGroups") + "</h2>" +
     '<div class="card"><p class="sub" style="margin-bottom:14px">' +
       t("myGroupsSub") + "</p>" +
@@ -14321,7 +14515,9 @@ let authSeq = 0, pendingWelcome = false;
 const GENERIC_NICKS = ["ゲスト", "Guest", "Gość", ""];
 function roleLabel(role){
   return t(role === "teacher" ? "roleTeacher" :
-           role === "student" ? "roleStudent" : "roleGuest");
+           role === "student" ? "roleStudent" :
+           role === "pending" ? "rolePending" :
+           role === "rejected" ? "roleRejected" : "roleGuest");
 }
 function authErrorMessage(e){
   const code = (e && e.code) || "";
@@ -14469,17 +14665,393 @@ function applyUserData(data, fbUser){
     state.startUnit = data.startUnit;
   syncUserLevel();
 }
-async function determineRole(fbUser, data){
-  if (!fbUser || fbUser.isAnonymous) return "guest";
-  const email = (fbUser.email || "").toLowerCase();
-  if (email){
-    try{
-      const doc = await fbDb.collection("teachers").doc(email).get();
-      if (doc.exists) return "teacher";
-    }catch(e){ console.warn("teacher check", e); }
+/* ---- administrator approval of accounts ----
+   A new Google/e-mail account starts as "pending": guest access (A1
+   only) until the administrator approves it as student or teacher, or
+   rejects it. The administrator (admins/{email}, or a teachers
+   document with role "admin") is the only one who can approve,
+   reject, revoke or change roles; an approved teacher cannot.
+   Records: accessRequests/{uid} (status pending/approved/rejected/
+   revoked + role), preApprovals/{email} (admin pre-approval that
+   activates at first sign-in), teachers/{email} (teacher grant,
+   written by the console or by the administrator on approval),
+   admins/{email} (administrator grant, console only).
+   Safe migration: a teachers/{email} document always keeps the
+   teacher role, so the existing teacher/administrator never locks
+   himself out. If accessRequests cannot be read (the new Firestore
+   rules are not published yet), the account keeps the old behaviour
+   (signed in = student, teacher document = teacher) instead of
+   locking everyone out; approval starts working once the rules are
+   published, and existing students without an approval then become
+   pending at their next sign-in. */
+/* ADMIN-ACCESS-START */
+function decideAccess(input){
+  const email = (input.email || "").toLowerCase();
+  if (input.anonymous || !email)
+    return { role:"guest", admin:false, accessStatus:null,
+             createRequest:null, legacy:false };
+  const admin = !!input.adminDoc ||
+    !!(input.teacherDoc && input.teacherDoc.role === "admin");
+  /* Teacher document (or the administrator) always wins: the existing
+     teacher keeps the panel even before/without an approval record. */
+  if (input.teacherDoc || admin)
+    return { role:"teacher", admin, accessStatus:"approved",
+             createRequest: input.request ? null
+               : { status:"approved", role:"teacher" },
+             legacy:false };
+  if (input.requestDenied)
+    return { role: input.legacyRole === "teacher" ? "teacher" : "student",
+             admin:false, accessStatus:null, createRequest:null,
+             legacy:true };
+  const pre = input.preApproval;
+  const preRole = pre && (pre.role === "student" || pre.role === "teacher")
+    ? pre.role : null;
+  const req = input.request;
+  if (req){
+    if (req.status === "approved" &&
+        (req.role === "student" || req.role === "teacher"))
+      return { role:req.role, admin:false, accessStatus:"approved",
+               createRequest:null, legacy:false };
+    if (preRole)
+      return { role:preRole, admin:false, accessStatus:"approved",
+               createRequest:{ status:"approved", role:preRole,
+                               update:true },
+               legacy:false };
+    if (req.status === "rejected" || req.status === "revoked")
+      return { role:"rejected", admin:false, accessStatus:req.status,
+               createRequest:null, legacy:false };
+    return { role:"pending", admin:false, accessStatus:"pending",
+             createRequest:null, legacy:false };
   }
-  if (data && data.role === "teacher") return "teacher";
-  return "student";
+  if (preRole)
+    return { role:preRole, admin:false, accessStatus:"approved",
+             createRequest:{ status:"approved", role:preRole },
+             legacy:false };
+  return { role:"pending", admin:false, accessStatus:"pending",
+           createRequest:{ status:"pending", role:null }, legacy:false };
+}
+function planAccessAction(action, rec, selfEmail){
+  if (!rec || !rec.email) return { error:"missing" };
+  if (selfEmail && rec.email.toLowerCase() === selfEmail.toLowerCase())
+    return { error:"self" };
+  switch (action){
+    case "approve-student":
+      return { status:"approved", role:"student", teacherDoc:"delete" };
+    case "approve-teacher":
+      return { status:"approved", role:"teacher", teacherDoc:"set" };
+    case "reject":
+      return { status:"rejected", role:null, teacherDoc:"delete" };
+    case "revoke":
+      return { status:"revoked", role:null, teacherDoc:"delete" };
+    default: return { error:"unknown" };
+  }
+}
+/* ADMIN-ACCESS-END */
+async function determineAccess(fbUser, data){
+  const email = (fbUser && fbUser.email || "").toLowerCase();
+  if (!fbUser || fbUser.isAnonymous || !email)
+    return decideAccess({ anonymous:true, email });
+  let teacherDoc = null, adminDoc = null, request = null,
+      preApproval = null, requestDenied = false;
+  try{
+    const doc = await fbDb.collection("teachers").doc(email).get();
+    if (doc.exists) teacherDoc = doc.data() || {};
+  }catch(e){ console.warn("teacher check", e); }
+  try{
+    const doc = await fbDb.collection("admins").doc(email).get();
+    if (doc.exists) adminDoc = doc.data() || {};
+  }catch(e){ /* rules not published yet: not an administrator (yet) */ }
+  try{
+    const doc = await fbDb.collection("accessRequests")
+      .doc(fbUser.uid).get();
+    if (doc.exists) request = doc.data() || {};
+  }catch(e){ requestDenied = true; console.warn("access request", e); }
+  if (!teacherDoc && !adminDoc && !requestDenied &&
+      !(request && request.status === "approved")){
+    try{
+      const doc = await fbDb.collection("preApprovals").doc(email).get();
+      if (doc.exists) preApproval = doc.data() || {};
+    }catch(e){ console.warn("pre-approval check", e); }
+  }
+  const access = decideAccess({ email, teacherDoc, adminDoc, request,
+    preApproval, requestDenied,
+    legacyRole: data && data.role === "teacher" ? "teacher" : null });
+  if (access.createRequest){
+    /* First sign-in creates the request the administrator sees (or the
+       approved record for a pre-approved address / a teacher granted
+       in the console). Best effort: if the rules are not published
+       yet the write is denied and retried at the next sign-in; a
+       pending account stays pending either way. */
+    const cr = access.createRequest;
+    const name = fbUser.displayName || state.user.nickname ||
+      email.split("@")[0];
+    const record = { uid: fbUser.uid, email, name,
+      status: cr.status, role: cr.role,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+    if (!cr.update)
+      record.requestedAt =
+        firebase.firestore.FieldValue.serverTimestamp();
+    if (cr.status === "approved"){
+      record.decidedBy = preApproval ? "pre-approval" : "teachers";
+      record.decidedAt =
+        firebase.firestore.FieldValue.serverTimestamp();
+    }
+    try{
+      await fbDb.collection("accessRequests").doc(fbUser.uid)
+        .set(record, { merge:true });
+      /* A pre-approved teacher also needs the teachers document the
+         Firestore rules check; the rules allow creating only one's
+         own, and only with a matching pre-approval. */
+      if (cr.status === "approved" && cr.role === "teacher" &&
+          preApproval && !teacherDoc)
+        await fbDb.collection("teachers").doc(email)
+          .set({ role:"teacher", email,
+                 grantedBy:"pre-approval",
+                 updatedAt:
+                   firebase.firestore.FieldValue.serverTimestamp() },
+               { merge:true });
+    }catch(e){ console.warn("create access request", e); }
+  }
+  return access;
+}
+
+/* ---- administrator panel: approve / reject / revoke / pre-approve ---- */
+function adminDateLabel(ts){
+  const sec = ts && (ts.seconds || (ts.toDate && ts.toDate() / 1000));
+  if (!sec) return "";
+  const d = new Date(sec * 1000);
+  return d.toLocaleDateString(
+    LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB" : "ja-JP");
+}
+async function loadAdminData(){
+  if (!firebaseReady() || !state.auth.admin) return;
+  state.admin.loading = true;
+  try{
+    const [reqSnap, preSnap] = await Promise.all([
+      fbDb.collection("accessRequests").get(),
+      fbDb.collection("preApprovals").get()]);
+    state.admin.requests = reqSnap.docs.map(d =>
+      ({ uid:d.id, ...d.data() }));
+    state.admin.preApprovals = preSnap.docs.map(d =>
+      ({ email:d.id, ...d.data() }));
+    state.admin.denied = false;
+  }catch(e){
+    console.warn("admin data", e);
+    state.admin.denied = !!(e && e.code === "permission-denied");
+    if (!state.admin.denied) toast(t("adminActionFailed"));
+  }
+  state.admin.loading = false;
+  state.admin.loaded = true;
+}
+function adminRowHtml(rec, buttonsHtml, statusLabel){
+  const date = adminDateLabel(rec.requestedAt);
+  return '<div class="adminrow"><div class="adminrow-main"><b>' +
+    esc(rec.name || rec.email || "") + "</b><small>" +
+    esc(rec.email || "") +
+    (date ? " · " + t("requestedOn") + ": " + esc(date) : "") +
+    (statusLabel ? " · " + esc(statusLabel) : "") +
+    '</small></div><div class="adminbtns">' + buttonsHtml +
+    "</div></div>";
+}
+function renderAdminBox(){
+  const box = $("#adminBox");
+  if (!box) return;
+  if (state.admin.denied){
+    box.innerHTML = '<div class="card"><p class="err" style="margin:0">' +
+      t("adminNotActive") + "</p></div>";
+    return;
+  }
+  if (!state.admin.loaded){
+    box.innerHTML = '<div class="card"><p class="sub" style="margin:0">' +
+      t("resultsLoading") + "</p></div>";
+    return;
+  }
+  const byDate = (a, b) =>
+    ((a.requestedAt && a.requestedAt.seconds) || 0) -
+    ((b.requestedAt && b.requestedAt.seconds) || 0);
+  const byName = (a, b) =>
+    String(a.name || a.email).localeCompare(String(b.name || b.email));
+  const pending = state.admin.requests
+    .filter(r => r.status === "pending").sort(byDate);
+  const students = state.admin.requests
+    .filter(r => r.status === "approved" && r.role === "student")
+    .sort(byName);
+  const teachers = state.admin.requests
+    .filter(r => r.status === "approved" && r.role === "teacher")
+    .sort(byName);
+  const rejected = state.admin.requests
+    .filter(r => r.status === "rejected" || r.status === "revoked")
+    .sort(byDate);
+  const btn = (action, uid, cls, label) =>
+    '<button class="btn small ' + cls + '" data-admin-action="' + action +
+    '" data-admin-uid="' + esc(uid) + '">' + label + "</button>";
+  const approveBtns = rec =>
+    btn("approve-student", rec.uid, "", t("approveStudent")) +
+    btn("approve-teacher", rec.uid, "purple", t("approveTeacher"));
+  let html = '<div class="card">';
+  html += '<p class="adminsub" style="margin-top:0">' + t("adminPending") +
+    " (" + pending.length + ")</p>";
+  html += pending.length
+    ? pending.map(rec => adminRowHtml(rec, approveBtns(rec) +
+        btn("reject", rec.uid, "ghost", t("rejectBtn")))).join("")
+    : '<p class="sub">' + t("adminNoPending") + "</p>";
+  html += '<p class="adminsub">' + t("adminStudents") +
+    " (" + students.length + ")</p>";
+  html += students.length
+    ? students.map(rec => adminRowHtml(rec,
+        btn("approve-teacher", rec.uid, "purple", t("makeTeacher")) +
+        btn("revoke", rec.uid, "ghost", t("revokeBtn")))).join("")
+    : '<p class="sub">' + t("adminNoUsers") + "</p>";
+  html += '<p class="adminsub">' + t("adminTeachers") +
+    " (" + teachers.length + ")</p>";
+  html += teachers.length
+    ? teachers.map(rec => adminRowHtml(rec,
+        rec.uid === state.auth.uid
+          ? '<span class="rolepill teacher">' + t("adminSelf") + "</span>"
+          : btn("approve-student", rec.uid, "", t("makeStudent")) +
+            btn("revoke", rec.uid, "ghost", t("revokeBtn")))).join("")
+    : '<p class="sub">' + t("adminNoUsers") + "</p>";
+  html += '<p class="adminsub">' + t("adminRejected") +
+    " (" + rejected.length + ")</p>";
+  html += rejected.length
+    ? rejected.map(rec => adminRowHtml(rec, approveBtns(rec),
+        t(rec.status === "revoked" ? "adminStatusRevoked"
+                                   : "adminStatusRejected"))).join("")
+    : '<p class="sub">' + t("adminNoRejected") + "</p>";
+  html += '<div style="margin-top:14px"><button class="btn ghost small" ' +
+    'id="adminRefreshBtn">' + t("refresh") + "</button></div></div>";
+
+  html += '<div class="card"><p class="adminsub" style="margin-top:0">' +
+    t("adminPreTitle") + '</p><p class="sub">' + t("adminPreSub") +
+    '</p><div class="adminpre">' +
+    '<input class="field" id="adminPreEmail" type="email" ' +
+    'autocomplete="off" aria-label="' + t("adminPreEmail") +
+    '" placeholder="' + t("adminPreEmail") + '">' +
+    '<select class="field" id="adminPreRole" aria-label="' +
+    t("adminPreTitle") + '">' +
+    '<option value="student">' + t("roleStudent") + "</option>" +
+    '<option value="teacher">' + t("roleTeacher") + "</option></select>" +
+    '<button class="btn navy" id="adminPreBtn">' + t("adminPreBtn") +
+    '</button></div><p class="err" id="adminPreErr"></p>' +
+    '<p class="adminsub">' + t("adminPreList") + " (" +
+    state.admin.preApprovals.length + ")</p>" +
+    (state.admin.preApprovals.length
+      ? state.admin.preApprovals.slice().sort(byName).map(rec =>
+          adminRowHtml({ name: rec.email, email: rec.email },
+            '<span class="rolepill' +
+            (rec.role === "teacher" ? " teacher" : "") + '">' +
+            roleLabel(rec.role) + "</span>" +
+            '<button class="btn small ghost" data-pre-remove="' +
+            esc(rec.email) + '">' + t("adminRemovePre") + "</button>"))
+          .join("")
+      : '<p class="sub">' + t("adminNoPre") + "</p>") +
+    "</div>";
+  box.innerHTML = html;
+  box.querySelectorAll("[data-admin-action]").forEach(b =>
+    b.addEventListener("click", () =>
+      confirmAdminAction(b.dataset.adminAction, b.dataset.adminUid)));
+  const refreshBtn = box.querySelector("#adminRefreshBtn");
+  if (refreshBtn) refreshBtn.addEventListener("click", async () => {
+    await loadAdminData(); renderAdminBox();
+  });
+  const preBtn = box.querySelector("#adminPreBtn");
+  if (preBtn) preBtn.addEventListener("click", addPreApproval);
+  box.querySelectorAll("[data-pre-remove]").forEach(b =>
+    b.addEventListener("click", () => removePreApproval(b.dataset.preRemove)));
+}
+async function renderAdminSection(){
+  renderAdminBox();
+  await loadAdminData();
+  renderAdminBox();
+}
+function confirmAdminAction(action, uid){
+  const rec = state.admin.requests.find(r => r.uid === uid);
+  if (!rec) return;
+  const needsConfirm = action === "reject" || action === "revoke" ||
+    (action === "approve-student" && rec.status === "approved" &&
+     rec.role === "teacher");
+  if (!needsConfirm){ adminAccessAction(action, uid); return; }
+  const msg = action === "reject" ? t("adminConfirmReject")
+    : action === "revoke" ? t("adminConfirmRevoke")
+    : t("adminConfirmDemote");
+  const label = action === "reject" ? t("rejectBtn")
+    : action === "revoke" ? t("revokeBtn") : t("makeStudent");
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button><h3>' + label + "</h3>" +
+    '<p class="sub"><b>' + esc(rec.name || "") + "</b> (" +
+    esc(rec.email || "") + ") — " + msg + "</p>" +
+    '<div class="grid2"><button class="btn ghost" data-close>' +
+    t("cancel") + '</button><button class="btn red" id="adminYesBtn">' +
+    label + "</button></div>");
+  bindClose();
+  $("#adminYesBtn").addEventListener("click", async () => {
+    closeModal();
+    await adminAccessAction(action, uid);
+  });
+}
+async function adminAccessAction(action, uid){
+  const rec = state.admin.requests.find(r => r.uid === uid);
+  const plan = planAccessAction(action, rec, state.auth.email);
+  if (plan.error){ toast(t("adminActionFailed")); return; }
+  const email = rec.email.toLowerCase();
+  try{
+    /* Teacher grant first: approving a teacher creates the teachers
+       document the rules check; demoting/rejecting/revoking deletes
+       it before the status changes, so access really ends. */
+    if (plan.teacherDoc === "set")
+      await fbDb.collection("teachers").doc(email).set(
+        { role:"teacher", email, grantedBy: state.auth.email,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
+        { merge:true });
+    else if (plan.teacherDoc === "delete")
+      await fbDb.collection("teachers").doc(email).delete();
+    await fbDb.collection("accessRequests").doc(uid).update({
+      status: plan.status, role: plan.role,
+      decidedBy: state.auth.email,
+      decidedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    toast(t("adminActionDone"));
+    await loadAdminData();
+    renderAdminBox();
+  }catch(e){
+    console.warn("admin action", e);
+    toast(t("adminActionFailed"));
+    await loadAdminData();
+    renderAdminBox();
+  }
+}
+async function addPreApproval(){
+  const input = $("#adminPreEmail"), err = $("#adminPreErr");
+  const email = (input.value || "").trim().toLowerCase();
+  const role = $("#adminPreRole").value === "teacher"
+    ? "teacher" : "student";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+    err.textContent = t("adminEmailErr"); return;
+  }
+  try{
+    await fbDb.collection("preApprovals").doc(email).set({
+      email, role, createdBy: state.auth.email,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
+      { merge:true });
+    toast(t("adminActionDone"));
+    await loadAdminData();
+    renderAdminBox();
+  }catch(e){
+    console.warn("pre-approve", e);
+    err.textContent = t("adminActionFailed");
+  }
+}
+async function removePreApproval(email){
+  try{
+    await fbDb.collection("preApprovals").doc(email).delete();
+    toast(t("adminActionDone"));
+    await loadAdminData();
+    renderAdminBox();
+  }catch(e){
+    console.warn("remove pre-approval", e);
+    toast(t("adminActionFailed"));
+  }
 }
 function normalizeSet(id, d, isTeacherSet){
   return { id, themePl: d.themePl || d.name || id,
@@ -14555,8 +15127,8 @@ async function handleAuthUser(fbUser){
   const seq = ++authSeq;
   if (!fbUser){
     const hadUser = !!state.auth.uid;
-    state.auth = { uid:null, email:null, role:"guest",
-                   preview:false, ready:true };
+    state.auth = { uid:null, email:null, role:"guest", admin:false,
+                   accessStatus:null, preview:false, ready:true };
     if (hadUser) resetSessionState();
     syncUserLevel();
     renderChrome();
@@ -14574,7 +15146,11 @@ async function handleAuthUser(fbUser){
   }catch(e){ console.warn("load user", e); }
   if (seq !== authSeq) return;
   applyUserData(data, fbUser);
-  state.auth.role = await determineRole(fbUser, data);
+  const access = await determineAccess(fbUser, data);
+  if (seq !== authSeq) return;
+  state.auth.role = access.role;
+  state.auth.admin = access.admin;
+  state.auth.accessStatus = access.accessStatus;
   if (seq !== authSeq) return;
   state.auth.ready = true;
   syncUserLevel();
@@ -14594,7 +15170,11 @@ async function handleAuthUser(fbUser){
   if (pendingWelcome){
     pendingWelcome = false;
     closeModal();
-    if (!showWelcome)
+    if (isPending()) toast(t("pendingTitle"));
+    else if (isRejected())
+      toast(t(state.auth.accessStatus === "revoked" ? "revokedTitle"
+                                                    : "rejectedTitle"));
+    else if (!showWelcome)
       toast(t("welcome") + (LANG==="ja"?"、":", ") + state.user.nickname);
   }
   if (showWelcome){ closeModal(); openWelcome(); }
@@ -14611,8 +15191,10 @@ function resetSessionState(){
   state.groupProgress = { byGroup:{}, sessionByUid:{}, sessionByNick:{},
                           loading:false, loadedSig:"" };
   state.materialId = null; state.materialFrom = "home";
-  state.auth = { uid:null, email:null, role:"guest",
-                 preview:false, ready:true };
+  state.auth = { uid:null, email:null, role:"guest", admin:false,
+                 accessStatus:null, preview:false, ready:true };
+  state.admin = { requests: [], preApprovals: [], denied: false,
+                  loading: false, loaded: false };
   state.user = { nickname:t("guest"), level:"A1", xp:0, streak:0,
                  lastStudyDate:null, guest:true };
   state.myVocab = new Set();
@@ -14673,6 +15255,7 @@ async function signOutFlow(){
 }
 function previewLogin(role, nick, uid){
   state.auth = { uid: uid || ("preview-" + role), email:null, role,
+                 admin:false, accessStatus:null,
                  preview:true, ready:true };
   state.user.nickname = nick ||
     (role === "teacher" ? t("teacherNick") : t("studentNick"));
@@ -14747,8 +15330,8 @@ async function guestFlow(){
   const nick = $("#authNick") ? $("#authNick").value.trim() : "";
   if (nick) state.user.nickname = nick;
   if (!firebaseConfigured()){
-    state.auth = { uid:null, email:null, role:"guest",
-                   preview:true, ready:true };
+    state.auth = { uid:null, email:null, role:"guest", admin:false,
+                   accessStatus:null, preview:true, ready:true };
     if (!nick) state.user.nickname = t("guest");
     syncUserLevel();
     closeModal();
@@ -14770,15 +15353,25 @@ async function guestFlow(){
   }
 }
 function openAuth(){
-  if (!isGuest()){
+  if (state.auth.role !== "guest"){
     openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
       "<h3>" + t("account") + "</h3>" +
       '<p class="sub">' + t("signedInAs") + (LANG==="ja"?"：":": ") +
       "<b>" + esc(state.user.nickname) + "</b>" +
       (state.auth.email ? "<br>" + esc(state.auth.email) : "") +
       '<br><span class="rolepill' +
-      (state.auth.role === "teacher" ? " teacher" : "") + '">' +
-      roleLabel(state.auth.role) + "</span></p>" +
+      (state.auth.role === "teacher" ? " teacher" :
+       state.auth.role === "pending" ? " pending" :
+       state.auth.role === "rejected" ? " rejected" : "") + '">' +
+      roleLabel(state.auth.role) + "</span>" +
+      (state.auth.admin
+        ? ' <span class="rolepill teacher">' + t("roleAdmin") + "</span>"
+        : "") + "</p>" +
+      ((isPending() || isRejected())
+        ? '<p class="sub">' + t(isPending() ? "pendingBody" :
+            (state.auth.accessStatus === "revoked" ? "revokedBody"
+                                                   : "rejectedBody")) +
+          "</p>" : "") +
       (firebaseConfigured() ? "" :
         '<p class="sub" style="font-size:12.5px">' + t("firebaseOff") + "</p>") +
       '<button class="btn block red" id="signOutBtn">' + t("signOut") + "</button>");
@@ -14959,8 +15552,8 @@ function initFirebase(){
        Ignored completely once FIREBASE_CONFIG is pasted. */
     const preview = new URLSearchParams(location.search).get("preview");
     if (preview === "teacher" || preview === "student"){
-      state.auth = { uid:null, email:null, role:preview,
-                     preview:true, ready:true };
+      state.auth = { uid:null, email:null, role:preview, admin:false,
+                     accessStatus:null, preview:true, ready:true };
       state.user.nickname =
         preview === "teacher" ? t("teacherNick") : t("studentNick");
       syncUserLevel();
