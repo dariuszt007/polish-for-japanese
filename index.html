@@ -364,6 +364,17 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .wordrows{display:grid;gap:10px}
 .wordrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 @media(max-width:560px){.wordrow{grid-template-columns:1fr 1fr}.wordrow input:last-child{grid-column:1/-1}}
+/* teacher panel tabs: one section at a time, sticky under the top bar */
+.teachertabs{position:sticky;top:calc(var(--topbar-h,128px) + 6px);z-index:25;display:flex;gap:8px;overflow-x:auto;padding:8px 2px;margin:2px -2px 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.teachertabs::-webkit-scrollbar{display:none}
+.teachertab{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:900;font-size:15px;min-height:48px;white-space:nowrap}
+.teachertab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+@media(prefers-color-scheme:dark){.teachertab.active{background:var(--purple);border-color:var(--purple)}}
+.teachertabbadge{background:var(--red);color:#fff;border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;padding:0 7px;font-size:13px;font-weight:900}
+.teachertabbadge[hidden]{display:none}
+.teachertabdesc{margin:0 0 4px}
+#view-teacher .teachertabdesc + h2{margin-top:16px}
+@media(max-width:560px){.teachertab{padding:10px 13px;font-size:14.5px}}
 /* modal & toast */
 .overlay{position:fixed;inset:0;background:rgba(10,13,32,.55);z-index:60;display:none;align-items:flex-end;justify-content:center;padding:0}
 .overlay.on{display:flex}
@@ -797,7 +808,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.10";
+const BUILD_VERSION = "2026-12-21.11";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -901,6 +912,12 @@ ja:{
   finish:"おつかれさまでした！", score:"スコア", earnedXp:"獲得XP", correctCount:"正解数",
   backHome:"ホームに戻る", playAgain:"もう一度",
   teacherTitle:"先生パネル", teacherSub:"クラス用の単語セットと参加用PIN・QRコードを作成します。",
+  tabSession:"セッション", tabSets:"セット", tabMaterials:"教材", tabGroups:"グループ", tabAdmin:"管理者",
+  tabSessionDesc:"ライブレッスン：先生ID・PIN・セット選択・問題タイプ・QRコード・生徒の結果。",
+  tabSetsDesc:"自分の単語セットを作成して、グループや全生徒に共有します。",
+  tabMaterialsDesc:"レッスン教材：本文・リンク・付けた問題セットを生徒に共有します。",
+  tabGroupsDesc:"グループ／クラス：参加コード、生徒、進捗の確認。",
+  tabAdminDesc:"アカウント承認：承認待ち・生徒・先生。",
   teacherId:"先生ID", teacherIdHint:"ひらがなは使えません（英数字・カタカナ・漢字は可）",
   teacherIdErr:"先生IDにひらがなは使えません。",
   studentPin:"生徒用PIN（数字のみ）", pinHint:"4〜6桁の数字", pinErr:"PINは4〜6桁の数字で入力してください。",
@@ -928,7 +945,7 @@ ja:{
   shareTitle:"自宅復習用にセットを共有",
   shareSub:"共有したセットは、ログインした生徒の学習モードにPINなしで表示されます。ゲストには表示されません。",
   shareNone:"共有しない", shareGroups:"選んだグループに共有", shareAll:"ログインした全生徒に共有",
-  shareNoSets:"まず上の欄で自分のセットを作成してください。", shareNoGroups:"まず上の欄でグループを作成してください。",
+  shareNoSets:"まず上の欄で自分のセットを作成してください。", shareNoGroups:"まず「グループ」タブでグループを作成してください。",
   shareSaved:"共有設定を保存しました。",
   myGroups:"マイグループ", myGroupsSub:"先生のコードを入力するか、レッスンのQRコードをスキャンするとグループに参加でき、自宅復習用のセットが見られます。",
   joinGroupCode:"グループコード", joinGroupBtn:"グループに参加",
@@ -952,7 +969,7 @@ ja:{
   materialBody:"レッスンの内容", materialBodyHint:"書式：# 見出し、**太字**、- 箇条書き、1. 番号付きリスト。空行で段落が分かれます。",
   materialLinks:"リンク（PDF・動画・ウェブサイト）", materialLinkLabel:"リンク名", materialLinkUrl:"https://…",
   addLink:"リンクを追加", removeLink:"削除",
-  materialSet:"付ける問題セット（任意）", materialNoSet:"セットなし", materialNoSets:"まず上の欄で自分のセットを作成すると、教材に付けられます。",
+  materialSet:"付ける問題セット（任意）", materialNoSet:"セットなし", materialNoSets:"まず「セット」タブで自分のセットを作成すると、教材に付けられます。",
   materialShare:"この教材を共有", saveMaterial:"教材を保存", materialSaved:"教材を保存しました。",
   newMaterial:"新しい教材", editMaterial:"編集", deleteMaterial:"教材を削除",
   deleteMaterialConfirm:"この教材を削除しますか？共有先の生徒にも見えなくなります。",
@@ -1284,6 +1301,12 @@ en:{
   finish:"Great work!", score:"Score", earnedXp:"XP earned", correctCount:"Correct",
   backHome:"Back home", playAgain:"Play again",
   teacherTitle:"Teacher panel", teacherSub:"Create class word sets, a student PIN and a QR code.",
+  tabSession:"Session", tabSets:"Sets", tabMaterials:"Materials", tabGroups:"Groups", tabAdmin:"Administrator",
+  tabSessionDesc:"Live lesson: teacher ID, PIN, set choice, question types, QR code and student results.",
+  tabSetsDesc:"Create your own word sets and share them with groups or all students.",
+  tabMaterialsDesc:"Lesson materials: content, links and an attached question set for students.",
+  tabGroupsDesc:"Groups and classes: join codes, students and their progress.",
+  tabAdminDesc:"Account approval: waiting accounts, students and teachers.",
   teacherId:"Teacher ID", teacherIdHint:"Hiragana is not allowed",
   teacherIdErr:"Teacher ID cannot contain hiragana.",
   studentPin:"Student PIN (numbers only)", pinHint:"4–6 digits", pinErr:"PIN must be 4–6 digits.",
@@ -1311,7 +1334,7 @@ en:{
   shareTitle:"Share a set for homework review",
   shareSub:"A shared set appears in logged-in students' learning modes, without a PIN. Guests never see it.",
   shareNone:"Do not share", shareGroups:"Selected groups", shareAll:"All logged-in students",
-  shareNoSets:"First create your own set above.", shareNoGroups:"First create a group above.",
+  shareNoSets:"First create your own set above.", shareNoGroups:"First create a group in the Groups tab.",
   shareSaved:"Sharing saved.",
   myGroups:"My groups", myGroupsSub:"Enter the teacher's code or scan a lesson QR code to join a group and see its sets for homework review.",
   joinGroupCode:"Group code", joinGroupBtn:"Join group",
@@ -1335,7 +1358,7 @@ en:{
   materialBody:"Lesson content", materialBodyHint:"Formatting: # heading, **bold**, - bullet list, 1. numbered list. An empty line starts a new paragraph.",
   materialLinks:"Links (PDF, video, websites)", materialLinkLabel:"Link label", materialLinkUrl:"https://…",
   addLink:"Add link", removeLink:"Remove",
-  materialSet:"Attached question set (optional)", materialNoSet:"No set", materialNoSets:"Create your own set above first to attach it to a material.",
+  materialSet:"Attached question set (optional)", materialNoSet:"No set", materialNoSets:"Create your own set in the Sets tab first to attach it to a material.",
   materialShare:"Share this material", saveMaterial:"Save material", materialSaved:"Material saved.",
   newMaterial:"New material", editMaterial:"Edit", deleteMaterial:"Delete material",
   deleteMaterialConfirm:"Delete this material? Students it is shared with will no longer see it.",
@@ -1667,6 +1690,12 @@ pl:{
   finish:"Świetna robota!", score:"Wynik", earnedXp:"Zdobyte XP", correctCount:"Poprawne",
   backHome:"Wróć na start", playAgain:"Zagraj ponownie",
   teacherTitle:"Panel nauczyciela", teacherSub:"Twórz zestawy słów, PIN ucznia i kod QR.",
+  tabSession:"Sesja", tabSets:"Zestawy", tabMaterials:"Materiały", tabGroups:"Grupy", tabAdmin:"Administrator",
+  tabSessionDesc:"Lekcja na żywo: ID nauczyciela, PIN, wybór zestawów, typy pytań, kod QR i wyniki uczniów.",
+  tabSetsDesc:"Twórz własne zestawy słów i udostępniaj je grupom albo wszystkim uczniom.",
+  tabMaterialsDesc:"Materiały lekcji: treść, linki i podpięty zestaw pytań dla uczniów.",
+  tabGroupsDesc:"Grupy i klasy: kody dołączenia, uczniowie i podgląd ich postępów.",
+  tabAdminDesc:"Akceptacja kont: oczekujący, uczniowie i nauczyciele.",
   teacherId:"ID nauczyciela", teacherIdHint:"Hiragana jest niedozwolona",
   teacherIdErr:"ID nauczyciela nie może zawierać hiragany.",
   studentPin:"PIN ucznia (tylko cyfry)", pinHint:"4–6 cyfr", pinErr:"PIN musi mieć 4–6 cyfr.",
@@ -1694,7 +1723,7 @@ pl:{
   shareTitle:"Udostępnij zestaw do powtórki w domu",
   shareSub:"Udostępniony zestaw pojawia się zalogowanym uczniom w trybach nauki, bez PIN-u. Goście nigdy go nie widzą.",
   shareNone:"Nie udostępniaj", shareGroups:"Wybranym grupom", shareAll:"Wszystkim zalogowanym uczniom",
-  shareNoSets:"Najpierw utwórz własny zestaw powyżej.", shareNoGroups:"Najpierw utwórz grupę powyżej.",
+  shareNoSets:"Najpierw utwórz własny zestaw powyżej.", shareNoGroups:"Najpierw utwórz grupę w zakładce Grupy.",
   shareSaved:"Udostępnianie zapisane.",
   myGroups:"Moje grupy", myGroupsSub:"Wpisz kod od nauczyciela albo zeskanuj QR lekcji, aby dołączyć do grupy i widzieć jej zestawy do powtórki w domu.",
   joinGroupCode:"Kod grupy", joinGroupBtn:"Dołącz do grupy",
@@ -1718,7 +1747,7 @@ pl:{
   materialBody:"Treść lekcji", materialBodyHint:"Formatowanie: # nagłówek, **pogrubienie**, - lista, 1. lista numerowana. Pusta linia zaczyna nowy akapit.",
   materialLinks:"Linki (PDF, wideo, strony)", materialLinkLabel:"Nazwa linku", materialLinkUrl:"https://…",
   addLink:"Dodaj link", removeLink:"Usuń",
-  materialSet:"Podpięty zestaw pytań (opcjonalnie)", materialNoSet:"Bez zestawu", materialNoSets:"Najpierw utwórz własny zestaw powyżej, aby podpiąć go pod materiał.",
+  materialSet:"Podpięty zestaw pytań (opcjonalnie)", materialNoSet:"Bez zestawu", materialNoSets:"Najpierw utwórz własny zestaw w zakładce Zestawy, aby podpiąć go pod materiał.",
   materialShare:"Udostępnij ten materiał", saveMaterial:"Zapisz materiał", materialSaved:"Materiał zapisany.",
   newMaterial:"Nowy materiał", editMaterial:"Edytuj", deleteMaterial:"Usuń materiał",
   deleteMaterialConfirm:"Usunąć ten materiał? Uczniowie, którym jest udostępniony, przestaną go widzieć.",
@@ -6084,6 +6113,8 @@ const state = {
   teacher: { id:"", pin:"", selected:new Set(DB.publicSets.map(s=>s.id)),
              order:"random", types:new Set(["flash","quiz"]), session:null,
              sessionGroup:"",     // group code linked to the next session
+             tab:"session",       // visible panel tab (session only)
+             setDraft:null,       // custom-set form being written
              materialDraft:null },// lesson material being written/edited
   groupsDenied: false,
   progressDenied: false,    // Firestore rules for group progress not published yet
@@ -12290,20 +12321,81 @@ function renderPlaceResult(el, P){
 }
 /* PLACEMENT-MODULE-END */
 
+/* Teacher Panel tabs: Sesja / Zestawy / Materiały / Grupy, plus
+   Administrator for the admin only. One tab renders at a time; the
+   last tab is remembered in state for the session. Every section
+   keeps its ids and handlers, and the sub-renderers already no-op
+   when their box is not in the DOM, so cross-tab refresh calls
+   (e.g. creating a group refreshing sharing) stay safe. Drafts are
+   captured before the panel re-renders, so switching tabs never
+   loses a half-written set or material. */
+function teacherTabs(){
+  const tabs = [["session","tabSession","tabSessionDesc"],
+    ["sets","tabSets","tabSetsDesc"],
+    ["materials","tabMaterials","tabMaterialsDesc"],
+    ["groups","tabGroups","tabGroupsDesc"]];
+  if (state.auth.admin) tabs.push(["admin","tabAdmin","tabAdminDesc"]);
+  return tabs;
+}
+function adminPendingCount(){
+  return state.admin.loaded
+    ? state.admin.requests.filter(r => r.status === "pending").length : 0;
+}
+function updateAdminTabBadge(){
+  const badge = $("#adminTabBadge"); if (!badge) return;
+  const n = adminPendingCount();
+  badge.textContent = n;
+  badge.hidden = !(n > 0);
+}
+function captureSetDraft(){
+  const name = $("#customSetName"); if (!name) return;
+  state.teacher.setDraft = { name: name.value,
+    rows: Array.from(document.querySelectorAll("#wordRows .wordrow"))
+      .map(r => ({ pl: r.querySelector('[data-w="pl"]').value,
+                   ja: r.querySelector('[data-w="ja"]').value,
+                   kana: r.querySelector('[data-w="kana"]').value })) };
+}
+function scrollTeacherPanelTop(){
+  const view = $("#view-teacher"); if (!view) return;
+  const topbar = $("#topbar");
+  const offset = (topbar ? topbar.offsetHeight : 0) + 6;
+  const y = view.getBoundingClientRect().top + window.scrollY - offset;
+  const root = document.documentElement;
+  root.style.scrollBehavior = "auto";
+  window.scrollTo(0, Math.max(0, y));
+  root.style.scrollBehavior = "";
+}
+function switchTeacherTab(tab){
+  if (state.teacher.tab === tab){ scrollTeacherPanelTop(); return; }
+  captureMaterialDraft();
+  captureSetDraft();
+  state.teacher.tab = tab;
+  renderTeacher();
+  scrollTeacherPanelTop();
+}
 function renderTeacher(){
   maybeRetryTeacherData();
+  captureMaterialDraft();
+  captureSetDraft();
   const th = state.teacher;
+  const tabs = teacherTabs();
+  if (!tabs.some(x => x[0] === th.tab)) th.tab = "session";
+  const tab = th.tab;
   const typeDefs = [["flash","typeFlash"],["quiz","typeQuiz"],["typing","typeTyping"],["listening","typeListening"],["speaking","typeSpeaking"]];
-  $("#view-teacher").innerHTML =
-    "<h1>" + t("teacherTitle") + '</h1><p class="sub">' + t("teacherSub") +
-    (firebaseReady() ? " " + t("teacherSaveNote") : "") + "</p>" +
-    statusBanners() +
+  /* The tab bar sticks right under the sticky top bar; measure it
+     (its height changes with width and on rotation). */
+  const syncTopbarH = () => {
+    const tb = $("#topbar");
+    if (tb) document.documentElement.style
+      .setProperty("--topbar-h", tb.offsetHeight + "px");
+  };
+  syncTopbarH();
+  if (!state._topbarResizeBound){
+    state._topbarResizeBound = true;
+    window.addEventListener("resize", syncTopbarH);
+  }
 
-    (state.auth.admin
-      ? "<h2>" + t("adminTitle") + '</h2><p class="sub">' + t("adminSub") +
-        '</p><div id="adminBox"></div>'
-      : "") +
-
+  const sessionHtml =
     '<div class="card"><label class="flabel" style="margin-top:0">' + t("teacherId") + "</label>" +
       '<input class="field" id="teacherId" aria-label="' + t("teacherId") + '" autocomplete="off" value="' + esc(th.id) + '">' +
       '<p class="sub" style="margin:7px 0 0;font-size:13px">' + t("teacherIdHint") + "</p>" +
@@ -12314,28 +12406,10 @@ function renderTeacher(){
         '<button class="btn ghost" id="genPinBtn">' + t("generatePin") + "</button></div>" +
       '<p class="err" id="pinErr"></p></div>' +
 
-    "<h2>" + t("groupsTitle") + '</h2><p class="sub">' + t("groupsSub") +
-    '</p><div id="groupsBox"></div>' +
-
-    "<h2>" + t("createSet") + "</h2>" +
-    '<div class="card"><label class="flabel" style="margin-top:0">' + t("setName") + "</label>" +
-      '<input class="field" id="customSetName" aria-label="' + t("setName") + '">' +
-      '<div class="wordrows" id="wordRows" style="margin-top:14px"></div>' +
-      '<p class="err" id="customErr"></p>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
-        '<button class="btn ghost" id="addRowBtn">＋ ' + t("addRow") + "</button>" +
-        '<button class="btn navy" id="saveSetBtn">' + t("saveSet") + "</button></div></div>" +
-
     "<h2>" + t("selectSets") + "</h2>" +
     '<div style="margin-bottom:12px"><button class="btn ghost" id="selectAllBtn">' + t("selectAll") + "</button></div>" +
     '<div class="checkgrid" id="teacherSets"></div>' +
     '<p class="err" id="setsErr"></p>' +
-
-    "<h2>" + t("shareTitle") + '</h2><p class="sub">' + t("shareSub") +
-    '</p><div id="shareBox"></div>' +
-
-    "<h2>" + t("materialsTitle") + '</h2><p class="sub">' + t("materialsSub") +
-    '</p><div id="materialsBox"></div>' +
 
     "<h2>" + t("order") + "</h2>" +
     '<div class="chiprow">' +
@@ -12355,107 +12429,188 @@ function renderTeacher(){
     '<button class="btn block red" id="genSessionBtn" style="margin-top:18px">' + t("generateSession") + "</button>" +
     '<div id="sessionOut" style="margin-top:20px"></div>';
 
-  /* word rows for custom set */
-  const rowsEl = $("#wordRows");
-  const addRow = () => {
-    const row = document.createElement("div");
-    row.className = "wordrow";
-    row.innerHTML =
-      '<input class="field" data-w="pl" placeholder="' + t("polishWord") + '">' +
-      '<input class="field" data-w="ja" placeholder="' + t("japaneseMeaning") + '">' +
-      '<input class="field" data-w="kana" placeholder="' + t("katakana") + '">';
-    rowsEl.appendChild(row);
-  };
-  addRow(); addRow(); addRow();
-  $("#addRowBtn").addEventListener("click", addRow);
-  $("#saveSetBtn").addEventListener("click", async () => {
-    const name = $("#customSetName").value.trim();
-    const words = Array.from(rowsEl.querySelectorAll(".wordrow")).map(r => ({
-      pl: r.querySelector('[data-w="pl"]').value.trim(),
-      ja: r.querySelector('[data-w="ja"]').value.trim(),
-      kana: r.querySelector('[data-w="kana"]').value.trim()
-    })).filter(w => w.pl && w.ja);
-    if (!name){ $("#customErr").textContent = t("needSetName"); return; }
-    if (!words.length){ $("#customErr").textContent = t("needWords"); return; }
-    let id = "custom-" + Date.now();
-    if (firebaseReady()) id = fbDb.collection("teacherSets").doc().id;
-    const seenWord = new Set();
-    const customWords = words.filter(w => {
-      const k = w.pl.toLowerCase() + "|" + w.ja;
-      if (seenWord.has(k)) return false; seenWord.add(k); return true;
-    }).map((w,i) => {
-      const word = W(w.pl, w.ja, w.kana || kanaFor(w.pl));
-      word.id = id + ":" + i + ":" + w.pl;
-      return word;
+  const setDraft = th.setDraft || { name:"", rows:[] };
+  const setsHtml =
+    "<h2>" + t("createSet") + "</h2>" +
+    '<div class="card"><label class="flabel" style="margin-top:0">' + t("setName") + "</label>" +
+      '<input class="field" id="customSetName" aria-label="' + t("setName") +
+        '" value="' + esc(setDraft.name) + '">' +
+      '<div class="wordrows" id="wordRows" style="margin-top:14px"></div>' +
+      '<p class="err" id="customErr"></p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+        '<button class="btn ghost" id="addRowBtn">＋ ' + t("addRow") + "</button>" +
+        '<button class="btn navy" id="saveSetBtn">' + t("saveSet") + "</button></div></div>" +
+
+    "<h2>" + t("shareTitle") + '</h2><p class="sub">' + t("shareSub") +
+    '</p><div id="shareBox"></div>';
+
+  const materialsHtml =
+    "<h2>" + t("materialsTitle") + '</h2><p class="sub">' + t("materialsSub") +
+    '</p><div id="materialsBox"></div>';
+
+  const groupsHtml =
+    "<h2>" + t("groupsTitle") + '</h2><p class="sub">' + t("groupsSub") +
+    '</p><div id="groupsBox"></div>';
+
+  const adminHtml =
+    "<h2>" + t("adminTitle") + '</h2><p class="sub">' + t("adminSub") +
+    '</p><div id="adminBox"></div>';
+
+  const tabHtml = { session:sessionHtml, sets:setsHtml,
+    materials:materialsHtml, groups:groupsHtml, admin:adminHtml }[tab];
+  const pending = adminPendingCount();
+
+  $("#view-teacher").innerHTML =
+    "<h1>" + t("teacherTitle") + '</h1><p class="sub">' + t("teacherSub") +
+    (firebaseReady() ? " " + t("teacherSaveNote") : "") + "</p>" +
+    statusBanners() +
+    '<div class="teachertabs" id="teacherTabs" role="tablist" aria-label="' +
+      t("teacherTitle") + '">' +
+      tabs.map(x =>
+        '<button class="teachertab' + (x[0] === tab ? " active" : "") +
+        '" role="tab" aria-selected="' + (x[0] === tab) +
+        '" data-teacher-tab="' + x[0] + '">' + t(x[1]) +
+        (x[0] === "admin"
+          ? '<span class="teachertabbadge" id="adminTabBadge"' +
+            (pending > 0 ? "" : " hidden") + ">" + pending + "</span>"
+          : "") +
+        "</button>").join("") +
+    "</div>" +
+    '<p class="sub teachertabdesc">' +
+      t(tabs.find(x => x[0] === tab)[2]) + "</p>" +
+    tabHtml;
+
+  /* Keep the active tab visible when the bar scrolls sideways. */
+  const tabsEl = $("#teacherTabs");
+  const activeTabBtn = tabsEl.querySelector(".teachertab.active");
+  if (activeTabBtn && tabsEl.scrollWidth > tabsEl.clientWidth)
+    tabsEl.scrollLeft = Math.max(0, activeTabBtn.offsetLeft - 8);
+  $$("#teacherTabs [data-teacher-tab]").forEach(b =>
+    b.addEventListener("click", () => switchTeacherTab(b.dataset.teacherTab)));
+
+  if (tab === "sets"){
+    /* word rows for custom set, restored from the draft */
+    const rowsEl = $("#wordRows");
+    const addRow = values => {
+      const v = values || { pl:"", ja:"", kana:"" };
+      const row = document.createElement("div");
+      row.className = "wordrow";
+      row.innerHTML =
+        '<input class="field" data-w="pl" placeholder="' + t("polishWord") +
+          '" value="' + esc(v.pl) + '">' +
+        '<input class="field" data-w="ja" placeholder="' + t("japaneseMeaning") +
+          '" value="' + esc(v.ja) + '">' +
+        '<input class="field" data-w="kana" placeholder="' + t("katakana") +
+          '" value="' + esc(v.kana) + '">';
+      rowsEl.appendChild(row);
+    };
+    const draftRows = setDraft.rows.length
+      ? setDraft.rows : [{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""}];
+    draftRows.forEach(addRow);
+    $("#addRowBtn").addEventListener("click", () => addRow());
+    $("#saveSetBtn").addEventListener("click", async () => {
+      const name = $("#customSetName").value.trim();
+      const words = Array.from(rowsEl.querySelectorAll(".wordrow")).map(r => ({
+        pl: r.querySelector('[data-w="pl"]').value.trim(),
+        ja: r.querySelector('[data-w="ja"]').value.trim(),
+        kana: r.querySelector('[data-w="kana"]').value.trim()
+      })).filter(w => w.pl && w.ja);
+      if (!name){ $("#customErr").textContent = t("needSetName"); return; }
+      if (!words.length){ $("#customErr").textContent = t("needWords"); return; }
+      let id = "custom-" + Date.now();
+      if (firebaseReady()) id = fbDb.collection("teacherSets").doc().id;
+      const seenWord = new Set();
+      const customWords = words.filter(w => {
+        const k = w.pl.toLowerCase() + "|" + w.ja;
+        if (seenWord.has(k)) return false; seenWord.add(k); return true;
+      }).map((w,i) => {
+        const word = W(w.pl, w.ja, w.kana || kanaFor(w.pl));
+        word.id = id + ":" + i + ":" + w.pl;
+        return word;
+      });
+      const set = { id, themePl:name, themeJa:name, themeEn:name,
+        color:"#232c6b", public:false, custom:true, ownerUid: state.auth.uid,
+        shareMode:"none", sharedGroups:[], words: customWords };
+      if (firebaseReady()){
+        try{
+          await fbDb.collection("teacherSets").doc(id).set({
+            ownerUid: state.auth.uid, ownerEmail: state.auth.email,
+            teacherId: th.id || "", name,
+            themePl:name, themeJa:name, themeEn:name,
+            shareMode:"none", sharedGroups:[],
+            words: customWords.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }catch(e){ $("#customErr").textContent = t("saveFailed"); return; }
+      }
+      DB.teacherSets.push(set);
+      customWords.forEach(w => { state.srs[w.id] = {box:0, dueAt:todayStr(),
+        intervalDays:0, lastReviewedAt:null, seen:0, correct:0}; });
+      th.selected.add(id);
+      toast(t("setSaved"));
+      /* The saved set leaves a blank form behind, not a draft copy. */
+      th.setDraft = null;
+      $("#customSetName").value = "";
+      rowsEl.innerHTML = "";
+      captureMaterialDraft();
+      renderTeacher();
     });
-    const set = { id, themePl:name, themeJa:name, themeEn:name,
-      color:"#232c6b", public:false, custom:true, ownerUid: state.auth.uid,
-      shareMode:"none", sharedGroups:[], words: customWords };
-    if (firebaseReady()){
-      try{
-        await fbDb.collection("teacherSets").doc(id).set({
-          ownerUid: state.auth.uid, ownerEmail: state.auth.email,
-          teacherId: th.id || "", name,
-          themePl:name, themeJa:name, themeEn:name,
-          shareMode:"none", sharedGroups:[],
-          words: customWords.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})),
-          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      }catch(e){ $("#customErr").textContent = t("saveFailed"); return; }
-    }
-    DB.teacherSets.push(set);
-    customWords.forEach(w => { state.srs[w.id] = {box:0, dueAt:todayStr(),
-      intervalDays:0, lastReviewedAt:null, seen:0, correct:0}; });
-    th.selected.add(id);
-    toast(t("setSaved"));
-    captureMaterialDraft();
-    renderTeacher();
-  });
+    renderShareSection();
+  }
 
-  renderTeacherSets();
-  if (state.auth.admin) renderAdminSection();
-  renderTeacherGroups();
-  renderShareSection();
-  renderTeacherMaterials();
-  renderSessionGroupPicker();
-  $("#selectAllBtn").addEventListener("click", () => {
-    allSets().forEach(s => th.selected.add(s.id)); renderTeacherSets();
-  });
+  if (tab === "session"){
+    renderTeacherSets();
+    renderSessionGroupPicker();
+    $("#selectAllBtn").addEventListener("click", () => {
+      allSets().forEach(s => th.selected.add(s.id)); renderTeacherSets();
+    });
+    const idInput = $("#teacherId");
+    idInput.addEventListener("input", () => {
+      if (HIRAGANA.test(idInput.value)){
+        idInput.value = idInput.value.replace(/[\u3040-\u309f]/g, "");
+        $("#teacherIdErr").textContent = t("teacherIdErr");
+      } else $("#teacherIdErr").textContent = "";
+      th.id = idInput.value;
+    });
+    const pinInput = $("#studentPin");
+    pinInput.addEventListener("input", () => {
+      pinInput.value = pinInput.value.replace(/\D/g, "").slice(0,6);
+      th.pin = pinInput.value;
+      $("#pinErr").textContent = "";
+    });
+    $("#genPinBtn").addEventListener("click", () => {
+      th.pin = String(Math.floor(100000 + Math.random()*900000));
+      pinInput.value = th.pin;
+    });
+    $$("#view-teacher [data-order]").forEach(b => b.addEventListener("click", () => {
+      th.order = b.dataset.order;
+      $$("#view-teacher [data-order]").forEach(x =>
+        x.classList.toggle("active", x.dataset.order === th.order));
+    }));
+    $$("#view-teacher [data-type]").forEach(c => c.addEventListener("change", () => {
+      if (c.checked) th.types.add(c.dataset.type); else th.types.delete(c.dataset.type);
+      c.closest(".checkitem").classList.toggle("sel", c.checked);
+    }));
+    $("#genSessionBtn").addEventListener("click", generateSession);
+    if (th.session) renderSession();
+  }
 
-  const idInput = $("#teacherId");
-  idInput.addEventListener("input", () => {
-    if (HIRAGANA.test(idInput.value)){
-      idInput.value = idInput.value.replace(/[\u3040-\u309f]/g, "");
-      $("#teacherIdErr").textContent = t("teacherIdErr");
-    } else $("#teacherIdErr").textContent = "";
-    th.id = idInput.value;
-  });
-  const pinInput = $("#studentPin");
-  pinInput.addEventListener("input", () => {
-    pinInput.value = pinInput.value.replace(/\D/g, "").slice(0,6);
-    th.pin = pinInput.value;
-    $("#pinErr").textContent = "";
-  });
-  $("#genPinBtn").addEventListener("click", () => {
-    th.pin = String(Math.floor(100000 + Math.random()*900000));
-    pinInput.value = th.pin;
-  });
-  $$("#view-teacher [data-order]").forEach(b => b.addEventListener("click", () => {
-    th.order = b.dataset.order;
-    $$("#view-teacher [data-order]").forEach(x =>
-      x.classList.toggle("active", x.dataset.order === th.order));
-  }));
-  $$("#view-teacher [data-type]").forEach(c => c.addEventListener("change", () => {
-    if (c.checked) th.types.add(c.dataset.type); else th.types.delete(c.dataset.type);
-    c.closest(".checkitem").classList.toggle("sel", c.checked);
-  }));
-  $("#genSessionBtn").addEventListener("click", generateSession);
+  if (tab === "groups") renderTeacherGroups();
+  if (tab === "materials") renderTeacherMaterials();
+
+  if (state.auth.admin){
+    if (tab === "admin") renderAdminSection();
+    /* The pending badge must be right from any tab, so load the
+       admin data once in the background when the panel opens. */
+    else if (!state.admin.loaded && !state.admin.loading && firebaseReady())
+      loadAdminData().then(updateAdminTabBadge);
+  }
   bindStatusBanners($("#view-teacher"));
-  if (th.session) renderSession();
 }
 function renderTeacherSets(){
   const th = state.teacher;
+  if (!$("#teacherSets")) return;
   $("#teacherSets").innerHTML = allSets().map(s =>
     '<label class="checkitem' + (th.selected.has(s.id)?" sel":"") + '">' +
     '<input type="checkbox" aria-label="' + esc(setName(s)) + '" data-set-check="' + s.id + '"' + (th.selected.has(s.id)?" checked":"") + ">" +
@@ -12537,7 +12692,7 @@ async function generateSession(){
   $("#sessionOut").scrollIntoView({behavior:"smooth"});
 }
 function renderSession(){
-  const s = state.teacher.session; if (!s) return;
+  const s = state.teacher.session; if (!s || !$("#sessionOut")) return;
   const typeLabel = {flash:t("typeFlash"), quiz:t("typeQuiz"), typing:t("typeTyping"), listening:t("typeListening"), speaking:t("typeSpeaking")};
   $("#sessionOut").innerHTML =
     '<div class="card" style="text-align:center"><h3 style="margin:0 0 4px;font-size:20px">' +
@@ -14960,6 +15115,7 @@ async function loadAdminData(){
   }
   state.admin.loading = false;
   state.admin.loaded = true;
+  updateAdminTabBadge();
 }
 function adminRowHtml(rec, buttonsHtml, statusLabel){
   const date = adminDateLabel(rec.requestedAt);
@@ -14972,6 +15128,7 @@ function adminRowHtml(rec, buttonsHtml, statusLabel){
     "</div></div>";
 }
 function renderAdminBox(){
+  updateAdminTabBadge();
   const box = $("#adminBox");
   if (!box) return;
   if (state.admin.denied){
@@ -15387,7 +15544,7 @@ function resetSessionState(){
   state.teacher = { id:"", pin:"",
     selected:new Set(DB.publicSets.map(s => s.id)),
     order:"random", types:new Set(["flash","quiz"]), session:null,
-    sessionGroup:"", materialDraft:null };
+    sessionGroup:"", tab:"session", setDraft:null, materialDraft:null };
   state.declinedSessionGroups = new Set();
   syncUserLevel();
 }
