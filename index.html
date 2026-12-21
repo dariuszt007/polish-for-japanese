@@ -729,9 +729,10 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     z ekranu powitalnego), startLevel (poziom
                                     startu nauki), startUnit (jednostka startu
                                     w połowie poziomu, np. "B1-U6"),
-                                    teacherNews {seen:{"set:id"|"lesson:id":ms},
-                                    initSets, initLessons} (nowości od
-                                    nauczyciela: widziane zestawy/materiały);
+                                    teacherNews {seen:{"set:id"|"lesson:id"|
+                                    "session:pin@ms":ms}, initSets,
+                                    initLessons} (nowości od nauczyciela:
+                                    widziane zestawy/materiały/sesje grup);
                                     opcjonalnie role (tylko odczyt)
      teachers/{email}               role:"teacher" (nadaje właściciel
                                     w konsoli albo administrator w Panelu
@@ -759,7 +760,13 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
      teacherSets/{setId}            własne zestawy nauczyciela (+ shareMode:
                                     "none"|"groups"|"all", sharedGroups)
      teacherGroups/{kod}            grupa/klasa: name, ownerUid, members[],
-                                    memberNames{uid:nick}; kod = ID dokumentu
+                                    memberNames{uid:nick}; kod = ID dokumentu;
+                                    opcjonalnie activeSession {pin, teacherId,
+                                    ownerUid, groupName, createdAt, updatedAt}
+                                    (ms) — ogłoszenie sesji połączonej z grupą:
+                                    członkowie widzą ją w dzwonku przez 24 h
+                                    i wchodzą bez PIN-u/QR; sesja bez grupy
+                                    niczego tu nie zapisuje
      teacherGroups/{kod}/sharedSets/{setId}
                                     kopia zestawu udostępnionego grupie do
                                     powtórki w domu (czytają tylko członkowie)
@@ -793,9 +800,11 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     z materiałów + wybrane osobno), order,
                                     types,
                                     groupCode/groupName (opcjonalna grupa:
-                                    zalogowany uczeń spoza grupy dostaje przy
-                                    dołączaniu pytanie o dołączenie do niej —
-                                    jedno skanowanie QR na lekcję i grupę)
+                                    członkowie widzą sesję w dzwonku przez
+                                    ogłoszenie activeSession w dokumencie
+                                    grupy i wchodzą bez PIN-u; zalogowany
+                                    uczeń spoza grupy dostaje przy dołączaniu
+                                    przez QR pytanie o dołączenie do niej)
      teacherSessions/{pin}/results  wyniki uczniów z sesji
    ===================================================================== */
 /* >>> WKLEJ TUTAJ konfigurację swojego projektu Firebase, np.:
@@ -823,7 +832,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.2";
+const BUILD_VERSION = "2026-12-22.3";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -981,7 +990,7 @@ ja:{
   sessionUpdated:"セッションを更新しました。再度参加した生徒には新しい内容が表示されます。",
   updateSessionNote:"教材・セット・問題タイプを変えたらセッションを更新してください。PINとQRコードは同じままです。すでにプレイ中の生徒は古い内容を最後まで続けます。",
   sessionGroup:"このレッスンのグループ（任意）",
-  sessionGroupHint:"グループを選ぶと、ログインしていてまだグループに入っていない生徒に、参加時にグループへの参加確認が表示されます。QRスキャンは1回だけです。",
+  sessionGroupHint:"グループを選ぶと、そのグループの生徒のお知らせ（ベル）に新しいセッションが表示され、PINなしで参加できます。まだグループに入っていない生徒には、QR参加時にグループへの参加確認が表示されます。",
   sessionGroupNone:"グループなし（レッスンのみ）", sessionGroupSummary:"グループ",
   joinGroupPrompt:"グループ「{name}」に参加しますか？",
   joinGroupPromptSub:"グループにずっと参加でき、先生が共有した自宅復習用のセットが見られます。",
@@ -999,7 +1008,7 @@ ja:{
   materialDeleted:"教材を削除しました。", needMaterialTitle:"教材のタイトルを入力してください。",
   needMaterialContent:"本文・リンク・問題セットのどれか1つを入れてください。",
   linkInvalid:"リンクが正しくありません。https:// で始まるアドレスを入力してください。",
-  materialsFromTeacher:"先生からの教材", teacherNewsTitle:"先生からのお知らせ", teacherNewsMaterial:"新しい教材", teacherNewsSet:"新しいセット", teacherNewsEmpty:"先生からの新しいお知らせはありません。", materialsGuestPrompt:"ログインすると、先生が共有したレッスン教材（本文・リンク・問題セット）が見られます。",
+  materialsFromTeacher:"先生からの教材", teacherNewsTitle:"先生からのお知らせ", teacherNewsMaterial:"新しい教材", teacherNewsSet:"新しいセット", teacherNewsSession:"新しいセッション", sessionAnnounceFailed:"セッションは作成できましたが、グループのお知らせに保存できませんでした。生徒にはQRコードかPINを伝えてください。", teacherNewsEmpty:"先生からの新しいお知らせはありません。", materialsGuestPrompt:"ログインすると、先生が共有したレッスン教材（本文・リンク・問題セット）が見られます。",
   openMaterial:"開く", materialLinksTitle:"リンク", materialPractice:"問題セットで練習",
   materialPracticeSub:"この教材の単語をモードで練習できます。", backToMaterials:"教材一覧に戻る", backToMaterial:"教材に戻る",
   materialsNotActive:"教材機能はまだ有効ではありません。先生が新しいFirestoreルールを公開する必要があります。",
@@ -1378,7 +1387,7 @@ en:{
   sessionUpdated:"Session updated. Students who join again will see the new version.",
   updateSessionNote:"After changing materials, sets or question types, update the session - the PIN and QR code stay the same. Students already playing finish the old version.",
   sessionGroup:"Group for this lesson (optional)",
-  sessionGroupHint:"With a group selected, a logged-in student who is not in it yet is asked to join it when entering the lesson - one QR scan for both.",
+  sessionGroupHint:"With a group selected, students in that group see the new session in their bell and can join without a PIN. A logged-in student who is not in it yet is asked to join it when entering via QR.",
   sessionGroupNone:"No group (lesson only)", sessionGroupSummary:"Group",
   joinGroupPrompt:"Join the group {name}?",
   joinGroupPromptSub:"You will stay in the group and see sets the teacher shares for homework review.",
@@ -1396,7 +1405,7 @@ en:{
   materialDeleted:"Material deleted.", needMaterialTitle:"Enter a material title.",
   needMaterialContent:"Add content, a link, or an attached set.",
   linkInvalid:"That link is not valid. Enter an address starting with https://",
-  materialsFromTeacher:"Materials from your teacher", teacherNewsTitle:"News from your teacher", teacherNewsMaterial:"New material", teacherNewsSet:"New set", teacherNewsEmpty:"No news from your teacher.", materialsGuestPrompt:"Log in to see lesson materials your teacher shares (content, links and question sets).",
+  materialsFromTeacher:"Materials from your teacher", teacherNewsTitle:"News from your teacher", teacherNewsMaterial:"New material", teacherNewsSet:"New set", teacherNewsSession:"New session", sessionAnnounceFailed:"The session was created, but the group announcement could not be saved. Give students the QR code or PIN.", teacherNewsEmpty:"No news from your teacher.", materialsGuestPrompt:"Log in to see lesson materials your teacher shares (content, links and question sets).",
   openMaterial:"Open", materialLinksTitle:"Links", materialPractice:"Practise the question set",
   materialPracticeSub:"Practise this material's words in a mode.", backToMaterials:"Back to materials", backToMaterial:"Back to material",
   materialsNotActive:"Materials are not active yet. The teacher must first publish the new Firestore rules.",
@@ -1775,7 +1784,7 @@ pl:{
   sessionUpdated:"Sesja zaktualizowana. Uczniowie, którzy dołączą ponownie, zobaczą nową wersję.",
   updateSessionNote:"Po zmianie materiałów, zestawów lub typów pytań zaktualizuj sesję — PIN i kod QR zostają te same. Uczniowie już grający dokończą starą wersję.",
   sessionGroup:"Grupa tej lekcji (opcjonalnie)",
-  sessionGroupHint:"Po wybraniu grupy zalogowany uczeń, który jeszcze do niej nie należy, zobaczy przy dołączaniu pytanie o dołączenie do grupy — jedno skanowanie QR na lekcję i grupę.",
+  sessionGroupHint:"Po wybraniu grupy uczniowie tej grupy zobaczą nową sesję w dzwonku i wejdą bez PIN-u. Zalogowany uczeń spoza grupy zobaczy przy dołączaniu przez QR pytanie o dołączenie do niej.",
   sessionGroupNone:"Bez grupy (tylko lekcja)", sessionGroupSummary:"Grupa",
   joinGroupPrompt:"Dołączyć do grupy {name}?",
   joinGroupPromptSub:"Będziesz należeć do grupy na stałe i zobaczysz zestawy udostępnione przez nauczyciela do powtórki w domu.",
@@ -1793,7 +1802,7 @@ pl:{
   materialDeleted:"Materiał usunięty.", needMaterialTitle:"Wpisz tytuł materiału.",
   needMaterialContent:"Dodaj treść, link albo podpięty zestaw.",
   linkInvalid:"Ten link jest nieprawidłowy. Wpisz adres zaczynający się od https://",
-  materialsFromTeacher:"Materiały od nauczyciela", teacherNewsTitle:"Nowości od nauczyciela", teacherNewsMaterial:"Nowy materiał", teacherNewsSet:"Nowy zestaw", teacherNewsEmpty:"Brak nowości od nauczyciela.", materialsGuestPrompt:"Zaloguj się, aby widzieć materiały lekcji udostępnione przez nauczyciela (treść, linki i zestawy pytań).",
+  materialsFromTeacher:"Materiały od nauczyciela", teacherNewsTitle:"Nowości od nauczyciela", teacherNewsMaterial:"Nowy materiał", teacherNewsSet:"Nowy zestaw", teacherNewsSession:"Nowa sesja", sessionAnnounceFailed:"Sesja została utworzona, ale nie udało się zapisać ogłoszenia dla grupy. Podaj uczniom kod QR albo PIN.", teacherNewsEmpty:"Brak nowości od nauczyciela.", materialsGuestPrompt:"Zaloguj się, aby widzieć materiały lekcji udostępnione przez nauczyciela (treść, linki i zestawy pytań).",
   openMaterial:"Otwórz", materialLinksTitle:"Linki", materialPractice:"Ćwicz zestaw pytań",
   materialPracticeSub:"Powtórz słowa z tego materiału w wybranym trybie.", backToMaterials:"Wróć do materiałów", backToMaterial:"Wróć do materiału",
   materialsNotActive:"Materiały nie są jeszcze aktywne. Nauczyciel musi najpierw opublikować nowe reguły Firestore.",
@@ -12870,6 +12879,9 @@ async function generateSession(){
     }catch(e){ /* rules/read errors surface again on save */ }
   }
   $("#studentPin").value = th.pin;
+  const prevSession = th.session
+    ? { groupCode: th.session.groupCode || "", pin: th.session.pin }
+    : null;
   const group = selectedSessionGroup();
   th.session = { teacherId: th.id, pin: th.pin,
                  materialIds: content.materialIds,
@@ -12888,6 +12900,7 @@ async function generateSession(){
                     words, even from the teacher's custom sets */
                  sets: content.sets };
   DB.teacherSessions[th.pin] = th.session;
+  let sessionSaved = !firebaseReady();
   if (firebaseReady()){
     try{
       await fbDb.collection("teacherSessions").doc(th.pin).set({
@@ -12904,8 +12917,15 @@ async function generateSession(){
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
+      sessionSaved = true;
     }catch(e){ toast(t("saveFailed")); }
   }
+  /* Announce in the linked group's bell (fresh announcement, so it
+     rings even when the same PIN/group is generated again); a
+     session without a group announces nothing. */
+  if (sessionSaved &&
+      !(await announceSessionToGroup(th.session, prevSession, true)))
+    toast(t("sessionAnnounceFailed"));
   renderSession();
   $("#sessionOut").scrollIntoView({behavior:"smooth"});
 }
@@ -13132,13 +13152,13 @@ async function loadGroupsData(){
       DB.sharedSets = dedupeSharedSets(copies);
       DB.sharedLessons = dedupeSharedLessons(lessonCopies);
       seedSharedSrs();
-      syncTeacherNews(true, true);
+      syncTeacherNews(true, true, true);
     }
     publishGroupProgress(true);
     return;
   }
   if (!state.auth.uid) return;
-  let setsOk = false, lessonsOk = false;
+  let setsOk = false, lessonsOk = false, groupsOk = false;
   try{
     if (state.auth.role === "teacher"){
       const snap = await fbDb.collection("teacherGroups")
@@ -13193,6 +13213,7 @@ async function loadGroupsData(){
       const snap = await fbDb.collection("teacherGroups")
         .where("members", "array-contains", state.auth.uid).get();
       DB.myGroups = snap.docs.map(d => ({code:d.id, ...d.data()}));
+      groupsOk = true;
       const copies = [];
       for (const g of DB.myGroups){
         const cs = await fbDb.collection("teacherGroups").doc(g.code)
@@ -13219,7 +13240,7 @@ async function loadGroupsData(){
         state.materialsDenied = false;
         lessonsOk = true;
       }catch(e){ noteMaterialsError(e); }
-      syncTeacherNews(setsOk, lessonsOk);
+      syncTeacherNews(setsOk, lessonsOk, groupsOk);
     }
     state.groupsDenied = false;
     publishGroupProgress(true);
@@ -14649,8 +14670,16 @@ async function saveMaterialFromDraft(){
    a seen item never makes it news again (the id stays seen);
    unsharing removes it from the shared lists, so it leaves the news
    list, and its seen entry is pruned on the next successful load —
-   sharing it again later therefore rings the bell again. PIN/QR
-   sessions send no news, as before. */
+   sharing it again later therefore rings the bell again.
+   A session linked to a group is announced on the group document
+   itself (teacherGroups/{code}.activeSession), because students may
+   not list teacherSessions by group. Members see it in the bell for
+   24 hours after the announcement was last updated and enter it
+   without a PIN/QR; the seen key is "session:pin@createdAt", so
+   updating the same session never re-rings for a student who already
+   entered, while generating a new session (new createdAt) does. A
+   session without a group announces nothing and stays QR/PIN only.
+   The teacher never gets news about their own session. */
 /* TEACHER-NEWS-START */
 const sharedItemStamp = item => item && item.updatedAt &&
     item.updatedAt.seconds ? item.updatedAt.seconds * 1000
@@ -14666,7 +14695,74 @@ function pickTeacherNews(items, seen){
 /* Pure core: first-run init + pruning of unshared items, per kind
    and only for kinds that loaded successfully (a failed load must
    never wipe the seen state). Mutates tn, returns true if changed. */
-function syncTeacherNewsState(tn, setIds, lessonIds, setsOk, lessonsOk, now){
+const stampMs = v => v && v.seconds ? v.seconds * 1000
+  : (typeof v === "number" && isFinite(v) ? v : 0);
+/* A group session announcement rings for 24 hours after it was last
+   updated; older announcements stay silent even if never opened. */
+const SESSION_NEWS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const activeSessionId = a => a && a.pin
+  ? a.pin + "@" + (stampMs(a.createdAt) || stampMs(a.updatedAt)) : "";
+/* Pure core: session news from the student's own groups. groups are
+   the loaded group documents ({code, name, activeSession}); only a
+   fresh, unseen announcement of somebody else's session is news. */
+function sessionNewsItems(groups, seen, now, uid){
+  const out = [], done = new Set();
+  (groups || []).forEach(g => {
+    const a = g && g.activeSession;
+    const id = activeSessionId(a);
+    if (!id || done.has(id)) return;
+    done.add(id);
+    if (uid && a.ownerUid === uid) return;
+    const at = stampMs(a.updatedAt) || stampMs(a.createdAt);
+    const age = now - at;
+    if (!at || age > SESSION_NEWS_MAX_AGE_MS || age < -5 * 60 * 1000)
+      return;
+    if (teacherNewsKey("session", id) in seen) return;
+    out.push({ kind:"session", id, pin:a.pin,
+               teacherId:a.teacherId || "", groupCode:g.code,
+               title:g.name || a.groupName || g.code, at });
+  });
+  return out;
+}
+/* Pure core: ids of every announcement still on the student's
+   groups (fresh or not), so seen entries are pruned only once the
+   announcement is gone or replaced. */
+function liveSessionNewsIds(groups){
+  return (groups || []).map(g => activeSessionId(g && g.activeSession))
+    .filter(Boolean);
+}
+/* Pure core: what generating/updating a session writes to group
+   documents. prev is the session's previous {groupCode, pin} (or
+   null); existing is the announcement already on the target group.
+   Moving/unlinking clears the old group (only if its announcement
+   still carries the old PIN — checked again at write time); a fresh
+   generation always starts a new announcement, an update of the
+   same PIN keeps createdAt so it does not re-ring. No group: no
+   announcement at all. */
+function planSessionAnnouncement(session, prev, existing, now, fresh,
+                                 ownerUid){
+  const clear = prev && prev.groupCode &&
+      prev.groupCode !== (session.groupCode || "")
+    ? { code: prev.groupCode, pin: prev.pin } : null;
+  if (!session.groupCode) return { clear, set: null };
+  let createdAt = now;
+  if (!fresh && existing && existing.pin === session.pin)
+    createdAt = stampMs(existing.createdAt) ||
+                stampMs(existing.updatedAt) || now;
+  return { clear, set: { code: session.groupCode, announcement: {
+    pin: session.pin, teacherId: session.teacherId || "",
+    ownerUid: ownerUid || "", groupName: session.groupName || "",
+    createdAt, updatedAt: now } } };
+}
+/* Pure core: the session fetched by PIN must still be the announced
+   one (same PIN, teacher and group) before a bell tap enters it. */
+function sessionMatchesAnnouncement(session, item){
+  return !!session && !!item && session.pin === item.pin &&
+    (!item.teacherId || session.teacherId === item.teacherId) &&
+    (session.groupCode || "") === (item.groupCode || "");
+}
+function syncTeacherNewsState(tn, setIds, lessonIds, setsOk, lessonsOk, now,
+                              sessionIds, groupsOk){
   let changed = false;
   const syncKind = (kind, ids, ok, initKey) => {
     if (!ok) return;
@@ -14684,6 +14780,19 @@ function syncTeacherNewsState(tn, setIds, lessonIds, setsOk, lessonsOk, now){
   };
   syncKind("set", setIds, setsOk, "initSets");
   syncKind("lesson", lessonIds, lessonsOk, "initLessons");
+  /* Sessions have no first-run init (the 24 h freshness window keeps
+     old announcements silent); only prune seen entries whose
+     announcement left the student's groups, and only after the
+     groups loaded successfully. */
+  if (groupsOk){
+    const live = new Set((sessionIds || [])
+      .map(id => teacherNewsKey("session", id)));
+    Object.keys(tn.seen).forEach(key => {
+      if (key.startsWith("session:") && !live.has(key)){
+        delete tn.seen[key]; changed = true;
+      }
+    });
+  }
   return changed;
 }
 /* TEACHER-NEWS-END */
@@ -14693,13 +14802,21 @@ function teacherNewsItems(){
       kind:"lesson", id:l.id, title:l.title, at:sharedItemStamp(l) }))
     .concat(DB.sharedSets.map(s => ({
       kind:"set", id:s.id, title:setName(s), at:sharedItemStamp(s) })));
-  return pickTeacherNews(items, state.teacherNews.seen);
+  const news = pickTeacherNews(items, state.teacherNews.seen);
+  /* Group sessions ring only for students of the group; the teacher
+     (whose own groups load as teacherGroups, not myGroups) never
+     gets news about their own session. */
+  if (state.auth.role === "student")
+    news.push(...sessionNewsItems(DB.myGroups,
+      state.teacherNews.seen, Date.now(), state.auth.uid));
+  return news.sort((a,b) => b.at - a.at);
 }
-function syncTeacherNews(setsOk, lessonsOk){
+function syncTeacherNews(setsOk, lessonsOk, groupsOk){
   if (isGuest() || !state.teacherNews.loaded) return;
   const changed = syncTeacherNewsState(state.teacherNews,
     DB.sharedSets.map(s => s.id), DB.sharedLessons.map(l => l.id),
-    setsOk, lessonsOk, Date.now());
+    setsOk, lessonsOk, Date.now(),
+    liveSessionNewsIds(DB.myGroups), !!groupsOk);
   if (changed) saveProgress();
 }
 function markTeacherNewsSeen(kind, id){
@@ -14722,7 +14839,33 @@ function teacherNewsBellHtml(){
     (n ? '<span class="bellbadge">' + (n > 9 ? "9+" : n) + "</span>" : "") +
     "</button>";
 }
-function openTeacherNews(){
+/* The teacher usually creates the session while students already
+   have the page open, so opening the bell first re-reads the
+   student's own groups (the announcement lives there). Sets and
+   materials keep loading at login, as before. */
+let lastNewsGroupRefresh = 0;
+async function refreshMyGroupsForNews(force){
+  if (state.auth.role !== "student" || groupsLocal() ||
+      !state.auth.uid) return;
+  if (!force && Date.now() - lastNewsGroupRefresh < 30000) return;
+  lastNewsGroupRefresh = Date.now();
+  try{
+    const snap = await fbDb.collection("teacherGroups")
+      .where("members", "array-contains", state.auth.uid).get();
+    DB.myGroups = snap.docs.map(d => ({code:d.id, ...d.data()}));
+    syncTeacherNews(false, false, true);
+  }catch(e){ console.warn("refresh groups for news", e); }
+}
+/* Returning to the page refreshes the badge too, so a session
+   announced while the student was away rings without a reload. */
+["focus", "pageshow"].forEach(ev => window.addEventListener(ev, () => {
+  refreshMyGroupsForNews().then(() => {
+    if (state.auth.role === "student") renderChrome();
+  });
+}));
+async function openTeacherNews(){
+  await refreshMyGroupsForNews(true);
+  renderChrome();
   const items = teacherNewsItems();
   const colon = LANG === "ja" ? "：" : ": ";
   openModal('<button class="iconbtn close" data-close aria-label="' +
@@ -14734,10 +14877,16 @@ function openTeacherNews(){
           '" data-news-id="' + esc(it.id) + '"><span class="newsdot">' +
           '</span><span style="flex:1;min-width:0"><b>' +
           esc(t(it.kind === "lesson" ? "teacherNewsMaterial"
+                : it.kind === "session" ? "teacherNewsSession"
                                      : "teacherNewsSet")) + colon +
           esc(it.title) + "</b>" +
-          (it.at ? "<small>" + esc(new Date(it.at).toLocaleDateString(
-            LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB" : "ja-JP")) +
+          (it.at ? "<small>" + esc(it.kind === "session"
+            ? new Date(it.at).toLocaleString(
+                LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB" : "ja-JP",
+                {day:"numeric", month:"numeric", year:"numeric",
+                 hour:"2-digit", minute:"2-digit"})
+            : new Date(it.at).toLocaleDateString(
+                LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB" : "ja-JP")) +
             "</small>" : "") +
           '</span><span class="arr">›</span></button>').join("")
       : '<p class="sub" style="margin:6px 0 0">' +
@@ -14746,6 +14895,12 @@ function openTeacherNews(){
   $$("#sheet [data-news-id]").forEach(b =>
     b.addEventListener("click", () => {
       const kind = b.dataset.newsKind, id = b.dataset.newsId;
+      if (kind === "session"){
+        const item = items.find(it => it.kind === "session" &&
+                                      it.id === id);
+        if (item) enterSessionFromNews(item);
+        return;
+      }
       markTeacherNewsSeen(kind, id);
       closeModal();
       if (kind === "lesson") openMaterialReader(id, "home");
@@ -14940,6 +15095,101 @@ async function copyText(text){
   toast(ok ? t("copied") + (LANG==="ja"?"：":": ") + text
            : t("copyFailed") + text);
 }
+/* Announce a group-linked session on the group document
+   (teacherGroups/{code}.activeSession): students may not list
+   teacherSessions by group, but members read their group document,
+   so the bell finds the announcement there. Owner update of the
+   group document is already allowed by the current rules. Moving
+   the session to another group (or unlinking it) clears the old
+   announcement, but only while it still carries this session's old
+   PIN. Preview mode mirrors the same field on the local group.
+   Returns false when the announcement could not be saved, so the
+   teacher knows students will not see it in the bell. */
+function mirrorGroupAnnouncement(code, announcement){
+  const g = DB.teacherGroups.find(x => x.code === code);
+  if (g){
+    if (announcement) g.activeSession = announcement;
+    else delete g.activeSession;
+  }
+}
+async function clearGroupAnnouncement(code, pin){
+  if (!code || !pin) return;
+  if (groupsLocal()){
+    const g = DB.localGroups[code];
+    if (g && g.activeSession && g.activeSession.pin === pin){
+      delete g.activeSession;
+      mirrorGroupAnnouncement(code, null);
+    }
+    return;
+  }
+  const ref = fbDb.collection("teacherGroups").doc(code);
+  const doc = await ref.get();
+  if (doc.exists && doc.data().activeSession &&
+      doc.data().activeSession.pin === pin){
+    await ref.update({
+      activeSession: firebase.firestore.FieldValue.delete() });
+    mirrorGroupAnnouncement(code, null);
+  }
+}
+async function announceSessionToGroup(session, prev, fresh){
+  try{
+    let existing = null;
+    if (!fresh && session.groupCode){
+      if (groupsLocal()){
+        const g = DB.localGroups[session.groupCode];
+        existing = (g && g.activeSession) || null;
+      } else {
+        const doc = await fbDb.collection("teacherGroups")
+          .doc(session.groupCode).get();
+        existing = doc.exists ? (doc.data().activeSession || null)
+                              : null;
+      }
+    }
+    const plan = planSessionAnnouncement(session, prev, existing,
+      Date.now(), fresh, state.auth.uid);
+    if (plan.clear)
+      await clearGroupAnnouncement(plan.clear.code, plan.clear.pin);
+    if (!plan.set) return true;
+    if (groupsLocal()){
+      const g = DB.localGroups[plan.set.code];
+      if (!g) return false;
+      g.activeSession = plan.set.announcement;
+    } else {
+      await fbDb.collection("teacherGroups").doc(plan.set.code)
+        .update({ activeSession: plan.set.announcement });
+    }
+    mirrorGroupAnnouncement(plan.set.code, plan.set.announcement);
+    return true;
+  }catch(e){
+    console.warn("announce session to group", e);
+    return false;
+  }
+}
+/* Bell tap on a group session: fetch the session by its PIN (the
+   one read students are allowed), check it is still the announced
+   session, mark the news seen and enter directly with the account
+   nickname — no PIN, no QR, no nickname form. The session material
+   still shows before the exercises, exactly as after a QR scan. */
+async function enterSessionFromNews(item){
+  let session = null;
+  try{
+    if (firebaseReady() && !state.auth.preview){
+      const doc = await fbDb.collection("teacherSessions")
+        .doc(item.pin).get();
+      if (doc.exists) session = doc.data();
+    } else {
+      session = DB.teacherSessions[item.pin] || null;
+    }
+  }catch(e){ console.warn("enter session from news", e); }
+  if (!sessionMatchesAnnouncement(session, item)){
+    toast(t("sessionNotFound"));
+    return;
+  }
+  markTeacherNewsSeen("session", item.id);
+  closeModal();
+  renderChrome();
+  openJoin(session, { direct: true });
+}
 /* Re-snapshot the currently selected materials/sets/types into the
    existing session: same PIN and QR. Students already playing keep
    the old content; anyone joining again gets the new version. */
@@ -14953,6 +15203,7 @@ async function updateSession(){
   if (content.setIds.length && !th.types.size){
     toast(t("needTypes")); return;
   }
+  const prevSession = { groupCode: s.groupCode || "", pin: s.pin };
   const group = selectedSessionGroup();
   s.groupCode = group ? group.code : "";
   s.groupName = group ? group.name : "";
@@ -14978,6 +15229,14 @@ async function updateSession(){
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, {merge:true});
     }catch(e){ toast(t("saveFailed")); return; }
+  }
+  /* Refresh the group announcement (same PIN keeps its createdAt,
+     so students who already entered are not rung again); moving or
+     unlinking the group clears the old announcement. */
+  if (!(await announceSessionToGroup(s, prevSession, false))){
+    toast(t("sessionAnnounceFailed"));
+    renderSession();
+    return;
   }
   toast(t("sessionUpdated"));
   renderSession();
@@ -15121,7 +15380,7 @@ function finishSessionReading(){
     switchView("home"));
   scrollTopNow();
 }
-function openJoin(session){
+function openJoin(session, opts){
   const startLesson = nick => {
     closeModal(); renderChrome();
     toast(t("welcome") + (LANG==="ja"?"、":", ") + nick);
@@ -15177,6 +15436,15 @@ function openJoin(session){
       startLesson(nick);
     });
   };
+  /* Direct entry from the bell: the student is already logged in
+     and a member of the session's group, so enter at once with the
+     account nickname — no PIN, no QR, no nickname form. */
+  if (opts && opts.direct && !isGuest() &&
+      state.user.nickname &&
+      !GENERIC_NICKS.includes(state.user.nickname)){
+    startLesson(state.user.nickname);
+    return;
+  }
   /* Wait briefly for Firebase to restore the account after a QR scan,
      so a logged-in student is not mistaken for a guest. */
   (async () => {
