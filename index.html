@@ -299,6 +299,9 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .kbwarn{max-width:620px;margin:0 auto 16px;background:#fff3d6;border:2px solid var(--amber);color:#7a5200;border-radius:16px;padding:14px 18px;font-weight:900;text-align:center;font-size:16px}
 @media(prefers-color-scheme:dark){.kbwarn{background:#4a3a12;color:#ffd166}}
 .kbwarn.pulse{animation:pulse .4s ease 2}
+.diakeys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.diakey{flex:1 1 30px;min-width:30px;min-height:44px;border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;font-size:19px;font-weight:900;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.diakey:active{background:var(--amber);border-color:var(--amber);color:#fff}
 @keyframes pulse{50%{transform:scale(1.03)}}
 .feedback{text-align:center;font-weight:900;font-size:18px;min-height:30px;margin:16px 0 4px}
 .feedback.ok{color:var(--green-d)} .feedback.ng{color:var(--red-d)}
@@ -754,6 +757,7 @@ ja:{
   tapToFlip:"タップして裏返す", know:"わかる", dontKnow:"わからない",
   quizQ:"意味を選んでください", typingQ:"ポーランド語で入力してください",
   kbWarn:"キーボードを英語に切り替えてください", check:"答え合わせ", correct:"正解！", wrong:"残念…",
+  diaAlmost:"惜しい！ポーランド語の特殊文字を確認してください：",
   correctAnswer:"正解は", next:"次へ", listeningQ:"聞こえた単語の意味を選んでください", replay:"もう一度聞く",
   finish:"おつかれさまでした！", score:"スコア", earnedXp:"獲得XP", correctCount:"正解数",
   backHome:"ホームに戻る", playAgain:"もう一度",
@@ -1045,6 +1049,7 @@ en:{
   tapToFlip:"Tap to flip", know:"I know it", dontKnow:"Don't know",
   quizQ:"Choose the meaning", typingQ:"Type it in Polish",
   kbWarn:"キーボードを英語に切り替えてください", check:"Check", correct:"Correct!", wrong:"Not quite…",
+  diaAlmost:"Almost! Check the Polish diacritics:",
   correctAnswer:"Correct answer:", next:"Next", listeningQ:"Choose the meaning of the word you hear", replay:"Play again",
   finish:"Great work!", score:"Score", earnedXp:"XP earned", correctCount:"Correct",
   backHome:"Back home", playAgain:"Play again",
@@ -1336,6 +1341,7 @@ pl:{
   tapToFlip:"Dotknij, aby odwrócić", know:"Umiem", dontKnow:"Nie umiem",
   quizQ:"Wybierz znaczenie", typingQ:"Wpisz po polsku",
   kbWarn:"キーボードを英語に切り替えてください", check:"Sprawdź", correct:"Dobrze!", wrong:"Niestety…",
+  diaAlmost:"Prawie dobrze — sprawdź polskie znaki:",
   correctAnswer:"Poprawna odpowiedź:", next:"Dalej", listeningQ:"Wybierz znaczenie usłyszanego słowa", replay:"Odtwórz ponownie",
   finish:"Świetna robota!", score:"Wynik", earnedXp:"Zdobyte XP", correctCount:"Poprawne",
   backHome:"Wróć na start", playAgain:"Zagraj ponownie",
@@ -6633,6 +6639,48 @@ function speakingPool(setId){
     seen.add(k); return true;
   });
 }
+/* Written Polish answers: diacritics are mandatory (glowa != głowa).
+   Case and surrounding whitespace are ignored; the letters themselves
+   must match exactly. Folding is used only to recognise an answer that
+   differs solely by diacritics, for the "almost" hint. Speaking mode
+   keeps the folded comparison below — speech recognition has no
+   spelling to check. */
+const PL_DIA_LETTERS = ["ą","ć","ę","ł","ń","ó","ś","ź","ż"];
+function foldPlDiacritics(s){
+  return String(s).trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
+}
+function strictPlAnswer(given, expected){
+  const g = String(given).trim().toLowerCase();
+  const e = String(expected).trim().toLowerCase();
+  return { ok: g === e,
+           diacriticsOnly: g !== e && foldPlDiacritics(g) === foldPlDiacritics(e) };
+}
+/* Letter buttons under a written-answer field, so Polish diacritics can
+   be typed from an English/Japanese keyboard. Tap inserts at the cursor
+   and keeps focus in the field. */
+function diakeysHtml(){
+  return '<div class="diakeys" role="group" aria-label="ą ć ę ł ń ó ś ź ż">' +
+    PL_DIA_LETTERS.map(l => '<button type="button" class="diakey" data-diakey="' +
+      l + '" aria-label="' + l + '" tabindex="-1">' + l + "</button>").join("") +
+    "</div>";
+}
+function bindDiakeys(scope, input){
+  if (!scope || !input) return;
+  scope.querySelectorAll("[data-diakey]").forEach(b => {
+    b.addEventListener("mousedown", e => e.preventDefault());
+    b.addEventListener("click", () => {
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? start;
+      input.value = input.value.slice(0, start) + b.dataset.diakey +
+        input.value.slice(end);
+      input.focus();
+      const pos = start + 1;
+      try { input.setSelectionRange(pos, pos); } catch (e) {}
+      input.dispatchEvent(new Event("input", { bubbles:true }));
+    });
+  });
+}
 const normSpeakWord = s => String(s).toLowerCase()
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l")
   .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
@@ -6756,9 +6804,11 @@ function renderQuestion(){
       '<div style="max-width:620px;margin:0 auto">' +
         '<input class="field" id="typeInput" aria-label="' + t("typingQ") + '" autocomplete="off" autocapitalize="none" ' +
           'autocorrect="off" spellcheck="false" lang="pl" placeholder="...">' +
+        diakeysHtml() +
         '<div class="feedback" id="feedback"></div>' +
         '<button class="btn block amber" id="checkBtn" style="margin-top:8px">' + t("check") + "</button></div>";
     const input = $("#typeInput");
+    bindDiakeys(el, input);
     input.focus();
     /* Block Japanese keyboard input during gameplay only. */
     const blockJa = () => {
@@ -6775,13 +6825,15 @@ function renderQuestion(){
     });
     const submit = () => {
       if (p.answered){ nextQuestion(); return; }
-      const norm = s => s.trim().toLowerCase()
-        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
-      const ok = norm(input.value) === norm(w.pl);
+      const verdict = strictPlAnswer(input.value, w.pl);
+      const ok = verdict.ok;
       p.answered = true;
       const fb = $("#feedback");
       if (ok){ p.correct++; state.stats.typingCorrect++; p.score += 100;
         fb.textContent = t("correct") + " " + w.pl; fb.className = "feedback ok"; }
+      else if (verdict.diacriticsOnly){
+        fb.textContent = t("diaAlmost") + " " + w.pl;
+        fb.className = "feedback ng"; }
       else { fb.textContent = t("wrong") + " " + t("correctAnswer") + " " + w.pl;
         fb.className = "feedback ng"; }
       gradeSrsSilent(w, ok);
@@ -7532,6 +7584,7 @@ function renderExercise(){
       '<div style="max-width:620px;margin:0 auto">' +
       '<input class="field" id="exTypeInput" aria-label="' + t("typingQ") + '" autocomplete="off" ' +
         'autocapitalize="none" autocorrect="off" spellcheck="false" lang="pl" placeholder="...">' +
+      diakeysHtml() +
       '<button class="btn block amber" id="exCheck" style="margin-top:12px">' + t("check") + "</button></div>";
   } else if (ex.type === "build"){
     body = '<p class="ex-promptja">' + esc(ex.promptJa) + "</p>" +
@@ -7571,6 +7624,7 @@ function renderExercise(){
     }));
   } else if (ex.type === "typing"){
     const input = $("#exTypeInput");
+    bindDiakeys(el, input);
     input.focus();
     input.addEventListener("input", () => {
       if (/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(input.value)){
@@ -7581,9 +7635,9 @@ function renderExercise(){
     });
     const submit = () => {
       if (p.answered) return;
-      const norm = s => s.trim().toLowerCase()
-        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
-      answerExercise(norm(input.value) === norm(ex.answer), input.value.trim());
+      const verdict = strictPlAnswer(input.value, ex.answer);
+      answerExercise(verdict.ok, input.value.trim(),
+        verdict.diacriticsOnly ? t("diaAlmost") + " " + ex.answer : null);
       speak(ex.answer);
     };
     $("#exCheck").addEventListener("click", submit);
@@ -7648,7 +7702,7 @@ function renderExercise(){
     }));
   }
 }
-function answerExercise(ok, your){
+function answerExercise(ok, your, note){
   const p = state.exPlay; if (!p || p.answered) return;
   p.answered = true;
   const ex = p.list[p.i];
@@ -7659,7 +7713,8 @@ function answerExercise(ok, your){
   if (rec.lessonNow) p.lessonCompletedNow = true;
   if (rec.unitNow) p.unitCompletedNow = true;
   const fb = $("#exFeedback");
-  fb.textContent = ok ? t("correct") : t("wrong") + " " + t("correctAnswer") + " " + ex.answer;
+  fb.textContent = ok ? t("correct")
+    : note || (t("wrong") + " " + t("correctAnswer") + " " + ex.answer);
   fb.className = "feedback " + (ok ? "ok" : "ng");
   const explain = $("#exExplain");
   explain.innerHTML = esc(ex.explanationJa);
@@ -8144,15 +8199,20 @@ function scoreWriting(level, task, text){
   parts.push({id:"length", got:lenPts, max:20});
   if (n < task.min) tips.push("tooShort");
   else if (n > task.max * 1.3) tips.push("tooLong");
-  /* required elements: 30 */
-  const req = task.req.map(r => r[2].some(k => writeHas(folded, k)));
+  /* required elements: 30 — diacritics mandatory, as in every written
+     answer: "czesc" does not satisfy a "cześć" element. Case ignored. */
+  const strict = " " + raw.toLowerCase().replace(/\s+/g, " ") + " ";
+  const req = task.req.map(r => r[2].some(k =>
+    strict.indexOf(k.toLowerCase()) !== -1));
   const reqGot = req.filter(Boolean).length;
   parts.push({id:"elements", got:Math.round(30 * reqGot / task.req.length), max:30});
   if (reqGot < task.req.length) tips.push("missingElements");
   /* connectors: 15 */
   const connList = WRITE_CONNECTORS[level] || WRITE_CONNECTORS.A1;
-  const connFound = connList.filter(c => writeHas(folded, " " + c + " ") ||
-    writeHas(folded, " " + c + ",") || writeHas(folded, " " + c + "."));
+  const connFound = connList.filter(c =>
+    strict.indexOf(" " + c + " ") !== -1 ||
+    strict.indexOf(" " + c + ",") !== -1 ||
+    strict.indexOf(" " + c + ".") !== -1);
   const connTarget = WRITE_CONN_TARGET[level] || 3;
   parts.push({id:"connectors",
     got:Math.round(15 * Math.min(1, connFound.length / connTarget)), max:15});
@@ -8815,6 +8875,7 @@ function renderWriteEditor(){
     '<textarea class="field writeta" id="writeText" rows="12" ' +
       'placeholder="' + esc(t("writePlaceholder")) + '">' +
       esc(W.text) + "</textarea>" +
+    diakeysHtml() +
     '<div class="writemeta"><span id="writeCount"></span>' +
       '<span id="writeReqCount"></span></div>' +
     '<div class="bar" style="margin:8px 0 16px"><i id="writeBar" ' +
@@ -8838,6 +8899,7 @@ function renderWriteEditor(){
     $("#writeCheckBtn").disabled = r.words < 5;
   };
   ta.addEventListener("input", update);
+  bindDiakeys($("#view-write"), ta);
   update();
   $$("#view-write [data-phrase]").forEach(b =>
     b.addEventListener("click", () => {
@@ -10650,6 +10712,7 @@ function renderExamRun(){
       '<textarea class="field writeta" id="examWriteTa" rows="12" ' +
       'placeholder="' + esc(t("writePlaceholder")) + '">' +
       esc(E.writeText) + "</textarea>" +
+      diakeysHtml() +
       '<div class="writemeta"><span id="examWriteCount">' + words + " / " +
       w.min + "–" + w.max + " " + t("writeWords") + "</span></div></div>";
   }
@@ -10726,6 +10789,7 @@ function renderExamRun(){
     const pc = $("#examPartCount3");
     if (pc) pc.textContent = examPartAnswered(test, 3) + " / 1";
   });
+  if (ta) bindDiakeys($("#view-exam"), ta);
 }
 function playExamAudio(){
   const test = examTest(), E = state.exam;
