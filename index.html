@@ -79,6 +79,10 @@ input[type="checkbox"]{min-height:0}
 .settingsbtn{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 13px;font-weight:800;font-size:14px;flex:none;color:var(--ink)}
 .settingsbtn svg{width:19px;height:19px;flex:none}
 .settingsbtn:hover{border-color:var(--blue);color:var(--blue)}
+.bellbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 11px;flex:none;color:var(--ink);cursor:pointer}
+.bellbtn svg{width:19px;height:19px;flex:none}
+.bellbtn:hover{border-color:var(--blue);color:var(--blue)}
+.bellbadge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;border:2px solid var(--bg);line-height:1}
 .ratehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .ratehead label{font-weight:900;font-size:16px}
 .ratevalue{background:var(--card2);border-radius:10px;padding:5px 12px;font-family:Sora;font-weight:800;font-size:16px;min-width:64px;text-align:center}
@@ -101,6 +105,7 @@ input[type="checkbox"]{min-height:0}
   .statpill svg{width:15px;height:15px}
   .loginbtn{padding:7px 11px;font-size:13px}
   .settingsbtn{padding:7px 9px}
+  .bellbtn{padding:7px 8px}
   .settingsbtn .settingslabel{display:none}
   .levelbadge{display:none}
 }
@@ -601,6 +606,7 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
 .materialrow b{display:block;font-size:16px}
 .materialrow small{color:var(--muted);font-weight:700;line-height:1.55;display:block;margin-top:2px}
 .materialrow .arr{margin-left:auto;color:var(--muted);font-size:20px;flex:none}
+.newsdot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
 .material-body{line-height:1.75;font-size:16px;overflow-wrap:anywhere}
 .material-body h3{font-size:19px;margin:20px 0 8px;font-weight:900}
 .material-body h4{font-size:16.5px;margin:16px 0 6px;font-weight:900}
@@ -722,8 +728,11 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     poziomującego + data), onboarding (wybór
                                     z ekranu powitalnego), startLevel (poziom
                                     startu nauki), startUnit (jednostka startu
-                                    w połowie poziomu, np. "B1-U6"); opcjonalnie
-                                    role (tylko odczyt)
+                                    w połowie poziomu, np. "B1-U6"),
+                                    teacherNews {seen:{"set:id"|"lesson:id":ms},
+                                    initSets, initLessons} (nowości od
+                                    nauczyciela: widziane zestawy/materiały);
+                                    opcjonalnie role (tylko odczyt)
      teachers/{email}               role:"teacher" (nadaje właściciel
                                     w konsoli albo administrator w Panelu
                                     przy akceptacji nauczyciela)
@@ -814,7 +823,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.1";
+const BUILD_VERSION = "2026-12-22.2";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -990,7 +999,7 @@ ja:{
   materialDeleted:"教材を削除しました。", needMaterialTitle:"教材のタイトルを入力してください。",
   needMaterialContent:"本文・リンク・問題セットのどれか1つを入れてください。",
   linkInvalid:"リンクが正しくありません。https:// で始まるアドレスを入力してください。",
-  materialsFromTeacher:"先生からの教材", materialsGuestPrompt:"ログインすると、先生が共有したレッスン教材（本文・リンク・問題セット）が見られます。",
+  materialsFromTeacher:"先生からの教材", teacherNewsTitle:"先生からのお知らせ", teacherNewsMaterial:"新しい教材", teacherNewsSet:"新しいセット", teacherNewsEmpty:"先生からの新しいお知らせはありません。", materialsGuestPrompt:"ログインすると、先生が共有したレッスン教材（本文・リンク・問題セット）が見られます。",
   openMaterial:"開く", materialLinksTitle:"リンク", materialPractice:"問題セットで練習",
   materialPracticeSub:"この教材の単語をモードで練習できます。", backToMaterials:"教材一覧に戻る", backToMaterial:"教材に戻る",
   materialsNotActive:"教材機能はまだ有効ではありません。先生が新しいFirestoreルールを公開する必要があります。",
@@ -1387,7 +1396,7 @@ en:{
   materialDeleted:"Material deleted.", needMaterialTitle:"Enter a material title.",
   needMaterialContent:"Add content, a link, or an attached set.",
   linkInvalid:"That link is not valid. Enter an address starting with https://",
-  materialsFromTeacher:"Materials from your teacher", materialsGuestPrompt:"Log in to see lesson materials your teacher shares (content, links and question sets).",
+  materialsFromTeacher:"Materials from your teacher", teacherNewsTitle:"News from your teacher", teacherNewsMaterial:"New material", teacherNewsSet:"New set", teacherNewsEmpty:"No news from your teacher.", materialsGuestPrompt:"Log in to see lesson materials your teacher shares (content, links and question sets).",
   openMaterial:"Open", materialLinksTitle:"Links", materialPractice:"Practise the question set",
   materialPracticeSub:"Practise this material's words in a mode.", backToMaterials:"Back to materials", backToMaterial:"Back to material",
   materialsNotActive:"Materials are not active yet. The teacher must first publish the new Firestore rules.",
@@ -1784,7 +1793,7 @@ pl:{
   materialDeleted:"Materiał usunięty.", needMaterialTitle:"Wpisz tytuł materiału.",
   needMaterialContent:"Dodaj treść, link albo podpięty zestaw.",
   linkInvalid:"Ten link jest nieprawidłowy. Wpisz adres zaczynający się od https://",
-  materialsFromTeacher:"Materiały od nauczyciela", materialsGuestPrompt:"Zaloguj się, aby widzieć materiały lekcji udostępnione przez nauczyciela (treść, linki i zestawy pytań).",
+  materialsFromTeacher:"Materiały od nauczyciela", teacherNewsTitle:"Nowości od nauczyciela", teacherNewsMaterial:"Nowy materiał", teacherNewsSet:"Nowy zestaw", teacherNewsEmpty:"Brak nowości od nauczyciela.", materialsGuestPrompt:"Zaloguj się, aby widzieć materiały lekcji udostępnione przez nauczyciela (treść, linki i zestawy pytań).",
   openMaterial:"Otwórz", materialLinksTitle:"Linki", materialPractice:"Ćwicz zestaw pytań",
   materialPracticeSub:"Powtórz słowa z tego materiału w wybranym trybie.", backToMaterials:"Wróć do materiałów", backToMaterial:"Wróć do materiału",
   materialsNotActive:"Materiały nie są jeszcze aktywne. Nauczyciel musi najpierw opublikować nowe reguły Firestore.",
@@ -6152,6 +6161,8 @@ const state = {
   groupProgress: { byGroup:{}, sessionByUid:{}, sessionByNick:{},
                    loading:false, loadedSig:"" },
   materialsDenied: false,   // Firestore rules for materials not published yet
+  teacherNews: { seen:{}, initSets:false, initLessons:false,
+                 loaded:false }, // seen teacher sets/materials (users/{uid})
   materialId: null,         // lesson material open in the reader
   materialFrom: "home",     // reader back target: "home" | "teacher"
   declinedSessionGroups: new Set(),  // "pin|code" the student said no to      // Firestore rules for groups not published yet
@@ -6365,6 +6376,7 @@ const ICONS = {
   trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v4M8.5 21h7M12 18v3"/></svg>',
   pen:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>',
   chat:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12.5 10.5h.01M16.5 10.5h.01"/></svg>',
 };
 const NAV = [
@@ -6409,6 +6421,7 @@ function renderChrome(){
       '<span class="levelbadge">' + u.level + '</span>' +
       '<span class="statpill">' + ICONS.star + u.xp + ' ' + t("xp") + '</span>' +
       '<span class="statpill">' + ICONS.flame + effectiveStreak() + '</span>' +
+      teacherNewsBellHtml() +
       '<button class="settingsbtn" id="settingsBtn" aria-label="' + t("settings") +
         '" title="' + t("settings") + '">' + ICONS.gear +
         '<span class="settingslabel">' + t("settings") + '</span></button>' +
@@ -6420,6 +6433,8 @@ function renderChrome(){
       '<div class="bar"><i style="width:' + lp.pct + '%"></i></div></div>';
   $("#loginBtn").addEventListener("click", openAuth);
   $("#settingsBtn").addEventListener("click", openSettings);
+  const bellBtn = $("#teacherNewsBtn");
+  if (bellBtn) bellBtn.addEventListener("click", openTeacherNews);
 }
 function switchView(v){
   if (v === "teacher" && state.auth.role !== "teacher") v = "home";
@@ -13117,11 +13132,13 @@ async function loadGroupsData(){
       DB.sharedSets = dedupeSharedSets(copies);
       DB.sharedLessons = dedupeSharedLessons(lessonCopies);
       seedSharedSrs();
+      syncTeacherNews(true, true);
     }
     publishGroupProgress(true);
     return;
   }
   if (!state.auth.uid) return;
+  let setsOk = false, lessonsOk = false;
   try{
     if (state.auth.role === "teacher"){
       const snap = await fbDb.collection("teacherGroups")
@@ -13186,6 +13203,7 @@ async function loadGroupsData(){
       allSnap.docs.forEach(d => copies.push({id:d.id, ...d.data()}));
       DB.sharedSets = dedupeSharedSets(copies);
       seedSharedSrs();
+      setsOk = true;
       try{
         const lessonCopies = [];
         for (const g of DB.myGroups){
@@ -13199,7 +13217,9 @@ async function loadGroupsData(){
           lessonCopies.push({id:d.id, ...d.data()}));
         DB.sharedLessons = dedupeSharedLessons(lessonCopies);
         state.materialsDenied = false;
+        lessonsOk = true;
       }catch(e){ noteMaterialsError(e); }
+      syncTeacherNews(setsOk, lessonsOk);
     }
     state.groupsDenied = false;
     publishGroupProgress(true);
@@ -13210,7 +13230,9 @@ function dedupeSharedSets(copies){
   copies.forEach(c => {
     const set = normalizeSet(c.sourceSetId || c.id, c, true);
     set.shared = true;
-    if (!byId.has(set.id)) byId.set(set.id, set);
+    const prev = byId.get(set.id);
+    if (!prev || sharedItemStamp(set) >= sharedItemStamp(prev))
+      byId.set(set.id, set);
   });
   return Array.from(byId.values());
 }
@@ -13239,10 +13261,14 @@ async function applyShare(set){
   if (groupsLocal()){
     Object.values(DB.localGroups).forEach(g => {
       g.sharedSets = g.sharedSets || {};
-      if (codes.includes(g.code)) g.sharedSets[set.id] = setCopyPayload(set);
+      if (codes.includes(g.code))
+        g.sharedSets[set.id] = { ...setCopyPayload(set),
+                                 updatedAtMs: Date.now() };
       else delete g.sharedSets[set.id];
     });
-    if (mode === "all") DB.localSharedAll[set.id] = setCopyPayload(set);
+    if (mode === "all")
+      DB.localSharedAll[set.id] = { ...setCopyPayload(set),
+                                    updatedAtMs: Date.now() };
     else delete DB.localSharedAll[set.id];
     rememberCopies("sets", set.id, mode, codes);
     return;
@@ -14143,11 +14169,12 @@ function dedupeSharedLessons(copies){
   const byId = new Map();
   copies.forEach(c => {
     const lesson = normalizeLesson(c.sourceLessonId || c.id, c);
-    if (!byId.has(lesson.id)) byId.set(lesson.id, lesson);
+    const prev = byId.get(lesson.id);
+    if (!prev || sharedItemStamp(lesson) >= sharedItemStamp(prev))
+      byId.set(lesson.id, lesson);
   });
-  const stamp = l => (l.updatedAt && l.updatedAt.seconds
-    ? l.updatedAt.seconds * 1000 : l.updatedAtMs || 0);
-  return Array.from(byId.values()).sort((a,b) => stamp(b) - stamp(a));
+  return Array.from(byId.values())
+    .sort((a,b) => sharedItemStamp(b) - sharedItemStamp(a));
 }
 function deriveLessonShareState(codesOfGroup, allIds){
   DB.teacherLessons.forEach(lesson => {
@@ -14609,6 +14636,125 @@ async function saveMaterialFromDraft(){
   renderTeacherMaterials();
   renderTeacherGroups();
 }
+/* ---- news from the teacher: bell in the top bar ----
+   A set/material shared with the student's group (or with all
+   logged-in students) that the student has not opened yet is news.
+   The seen state lives on the account in users/{uid}.teacherNews
+   ({seen:{"set:id"|"lesson:id": ms}, initSets, initLessons}), so it
+   follows the student across devices; the existing users/{uid}
+   rules already cover it. First load after this feature shipped:
+   everything already shared is marked seen at once (per kind, only
+   after that kind loaded successfully), so nobody is flooded with
+   old items — only things shared afterwards ring the bell. Editing
+   a seen item never makes it news again (the id stays seen);
+   unsharing removes it from the shared lists, so it leaves the news
+   list, and its seen entry is pruned on the next successful load —
+   sharing it again later therefore rings the bell again. PIN/QR
+   sessions send no news, as before. */
+/* TEACHER-NEWS-START */
+const sharedItemStamp = item => item && item.updatedAt &&
+    item.updatedAt.seconds ? item.updatedAt.seconds * 1000
+  : (item && item.updatedAtMs) || 0;
+const teacherNewsKey = (kind, id) => kind + ":" + id;
+/* Pure core (harness-tested): which shared items are news, newest
+   first. items: [{kind:"set"|"lesson", id, title, at}] */
+function pickTeacherNews(items, seen){
+  return items
+    .filter(it => !(teacherNewsKey(it.kind, it.id) in seen))
+    .sort((a,b) => b.at - a.at);
+}
+/* Pure core: first-run init + pruning of unshared items, per kind
+   and only for kinds that loaded successfully (a failed load must
+   never wipe the seen state). Mutates tn, returns true if changed. */
+function syncTeacherNewsState(tn, setIds, lessonIds, setsOk, lessonsOk, now){
+  let changed = false;
+  const syncKind = (kind, ids, ok, initKey) => {
+    if (!ok) return;
+    if (!tn[initKey]){
+      ids.forEach(id => tn.seen[teacherNewsKey(kind, id)] = now);
+      tn[initKey] = true; changed = true;
+      return;
+    }
+    const live = new Set(ids.map(id => teacherNewsKey(kind, id)));
+    Object.keys(tn.seen).forEach(key => {
+      if (key.startsWith(kind + ":") && !live.has(key)){
+        delete tn.seen[key]; changed = true;
+      }
+    });
+  };
+  syncKind("set", setIds, setsOk, "initSets");
+  syncKind("lesson", lessonIds, lessonsOk, "initLessons");
+  return changed;
+}
+/* TEACHER-NEWS-END */
+function teacherNewsItems(){
+  if (isGuest() || !state.teacherNews.loaded) return [];
+  const items = DB.sharedLessons.map(l => ({
+      kind:"lesson", id:l.id, title:l.title, at:sharedItemStamp(l) }))
+    .concat(DB.sharedSets.map(s => ({
+      kind:"set", id:s.id, title:setName(s), at:sharedItemStamp(s) })));
+  return pickTeacherNews(items, state.teacherNews.seen);
+}
+function syncTeacherNews(setsOk, lessonsOk){
+  if (isGuest() || !state.teacherNews.loaded) return;
+  const changed = syncTeacherNewsState(state.teacherNews,
+    DB.sharedSets.map(s => s.id), DB.sharedLessons.map(l => l.id),
+    setsOk, lessonsOk, Date.now());
+  if (changed) saveProgress();
+}
+function markTeacherNewsSeen(kind, id){
+  if (isGuest() || !state.teacherNews.loaded) return;
+  const key = teacherNewsKey(kind, id);
+  if (key in state.teacherNews.seen) return;
+  state.teacherNews.seen[key] = Date.now();
+  saveProgress(true);
+}
+/* The bell stays in the top bar for every approved student/teacher
+   (a fixed place, no layout jump when news arrives); the red badge
+   with the unread count shows only while there is news. Guests and
+   pending accounts never get the bell. */
+function teacherNewsBellHtml(){
+  if (isGuest()) return "";
+  const n = teacherNewsItems().length;
+  return '<button class="bellbtn" id="teacherNewsBtn" aria-label="' +
+    esc(t("teacherNewsTitle")) + (n ? " (" + n + ")" : "") +
+    '" title="' + esc(t("teacherNewsTitle")) + '">' + ICONS.bell +
+    (n ? '<span class="bellbadge">' + (n > 9 ? "9+" : n) + "</span>" : "") +
+    "</button>";
+}
+function openTeacherNews(){
+  const items = teacherNewsItems();
+  const colon = LANG === "ja" ? "：" : ": ";
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    "<h3>" + t("teacherNewsTitle") + "</h3>" +
+    (items.length
+      ? items.map(it =>
+          '<button class="materialrow" data-news-kind="' + it.kind +
+          '" data-news-id="' + esc(it.id) + '"><span class="newsdot">' +
+          '</span><span style="flex:1;min-width:0"><b>' +
+          esc(t(it.kind === "lesson" ? "teacherNewsMaterial"
+                                     : "teacherNewsSet")) + colon +
+          esc(it.title) + "</b>" +
+          (it.at ? "<small>" + esc(new Date(it.at).toLocaleDateString(
+            LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB" : "ja-JP")) +
+            "</small>" : "") +
+          '</span><span class="arr">›</span></button>').join("")
+      : '<p class="sub" style="margin:6px 0 0">' +
+        t("teacherNewsEmpty") + "</p>"));
+  bindClose();
+  $$("#sheet [data-news-id]").forEach(b =>
+    b.addEventListener("click", () => {
+      const kind = b.dataset.newsKind, id = b.dataset.newsId;
+      markTeacherNewsSeen(kind, id);
+      closeModal();
+      if (kind === "lesson") openMaterialReader(id, "home");
+      else {
+        state.setup.setId = id;
+        openModeSetup(state.setup.mode || "study", "home");
+      }
+    }));
+}
 /* ---- student home card + material reader ---- */
 function materialsCardHtml(){
   if (state.auth.role === "teacher") return "";
@@ -14641,6 +14787,8 @@ function bindMaterialsCard(root){
       openMaterialReader(b.dataset.openMaterial, "home")));
 }
 function openMaterialReader(id, from){
+  if (DB.sharedLessons.some(l => l.id === id))
+    markTeacherNewsSeen("lesson", id);
   state.materialId = id;
   if (from) state.materialFrom = from;
   switchView("material");
@@ -15141,6 +15289,11 @@ function serializeProgress(){
     onboarding: state.onboarding || null,
     startLevel: state.startLevel || null,
     startUnit: state.startUnit || null,
+    ...(state.teacherNews.loaded
+      ? { teacherNews: { seen: state.teacherNews.seen,
+                          initSets: state.teacherNews.initSets,
+                          initLessons: state.teacherNews.initLessons } }
+      : {}),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
 }
@@ -15157,7 +15310,7 @@ function saveProgress(immediate){
   if (immediate){ clearTimeout(saveTimer); write(); }
   else { clearTimeout(saveTimer); saveTimer = setTimeout(write, 700); }
 }
-function applyUserData(data, fbUser){
+function applyUserData(data, fbUser, userDocOk){
   data = data || {};
   /* Merge cloud data with this session (e.g. A1 progress made as a guest
      before logging in with Google is kept, never overwritten). */
@@ -15234,6 +15387,16 @@ function applyUserData(data, fbUser){
     state.startLevel = data.startLevel;
   if (data.startUnit && findUnit(data.startUnit))
     state.startUnit = data.startUnit;
+  /* Teacher-news seen state from the account. If the user document
+     could not be read, keep loaded=false: the bell stays quiet and
+     nothing overwrites the stored state. */
+  const tn = data.teacherNews;
+  state.teacherNews = {
+    seen: tn && tn.seen && typeof tn.seen === "object"
+      ? { ...tn.seen } : {},
+    initSets: !!(tn && tn.initSets),
+    initLessons: !!(tn && tn.initLessons),
+    loaded: userDocOk !== false };
   syncUserLevel();
 }
 /* ---- administrator approval of accounts ----
@@ -15634,6 +15797,8 @@ function normalizeSet(id, d, isTeacherSet){
            custom: !!isTeacherSet, ownerUid: d.ownerUid || null,
            shareMode: d.shareMode || "none",
            sharedGroups: d.sharedGroups || [],
+           updatedAt: d.updatedAt || null,
+           updatedAtMs: d.updatedAtMs || 0,
            words: (d.words || []).map(w => {
              const word = W(w.pl, w.ja, w.kana || kanaFor(w.pl));
              word.id = w.id || (id + ":" + w.pl);
@@ -15750,13 +15915,13 @@ async function handleAuthUser(fbUser){
   state.auth.uid = fbUser.uid;
   state.auth.email = fbUser.email || null;
   state.auth.preview = false;
-  let data = {};
+  let data = {}, userDocOk = true;
   try{
     const doc = await fbDb.collection("users").doc(fbUser.uid).get();
     if (doc.exists) data = doc.data();
-  }catch(e){ console.warn("load user", e); }
+  }catch(e){ console.warn("load user", e); userDocOk = false; }
   if (seq !== authSeq) return;
-  applyUserData(data, fbUser);
+  applyUserData(data, fbUser, userDocOk);
   if (fbUser.email && !fbUser.isAnonymous)
     saveLoginHint(fbUser.displayName ||
       (GENERIC_NICKS.includes(state.user.nickname)
@@ -15807,6 +15972,8 @@ function resetSessionState(){
   state.progressDenied = false;
   state.groupProgress = { byGroup:{}, sessionByUid:{}, sessionByNick:{},
                           loading:false, loadedSig:"" };
+  state.teacherNews = { seen:{}, initSets:false, initLessons:false,
+                        loaded:false };
   state.materialId = null; state.materialFrom = "home";
   state.auth = { uid:null, email:null, role:"guest", admin:false,
                  accessStatus:null, preview:false, ready:true };
@@ -15875,6 +16042,9 @@ function previewLogin(role, nick, uid){
   state.auth = { uid: uid || ("preview-" + role), email:null, role,
                  admin:false, accessStatus:null,
                  preview:true, ready:true };
+  /* Preview has no account document: teacher-news seen state lives
+     in memory for the session (kept across preview role switches). */
+  state.teacherNews.loaded = true;
   state.user.nickname = nick ||
     (role === "teacher" ? t("teacherNick") : t("studentNick"));
   syncUserLevel();
