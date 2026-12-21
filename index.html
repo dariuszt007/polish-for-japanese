@@ -5642,6 +5642,8 @@ const state = {
   stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0, examTests:0, examPassed:0 },
   vocabFilter: "all", vocabQuery: "", grammarQuery: "",
   setup: { mode:"study", setId:"all" },
+  setupOpen: false,        // core-mode setup on its own screen (not under the tile grid)
+  modeFrom: null,          // view a mode screen was opened from ("home"|"modes"|...)
   settings: { speechRate: SPEECH_RATE_DEFAULT },
   placement: null,         // running placement/skip test (in-memory)
   placementResult: null,   // {level, date, at, mode, target, passedAll, blocks}
@@ -5676,6 +5678,15 @@ seedSrs();
 
 /* ---------------- helpers ---------------- */
 const $  = s => document.querySelector(s);
+/* Screen changes land at the top at once. The page's smooth scrolling
+   is for in-page jumps; a smooth ride up from a tile far down the
+   Modes grid would leave the new mode screen off-screen on arrival. */
+function scrollTopNow(){
+  const root = document.documentElement;
+  root.style.scrollBehavior = "auto";
+  window.scrollTo(0, 0);
+  root.style.scrollBehavior = "";
+}
 const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5853,7 +5864,12 @@ function renderChrome(){
   $("#bottomnav").innerHTML = visibleNav().map(n =>
     '<button class="' + (state.view===n[0]?"active":"") + '" data-nav="' + n[0] + '">' +
     ICONS[n[2]] + "<span>" + t(n[1]) + "</span></button>").join("");
-  $$("[data-nav]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.nav)));
+  $$("[data-nav]").forEach(b => b.addEventListener("click", () => {
+    /* A tab tap always leaves a mode screen: Tryby shows the tile
+       grid again, any other tab just goes there. */
+    state.setupOpen = false; state.modeFrom = null;
+    switchView(b.dataset.nav);
+  }));
 
   const u = state.user;
   const pct = Math.min(100, Math.round((u.xp % XP_PER_LEVEL) / XP_PER_LEVEL * 100));
@@ -5888,7 +5904,7 @@ function switchView(v){
   ({home:renderHome, path:renderPath, vocab:renderVocab, grammar:renderGrammar,
     review:renderReview, modes:renderModes, listen:renderListen, write:renderWrite, conv:renderConv, exam:renderExam, teacher:renderTeacher, lesson:renderLesson,
     achievements:renderAchievements, placement:renderPlacement}[v] || (()=>{}))();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 
 /* ---------------- settings: pronunciation speed ---------------- */
@@ -6023,26 +6039,57 @@ function modeCards(){
     "<b>" + t("modeExam") + "</b><span>" + t("modeExamSub") +
     "</span></button></div>";
 }
-function bindModeCards(root){
-  root.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
-    state.setup.mode = b.dataset.mode; switchView("modes");
-  }));
+/* Every mode opens on its own screen — never under the tile grid,
+   where the student would have to scroll to notice anything changed.
+   The back button returns to wherever the mode was opened from:
+   the Modes grid, the home screen, the review screen or the path. */
+function modeBackLabel(from){
+  return t({home:"navHome", modes:"navModes", review:"reviewTitle",
+            path:"learningPath"}[from] || "navModes");
+}
+function modeBackHtml(){
+  return '<button class="btn ghost backbtn" id="modeBackBtn">← ' +
+    modeBackLabel(state.modeFrom || "modes") + "</button>";
+}
+function goBackFromMode(){
+  const from = state.modeFrom || "modes";
+  state.setupOpen = false; state.modeFrom = null;
+  switchView(from);
+}
+function bindModeBack(root){
+  const b = root.querySelector("#modeBackBtn");
+  if (b) b.addEventListener("click", goBackFromMode);
+}
+function openModeSetup(mode, from){
+  state.setup.mode = mode;
+  state.setupOpen = true;
+  state.modeFrom = from || "modes";
+  switchView("modes");
+}
+function openModeView(view, from){
+  state.setupOpen = false;
+  state.modeFrom = from || "modes";
+  switchView(view);
+}
+function bindModeCards(root, from){
+  root.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () =>
+    openModeSetup(b.dataset.mode, from)));
   root.querySelectorAll("[data-listen-open]").forEach(b =>
     b.addEventListener("click", () => {
-      state.listen.phase = "list"; switchView("listen");
+      state.listen.phase = "list"; openModeView("listen", from);
     }));
   root.querySelectorAll("[data-write-open]").forEach(b =>
     b.addEventListener("click", () => {
-      state.write.phase = "list"; switchView("write");
+      state.write.phase = "list"; openModeView("write", from);
     }));
   root.querySelectorAll("[data-conv-open]").forEach(b =>
     b.addEventListener("click", () => {
-      state.conv.phase = "list"; switchView("conv");
+      state.conv.phase = "list"; openModeView("conv", from);
     }));
   root.querySelectorAll("[data-exam-open]").forEach(b =>
     b.addEventListener("click", () => {
       if (state.exam.phase !== "run") state.exam.phase = "list";
-      switchView("exam");
+      openModeView("exam", from);
     }));
 }
 function achievementsData(){
@@ -6122,8 +6169,8 @@ function renderHome(){
   $("#continueBtn").addEventListener("click", () => nextLesson ? openLesson(nextLesson.id) : openUnit(u.id));
   $("#reviewBtn").addEventListener("click", () => switchView("review"));
   $$("#view-home [data-goto]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.goto)));
-  bindModeCards($("#view-home"));
-  bindPlacementCard($("#view-home"));
+  bindModeCards($("#view-home"), "home");
+  bindPlacementCard($("#view-home"), "home");
   bindWordCards($("#view-home"));
   bindStatusBanners($("#view-home"));
 }
@@ -6244,7 +6291,8 @@ function openUnit(id){
       '<button class="btn ghost" id="unitGrammar">' + t("seeGrammar") + "</button></div>");
   bindClose();
   $("#unitStudy").addEventListener("click", () => {
-    closeModal(); state.setup = {mode:"study", setId:"all"}; switchView("modes");
+    closeModal(); state.setup = {mode:"study", setId:"all"};
+    openModeSetup("study", "path");
   });
   $("#unitGrammar").addEventListener("click", () => { closeModal(); switchView("grammar"); });
 }
@@ -6484,9 +6532,8 @@ function renderReview(){
   const btn = $("#startReviewBtn");
   if (btn && due.length) btn.addEventListener("click", () =>
     startPlay("study", null, {words: due, review:true}));
-  $("#reviewStudyBtn").addEventListener("click", () => {
-    state.setup.mode = "study"; switchView("modes");
-  });
+  $("#reviewStudyBtn").addEventListener("click", () =>
+    openModeSetup("study", "review"));
 }
 function renderAchievements(){
   $("#view-achievements").innerHTML =
@@ -6498,8 +6545,21 @@ function renderAchievements(){
     achGrid(9);
 }
 
-/* ---------------- mode setup (set list = single public-set registry) ---------------- */
+/* ---------------- modes: tile grid, then a separate screen per mode ----
+   The Modes tab itself is only the placement card + tile grid. Tapping
+   a tile opens that mode alone (title, set picker, Start) with a back
+   button — the setup never sits below the grid off-screen. The set
+   list is the single public-set registry. */
 function renderModes(){
+  if (!state.setupOpen){
+    $("#view-modes").innerHTML =
+      "<h1>" + t("modes") + "</h1>" + placementCardHtml("modes") +
+      "<h2>" + t("chooseMode") + "</h2>" + modeCards();
+    bindModeCards($("#view-modes"), "modes");
+    bindPlacementCard($("#view-modes"), "modes");
+    bindStatusBanners($("#view-modes"));
+    return;
+  }
   const m = MODES.find(x => x.id === state.setup.mode) || MODES[0];
   const speaking = m.id === "speaking";
   /* Speaking repeats example sentences, so besides the theme sets from
@@ -6526,8 +6586,9 @@ function renderModes(){
     '" data-set="' + s.id + '">' + esc(setName(s)) + countBadge(s.words.length) +
     "</button>").join("");
   $("#view-modes").innerHTML =
-    "<h1>" + t("modes") + "</h1>" + placementCardHtml("modes") +
-    "<h2>" + t("chooseMode") + "</h2>" + modeCards() +
+    modeBackHtml() +
+    "<h1>" + t(m.key) + "</h1>" +
+    '<p class="sub">' + t(m.sub) + "</p>" +
     "<h2>" + t("chooseSet") + "</h2>" +
     (speaking
       ? filterGroupHtml(t("filterLevelGroup"),
@@ -6539,9 +6600,7 @@ function renderModes(){
             t("allSets") + countBadge(allCount) + "</button>" + themeSetChips)) +
     '<button class="btn block ' + m.btn + '" id="startModeBtn" style="margin-top:10px">' +
       t(m.key) + " · " + t("start") + "</button>";
-  bindModeCards($("#view-modes"));
-  bindPlacementCard($("#view-modes"));
-  bindStatusBanners($("#view-modes"));
+  bindModeBack($("#view-modes"));
   $$("#view-modes [data-set]").forEach(b => b.addEventListener("click", () => {
     state.setup.setId = b.dataset.set; renderModes();
   }));
@@ -6556,11 +6615,12 @@ function renderModes(){
         ? state.setup.setId.toUpperCase() : null;
       if (lv && !canAccessLevel(lv)){ openLoginLock(lv); return; }
       startPlay("speaking", [state.setup.setId],
-        {order:"random", words:speakingPool(state.setup.setId)});
+        {order:"random", words:speakingPool(state.setup.setId),
+         fromSetup:true});
       return;
     }
     const ids = state.setup.setId === "all" ? allSets().map(s=>s.id) : [state.setup.setId];
-    startPlay(state.setup.mode, ids, {order:"random"});
+    startPlay(state.setup.mode, ids, {order:"random", fromSetup:true});
   });
 }
 /* ---------------- play engine: study / quiz / typing / listening / speaking ---------------- */
@@ -6578,12 +6638,13 @@ function startPlay(mode, setIds, opts){
                  flipped:false, review:!!opts.review, startedAt:Date.now(),
                  setIds: setIds ? setIds.slice() : null, order: opts.order || "random",
                  sessionPin: opts.sessionPin || null,
+                 fromSetup: !!opts.fromSetup,
                  sourceWords: opts.words ? opts.words.slice() : null };
   state.view = "play";
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-play"));
   renderChrome();
   renderQuestion();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function playHead(){
   const p = state.play;
@@ -6595,7 +6656,13 @@ function playHead(){
       ? '<span class="scorepill">' + p.score + "</span>" : "") + "</div>";
 }
 function bindQuit(){
-  $("#quitPlay").addEventListener("click", () => { stopTimer(); stopSpeaking(); state.play = null; switchView("home"); });
+  $("#quitPlay").addEventListener("click", () => {
+    stopTimer(); stopSpeaking();
+    const backToSetup = state.play && state.play.fromSetup && state.setupOpen;
+    state.play = null;
+    if (backToSetup) switchView("modes");   // the mode's own screen
+    else { state.setupOpen = false; state.modeFrom = null; switchView("home"); }
+  });
 }
 /* ---------------- speaking mode ----------------
    The student hears a Polish word or example sentence, repeats it into
@@ -7137,12 +7204,15 @@ function finishPlay(){
         '<button class="btn ghost" id="againBtn">' + t("playAgain") + "</button>" +
         '<button class="btn" id="homeBtn">' + t("backHome") + "</button></div></div>";
   const replay = { mode:p.mode, setIds:p.setIds, order:p.order,
-                   words:p.sourceWords, review:p.review, sessionPin:p.sessionPin };
+                   words:p.sourceWords, review:p.review, sessionPin:p.sessionPin,
+                   fromSetup:p.fromSetup };
   $("#againBtn").addEventListener("click", () =>
     startPlay(replay.mode, replay.setIds,
       {order:replay.order, words:replay.words, review:replay.review,
-       sessionPin:replay.sessionPin}));
-  $("#homeBtn").addEventListener("click", () => switchView("home"));
+       sessionPin:replay.sessionPin, fromSetup:replay.fromSetup}));
+  $("#homeBtn").addEventListener("click", () => {
+    state.setupOpen = false; state.modeFrom = null; switchView("home");
+  });
   state.play = null;
   renderChrome();
 }
@@ -7543,7 +7613,7 @@ function renderExerciseSetup(lessonId){
   if (plan.total) startBtn.addEventListener("click", () => {
     startExercises(lesson, selectExercises(lesson, s.types, s.count, s.order), false);
   });
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function startExercises(lesson, list, retry){
   state.exPlay = { lesson, list, i:0, correct:0, mistakes:[], answered:false,
@@ -7553,7 +7623,7 @@ function startExercises(lesson, list, retry){
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-play"));
   renderChrome();
   renderExercise();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function exHead(){
   const p = state.exPlay;
@@ -7870,7 +7940,7 @@ function openDialogue(level, id){
                    listened:false, playing:false, line:-1,
                    earned:0, correct:0 };
   if (state.view !== "listen") switchView("listen"); else renderListen();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function listenTitle(d){
   return LANG === "pl" ? d.pl : LANG === "en" ? d.en : d.ja;
@@ -7886,6 +7956,7 @@ function renderListen(){
   const list = LISTENING[L.level] || [];
   const doneCount = list.filter(d => state.completedListening.has(d.id)).length;
   $("#view-listen").innerHTML =
+    modeBackHtml() +
     "<h1>" + t("modeListenDlg") + "</h1>" +
     '<p class="sub">' + t("listenDlgSub") + "</p>" +
     "<h2>" + t("listenChooseLevel") + "</h2>" +
@@ -7915,6 +7986,7 @@ function renderListen(){
         (best != null ? " · " + t("speakBest") + " " + best + "/" +
           d.qs.length : "") + "</span></button>";
     }).join("") + "</div>";
+  bindModeBack($("#view-listen"));
   $$("#view-listen [data-listen-level]").forEach(b =>
     b.addEventListener("click", () => {
       const lv = b.dataset.listenLevel;
@@ -7983,7 +8055,7 @@ function renderListenPlayer(){
     state.listen.phase = "quiz";
     state.listen.answers = {};
     renderListen();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   bindListenTranscript($("#view-listen"));
 }
@@ -8053,7 +8125,7 @@ function finishListenQuiz(){
   saveProgress(true);
   renderChrome();
   renderListen();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function listenTranscriptHtml(d){
   return "<h2>" + t("listenTranscript") + '</h2><div class="transcript">' +
@@ -8120,7 +8192,7 @@ function renderListenResult(){
     openDialogue(L.level, d.id));
   $("#listenListBtn").addEventListener("click", () => {
     stopListening(); state.listen.phase = "list"; renderListen();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   $("#listenNextBtn").addEventListener("click", () =>
     openDialogue(L.level, next.id));
@@ -8780,7 +8852,7 @@ function openWriting(level, id){
   if (!canAccessLevel(level)){ openLoginLock(level); return; }
   state.write = { level, id, phase:"edit", text:"", result:null, earned:0 };
   if (state.view !== "write") switchView("write"); else renderWrite();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function renderWrite(){
   const W = state.write;
@@ -8792,6 +8864,7 @@ function renderWrite(){
   const list = WRITING[W.level] || [];
   const doneCount = list.filter(x => state.completedWriting.has(x.id)).length;
   $("#view-write").innerHTML =
+    modeBackHtml() +
     "<h1>" + t("modeWriting") + "</h1>" +
     '<p class="sub">' + t("writeSub") + "</p>" +
     "<h2>" + t("listenChooseLevel") + "</h2>" +
@@ -8821,6 +8894,7 @@ function renderWrite(){
         (best != null ? " · " + t("speakBest") + " " + best + "%" : "") +
         "</span></button>";
     }).join("") + "</div>";
+  bindModeBack($("#view-write"));
   $$("#view-write [data-write-level]").forEach(b =>
     b.addEventListener("click", () => {
       const lv = b.dataset.writeLevel;
@@ -8916,7 +8990,7 @@ function renderWriteEditor(){
     }));
   $("#writeBackBtn").addEventListener("click", () => {
     state.write.phase = "list"; renderWrite();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   $("#writeCheckBtn").addEventListener("click", finishWriting);
 }
@@ -8939,7 +9013,7 @@ function finishWriting(){
   saveProgress(true);
   renderChrome();
   renderWrite();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function renderWriteResult(){
   const task = writeTask(), W = state.write, r = W.result;
@@ -9014,17 +9088,17 @@ function renderWriteResult(){
       'style="margin-top:12px">' + t("listenBackList") + "</button>";
   $("#writeBackBtn").addEventListener("click", () => {
     state.write.phase = "list"; renderWrite();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   $("#writeImproveBtn").addEventListener("click", () => {
     state.write.phase = "edit"; renderWrite();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   $("#writeNextBtn").addEventListener("click", () =>
     openWriting(W.level, next.id));
   $("#writeListBtn").addEventListener("click", () => {
     state.write.phase = "list"; renderWrite();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
 }
 
@@ -9438,7 +9512,7 @@ function openConversation(level, id){
                  feedback:null, pendingVoice:null, micState:"idle",
                  micMsg:"", earned:0, percent:0, good:0 };
   if (state.view !== "conv") switchView("conv"); else renderConv();
-  window.scrollTo({top:0});
+  scrollTopNow();
   const s = convScenario();
   if (s) convSpeak(s.steps[0].n[0]);
 }
@@ -9452,6 +9526,7 @@ function renderConv(){
   const list = CONVERSATIONS[C.level] || [];
   const doneCount = list.filter(s => state.completedConversations.has(s.id)).length;
   $("#view-conv").innerHTML =
+    modeBackHtml() +
     "<h1>" + t("modeConv") + "</h1>" +
     '<p class="sub">' + t("convSub") + "</p>" +
     "<h2>" + t("listenChooseLevel") + "</h2>" +
@@ -9481,6 +9556,7 @@ function renderConv(){
         (best != null ? " · " + t("speakBest") + " " + best + "%" : "") +
         "</span></button>";
     }).join("") + "</div>";
+  bindModeBack($("#view-conv"));
   $$("#view-conv [data-conv-level]").forEach(b =>
     b.addEventListener("click", () => {
       const lv = b.dataset.convLevel;
@@ -9628,7 +9704,7 @@ function renderConvPlay(){
   $("#convBackBtn").addEventListener("click", () => {
     stopSpeaking(); stopListening();
     state.conv.phase = "list"; renderConv();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   const npcSpeak = $("#convNpcSpeak");
   if (npcSpeak) npcSpeak.addEventListener("click", () => convSpeak(step.n[0]));
@@ -9734,7 +9810,7 @@ function finishConversation(){
   saveProgress(true);
   renderChrome();
   renderConv();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function renderConvResult(){
   const s = convScenario(), C = state.conv;
@@ -9772,13 +9848,13 @@ function renderConvResult(){
       "</button></div>";
   $("#convBackBtn").addEventListener("click", () => {
     state.conv.phase = "list"; renderConv();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   $("#convRetryBtn").addEventListener("click", () =>
     openConversation(C.level, s.id));
   $("#convListBtn").addEventListener("click", () => {
     state.conv.phase = "list"; renderConv();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   $("#convNextBtn").addEventListener("click", () =>
     openConversation(C.level, next.id));
@@ -10488,7 +10564,7 @@ function openExam(level, id){
     deadline:0, startedAt:0, warned5:false, warned1:false,
     playing:false, plays:0, result:null, earned:0, timeUsed:0 };
   if (state.view !== "exam") switchView("exam"); else renderExam();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function startExam(){
   const test = examTest(), E = state.exam;
@@ -10507,7 +10583,7 @@ function startExam(){
   E.result = null; E.earned = 0;
   renderExam();
   startExamClock();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function renderExam(){
   const E = state.exam;
@@ -10525,6 +10601,7 @@ function renderExamList(){
   const list = EXAMS[E.level] || [];
   const doneCount = list.filter(x => state.completedExams.has(x.id)).length;
   $("#view-exam").innerHTML =
+    modeBackHtml() +
     "<h1>" + t("modeExam") + "</h1>" +
     '<p class="sub">' + t("examSub") + "</p>" +
     "<h2>" + t("listenChooseLevel") + "</h2>" +
@@ -10556,6 +10633,7 @@ function renderExamList(){
         (best != null ? " · " + t("speakBest") + " " + best + "%" : "") +
         "</span></button>";
     }).join("") + "</div>";
+  bindModeBack($("#view-exam"));
   $$("#view-exam [data-exam-level]").forEach(b =>
     b.addEventListener("click", () => {
       const lv = b.dataset.examLevel;
@@ -10733,7 +10811,7 @@ function renderExamRun(){
       stopExamAudio();
       state.exam.part = Number(b.dataset.examPart);
       renderExamRun();
-      window.scrollTo({top:0});
+      scrollTopNow();
     }));
   $$("#view-exam [data-exam-jump]").forEach(b =>
     b.addEventListener("click", () => {
@@ -10759,11 +10837,11 @@ function renderExamRun(){
   const prev = $("#examPrevBtn"), next = $("#examNextBtn");
   if (prev) prev.addEventListener("click", () => {
     stopExamAudio(); state.exam.part--; renderExamRun();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   if (next) next.addEventListener("click", () => {
     stopExamAudio(); state.exam.part++; renderExamRun();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   $("#examFinishBtn").addEventListener("click", confirmFinishExam);
   $("#examAbandonBtn").addEventListener("click", confirmAbandonExam);
@@ -10844,7 +10922,7 @@ function confirmAbandonExam(){
     state.exam.phase = "list";
     state.exam.id = null;
     renderExam();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
 }
 function finishExam(auto){
@@ -10885,7 +10963,7 @@ function finishExam(auto){
   renderChrome();
   if (auto) toast(t("examTimeUp"));
   renderExam();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 function examReviewQsHtml(test, key, offset){
   const E = state.exam;
@@ -10985,11 +11063,11 @@ function renderExamResult(){
     "</button></div>";
   $("#examBackBtn").addEventListener("click", () => {
     state.exam.phase = "list"; renderExam();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   $("#examListBtn").addEventListener("click", () => {
     state.exam.phase = "list"; renderExam();
-    window.scrollTo({top:0});
+    scrollTopNow();
   });
   $("#examRetryBtn").addEventListener("click", () =>
     openExam(E.level, test.id));
@@ -11140,6 +11218,7 @@ function placeBeginBlock(P){
 }
 function startPlacement(mode, targetLevel, targetUnit){
   if (isGuest()){ openPlacementLock(); return; }
+  if (mode === "skip") state.modeFrom = null;  // quit returns to the path
   state.placement = newPlacement(mode, targetLevel, targetUnit);
   /* The skip modal already explained the check test, so it starts
      right away; the full test first shows its rules. */
@@ -11152,7 +11231,7 @@ function retakePlacement(){
   state.placement = newPlacement(mode, target, P ? P.targetUnit : null);
   placeBeginBlock(state.placement);
   if (state.view !== "placement") switchView("placement");
-  else { renderPlacement(); window.scrollTo({top:0}); }
+  else { renderPlacement(); scrollTopNow(); }
 }
 function placeAnswerNext(){
   const P = state.placement, q = P && P.block[P.qIdx];
@@ -11166,7 +11245,7 @@ function placeAnswerNext(){
   else if (correct) P.blockCorrect++;
   P.selected = null;
   if (P.qIdx < P.block.length - 1){
-    P.qIdx++; renderPlacement(); window.scrollTo({top:0}); return;
+    P.qIdx++; renderPlacement(); scrollTopNow(); return;
   }
   const level = P.levels[P.levelIdx];
   if (!P.tiebreak){
@@ -11177,7 +11256,7 @@ function placeAnswerNext(){
                          tiebreak:null, passed:false};
       P.tiebreak = true; P.tieCorrect = 0; P.qIdx = 0;
       P.block = placeDrawBlock(P, level, true);
-      renderPlacement(); window.scrollTo({top:0}); return;
+      renderPlacement(); scrollTopNow(); return;
     }
     P.blocks[level] = {correct:P.blockCorrect, total:6,
                        tiebreak:null, passed:false};
@@ -11195,7 +11274,7 @@ function placeBlockPassed(P, level, viaTiebreak){
                        tiebreak:null, passed:true};
   if (P.levelIdx < P.levels.length - 1){
     P.levelIdx++; placeBeginBlock(P);
-    renderPlacement(); window.scrollTo({top:0}); return;
+    renderPlacement(); scrollTopNow(); return;
   }
   placeFinish(P, null);   /* every tested level passed */
 }
@@ -11212,7 +11291,7 @@ function placeFinish(P, failedLevel){
     targetUnit:P.targetUnit || null, passedAll, blocks:P.blocks };
   saveProgress(true);
   renderPlacement();
-  window.scrollTo({top:0});
+  scrollTopNow();
 }
 /* Start learning from a level: earlier lessons/units are marked as
    completed (and stay available), the path points at this level. */
@@ -11263,6 +11342,7 @@ function shouldShowWelcome(){
     !new URLSearchParams(location.search).get("join");
 }
 function openWelcome(){
+  state.modeFrom = null;
   state.placement = newPlacement("full", null);
   state.placement.phase = "welcome";
   switchView("placement");
@@ -11271,7 +11351,7 @@ function welcomeChoice(choice){
   state.onboarding = {choice, date:todayStr(), at:Date.now()};
   if (choice === "zero"){ state.startLevel = "A1"; state.startUnit = null; }
   saveProgress(true);
-  if (choice === "test"){ startPlacement("full", null); return; }
+  if (choice === "test"){ state.modeFrom = null; startPlacement("full", null); return; }
   if (choice === "zero"){
     toast(t("placeStartedA1Toast")); switchView("path"); return;
   }
@@ -11301,9 +11381,13 @@ function placementCardHtml(where){
     '<button class="btn purple" data-placement-open>' +
     t("placeStartBtn") + "</button></div>";
 }
-function bindPlacementCard(root){
+function bindPlacementCard(root, from){
   root.querySelectorAll("[data-placement-open]").forEach(b =>
-    b.addEventListener("click", () => startPlacement("full", null)));
+    b.addEventListener("click", () => {
+      state.setupOpen = false;
+      state.modeFrom = from || "modes";
+      startPlacement("full", null);
+    }));
   root.querySelectorAll("[data-open-auth]").forEach(b =>
     b.addEventListener("click", openAuth));
 }
@@ -11448,6 +11532,7 @@ function renderPlaceWelcome(el){
 function renderPlaceIntro(el, P){
   const res = state.placementResult;
   el.innerHTML =
+    (state.modeFrom ? modeBackHtml() : "") +
     '<div class="placewrap"><h1>' + t("placeTitle") + "</h1>" +
     '<p class="sub">' + t("placeIntroSub") + "</p>" +
     (res ? '<p style="font-weight:900">' +
@@ -11460,12 +11545,15 @@ function renderPlaceIntro(el, P){
     '<div class="placebtns">' +
     '<button class="btn purple block" id="placeIntroStart">' +
       t("placeStartBtn") + "</button>" +
-    '<button class="btn ghost block" id="placeIntroBack">' +
-      t("backHome") + "</button></div></div>";
+    (state.modeFrom ? "" :
+      '<button class="btn ghost block" id="placeIntroBack">' +
+        t("backHome") + "</button>") + "</div></div>";
   $("#placeIntroStart").addEventListener("click", () => {
-    placeBeginBlock(P); renderPlacement(); window.scrollTo({top:0});
+    placeBeginBlock(P); renderPlacement(); scrollTopNow();
   });
-  $("#placeIntroBack").addEventListener("click", () => switchView("home"));
+  bindModeBack(el);
+  const introBack = $("#placeIntroBack");
+  if (introBack) introBack.addEventListener("click", () => switchView("home"));
 }
 function placeKindLabel(kind){
   return t({grammar:"placeKindGrammar", vocab:"placeKindVocab",
@@ -11548,7 +11636,9 @@ function renderPlaceQuestion(el, P){
     $("#placeKeepBtn").addEventListener("click", closeModal);
     $("#placeQuitYesBtn").addEventListener("click", () => {
       closeModal(); stopPlacementAudio();
-      switchView(P.mode === "skip" ? "path" : "home");
+      const dest = P.mode === "skip" ? "path" : (state.modeFrom || "home");
+      state.setupOpen = false; state.modeFrom = null;
+      switchView(dest);
     });
   });
   const playBtn = $("#placePlayBtn"), slowBtn = $("#placeSlowBtn"),
@@ -12386,6 +12476,7 @@ function resetSessionState(){
   state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0, examTests:0, examPassed:0 };
   state.vocabFilter = "all"; state.vocabQuery = ""; state.grammarQuery = "";
   state.setup = { mode:"study", setId:"all" };
+  state.setupOpen = false; state.modeFrom = null;
   state.settings = { speechRate: SPEECH_RATE_DEFAULT };
   speechRateTouched = false;
   state.teacher = { id:"", pin:"",
