@@ -221,7 +221,12 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .pathlevel{margin:26px 0 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;scroll-margin-top:120px}
 .pathlevel .lv{font-family:Sora;font-weight:800;background:var(--navy);color:#fff;border-radius:12px;padding:8px 14px;font-size:17px}
 @media(prefers-color-scheme:dark){.pathlevel .lv{background:var(--purple)}}
-.pathlevel p{margin:0;color:var(--muted);font-size:13px;font-weight:700}
+.pathlevel p,.pathlevel-progress{margin:0;color:var(--muted);font-size:13px;font-weight:700}
+button.pathlevel{background:none;border:0;padding:0;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.pathlevel:hover .lv{filter:brightness(1.15)}
+button.node-label{background:none;border:0;padding:6px 2px;font:inherit;font-weight:800;font-size:14px;color:inherit;text-align:left;cursor:pointer;min-height:44px}
+button.node-label:hover{text-decoration:underline}
+button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid var(--purple);outline-offset:3px;border-radius:12px}
 .path{position:relative;margin:10px 0 6px;padding:8px 0}
 .path::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;border-radius:99px;background:var(--line)}
 .node-row{position:relative;display:flex;justify-content:center;margin:16px 0}
@@ -547,14 +552,6 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .blockrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:11px 15px;margin:9px 0;background:var(--card);flex-wrap:wrap}
 .blockrow b{font-family:Sora}
 .blockrow .bscore{margin-left:auto;font-weight:800;color:var(--muted)}
-.skipbtn{margin-left:auto;flex:none}
-@media(max-width:560px){.skipbtn{margin-left:0}}
-/* "start from here" at a unit: chip on the side opposite the label */
-.node-row .startunit{position:absolute;top:50%;transform:translateY(-50%);max-width:calc(50% - 62px);z-index:1}
-.node-row:nth-child(odd) .startunit{right:calc(50% + 54px);text-align:right}
-.node-row:nth-child(even) .startunit{left:calc(50% + 54px)}
-.startunitbtn{font-size:12.5px;line-height:1.35;padding:7px 12px;min-height:38px;color:var(--purple);border-color:color-mix(in srgb,var(--purple) 45%,var(--line))}
-@media(prefers-color-scheme:dark){.startunitbtn{color:#c9b8ff}}
 </style>
 </head>
 <body>
@@ -929,7 +926,6 @@ ja:{
   placeTiebreakScore:"追加問題 {correct}/{total}",
   placeStartedToast:"{level}レベルから学習を始めます。それ以前のレッスンは完了として記録され、いつでも見直せます。",
   placeStartedA1Toast:"A1レベルから始めます。がんばってください！",
-  placeSkipBtn:"このレベルから始める",
   placeSkipTitle:"{level}レベルから始めますか？",
   placeSkipBody:"{level}から学習を始めて、{skipped}を飛ばしますか？まず{skipped}の内容を理解しているか確認しましょう。確認テストは6問×{n}ブロック、制限時間なしです。結果は助言のみで、最終的な決定はあなた次第です。",
   placeSkipStart:"確認テストを受ける",
@@ -950,6 +946,12 @@ ja:{
   placeSkipUnitPassBody:"{place}から学習を始められます。それ以前のユニットは完了として記録されますが、いつでも見直せます。",
   placeSkipUnitFailBody:"{rec}レベルから始めることをおすすめします。テストは助言のみです。希望すれば、それでも{place}から始めることができます。",
   placeStartAnywayHere:"それでもここから始める",
+  placeChoiceTitle:"ここから学習を始めますか？",
+  placeChoiceBody:"{place}から学習を始めます。それ以前のユニットは完了として記録されますが、いつでも見直せます。確認テストは{skipped}の内容（6問×{n}ブロック、制限時間なし）で、結果は助言のみです。テストなしでも始められます。",
+  placeChoiceBodyNoTest:"{place}から学習を始めます。それ以前のユニットは完了として記録されますが、いつでも見直せます。A1より下のレベルはないため、確認テストはありません。",
+  placeChoiceWithTest:"確認テストを受けて始める",
+  placeChoiceWithoutTest:"テストなしで始める",
+  placeChoiceBrowse:"レッスンを見るだけ",
   placeStartedUnitToast:"{place}から学習を始めます。それ以前のユニットは完了として記録され、いつでも見直せます。",
   placeLoginTitle:"ログインしてレベルを確認",
   placeLoginBody:"レベル判定テストと、選んだレベルからの学習は、ログインした生徒が使えます。ゲストはアカウントなしでA1を学習できます。",
@@ -1206,7 +1208,6 @@ en:{
   placeTiebreakScore:"extra questions {correct}/{total}",
   placeStartedToast:"You are starting at level {level}. Earlier lessons are marked as completed and remain available.",
   placeStartedA1Toast:"You are starting at level A1. Good luck!",
-  placeSkipBtn:"Start from this level",
   placeSkipTitle:"Start from level {level}?",
   placeSkipBody:"Do you want to start learning from {level} and skip {skipped}? Let us first check whether you know the {skipped} material. The check test has {n} blocks of 6 questions, with no time limit. The result only advises — the final decision is yours.",
   placeSkipStart:"Take the check test",
@@ -1227,6 +1228,12 @@ en:{
   placeSkipUnitPassBody:"You can start learning from {place}. Earlier units will be marked as completed — they will still be available.",
   placeSkipUnitFailBody:"We recommend starting from level {rec}. The test only advises — if you prefer, you can still start from {place}.",
   placeStartAnywayHere:"Start from here anyway",
+  placeChoiceTitle:"Do you want to start learning from here?",
+  placeChoiceBody:"You will start learning from {place}. Earlier units will be marked as completed — they will still be available. The check test covers {skipped} ({n} blocks of 6 questions, no time limit) and only advises. You can also start without the test.",
+  placeChoiceBodyNoTest:"You will start learning from {place}. Earlier units will be marked as completed — they will still be available. There is no level below A1, so there is no check test.",
+  placeChoiceWithTest:"Start with the check test",
+  placeChoiceWithoutTest:"Start without the test",
+  placeChoiceBrowse:"Just view the lessons",
   placeStartedUnitToast:"You are starting from {place}. Earlier units are marked as completed and remain available.",
   placeLoginTitle:"Log in to check your level",
   placeLoginBody:"The placement test and starting from a chosen level are available to logged-in students. Guests can learn level A1 without an account.",
@@ -1483,7 +1490,6 @@ pl:{
   placeTiebreakScore:"dogrywka {correct}/{total}",
   placeStartedToast:"Zaczynasz naukę od poziomu {level}. Wcześniejsze lekcje są oznaczone jako ukończone i nadal dostępne.",
   placeStartedA1Toast:"Zaczynasz od poziomu A1. Powodzenia!",
-  placeSkipBtn:"Zacznij od tego poziomu",
   placeSkipTitle:"Zacząć od poziomu {level}?",
   placeSkipBody:"Chcesz zacząć naukę od {level} i pominąć {skipped}? Sprawdźmy najpierw, czy znasz materiał {skipped}. Test sprawdzający ma {n} bloków po 6 pytań, bez limitu czasu. Wynik tylko doradza — ostateczna decyzja należy do Ciebie.",
   placeSkipStart:"Zrób test sprawdzający",
@@ -1504,6 +1510,12 @@ pl:{
   placeSkipUnitPassBody:"Możesz zacząć naukę od {place}. Wcześniejsze jednostki oznaczymy jako ukończone — nadal będą dostępne.",
   placeSkipUnitFailBody:"Zalecamy zacząć od poziomu {rec}. Test tylko doradza — jeśli wolisz, możesz mimo to zacząć od {place}.",
   placeStartAnywayHere:"Mimo to zacznij od tego miejsca",
+  placeChoiceTitle:"Chcesz zacząć naukę od tego miejsca?",
+  placeChoiceBody:"Zaczniesz naukę od {place}. Wcześniejsze jednostki oznaczymy jako ukończone — nadal będą dostępne. Test sprawdzający obejmuje materiał {skipped} ({n} bloków po 6 pytań, bez limitu czasu) i tylko doradza. Możesz też zacząć bez testu.",
+  placeChoiceBodyNoTest:"Zaczniesz naukę od {place}. Wcześniejsze jednostki oznaczymy jako ukończone — nadal będą dostępne. Nie ma poziomu poniżej A1, więc nie ma testu sprawdzającego.",
+  placeChoiceWithTest:"Zacznij z testem sprawdzającym",
+  placeChoiceWithoutTest:"Zacznij bez testu",
+  placeChoiceBrowse:"Tylko zobacz lekcje",
   placeStartedUnitToast:"Zaczynasz naukę od {place}. Wcześniejsze jednostki są oznaczone jako ukończone i nadal dostępne.",
   placeLoginTitle:"Zaloguj się, aby sprawdzić poziom",
   placeLoginBody:"Test poziomujący i nauka od wybranego poziomu są dostępne dla zalogowanych uczniów. Gość może uczyć się poziomu A1 bez konta.",
@@ -5836,46 +5848,54 @@ function renderHome(){
 
 /* ---------------- learning path ---------------- */
 function renderPath(){
+  /* No start labels on the path: for logged-in learners the level
+     header and each unit name are the entry points — clicking one
+     opens the start-choice dialog (openStartChoice). Guests keep the
+     plain path: A1 units open directly, higher levels stay locked. */
   $("#view-path").innerHTML =
     "<h1>" + t("learningPath") + '</h1><p class="sub">' + t("pathSub") + "</p>" +
     statusBanners() +
-    DB.levels.map(L =>
-      '<div class="pathlevel" id="path-level-' + L.level +
-        '"><span class="lv">' + L.level + "</span><p>" +
+    DB.levels.map(L => {
+      const headerInner = '<span class="lv">' + L.level + "</span>" +
+        '<span class="pathlevel-progress">' +
         L.units.filter(u => state.completedUnits.has(u.id)).length + " / " + L.units.length +
-        " " + t("completed") + "</p>" +
-        (!isGuest() && L.level !== "A1"
-          ? '<button class="chip skipbtn" data-skip-level="' + L.level +
-            '">' + t("placeSkipBtn") + "</button>" : "") +
-        "</div>" +
+        " " + t("completed") + "</span>";
+      const header = isGuest()
+        ? '<div class="pathlevel" id="path-level-' + L.level + '">' + headerInner + "</div>"
+        : '<button class="pathlevel" id="path-level-' + L.level +
+          '" data-level-choice="' + L.level + '">' + headerInner + "</button>";
+      return header +
       '<div class="path">' + L.units.map(u => {
         const st = unitState(u);
         const inner = st === "done" ? ICONS.check : st === "locked" ? ICONS.lock : u.unit;
-        const label = st === "done" ? t("completed") : st === "current" ? t("current") :
-          st === "locked" ? t("locked") : t("available");
-        const showStartHere = !isGuest() && st !== "current" &&
-          st !== "locked" && !(L.level === "A1" && u.unit === 1);
-        return '<div class="node-row" id="path-unit-' + u.id +
-          '"><button class="node ' + st + '" data-unit="' + u.id +
-          '" aria-label="' + L.level + " " + t("unit") + " " + u.unit + '">' + inner + "</button>" +
-          '<div class="node-label">' + t("unit") + " " + u.unit + " " +
+        const label = st === "done" ? t("completed") : st === "current" ?
+          t("current") : st === "locked" ? t("locked") : t("available");
+        const labelInner = t("unit") + " " + u.unit + " " +
           esc(LANG==="pl" ? u.titlePl : u.titleJa) + "<small>" + label +
           (u.lessons.some(l => l.titlePl)
             ? " · " + u.lessons.filter(l => state.completedLessons.has(l.id)).length + "/" +
               u.lessons.filter(l => l.titlePl).length + " " + t("lessons") : "") +
-          "</small></div>" +
-          (showStartHere
-            ? '<span class="startunit"><button class="chip startunitbtn" data-start-unit="' +
-              u.id + '">' + t("placeStartHereBtn") + "</button></span>" : "") +
-          "</div>";
-      }).join("") + "</div>"
-    ).join("");
+          "</small>";
+        const labelHtml = isGuest()
+          ? '<div class="node-label">' + labelInner + "</div>"
+          : '<button class="node-label" data-unit-choice="' + u.id + '">' +
+            labelInner + "</button>";
+        return '<div class="node-row" id="path-unit-' + u.id +
+          '"><button class="node ' + st + '" data-unit="' + u.id +
+          '" aria-label="' + L.level + " " + t("unit") + " " + u.unit + '">' + inner + "</button>" +
+          labelHtml + "</div>";
+      }).join("") + "</div>";
+    }).join("");
   $$("#view-path [data-unit]").forEach(b =>
-    b.addEventListener("click", () => openUnit(b.dataset.unit)));
-  $$("#view-path [data-skip-level]").forEach(b =>
-    b.addEventListener("click", () => openSkipLevel(b.dataset.skipLevel)));
-  $$("#view-path [data-start-unit]").forEach(b =>
-    b.addEventListener("click", () => openSkipUnit(b.dataset.startUnit)));
+    b.addEventListener("click", () =>
+      isGuest() ? openUnit(b.dataset.unit) : openStartChoice(b.dataset.unit)));
+  $$("#view-path [data-unit-choice]").forEach(b =>
+    b.addEventListener("click", () => openStartChoice(b.dataset.unitChoice)));
+  $$("#view-path [data-level-choice]").forEach(b =>
+    b.addEventListener("click", () => {
+      const L = DB.levels.find(x => x.level === b.dataset.levelChoice);
+      if (L && L.units.length) openStartChoice(L.units[0].id);
+    }));
   bindStatusBanners($("#view-path"));
 }
 function findUnit(id){
@@ -10390,8 +10410,11 @@ function renderExamResult(){
    persist in Firestore users/{uid} (no localStorage). The test only
    advises: after a failed skip test the learner may still start
    from the chosen higher level. Opening lessons out of curiosity
-   never triggers the test and nothing is blocked. The same skip
-   flow works per unit ("start from here", e.g. mid-B1): the check
+   never triggers the test and nothing is blocked. The path itself
+   carries no start labels: clicking a unit name (or a level header,
+   for its first unit) opens a choice dialog — start with the
+   advisory check test, start without it, just view the lessons, or
+   cancel. The same skip flow works per unit (e.g. mid-B1): the check
    test covers the levels below the unit's level, earlier units are
    marked completed, and the chosen unit anchors "continue" until
    it is done. */
@@ -10693,99 +10716,53 @@ function openPlacementLock(){
   bindClose();
   bindLockCard($("#sheet"));
 }
-/* ---- skip a level from the learning path ---- */
-function openSkipLevel(target){
-  if (isGuest()){ openPlacementLock(); return; }
-  const skipped = placeSkippedLabel(target);
-  const saved = state.placementResult;
-  const direct = state.auth.role === "teacher" ||
-    (saved && placeIdx(saved.level) >= placeIdx(target)) ||
-    (state.startLevel && placeIdx(state.startLevel) >= placeIdx(target));
-  const body = state.auth.role === "teacher"
-    ? t("placeSkipTeacherBody").replace("{level}", target)
-    : direct
-      ? t("placeSkipSavedBody")
-          .replace("{result}", saved && placeIdx(saved.level) >= placeIdx(target)
-            ? saved.level : state.startLevel)
-          .replace("{level}", target)
-      : t("placeSkipBody").replace("{level}", target)
-          .replace(/\{skipped\}/g, skipped)
-          .replace("{n}", placeIdx(target));
-  openModal('<button class="iconbtn close" data-close aria-label="' +
-    t("close") + '">✕</button>' +
-    "<h3>" + t("placeSkipTitle").replace("{level}", target) + "</h3>" +
-    '<p class="sub">' + body + "</p>" +
-    '<div class="placebtns">' +
-    (direct
-      ? '<button class="btn" id="skipDirectBtn">' +
-        t("placeStartFrom").replace("{level}", target) + "</button>"
-      : '<button class="btn purple" id="skipTestBtn">' +
-        t("placeSkipStart") + "</button>") +
-    '<button class="btn ghost" data-close>' + t("cancel") +
-    "</button></div>");
-  bindClose();
-  const directBtn = $("#skipDirectBtn"), testBtn = $("#skipTestBtn");
-  if (directBtn) directBtn.addEventListener("click", () => {
-    closeModal(); startFromLevel(target);
-  });
-  if (testBtn) testBtn.addEventListener("click", () => {
-    closeModal(); startPlacement("skip", target);
-  });
-}
-/* ---- start from a unit on the learning path (mid-level) ----
-   Same rules as skipping a level: teacher, a saved result at or above
-   the unit's level, an earlier start at/above it, nothing left to
-   skip, or a unit inside A1 (no levels below to test) start directly;
-   otherwise the advisory check test covers the levels below. */
-function openSkipUnit(unitId){
-  if (isGuest()){ openPlacementLock(); return; }
+/* ---- start choice: clicking a unit (or a level header, for its
+   first unit) on the learning path ----
+   The path carries no start labels. The dialog asks first: start
+   with the advisory check test of the levels below (e.g. B1 unit 6
+   tests A1+A2; failing still allows starting there), start without
+   the test, just view the lessons, or cancel. Only after choosing
+   does learning start from that place: earlier units/lessons are
+   marked completed but stay available, and the chosen unit anchors
+   "continue learning". Teacher sees the same dialog and can choose
+   without the test. Inside A1 there is no level below to test, so
+   only the no-test start is offered. Guests never see the dialog:
+   A1 opens directly, higher levels show the login lock as before. */
+function openStartChoice(unitId){
   const u = findUnit(unitId);
   if (!u) return;
-  const target = u.level, place = placeLabel(u);
-  const saved = state.placementResult;
-  const savedOk = saved && placeIdx(saved.level) >= placeIdx(target);
-  const startOk = state.startLevel &&
-    placeIdx(state.startLevel) >= placeIdx(target);
-  let earlierDone = true;
-  for (const L of DB.levels){
-    for (const x of L.units){
-      if (x.id === u.id) break;
-      if (!state.completedUnits.has(x.id)) earlierDone = false;
-    }
-    if (L.level === target) break;
-  }
-  const direct = state.auth.role === "teacher" || savedOk || startOk ||
-    earlierDone || target === "A1";
-  const body = state.auth.role === "teacher"
-    ? t("placeSkipUnitTeacherBody").replace("{place}", place)
-    : (savedOk || startOk)
-      ? t("placeSkipUnitSavedBody")
-          .replace("{result}", savedOk ? saved.level : state.startLevel)
-          .replace("{place}", place)
-      : direct
-        ? t("placeSkipUnitDirectBody").replace("{place}", place)
-        : t("placeSkipUnitBody").replace("{place}", place)
-            .replace(/\{skipped\}/g, placeSkippedLabel(target))
-            .replace("{n}", placeIdx(target));
+  if (isGuest()){ openUnit(u.id); return; }
+  const place = placeLabel(u);
+  const canTest = placeIdx(u.level) > 0;
+  const body = canTest
+    ? t("placeChoiceBody").replace("{place}", place)
+        .replace(/\{skipped\}/g, placeSkippedLabel(u.level))
+        .replace("{n}", placeIdx(u.level))
+    : t("placeChoiceBodyNoTest").replace("{place}", place);
   openModal('<button class="iconbtn close" data-close aria-label="' +
     t("close") + '">✕</button>' +
-    "<h3>" + t("placeSkipUnitTitle").replace("{place}", place) + "</h3>" +
+    "<h3>" + t("placeChoiceTitle") + "</h3>" +
     '<p class="sub">' + body + "</p>" +
     '<div class="placebtns">' +
-    (direct
-      ? '<button class="btn" id="skipDirectBtn">' +
-        t("placeStartHereBtn") + "</button>"
-      : '<button class="btn purple" id="skipTestBtn">' +
-        t("placeSkipStart") + "</button>") +
+    (canTest
+      ? '<button class="btn purple" id="choiceTestBtn">' +
+        t("placeChoiceWithTest") + "</button>" : "") +
+    '<button class="btn" id="choiceDirectBtn">' +
+      t("placeChoiceWithoutTest") + "</button>" +
+    '<button class="btn ghost" id="choiceBrowseBtn">' +
+      t("placeChoiceBrowse") + "</button>" +
     '<button class="btn ghost" data-close>' + t("cancel") +
     "</button></div>");
   bindClose();
-  const directBtn = $("#skipDirectBtn"), testBtn = $("#skipTestBtn");
-  if (directBtn) directBtn.addEventListener("click", () => {
+  const testBtn = $("#choiceTestBtn");
+  if (testBtn) testBtn.addEventListener("click", () => {
+    closeModal(); startPlacement("skip", u.level, u.id);
+  });
+  $("#choiceDirectBtn").addEventListener("click", () => {
     closeModal(); startFromUnit(u.id);
   });
-  if (testBtn) testBtn.addEventListener("click", () => {
-    closeModal(); startPlacement("skip", target, u.id);
+  $("#choiceBrowseBtn").addEventListener("click", () => {
+    closeModal(); openUnit(u.id);
   });
 }
 /* ---- listening audio (TTS pl-PL, line by line like the exams) ---- */
