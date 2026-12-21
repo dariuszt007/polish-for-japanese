@@ -808,7 +808,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.11";
+const BUILD_VERSION = "2026-12-21.12";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -833,7 +833,7 @@ const I18N = {
 ja:{
   appTitle:"ポーランド語学習ダッシュボード", brandName:"ポーランド語", listenWord:"発音を聞く", qrCode:"QRコード", copyFailed:"コピーできませんでした。PIN：", appSub:"ポーランド語学習", guest:"ゲスト", login:"ログイン", hello:"こんにちは",
   navHome:"ホーム", navPath:"学習パス", navVocab:"単語", navGrammar:"文法", navModes:"モード", navTeacher:"先生",
-  xp:"XP", streakDays:"日連続", toNext:"次のレベルまで", level:"レベル",
+  xp:"XP", streakDays:"日連続", level:"レベル",
   continueKicker:"つづきから", continueTitle:"学習をつづけよう", continueBtn:"学習をつづける",
   currentUnit:"現在のユニット", unit:"ユニット", wordsCount:"単語", minutes:"約10分",
   dailyReview:"今日の復習", dailyReviewSub:"忘れる前に、間隔反復で復習しましょう", dueCards:"枚のカードが復習待ちです",
@@ -1222,7 +1222,7 @@ ja:{
 en:{
   appTitle:"Polish for Japanese Learners Dashboard", brandName:"Polish", listenWord:"Listen to pronunciation", qrCode:"QR code", copyFailed:"Could not copy. PIN: ", appSub:"Learn Polish", guest:"Guest", login:"Log in", hello:"Hello",
   navHome:"Home", navPath:"Path", navVocab:"Words", navGrammar:"Grammar", navModes:"Modes", navTeacher:"Teacher",
-  xp:"XP", streakDays:"day streak", toNext:"To next level", level:"Level",
+  xp:"XP", streakDays:"day streak", level:"Level",
   continueKicker:"CONTINUE", continueTitle:"Keep learning Polish", continueBtn:"Continue learning",
   currentUnit:"Current unit", unit:"Unit", wordsCount:"words", minutes:"~10 min",
   dailyReview:"Daily review", dailyReviewSub:"Review with spaced repetition before you forget", dueCards:"cards due for review",
@@ -1611,7 +1611,7 @@ en:{
 pl:{
   appTitle:"Panel nauki polskiego", brandName:"Polski", listenWord:"Posłuchaj wymowy", qrCode:"Kod QR", copyFailed:"Nie udało się skopiować. PIN: ", appSub:"Nauka polskiego", guest:"Gość", login:"Zaloguj", hello:"Cześć",
   navHome:"Start", navPath:"Ścieżka", navVocab:"Słowa", navGrammar:"Gramatyka", navModes:"Tryby", navTeacher:"Nauczyciel",
-  xp:"XP", streakDays:"dni z rzędu", toNext:"Do następnego poziomu", level:"Poziom",
+  xp:"XP", streakDays:"dni z rzędu", level:"Poziom",
   continueKicker:"KONTYNUUJ", continueTitle:"Ucz się dalej polskiego", continueBtn:"Kontynuuj naukę",
   currentUnit:"Aktualna jednostka", unit:"Jednostka", wordsCount:"słów", minutes:"ok. 10 min",
   dailyReview:"Codzienna powtórka", dailyReviewSub:"Powtarzaj z systemem powtórek (SRS)", dueCards:"kart do powtórki",
@@ -6204,7 +6204,10 @@ const dueWords = () => visibleWords().filter(w => {
   return e && e.dueAt && e.dueAt <= todayStr();
 });
 function syncUserLevel(){
-  state.user.level = isGuest() ? "A1" : levelFromXp(state.user.xp);
+  /* The level at the top is the learner's real place on the path (the
+     level of the current unit), never a letter derived from XP: XP is
+     only a score. Guests stay at A1. */
+  state.user.level = isGuest() ? "A1" : currentUnit().level;
   state.user.guest = isGuest();
 }
 function effectiveStreak(){
@@ -6218,8 +6221,20 @@ function touchStudyDay(){
   state.user.streak = (last === addDaysStr(-1)) ? state.user.streak + 1 : 1;
   state.user.lastStudyDate = today;
 }
-const XP_PER_LEVEL = 500;
-function levelFromXp(xp){ const lv=["A1","A2","B1","B2","C1","C2"]; return lv[Math.min(lv.length-1, Math.floor(xp/XP_PER_LEVEL))]; }
+/* Progress inside the current path level: completed lessons of that
+   level over all its lessons — drives the top progress bar. */
+function pathLevelProgress(){
+  const level = isGuest() ? "A1" : currentUnit().level;
+  const L = DB.levels.find(x => x.level === level);
+  let done = 0, total = 0;
+  if (L) for (const u of L.units) for (const l of u.lessons){
+    if (!l.titlePl) continue;
+    total++;
+    if (state.completedLessons.has(l.id)) done++;
+  }
+  return { level, done, total,
+           pct: total ? Math.min(100, Math.round(done / total * 100)) : 0 };
+}
 function currentUnit(){
   /* A chosen mid-level start anchors "continue" at that unit until it
      is completed; after that the first incomplete unit takes over. */
@@ -6355,7 +6370,7 @@ function renderChrome(){
   }));
 
   const u = state.user;
-  const pct = Math.min(100, Math.round((u.xp % XP_PER_LEVEL) / XP_PER_LEVEL * 100));
+  const lp = pathLevelProgress();
   $("#topbar").innerHTML =
     '<div class="toprow">' +
       '<div class="avatar">' + esc(u.nickname.slice(0,1).toUpperCase()) + '</div>' +
@@ -6369,9 +6384,9 @@ function renderChrome(){
       '<button class="loginbtn" id="loginBtn">' +
         (state.auth.role === "guest" ? t("login") : t("account")) + '</button>' +
     '</div>' +
-    '<div class="progresswrap"><div class="plabel"><span>' + u.level + '</span><span>' +
-      t("toNext") + " " + (XP_PER_LEVEL - (u.xp % XP_PER_LEVEL)) + " " + t("xp") + '</span></div>' +
-      '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+    '<div class="progresswrap"><div class="plabel"><span>' + lp.level + '</span><span>' +
+      lp.done + "/" + lp.total + " " + t("lessons") + '</span></div>' +
+      '<div class="bar"><i style="width:' + lp.pct + '%"></i></div></div>';
   $("#loginBtn").addEventListener("click", openAuth);
   $("#settingsBtn").addEventListener("click", openSettings);
 }
