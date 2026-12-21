@@ -107,6 +107,7 @@ input[type="checkbox"]{min-height:0}
 .progresswrap .plabel{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
 .bar{height:12px;border-radius:99px;background:var(--card2);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),#5fd68f);transition:width .6s ease}
+.ex-progress{max-width:560px;margin:14px auto;text-align:left}
 /* ---------- generic ---------- */
 .view{display:none;animation:fade .25s ease}
 .view.on{display:block}
@@ -616,7 +617,9 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 
    Kolekcje Firestore:
      users/{uid}                    nick, xp, streak, lastStudyDate,
-                                    completedLessons/Units, savedWords,
+                                    completedLessons/Units, exerciseProgress
+                                    (zaliczone/błędne ćwiczenia per lekcja),
+                                    savedWords,
                                     customWords, srs (daty i interwały),
                                     stats, settings.speechRate (szybkość
                                     wymowy), placement (ostatni wynik testu
@@ -798,13 +801,14 @@ ja:{
   retryMistakes:"間違えた問題だけ再挑戦", noMistakes:"間違いはありません。完璧です！",
   yourAnswer:"あなたの答え", tapWords:"単語を順番にタップしてください",
   lessonDone:"レッスン完了！",
-  exRule:"レッスン完了には、単語と文法を含む10問以上（単語3問以上・文法3問以上）で60%以上が必要です。",
-  exCounts:"この練習でレッスンを完了できます（単語{v}問・文法{g}問）",
-  exPracticeOnly:"練習のみ：この設定ではレッスンは完了しません（{reason}）",
-  exNeedCount:"10問以上を選んでください", exNeedVocab:"単語の問題が3問以上必要です",
-  exNeedGrammar:"文法の問題が3問以上必要です",
-  exNeedScore:"完了には60%以上が必要です。もう一度挑戦しましょう。",
-  exNeedFullRun:"完了には、単語と文法を含む10問以上の練習が必要です。",
+  exRule:"レッスンの問題プールの60%を超える異なる問題に正解するとレッスン完了です（単語と文法の両方が必要）。進捗は保存されるので、少しずつ進められます。間違えた問題は次の練習でまた出ます。",
+  exCounts:"今回の練習：単語{v}問・文法{g}問",
+  exProgress:"レッスン完了まで正解 {done}/{need} 問",
+  exPoolProgress:"プールで正解した問題：{done}/{pool}",
+  exProgressDetail:"問題プール {pool}問 · 単語 {vDone}/{vNeed} · 文法 {gDone}/{gNeed}",
+  exNewPassed:"今回新しく正解した問題：+{n}",
+  exNeedGrammarType:"完了には文法の問題がまだ必要です。文法のタイプ（穴埋め・文作りなど）も選んでください。",
+  exNeedVocabType:"完了には単語の問題がまだ必要です。単語のタイプ（選択・聞き取り・入力など）も選んでください。",
   lessonNotDone:"レッスンはまだ完了していません", openLesson:"レッスンを開く", grammarPoint:"文法ポイント",
   newWords:"新しい単語", resultScore:"結果", perfectBonus:"パーフェクトボーナス", reading:"読解テキスト", readingQ:"質問（日本語）", discussion:"討論の質問", writingTask:"作文課題", writingExample:"模範解答",
   googleLogin:"Googleでログイン", orDivider:"または", emailLogin:"メールでログイン",
@@ -1088,13 +1092,14 @@ en:{
   retryMistakes:"Retry mistakes only", noMistakes:"No mistakes. Perfect!",
   yourAnswer:"Your answer", tapWords:"Tap the words in order",
   lessonDone:"Lesson complete!",
-  exRule:"To complete a lesson you need at least 10 exercises mixing vocabulary and grammar (at least 3 of each) with a score of 60% or more.",
-  exCounts:"This run can complete the lesson (vocabulary {v} + grammar {g})",
-  exPracticeOnly:"Practice only: this setup will not complete the lesson ({reason})",
-  exNeedCount:"choose at least 10 exercises", exNeedVocab:"at least 3 vocabulary exercises are needed",
-  exNeedGrammar:"at least 3 grammar exercises are needed",
-  exNeedScore:"You need 60% or more to complete the lesson. Try again.",
-  exNeedFullRun:"To complete the lesson, do a full run of at least 10 exercises mixing vocabulary and grammar.",
+  exRule:"A lesson is complete when you answer over 60% of its different exercises correctly (both vocabulary and grammar). Progress is saved, so you can do a few at a time; wrong ones come back in later runs.",
+  exCounts:"This run: vocabulary {v} + grammar {g}",
+  exProgress:"{done}/{need} exercises passed to complete the lesson",
+  exPoolProgress:"Exercises passed from the pool: {done}/{pool}",
+  exProgressDetail:"Lesson pool: {pool} exercises · vocabulary {vDone}/{vNeed} · grammar {gDone}/{gNeed}",
+  exNewPassed:"Newly passed exercises in this run: +{n}",
+  exNeedGrammarType:"Grammar exercises are still needed to complete the lesson — also choose a grammar type (e.g. fill-in or sentence building).",
+  exNeedVocabType:"Vocabulary exercises are still needed to complete the lesson — also choose a vocabulary type (e.g. meaning choice, listening or typing).",
   lessonNotDone:"Lesson not completed yet", openLesson:"Open lesson", grammarPoint:"Grammar point",
   newWords:"New words", resultScore:"Result", perfectBonus:"Perfect bonus", reading:"Reading text", readingQ:"Questions (Japanese)", discussion:"Discussion questions", writingTask:"Writing task", writingExample:"Example answer",
   googleLogin:"Log in with Google", orDivider:"or", emailLogin:"Log in with email",
@@ -1378,13 +1383,14 @@ pl:{
   retryMistakes:"Powtórz tylko błędy", noMistakes:"Bez błędów. Perfekcyjnie!",
   yourAnswer:"Twoja odpowiedź", tapWords:"Dotknij słów w kolejności",
   lessonDone:"Lekcja ukończona!",
-  exRule:"Aby ukończyć lekcję, trzeba zrobić co najmniej 10 ćwiczeń mieszających słownictwo i gramatykę (po co najmniej 3 z każdego) na co najmniej 60%.",
-  exCounts:"Ten zestaw może ukończyć lekcję (słownictwo {v} + gramatyka {g})",
-  exPracticeOnly:"Tylko trening: ten zestaw nie ukończy lekcji ({reason})",
-  exNeedCount:"wybierz co najmniej 10 ćwiczeń", exNeedVocab:"potrzeba co najmniej 3 ćwiczeń ze słownictwa",
-  exNeedGrammar:"potrzeba co najmniej 3 ćwiczeń z gramatyki",
-  exNeedScore:"Do ukończenia lekcji potrzeba co najmniej 60%. Spróbuj jeszcze raz.",
-  exNeedFullRun:"Aby ukończyć lekcję, zrób pełny zestaw co najmniej 10 ćwiczeń mieszających słownictwo i gramatykę.",
+  exRule:"Lekcja jest ukończona, gdy poprawnie rozwiążesz ponad 60% różnych ćwiczeń z jej puli (słownictwo i gramatyka). Postęp się zapisuje, więc możesz robić po kilka ćwiczeń naraz; błędne wrócą w kolejnych zestawach.",
+  exCounts:"Ten zestaw: słownictwo {v} + gramatyka {g}",
+  exProgress:"Zaliczone {done}/{need} ćwiczeń do ukończenia lekcji",
+  exPoolProgress:"Zaliczone ćwiczenia z puli: {done}/{pool}",
+  exProgressDetail:"Pula lekcji: {pool} ćwiczeń · słownictwo {vDone}/{vNeed} · gramatyka {gDone}/{gNeed}",
+  exNewPassed:"Nowe zaliczone ćwiczenia w tym zestawie: +{n}",
+  exNeedGrammarType:"Do ukończenia brakuje jeszcze gramatyki — wybierz też typ gramatyczny (np. uzupełnianie lub układanie zdania).",
+  exNeedVocabType:"Do ukończenia brakuje jeszcze słownictwa — wybierz też typ ze słownictwem (np. wybór znaczenia, słuchanie lub pisanie).",
   lessonNotDone:"Lekcja jeszcze nieukończona", openLesson:"Otwórz lekcję", grammarPoint:"Zagadnienie gramatyczne",
   newWords:"Nowe słowa", resultScore:"Wynik", perfectBonus:"Bonus za perfekcję", reading:"Tekst do czytania", readingQ:"Pytania (po japońsku)", discussion:"Pytania do dyskusji", writingTask:"Zadanie pisemne", writingExample:"Przykładowa odpowiedź",
   googleLogin:"Zaloguj przez Google", orDivider:"lub", emailLogin:"Zaloguj e-mailem",
@@ -1716,7 +1722,8 @@ function buildLesson(level, unitNo, lessonNo, raw, unit){
    example, a form-table question per table row, and a correct-form question
    for every common mistake. selectExercises() (near the exercise setup)
    rotates through the pool so repeats practise new words, and a lesson is
-   only completed by a mixed run of 10+ exercises at 60%+. */
+   completed by passing over 60% of the distinct pool exercises
+   (see lessonPoolStats). */
 function exRand(seed){
   let x = (seed >>> 0) || 1;
   return function(){ x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
@@ -5609,6 +5616,7 @@ const state = {
   myVocab: new Set(), customWords: [],
   srs: {},                 // wordId -> {box, due, seen, correct}
   completedUnits: new Set(), completedLessons: new Set(), currentLessonId: null,
+  exerciseProgress: {},    // lessonId -> {c:[passed exercise ids], w:[wrong ids]}
   completedListening: new Set(), listeningScores: {},
   completedWriting: new Set(), writingScores: {},
   completedConversations: new Set(), conversationScores: {},
@@ -7174,7 +7182,7 @@ function renderLesson(){
     '<div class="card" style="margin-top:24px;text-align:center;padding:28px 22px">' +
       "<h2 style='justify-content:center;margin-top:0'>" + t("lessonExercises") + "（" + lesson.exercises.length + "）</h2>" +
       '<p class="sub">' + t("exerciseSetup") + "：" + t("chooseTypes") + "・" + t("howMany") + "・" + t("order") + "</p>" +
-      '<p class="sub">' + t("exRule") + "</p>" +
+      '<p class="sub">' + t("exRule") + "</p>" + exProgressHtml(lesson) +
       '<button class="btn red" id="startExBtn">' + t("startExercises") + "</button></div>" + c1Reading;
   $("#lessonBack").addEventListener("click", () => switchView("path"));
   $("#startExBtn").addEventListener("click", () => renderExerciseSetup(lesson.id));
@@ -7190,6 +7198,112 @@ function exTypeLabel(type){
 /* How many exercises of each type this lesson can offer. Every vocabulary
    word can be asked as multiple choice, listening or typing, so those
    counts cover the whole vocabulary; grammar counts are the pool items. */
+/* ---- lesson completion by pool coverage ----
+   A lesson is complete when the learner has answered over 60% of its
+   DISTINCT pool exercises correctly (pool 40 -> 25, pool 82 -> 50),
+   including at least 40% of the vocabulary sub-pool and at least 40%
+   of the grammar sub-pool, so neither kind can be skipped. Passed and
+   wrong exercise ids accumulate in state.exerciseProgress[lessonId] =
+   {c:[ids], w:[ids]}, persisted in Firestore users/{uid}.exerciseProgress
+   and merged (union, passed wins) on login; guests keep it in-session
+   and it merges into the account at login, like completedLessons.
+   Any run size or type selection counts, including retrying mistakes;
+   an exercise passed once never counts twice and is never un-passed.
+   Lessons/units already completed (older rule, start-from-here) stay
+   completed even if their pool coverage is below the threshold. */
+function exProgressEntry(lessonId){
+  if (!state.exerciseProgress[lessonId])
+    state.exerciseProgress[lessonId] = { c: [], w: [] };
+  const e = state.exerciseProgress[lessonId];
+  if (!Array.isArray(e.c)) e.c = [];
+  if (!Array.isArray(e.w)) e.w = [];
+  return e;
+}
+function lessonPoolStats(lesson){
+  const pool = lesson.exercises || [];
+  const vocabPool = pool.filter(e => e.cat === "vocab");
+  const grammarPool = pool.filter(e => e.cat === "grammar");
+  const passed = new Set((state.exerciseProgress[lesson.id] || {}).c || []);
+  const vDone = vocabPool.filter(e => passed.has(e.id)).length;
+  const gDone = grammarPool.filter(e => passed.has(e.id)).length;
+  const need = Math.floor(pool.length * 0.6) + 1;
+  const vNeed = Math.ceil(vocabPool.length * 0.4);
+  const gNeed = Math.ceil(grammarPool.length * 0.4);
+  const done = vDone + gDone;
+  return { pool: pool.length, vocabPool: vocabPool.length,
+           grammarPool: grammarPool.length, done, need,
+           vDone, vNeed, gDone, gNeed,
+           complete: pool.length > 0 && done >= need &&
+                     vDone >= vNeed && gDone >= gNeed };
+}
+function markLessonComplete(lesson){
+  /* Adds the lesson (and its unit, when every lesson is done) to the
+     completed sets; returns what this call newly completed. */
+  const lessonNow = !state.completedLessons.has(lesson.id);
+  state.completedLessons.add(lesson.id);
+  let unitNow = false;
+  const found = findLesson(lesson.id);
+  if (found){
+    const lessons = found.unit.lessons.filter(l => l.titlePl);
+    if (lessons.length &&
+        lessons.every(l => state.completedLessons.has(l.id)) &&
+        !state.completedUnits.has(found.unit.id)){
+      state.completedUnits.add(found.unit.id);
+      unitNow = true;
+    }
+  }
+  return { lessonNow, unitNow };
+}
+function recordExerciseResult(lesson, ex, ok){
+  const entry = exProgressEntry(lesson.id);
+  let newly = false, lessonNow = false, unitNow = false;
+  if (ok){
+    if (!entry.c.includes(ex.id)){ entry.c.push(ex.id); newly = true; }
+    entry.w = entry.w.filter(id => id !== ex.id);
+    if (lessonPoolStats(lesson).complete){
+      const marked = markLessonComplete(lesson);
+      lessonNow = marked.lessonNow; unitNow = marked.unitNow;
+    }
+  } else if (!entry.c.includes(ex.id) && !entry.w.includes(ex.id)){
+    entry.w.push(ex.id);
+  }
+  saveProgress();
+  return { newly, lessonNow, unitNow };
+}
+function reconcileExerciseProgress(){
+  /* After a login merge: lessons whose pool is covered become
+     completed and units whose lessons are all completed become
+     completed, so the path and Continue advance on their own.
+     Nothing is ever un-completed. */
+  DB.levels.forEach(L => L.units.forEach(u => {
+    u.lessons.forEach(lesson => {
+      if (lesson.titlePl && lessonPoolStats(lesson).complete)
+        state.completedLessons.add(lesson.id);
+    });
+    const lessons = u.lessons.filter(l => l.titlePl);
+    if (lessons.length &&
+        lessons.every(l => state.completedLessons.has(l.id)))
+      state.completedUnits.add(u.id);
+  }));
+}
+function exProgressHtml(lesson){
+  const s = lessonPoolStats(lesson);
+  const alreadyDone = state.completedLessons.has(lesson.id);
+  const pct = alreadyDone
+    ? (s.pool ? Math.round(s.done / s.pool * 100) : 100)
+    : Math.min(100, Math.round(s.done / s.need * 100));
+  const main = alreadyDone
+    ? "✓ " + t("lessonDone") + " · " +
+      t("exPoolProgress").replace("{done}", s.done).replace("{pool}", s.pool)
+    : t("exProgress").replace("{done}", s.done).replace("{need}", s.need);
+  const detail = t("exProgressDetail")
+    .replace("{pool}", s.pool)
+    .replace("{vDone}", s.vDone).replace("{vNeed}", s.vNeed)
+    .replace("{gDone}", s.gDone).replace("{gNeed}", s.gNeed);
+  return '<div class="ex-progress"><p style="font-weight:900;margin:0 0 6px">' +
+    main + '</p><div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<p class="sub" style="margin:6px 0 0">' + detail + "</p></div>";
+}
 function exAvailableCounts(lesson){
   const g = type => lesson.exercises.filter(e => e.cat === "grammar" && e.type === type).length;
   return {
@@ -7199,9 +7313,9 @@ function exAvailableCounts(lesson){
     matching: lesson.exercises.filter(e => e.type === "matching").length
   };
 }
-/* Planned vocabulary/grammar mix for a setup. A completing run needs
-   10+ exercises with at least 3 vocabulary and 3 grammar; the plan aims
-   for roughly 40% grammar whenever both kinds are available. */
+/* Planned vocabulary/grammar mix for a setup. Every run accumulates
+   toward pool coverage; the plan aims for roughly 40% grammar whenever
+   both kinds are available, so both sub-pools progress together. */
 function exPlan(lesson, types, count){
   const single = ["mc","listening","typing"].some(x => types.has(x));
   const availVocab = (single ? lesson.vocabulary.length : 0) +
@@ -7226,25 +7340,14 @@ function exPlan(lesson, types, count){
   return { vocab: total - grammar, grammar, total, totalAvail,
            availVocab, availGrammar };
 }
-function exerciseMix(list){
-  const vocab = list.filter(e => e.cat === "vocab").length;
-  const grammar = list.filter(e => e.cat === "grammar").length;
-  return { total: list.length, vocab, grammar,
-           ok: list.length >= 10 && vocab >= 3 && grammar >= 3 };
-}
-function exMixReasons(mix){
-  const reasons = [];
-  if (mix.total < 10) reasons.push(t("exNeedCount"));
-  if (mix.vocab < 3) reasons.push(t("exNeedVocab"));
-  if (mix.grammar < 3) reasons.push(t("exNeedGrammar"));
-  return reasons;
-}
 /* Draw one run from the pool. Candidates rotate through the whole lesson
    (the offset advances by the run size), so repeats practise new words and
    grammar items instead of the same first ones; duplicate answers within
    a run are avoided where the pool allows. Vocabulary items are re-typed
    among the chosen single-word types, so any type choice still reaches
-   every word over repeats. */
+   every word over repeats. Ordering prefers exercises answered wrong
+   before, then not-yet-passed ones, and only then already-passed ones,
+   so wrong exercises return in later runs until they are mastered. */
 function selectExercises(lesson, types, count, order){
   const plan = exPlan(lesson, types, count);
   if (!plan.total) return [];
@@ -7261,10 +7364,15 @@ function selectExercises(lesson, types, count, order){
   const rotate = (arr, offset) => arr.length
     ? arr.slice(offset % arr.length).concat(arr.slice(0, offset % arr.length))
     : arr;
-  const vocabOrder = order === "random" ? shuffle(vocabCands)
-                                        : rotate(vocabCands, rot.vocab);
-  const grammarOrder = order === "random" ? shuffle(grammarCands)
-                                          : rotate(grammarCands, rot.grammar);
+  const prog = state.exerciseProgress[lesson.id] || { c: [], w: [] };
+  const passedIds = new Set(prog.c || []), wrongIds = new Set(prog.w || []);
+  const rank = e => passedIds.has(e.id) ? 2 : wrongIds.has(e.id) ? 0 : 1;
+  const prefer = arr => arr.map((e, i) => [rank(e), i, e])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+  const vocabOrder = prefer(order === "random" ? shuffle(vocabCands)
+                                        : rotate(vocabCands, rot.vocab));
+  const grammarOrder = prefer(order === "random" ? shuffle(grammarCands)
+                                          : rotate(grammarCands, rot.grammar));
   rot.vocab += Math.max(1, plan.vocab);
   rot.grammar += Math.max(1, plan.grammar);
 
@@ -7325,13 +7433,27 @@ function renderExerciseSetup(lessonId){
   const s = state.exSetup;
   const counts = exAvailableCounts(lesson);
   const plan = exPlan(lesson, s.types, s.count);
-  const planMix = { total: plan.total, vocab: plan.vocab, grammar: plan.grammar,
-                    ok: plan.total >= 10 && plan.vocab >= 3 && plan.grammar >= 3 };
-  const statusHtml = !plan.total ? "" : planMix.ok
-    ? '<p style="font-weight:900;color:var(--green-d)">✓ ' +
-      t("exCounts").replace("{v}", plan.vocab).replace("{g}", plan.grammar) + "</p>"
-    : '<p style="font-weight:900;color:var(--amber-d,#b45309)">⚠ ' +
-      t("exPracticeOnly").replace("{reason}", exMixReasons(planMix).join("・")) + "</p>";
+  const stats = lessonPoolStats(lesson);
+  const passedIds = new Set((state.exerciseProgress[lesson.id] || {}).c || []);
+  const singleChosen = ["mc","listening","typing"].some(x => s.types.has(x));
+  const grammarLeft = lesson.exercises.some(e => e.cat === "grammar" &&
+    s.types.has(e.type) && !passedIds.has(e.id));
+  const vocabLeft = lesson.exercises.some(e => e.cat === "vocab" &&
+    !passedIds.has(e.id) &&
+    ((e.flexible && singleChosen) ||
+     (e.type === "matching" && s.types.has("matching"))));
+  const warnings = [];
+  if (!state.completedLessons.has(lesson.id)){
+    if (stats.gDone < stats.gNeed && !grammarLeft)
+      warnings.push(t("exNeedGrammarType"));
+    if (stats.vDone < stats.vNeed && !vocabLeft)
+      warnings.push(t("exNeedVocabType"));
+  }
+  const statusHtml = !plan.total ? "" :
+    '<p style="font-weight:900;color:var(--green-d)">' +
+    t("exCounts").replace("{v}", plan.vocab).replace("{g}", plan.grammar) + "</p>" +
+    warnings.map(w => '<p style="font-weight:900;color:var(--amber-d,#b45309)">⚠ ' +
+      w + "</p>").join("");
   state.view = "play";
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-play"));
   renderChrome();
@@ -7339,7 +7461,7 @@ function renderExerciseSetup(lessonId){
     '<button class="btn ghost backbtn" id="setupBack">← ' + t("backToLesson") + "</button>" +
     "<h1>" + t("exerciseSetup") + '</h1><p class="sub">' + esc(lesson.titlePl) + " · " + esc(lesson.titleJa) +
       "（" + plan.totalAvail + " / " + lesson.exercises.length + "）</p>" +
-    '<p class="sub">' + t("exRule") + "</p>" + statusHtml +
+    '<p class="sub">' + t("exRule") + "</p>" + exProgressHtml(lesson) + statusHtml +
     "<h2>" + t("chooseTypes") + '</h2><div class="chiprow">' +
       EX_TYPES.map(d => '<button class="chip' + (s.types.has(d[0]) ? " active" : "") +
         '" data-extype="' + d[0] + '">' + t(d[1]) + "（" +
@@ -7373,7 +7495,8 @@ function renderExerciseSetup(lessonId){
 }
 function startExercises(lesson, list, retry){
   state.exPlay = { lesson, list, i:0, correct:0, mistakes:[], answered:false,
-                   retry: !!retry, buildSel:[], matchSel:null, matched:new Set(), matchWrong:0 };
+                   retry: !!retry, buildSel:[], matchSel:null, matched:new Set(), matchWrong:0,
+                   newPassed:0, lessonCompletedNow:false, unitCompletedNow:false };
   state.view = "play";
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-play"));
   renderChrome();
@@ -7426,7 +7549,9 @@ function renderExercise(){
     '<div class="feedback" id="exFeedback"></div>' +
     '<div class="ex-explain" id="exExplain" hidden></div>' +
     '<button class="btn block" id="exNext" hidden style="margin-top:14px">' + t("next") + "</button>";
-  $("#quitEx").addEventListener("click", () => { state.exPlay = null; openLesson(p.lesson.id); });
+  $("#quitEx").addEventListener("click", () => {
+    saveProgress(true); state.exPlay = null; openLesson(p.lesson.id);
+  });
   $("#exNext").addEventListener("click", () => { p.i++; renderExercise(); });
 
   if (ex.type === "mc" || ex.type === "fill" || ex.type === "listening"){
@@ -7529,6 +7654,10 @@ function answerExercise(ok, your){
   const ex = p.list[p.i];
   if (ok) p.correct++;
   else p.mistakes.push({ ex, your: your || "" });
+  const rec = recordExerciseResult(p.lesson, ex, ok);
+  if (rec.newly) p.newPassed++;
+  if (rec.lessonNow) p.lessonCompletedNow = true;
+  if (rec.unitNow) p.unitCompletedNow = true;
   const fb = $("#exFeedback");
   fb.textContent = ok ? t("correct") : t("wrong") + " " + t("correctAnswer") + " " + ex.answer;
   fb.className = "feedback " + (ok ? "ok" : "ng");
@@ -7550,31 +7679,22 @@ function finishExercises(){
   touchStudyDay();
   state.stats.sessions++;
   let lessonMsg = "", unitMsg = "";
-  const mix = exerciseMix(p.list);
-  const wasDone = state.completedLessons.has(p.lesson.id);
-  const qualifies = !p.retry && mix.ok && pct >= 60;
-  if (qualifies){
-    state.completedLessons.add(p.lesson.id);
-    lessonMsg = '<p style="font-weight:900;color:var(--green-d)">✓ ' + t("lessonDone") + "</p>";
-  } else if (wasDone){
-    lessonMsg = '<p style="font-weight:900;color:var(--green-d)">✓ ' + t("lessonDone") + "</p>";
-  } else {
-    const reasons = [];
-    if (p.retry || !mix.ok) reasons.push(p.retry ? t("exNeedFullRun")
-      : t("exPracticeOnly").replace("{reason}", exMixReasons(mix).join("・")));
-    if (pct < 60) reasons.push(t("exNeedScore"));
-    lessonMsg = '<p style="font-weight:900;color:var(--amber-d,#b45309)">⚠ ' +
-      t("lessonNotDone") + "</p>" +
-      reasons.map(r => '<p class="sub">' + r + "</p>").join("");
-  }
-  if (qualifies || wasDone){
-    const found = findLesson(p.lesson.id);
-    if (found && found.unit.lessons.every(l => state.completedLessons.has(l.id)) &&
-        !state.completedUnits.has(found.unit.id)){
-      state.completedUnits.add(found.unit.id);
-      unitMsg = '<p style="font-weight:900;color:var(--green-d)">' + t("unitDone") + "</p>";
-    }
-  }
+  /* Completion was already recorded answer by answer (pool coverage);
+     this only reports it. markLessonComplete also catches a unit whose
+     lessons were all completed earlier but never marked. */
+  const doneNow = state.completedLessons.has(p.lesson.id);
+  if (doneNow && markLessonComplete(p.lesson).unitNow)
+    p.unitCompletedNow = true;
+  lessonMsg = doneNow
+    ? '<p style="font-weight:900;color:var(--green-d)">✓ ' + t("lessonDone") + "</p>"
+    : '<p style="font-weight:900;color:var(--amber-d,#b45309)">⚠ ' +
+      t("lessonNotDone") + "</p>";
+  if (p.unitCompletedNow)
+    unitMsg = '<p style="font-weight:900;color:var(--green-d)">' + t("unitDone") + "</p>";
+  const progressHtml = exProgressHtml(p.lesson) +
+    (p.newPassed
+      ? '<p class="sub">' + t("exNewPassed").replace("{n}", p.newPassed) + "</p>"
+      : "");
   const mistakesHtml = p.mistakes.length
     ? "<h2>" + t("mistakesReview") + "</h2>" + p.mistakes.map(m =>
         '<div class="mistake"><div class="m-wrong">❌ ' + t("yourAnswer") + "：" + esc(m.your) + "</div>" +
@@ -7588,7 +7708,8 @@ function finishExercises(){
       "<h1>" + t("finish") + "</h1>" + lessonMsg + unitMsg +
       '<div class="bigscore">' + p.correct + " / " + total + "</div>" +
       '<p class="sub">' + t("resultScore") + " " + pct + "% · " + t("earnedXp") + " +" + earned + " " + t("xp") +
-      (perfect && !p.retry ? "（" + t("perfectBonus") + " +20）" : "") + "</p></div>" +
+      (perfect && !p.retry ? "（" + t("perfectBonus") + " +20）" : "") + "</p>" +
+      progressHtml + "</div>" +
     '<div style="margin-top:20px">' + mistakesHtml + "</div>" +
     '<div class="grid2" style="margin-top:20px">' +
       (p.mistakes.length
@@ -11925,6 +12046,9 @@ function serializeProgress(){
     streak: state.user.streak, lastStudyDate: state.user.lastStudyDate,
     completedLessons: Array.from(state.completedLessons),
     completedUnits: Array.from(state.completedUnits),
+    exerciseProgress: Object.fromEntries(
+      Object.entries(state.exerciseProgress)
+        .filter(([, e]) => (e.c && e.c.length) || (e.w && e.w.length))),
     completedListening: Array.from(state.completedListening),
     listeningScores: state.listeningScores,
     completedWriting: Array.from(state.completedWriting),
@@ -11963,6 +12087,15 @@ function applyUserData(data, fbUser){
   state.user.xp = Math.max(state.user.xp || 0, data.xp || 0);
   (data.completedLessons || []).forEach(id => state.completedLessons.add(id));
   (data.completedUnits || []).forEach(id => state.completedUnits.add(id));
+  for (const [lessonId, e] of Object.entries(data.exerciseProgress || {})){
+    const entry = exProgressEntry(lessonId);
+    (e.c || []).forEach(id => { if (!entry.c.includes(id)) entry.c.push(id); });
+    (e.w || []).forEach(id => {
+      if (!entry.c.includes(id) && !entry.w.includes(id)) entry.w.push(id);
+    });
+    entry.w = entry.w.filter(id => !entry.c.includes(id));
+  }
+  reconcileExerciseProgress();
   (data.completedListening || []).forEach(id => state.completedListening.add(id));
   for (const [id, sc] of Object.entries(data.listeningScores || {}))
     state.listeningScores[id] = Math.max(state.listeningScores[id] || 0, sc || 0);
@@ -12159,6 +12292,7 @@ function resetSessionState(){
   seedSrs();
   state.completedUnits = new Set();
   state.completedLessons = new Set();
+  state.exerciseProgress = {};
   state.completedListening = new Set();
   state.listeningScores = {};
   state.completedWriting = new Set();
