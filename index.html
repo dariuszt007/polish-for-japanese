@@ -562,6 +562,24 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .blockrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:11px 15px;margin:9px 0;background:var(--card);flex-wrap:wrap}
 .blockrow b{font-family:Sora}
 .blockrow .bscore{margin-left:auto;font-weight:800;color:var(--muted)}
+/* teacher lesson materials */
+textarea.field{resize:vertical;line-height:1.65;min-height:120px}
+.linkeditrow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px}
+@media(max-width:560px){.linkeditrow{grid-template-columns:1fr auto}.linkeditrow input[data-link-url]{grid-column:1/-1;order:3}}
+.materialrow{width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;font-size:15px;margin-bottom:10px}
+.materialrow b{display:block;font-size:16px}
+.materialrow small{color:var(--muted);font-weight:700;line-height:1.55;display:block;margin-top:2px}
+.materialrow .arr{margin-left:auto;color:var(--muted);font-size:20px;flex:none}
+.material-body{line-height:1.75;font-size:16px;overflow-wrap:anywhere}
+.material-body h3{font-size:19px;margin:20px 0 8px;font-weight:900}
+.material-body h4{font-size:16.5px;margin:16px 0 6px;font-weight:900}
+.material-body p{margin:0 0 12px}
+.material-body ul,.material-body ol{margin:0 0 12px;padding-left:24px}
+.material-body li{margin:4px 0}
+.material-links{display:grid;gap:10px}
+.material-link{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:15px;padding:13px 16px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--card);min-height:54px;overflow-wrap:anywhere}
+.material-link .ext{margin-left:auto;color:var(--muted);flex:none}
+.pdfbadge{background:var(--red);color:#fff;border-radius:7px;padding:2px 8px;font-size:11.5px;font-weight:900;letter-spacing:.05em;flex:none}
 </style>
 </head>
 <body>
@@ -584,6 +602,7 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
     <section class="view" id="view-play"></section>
     <section class="view" id="view-lesson"></section>
     <section class="view" id="view-placement"></section>
+    <section class="view" id="view-material"></section>
   </main>
 </div>
 <nav class="bottomnav" id="bottomnav"></nav>
@@ -652,6 +671,15 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
                                     powtórki w domu (czytają tylko członkowie)
      sharedSetsAll/{setId}          kopia zestawu dla wszystkich zalogowanych
                                     uczniów (gość nie czyta)
+     teacherLessons/{lessonId}      materiały lekcji nauczyciela: title, body,
+                                    links[{label,url}], setId + attachedSet
+                                    (migawka zestawu pytań), shareMode,
+                                    sharedGroups (jak zestawy)
+     teacherGroups/{kod}/sharedLessons/{lessonId}
+                                    kopia materiału udostępnionego grupie
+                                    (czytają tylko członkowie)
+     sharedLessonsAll/{lessonId}    kopia materiału dla wszystkich
+                                    zalogowanych uczniów (gość nie czyta)
      teacherSessions/{pin}          sesja klasy: teacherId, ownerUid,
                                     setIds, sets (migawka słów), order, types,
                                     groupCode/groupName (opcjonalna grupa:
@@ -680,12 +708,12 @@ const FIREBASE_CONFIG = {
 };
 /* >>> WERSJA STRONY — przy KAŻDYM wgraniu na GitHub podbij ten numer
    i wgraj obok index.html plik version.json z DOKŁADNIE tym samym
-   numerem, np. {"version":"2026-12-21.3"}. Strona sama sprawdza
+   numerem, np. {"version":"2026-12-21.4"}. Strona sama sprawdza
    version.json (przy otwarciu i powrocie do niej) i odświeża się
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.3";
+const BUILD_VERSION = "2026-12-21.4";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -835,6 +863,23 @@ ja:{
   joinGroupPromptSub:"グループにずっと参加でき、先生が共有した自宅復習用のセットが見られます。",
   joinGroupYes:"はい、参加します", joinGroupNo:"いいえ、レッスンのみ",
   joinGroupGuestNote:"アカウントにログインすると、グループ「{name}」に参加して自宅でセットを復習できます。",
+  materialsTitle:"レッスン教材", materialsSub:"タイトル・本文・リンク（PDFへのリンクも可）と問題セットを付けて、グループまたはログインした全生徒に共有できます。",
+  materialTitleLabel:"教材のタイトル", materialTitleHint:"例：レッスン12 — 買い物",
+  materialBody:"レッスンの内容", materialBodyHint:"書式：# 見出し、**太字**、- 箇条書き、1. 番号付きリスト。空行で段落が分かれます。",
+  materialLinks:"リンク（PDF・動画・ウェブサイト）", materialLinkLabel:"リンク名", materialLinkUrl:"https://…",
+  addLink:"リンクを追加", removeLink:"削除",
+  materialSet:"付ける問題セット（任意）", materialNoSet:"セットなし", materialNoSets:"まず上の欄で自分のセットを作成すると、教材に付けられます。",
+  materialShare:"この教材を共有", saveMaterial:"教材を保存", materialSaved:"教材を保存しました。",
+  newMaterial:"新しい教材", editMaterial:"編集", deleteMaterial:"教材を削除",
+  deleteMaterialConfirm:"この教材を削除しますか？共有先の生徒にも見えなくなります。",
+  materialDeleted:"教材を削除しました。", needMaterialTitle:"教材のタイトルを入力してください。",
+  needMaterialContent:"本文・リンク・問題セットのどれか1つを入れてください。",
+  linkInvalid:"リンクが正しくありません。https:// で始まるアドレスを入力してください。",
+  materialsFromTeacher:"先生からの教材", materialsGuestPrompt:"ログインすると、先生が共有したレッスン教材（本文・リンク・問題セット）が見られます。",
+  openMaterial:"開く", materialLinksTitle:"リンク", materialPractice:"問題セットで練習",
+  materialPracticeSub:"この教材の単語をモードで練習できます。", backToMaterials:"教材一覧に戻る", backToMaterial:"教材に戻る",
+  materialsNotActive:"教材機能はまだ有効ではありません。先生が新しいFirestoreルールを公開する必要があります。",
+  materialWords:"語", materialLinksCount:"リンク", materialNeedGroup:"共有するグループを1つ以上選んでください。",
   loginTitle:"ログイン", email:"メールアドレス", password:"パスワード",
   register:"新規登録", guestContinue:"ゲストでつづける",
   authNote:"Firebase接続設定が入るまで、アカウントと進捗はこのセッション内だけに保存されます。",
@@ -1159,6 +1204,23 @@ en:{
   joinGroupPromptSub:"You will stay in the group and see sets the teacher shares for homework review.",
   joinGroupYes:"Yes, join", joinGroupNo:"No, lesson only",
   joinGroupGuestNote:"Log in to join the group {name} and review its sets at home.",
+  materialsTitle:"Lesson materials", materialsSub:"Title, written content, links (including a PDF link) and an attached question set - share with groups or all logged-in students.",
+  materialTitleLabel:"Material title", materialTitleHint:"e.g. Lesson 12 - shopping",
+  materialBody:"Lesson content", materialBodyHint:"Formatting: # heading, **bold**, - bullet list, 1. numbered list. An empty line starts a new paragraph.",
+  materialLinks:"Links (PDF, video, websites)", materialLinkLabel:"Link label", materialLinkUrl:"https://…",
+  addLink:"Add link", removeLink:"Remove",
+  materialSet:"Attached question set (optional)", materialNoSet:"No set", materialNoSets:"Create your own set above first to attach it to a material.",
+  materialShare:"Share this material", saveMaterial:"Save material", materialSaved:"Material saved.",
+  newMaterial:"New material", editMaterial:"Edit", deleteMaterial:"Delete material",
+  deleteMaterialConfirm:"Delete this material? Students it is shared with will no longer see it.",
+  materialDeleted:"Material deleted.", needMaterialTitle:"Enter a material title.",
+  needMaterialContent:"Add content, a link, or an attached set.",
+  linkInvalid:"That link is not valid. Enter an address starting with https://",
+  materialsFromTeacher:"Materials from your teacher", materialsGuestPrompt:"Log in to see lesson materials your teacher shares (content, links and question sets).",
+  openMaterial:"Open", materialLinksTitle:"Links", materialPractice:"Practise the question set",
+  materialPracticeSub:"Practise this material's words in a mode.", backToMaterials:"Back to materials", backToMaterial:"Back to material",
+  materialsNotActive:"Materials are not active yet. The teacher must first publish the new Firestore rules.",
+  materialWords:"words", materialLinksCount:"links", materialNeedGroup:"Choose at least one group to share with.",
   loginTitle:"Log in", email:"Email", password:"Password",
   register:"Create account", guestContinue:"Continue as guest",
   authNote:"Until the Firebase config is connected, account and progress live only in this session.",
@@ -1483,6 +1545,23 @@ pl:{
   joinGroupPromptSub:"Będziesz należeć do grupy na stałe i zobaczysz zestawy udostępnione przez nauczyciela do powtórki w domu.",
   joinGroupYes:"Tak, dołączam", joinGroupNo:"Nie, tylko lekcja",
   joinGroupGuestNote:"Zaloguj się na konto, aby dołączyć do grupy {name} i powtarzać jej zestawy w domu.",
+  materialsTitle:"Materiały lekcji", materialsSub:"Tytuł, treść, linki (też do PDF) i podpięty zestaw pytań — udostępnij grupom albo wszystkim zalogowanym uczniom.",
+  materialTitleLabel:"Tytuł materiału", materialTitleHint:"np. Lekcja 12 — zakupy",
+  materialBody:"Treść lekcji", materialBodyHint:"Formatowanie: # nagłówek, **pogrubienie**, - lista, 1. lista numerowana. Pusta linia zaczyna nowy akapit.",
+  materialLinks:"Linki (PDF, wideo, strony)", materialLinkLabel:"Nazwa linku", materialLinkUrl:"https://…",
+  addLink:"Dodaj link", removeLink:"Usuń",
+  materialSet:"Podpięty zestaw pytań (opcjonalnie)", materialNoSet:"Bez zestawu", materialNoSets:"Najpierw utwórz własny zestaw powyżej, aby podpiąć go pod materiał.",
+  materialShare:"Udostępnij ten materiał", saveMaterial:"Zapisz materiał", materialSaved:"Materiał zapisany.",
+  newMaterial:"Nowy materiał", editMaterial:"Edytuj", deleteMaterial:"Usuń materiał",
+  deleteMaterialConfirm:"Usunąć ten materiał? Uczniowie, którym jest udostępniony, przestaną go widzieć.",
+  materialDeleted:"Materiał usunięty.", needMaterialTitle:"Wpisz tytuł materiału.",
+  needMaterialContent:"Dodaj treść, link albo podpięty zestaw.",
+  linkInvalid:"Ten link jest nieprawidłowy. Wpisz adres zaczynający się od https://",
+  materialsFromTeacher:"Materiały od nauczyciela", materialsGuestPrompt:"Zaloguj się, aby widzieć materiały lekcji udostępnione przez nauczyciela (treść, linki i zestawy pytań).",
+  openMaterial:"Otwórz", materialLinksTitle:"Linki", materialPractice:"Ćwicz zestaw pytań",
+  materialPracticeSub:"Powtórz słowa z tego materiału w wybranym trybie.", backToMaterials:"Wróć do materiałów", backToMaterial:"Wróć do materiału",
+  materialsNotActive:"Materiały nie są jeszcze aktywne. Nauczyciel musi najpierw opublikować nowe reguły Firestore.",
+  materialWords:"słów", materialLinksCount:"linków", materialNeedGroup:"Wybierz co najmniej jedną grupę do udostępnienia.",
   loginTitle:"Logowanie", email:"E-mail", password:"Hasło",
   register:"Załóż konto", guestContinue:"Kontynuuj jako gość",
   authNote:"Do czasu podłączenia Firebase konto i postępy żyją tylko w tej sesji.",
@@ -5061,8 +5140,11 @@ const DB = {
   teacherGroups: [],        // groups owned by the signed-in teacher
   myGroups: [],             // groups the signed-in student belongs to
   sharedSets: [],           // sets shared with this student (group / all)
+  teacherLessons: [],       // own lesson materials of the signed-in teacher
+  sharedLessons: [],        // materials shared with this student (group / all)
   localGroups: {},          // preview mode only: code -> group + sharedSets
-  localSharedAll: {}        // preview mode only: setId -> shared copy
+  localSharedAll: {},       // preview mode only: setId -> shared copy
+  localSharedAllLessons: {} // preview mode only: lessonId -> shared copy
 };
 
 /* ---------------- listening comprehension: dialogues A1-C2 ----------------
@@ -5780,8 +5862,12 @@ const state = {
   startUnit: null,         // chosen start unit id, e.g. "B1-U6" (mid-level start)
   teacher: { id:"", pin:"", selected:new Set(DB.publicSets.map(s=>s.id)),
              order:"random", types:new Set(["flash","quiz"]), session:null,
-             sessionGroup:"" },   // group code linked to the next session
+             sessionGroup:"",     // group code linked to the next session
+             materialDraft:null },// lesson material being written/edited
   groupsDenied: false,
+  materialsDenied: false,   // Firestore rules for materials not published yet
+  materialId: null,         // lesson material open in the reader
+  materialFrom: "home",     // reader back target: "home" | "teacher"
   declinedSessionGroups: new Set(),  // "pin|code" the student said no to      // Firestore rules for groups not published yet
   play: null
 };
@@ -6038,6 +6124,7 @@ function switchView(v){
   renderChrome();
   ({home:renderHome, path:renderPath, vocab:renderVocab, grammar:renderGrammar,
     review:renderReview, modes:renderModes, listen:renderListen, write:renderWrite, conv:renderConv, exam:renderExam, teacher:renderTeacher, lesson:renderLesson,
+    material:renderMaterial,
     achievements:renderAchievements, placement:renderPlacement}[v] || (()=>{}))();
   scrollTopNow();
 }
@@ -6278,7 +6365,7 @@ function renderHome(){
 
     "<h2>" + t("modes") + "</h2>" + modeCards() +
 
-    groupsCardHtml() +
+    groupsCardHtml() + materialsCardHtml() +
 
     '<h2>' + t("learningPath") + '<button class="more" data-goto="path">' + t("seeAll") + "</button></h2>" +
     '<div class="levels">' + DB.levels.map(L => {
@@ -6308,6 +6395,7 @@ function renderHome(){
   $$("#view-home [data-goto]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.goto)));
   bindModeCards($("#view-home"), "home");
   bindGroupsCard($("#view-home"));
+  bindMaterialsCard($("#view-home"));
   bindPlacementCard($("#view-home"), "home");
   bindWordCards($("#view-home"));
   bindStatusBanners($("#view-home"));
@@ -6777,6 +6865,7 @@ function startPlay(mode, setIds, opts){
                  setIds: setIds ? setIds.slice() : null, order: opts.order || "random",
                  sessionPin: opts.sessionPin || null,
                  fromSetup: !!opts.fromSetup,
+                 fromMaterial: opts.fromMaterial || null,
                  sourceWords: opts.words ? opts.words.slice() : null };
   state.view = "play";
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "view-play"));
@@ -6797,8 +6886,10 @@ function bindQuit(){
   $("#quitPlay").addEventListener("click", () => {
     stopTimer(); stopSpeaking();
     const backToSetup = state.play && state.play.fromSetup && state.setupOpen;
+    const backMaterial = state.play && state.play.fromMaterial;
     state.play = null;
-    if (backToSetup) switchView("modes");   // the mode's own screen
+    if (backMaterial) openMaterialReader(backMaterial);
+    else if (backToSetup) switchView("modes");   // the mode's own screen
     else { state.setupOpen = false; state.modeFrom = null; switchView("home"); }
   });
 }
@@ -7340,15 +7431,18 @@ function finishPlay(){
       "<br>" + t("earnedXp") + " +" + earned + " " + t("xp") + "</p>" +
       '<div class="grid2" style="max-width:480px;margin:18px auto 0">' +
         '<button class="btn ghost" id="againBtn">' + t("playAgain") + "</button>" +
-        '<button class="btn" id="homeBtn">' + t("backHome") + "</button></div></div>";
+        '<button class="btn" id="homeBtn">' +
+        t(p.fromMaterial ? "backToMaterial" : "backHome") + "</button></div></div>";
   const replay = { mode:p.mode, setIds:p.setIds, order:p.order,
                    words:p.sourceWords, review:p.review, sessionPin:p.sessionPin,
-                   fromSetup:p.fromSetup };
+                   fromSetup:p.fromSetup, fromMaterial:p.fromMaterial };
   $("#againBtn").addEventListener("click", () =>
     startPlay(replay.mode, replay.setIds,
       {order:replay.order, words:replay.words, review:replay.review,
-       sessionPin:replay.sessionPin, fromSetup:replay.fromSetup}));
+       sessionPin:replay.sessionPin, fromSetup:replay.fromSetup,
+       fromMaterial:replay.fromMaterial}));
   $("#homeBtn").addEventListener("click", () => {
+    if (replay.fromMaterial){ openMaterialReader(replay.fromMaterial); return; }
     state.setupOpen = false; state.modeFrom = null; switchView("home");
   });
   state.play = null;
@@ -11963,6 +12057,9 @@ function renderTeacher(){
     "<h2>" + t("shareTitle") + '</h2><p class="sub">' + t("shareSub") +
     '</p><div id="shareBox"></div>' +
 
+    "<h2>" + t("materialsTitle") + '</h2><p class="sub">' + t("materialsSub") +
+    '</p><div id="materialsBox"></div>' +
+
     "<h2>" + t("order") + "</h2>" +
     '<div class="chiprow">' +
       '<button class="chip' + (th.order==="creation"?" active":"") + '" data-order="creation">' + t("orderCreation") + "</button>" +
@@ -12035,12 +12132,14 @@ function renderTeacher(){
       intervalDays:0, lastReviewedAt:null, seen:0, correct:0}; });
     th.selected.add(id);
     toast(t("setSaved"));
+    captureMaterialDraft();
     renderTeacher();
   });
 
   renderTeacherSets();
   renderTeacherGroups();
   renderShareSection();
+  renderTeacherMaterials();
   renderSessionGroupPicker();
   $("#selectAllBtn").addEventListener("click", () => {
     allSets().forEach(s => th.selected.add(s.id)); renderTeacherSets();
@@ -12290,7 +12389,8 @@ function noteGroupsError(e){
    re-synced so edits reach students). Student: groups they belong to
    + the shared sets they may practise at home. */
 async function loadGroupsData(){
-  if (isGuest()){ DB.myGroups = []; DB.sharedSets = []; return; }
+  if (isGuest()){ DB.myGroups = []; DB.sharedSets = [];
+                  DB.sharedLessons = []; return; }
   if (groupsLocal()){
     const all = Object.values(DB.localGroups);
     if (state.auth.role === "teacher"){
@@ -12298,13 +12398,22 @@ async function loadGroupsData(){
       deriveShareState(
         code => Object.keys((DB.localGroups[code] || {}).sharedSets || {}),
         Object.keys(DB.localSharedAll), null);
+      deriveLessonShareState(
+        code => Object.keys((DB.localGroups[code] || {}).sharedLessons || {}),
+        Object.keys(DB.localSharedAllLessons));
     } else {
       DB.myGroups = all.filter(g => g.members.includes(state.auth.uid));
-      const copies = [];
-      DB.myGroups.forEach(g => Object.values(g.sharedSets || {})
-        .forEach(c => copies.push(c)));
+      const copies = [], lessonCopies = [];
+      DB.myGroups.forEach(g => {
+        Object.values(g.sharedSets || {}).forEach(c => copies.push(c));
+        Object.values(g.sharedLessons || {})
+          .forEach(c => lessonCopies.push(c));
+      });
       Object.values(DB.localSharedAll).forEach(c => copies.push(c));
+      Object.values(DB.localSharedAllLessons)
+        .forEach(c => lessonCopies.push(c));
       DB.sharedSets = dedupeSharedSets(copies);
+      DB.sharedLessons = dedupeSharedLessons(lessonCopies);
       seedSharedSrs();
     }
     return;
@@ -12332,6 +12441,30 @@ async function loadGroupsData(){
         if (set.shareMode && set.shareMode !== "none" &&
             copyIsStale(set, stale))
           await applyShare(set);
+      /* Lesson materials: separate try, so missing rules for the new
+         collections never break groups/sets that already work. */
+      try{
+        const perGroupLessons = {}, staleLessons = [];
+        for (const g of DB.teacherGroups){
+          const cs = await fbDb.collection("teacherGroups").doc(g.code)
+            .collection("sharedLessons").get();
+          perGroupLessons[g.code] = cs.docs.map(d => d.id);
+          cs.docs.forEach(d => staleLessons.push([d.id, d.data()]));
+        }
+        const allLessonsSnap = await fbDb.collection("sharedLessonsAll")
+          .where("ownerUid", "==", state.auth.uid).get();
+        allLessonsSnap.docs.forEach(d =>
+          staleLessons.push([d.id, d.data()]));
+        deriveLessonShareState(code => perGroupLessons[code] || [],
+          allLessonsSnap.docs.map(d => d.id));
+        /* Editing a shared material (or its attached set) updates the
+           copies students read. */
+        for (const lesson of DB.teacherLessons)
+          if (lesson.shareMode && lesson.shareMode !== "none" &&
+              lessonCopyIsStale(lesson, staleLessons))
+            await applyLessonShare(lesson);
+        state.materialsDenied = false;
+      }catch(e){ noteMaterialsError(e); }
     } else {
       const snap = await fbDb.collection("teacherGroups")
         .where("members", "array-contains", state.auth.uid).get();
@@ -12346,6 +12479,20 @@ async function loadGroupsData(){
       allSnap.docs.forEach(d => copies.push({id:d.id, ...d.data()}));
       DB.sharedSets = dedupeSharedSets(copies);
       seedSharedSrs();
+      try{
+        const lessonCopies = [];
+        for (const g of DB.myGroups){
+          const cs = await fbDb.collection("teacherGroups").doc(g.code)
+            .collection("sharedLessons").get();
+          cs.docs.forEach(d => lessonCopies.push({id:d.id, ...d.data()}));
+        }
+        const allLessonsSnap =
+          await fbDb.collection("sharedLessonsAll").get();
+        allLessonsSnap.docs.forEach(d =>
+          lessonCopies.push({id:d.id, ...d.data()}));
+        DB.sharedLessons = dedupeSharedLessons(lessonCopies);
+        state.materialsDenied = false;
+      }catch(e){ noteMaterialsError(e); }
     }
     state.groupsDenied = false;
   }catch(e){ noteGroupsError(e); }
@@ -12426,7 +12573,7 @@ async function createGroup(name, rawCode){
   const group = { code, name, ownerUid: state.auth.uid,
     ownerEmail: state.auth.email || "", members: [], memberNames: {} };
   if (groupsLocal()){
-    DB.localGroups[code] = { ...group, sharedSets: {} };
+    DB.localGroups[code] = { ...group, sharedSets: {}, sharedLessons: {} };
   } else {
     await fbDb.collection("teacherGroups").doc(code).set({
       name, ownerUid: group.ownerUid, ownerEmail: group.ownerEmail,
@@ -12455,6 +12602,11 @@ async function deleteGroup(code){
       .collection("sharedSets").get();
     const batch = fbDb.batch();
     cs.docs.forEach(d => batch.delete(d.ref));
+    try{
+      const ls = await fbDb.collection("teacherGroups").doc(code)
+        .collection("sharedLessons").get();
+      ls.docs.forEach(d => batch.delete(d.ref));
+    }catch(e){ noteMaterialsError(e); }
     batch.delete(fbDb.collection("teacherGroups").doc(code));
     await batch.commit();
   }
@@ -12469,6 +12621,18 @@ async function deleteGroup(code){
       try{ await applyShare(set); }catch(e){ noteGroupsError(e); }
     }
   }
+  for (const lesson of DB.teacherLessons){
+    if ((lesson.sharedGroups || []).includes(code)){
+      lesson.sharedGroups = lesson.sharedGroups.filter(c => c !== code);
+      if (lesson.shareMode === "groups" && !lesson.sharedGroups.length)
+        lesson.shareMode = "none";
+      try{ await applyLessonShare(lesson); }
+      catch(e){ noteMaterialsError(e); }
+    }
+  }
+  const draft = state.teacher.materialDraft;
+  if (draft && (draft.sharedGroups || []).includes(code))
+    draft.sharedGroups = draft.sharedGroups.filter(c => c !== code);
 }
 async function removeGroupMember(code, uid){
   if (groupsLocal()){
@@ -12579,7 +12743,9 @@ function renderTeacherGroups(){
                                     $("#groupCode").value);
       if (res.error){ err.textContent = res.error; return; }
       toast(t("groupCreated") + " " + res.group.code);
+      captureMaterialDraft();
       renderTeacherGroups(); renderShareSection();
+      renderTeacherMaterials();
       renderSessionGroupPicker();
     }catch(e){ noteGroupsError(e);
       err.textContent = state.groupsDenied
@@ -12605,7 +12771,9 @@ function renderTeacherGroups(){
                                  $("#renameGroupName").value)){
             $("#renameGroupErr").textContent = t("needGroupName"); return;
           }
-          closeModal(); toast(t("groupRenamed")); renderTeacherGroups();
+          closeModal(); toast(t("groupRenamed"));
+          captureMaterialDraft();
+          renderTeacherGroups(); renderTeacherMaterials();
           renderSessionGroupPicker();
         }catch(e){ noteGroupsError(e);
           $("#renameGroupErr").textContent = state.groupsDenied
@@ -12627,7 +12795,9 @@ function renderTeacherGroups(){
         try{
           await deleteGroup(b.dataset.deleteGroup);
           closeModal(); toast(t("groupDeleted"));
+          captureMaterialDraft();
           renderTeacherGroups(); renderShareSection();
+          renderTeacherMaterials();
           renderSessionGroupPicker();
         }catch(e){ noteGroupsError(e);
           toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
@@ -12747,6 +12917,611 @@ function renderShareSection(){
       catch(e){ noteGroupsError(e);
         toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
       renderShareSection();
+    }));
+}
+/* ---- teacher lesson materials: title + content + links + set ----
+   A material is the teacher's own document (teacherLessons/{id}):
+   {title, body, links:[{label,url}], setId, attachedSet:{id,name,words}
+   snapshot of the attached question set, shareMode, sharedGroups}.
+   Sharing copies it where students may read it, exactly like sets:
+     teacherGroups/{code}/sharedLessons/{id}  selected groups only
+     sharedLessonsAll/{id}                    all logged-in students
+   Guests read neither. The attached set travels inside the copy as a
+   word snapshot, so practising it works whenever the material itself
+   is visible, even if the set was never shared on its own. Editing a
+   shared material re-syncs the copies, so students see the new version
+   at their next open. Preview mode mirrors this in memory
+   (DB.localGroups[].sharedLessons / DB.localSharedAllLessons). */
+function noteMaterialsError(e){
+  if (e && e.code === "permission-denied") state.materialsDenied = true;
+  else console.warn("materials", e);
+}
+/* Only http/https links ever reach a student. A bare www. address gets
+   https:// added; anything else (javascript:, data:, plain text) is
+   rejected at save time and filtered out again at render time. */
+function validMaterialUrl(raw){
+  let url = String(raw || "").trim();
+  if (!url) return null;
+  if (/^www\./i.test(url)) url = "https://" + url;
+  try{
+    const u = new URL(url);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+    if (!u.hostname.includes(".") && u.hostname !== "localhost")
+      return null;
+    return u.href;
+  }catch(e){ return null; }
+}
+const isPdfLink = link =>
+  /\.pdf($|[?#])/i.test(String((link && link.url) || "")) ||
+  /\bpdf\b/i.test(String((link && link.label) || ""));
+function normalizeLesson(id, d){
+  d = d || {};
+  return { id, ownerUid: d.ownerUid || null,
+    title: d.title || "", body: d.body || "",
+    links: (d.links || []).map(l => ({
+      label: String((l && l.label) || ""),
+      url: validMaterialUrl(l && l.url) || "" })).filter(l => l.url),
+    setId: d.setId || "",
+    attachedSet: d.attachedSet && d.attachedSet.words
+      ? { id: d.attachedSet.id || d.setId || "",
+          name: d.attachedSet.name || "",
+          words: (d.attachedSet.words || []).map(w =>
+            ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})) }
+      : null,
+    shareMode: d.shareMode || "none",
+    sharedGroups: d.sharedGroups || [],
+    updatedAt: d.updatedAt || null,
+    updatedAtMs: d.updatedAtMs || 0 };
+}
+function dedupeSharedLessons(copies){
+  const byId = new Map();
+  copies.forEach(c => {
+    const lesson = normalizeLesson(c.sourceLessonId || c.id, c);
+    if (!byId.has(lesson.id)) byId.set(lesson.id, lesson);
+  });
+  const stamp = l => (l.updatedAt && l.updatedAt.seconds
+    ? l.updatedAt.seconds * 1000 : l.updatedAtMs || 0);
+  return Array.from(byId.values()).sort((a,b) => stamp(b) - stamp(a));
+}
+function deriveLessonShareState(codesOfGroup, allIds){
+  DB.teacherLessons.forEach(lesson => {
+    if (allIds.includes(lesson.id)){
+      lesson.shareMode = "all"; lesson.sharedGroups = [];
+    } else {
+      const codes = DB.teacherGroups.map(g => g.code)
+        .filter(code => codesOfGroup(code).includes(lesson.id));
+      lesson.shareMode = codes.length ? "groups" : "none";
+      lesson.sharedGroups = codes;
+    }
+  });
+}
+/* Snapshot of the attached set as it is right now; falls back to the
+   snapshot already stored on the material if the set is gone. */
+function attachedSetSnapshot(lesson){
+  if (!lesson.setId) return null;
+  const set = DB.teacherSets.find(s => s.id === lesson.setId);
+  if (set) return { id: set.id, name: setName(set),
+    words: set.words.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})) };
+  if (lesson.attachedSet && lesson.attachedSet.id === lesson.setId)
+    return lesson.attachedSet;
+  return null;
+}
+function lessonCopyPayload(lesson){
+  return { sourceLessonId: lesson.id, ownerUid: state.auth.uid,
+    title: lesson.title, body: lesson.body, links: lesson.links,
+    setId: lesson.setId, attachedSet: attachedSetSnapshot(lesson) };
+}
+function lessonCopyIsStale(lesson, stale){
+  const mine = JSON.stringify(lessonCopyPayload(lesson));
+  return stale.some(([id, data]) => id === lesson.id &&
+    JSON.stringify({ sourceLessonId: data.sourceLessonId || id,
+      ownerUid: data.ownerUid, title: data.title || "",
+      body: data.body || "", links: data.links || [],
+      setId: data.setId || "",
+      attachedSet: data.attachedSet || null }) !== mine);
+}
+/* Write/delete the student-readable copies so they match the teacher's
+   current sharing choice, and record the choice on the source doc. */
+async function applyLessonShare(lesson){
+  const mode = lesson.shareMode || "none";
+  const codes = mode === "groups" ? (lesson.sharedGroups || []) : [];
+  if (groupsLocal()){
+    Object.values(DB.localGroups).forEach(g => {
+      g.sharedLessons = g.sharedLessons || {};
+      if (codes.includes(g.code))
+        g.sharedLessons[lesson.id] =
+          { ...lessonCopyPayload(lesson), updatedAtMs: Date.now() };
+      else delete g.sharedLessons[lesson.id];
+    });
+    if (mode === "all")
+      DB.localSharedAllLessons[lesson.id] =
+        { ...lessonCopyPayload(lesson), updatedAtMs: Date.now() };
+    else delete DB.localSharedAllLessons[lesson.id];
+    return;
+  }
+  const batch = fbDb.batch();
+  const payload = { ...lessonCopyPayload(lesson),
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+  DB.teacherGroups.forEach(g => {
+    const ref = fbDb.collection("teacherGroups").doc(g.code)
+      .collection("sharedLessons").doc(lesson.id);
+    if (codes.includes(g.code)) batch.set(ref, payload);
+    else batch.delete(ref);
+  });
+  const allRef = fbDb.collection("sharedLessonsAll").doc(lesson.id);
+  if (mode === "all") batch.set(allRef, payload); else batch.delete(allRef);
+  batch.update(fbDb.collection("teacherLessons").doc(lesson.id), {
+    shareMode: mode, sharedGroups: codes,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+  await batch.commit();
+}
+async function deleteMaterialById(id){
+  if (groupsLocal()){
+    Object.values(DB.localGroups).forEach(g => {
+      if (g.sharedLessons) delete g.sharedLessons[id];
+    });
+    delete DB.localSharedAllLessons[id];
+  } else {
+    const batch = fbDb.batch();
+    DB.teacherGroups.forEach(g => batch.delete(
+      fbDb.collection("teacherGroups").doc(g.code)
+        .collection("sharedLessons").doc(id)));
+    batch.delete(fbDb.collection("sharedLessonsAll").doc(id));
+    batch.delete(fbDb.collection("teacherLessons").doc(id));
+    await batch.commit();
+  }
+  DB.teacherLessons = DB.teacherLessons.filter(l => l.id !== id);
+  const draft = state.teacher.materialDraft;
+  if (draft && draft.id === id) state.teacher.materialDraft = null;
+}
+/* Safe mini-formatting for the material body. The text is escaped
+   first, so raw HTML/script typed by anyone renders as plain text;
+   only # / ## headings, **bold**, *italic*, - bullets, 1. numbered
+   lists, paragraphs and line breaks become markup. */
+function formatMaterialBody(body){
+  const inline = text => esc(text)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+  const lines = String(body || "").replace(/\r\n?/g, "\n").split("\n");
+  let html = "", para = [], list = null;
+  const flushPara = () => {
+    if (para.length){
+      html += "<p>" + para.map(inline).join("<br>") + "</p>"; para = [];
+    }
+  };
+  const flushList = () => {
+    if (list){ html += "</" + list + ">"; list = null; }
+  };
+  lines.forEach(raw => {
+    const line = raw.trim();
+    if (!line){ flushPara(); flushList(); return; }
+    const h = line.match(/^(#{1,3})\s+(.+)$/);
+    if (h){
+      flushPara(); flushList();
+      const tag = h[1].length >= 3 ? "h4" : "h3";
+      html += "<" + tag + ">" + inline(h[2]) + "</" + tag + ">";
+      return;
+    }
+    const bullet = line.match(/^[-*•]\s+(.+)$/);
+    const numbered = line.match(/^\d{1,3}[.)]\s+(.+)$/);
+    if (bullet || numbered){
+      flushPara();
+      const kind = bullet ? "ul" : "ol";
+      if (list !== kind){ flushList(); html += "<" + kind + ">"; list = kind; }
+      html += "<li>" + inline((bullet || numbered)[1]) + "</li>";
+      return;
+    }
+    flushList();
+    para.push(line);
+  });
+  flushPara(); flushList();
+  return html;
+}
+function materialMeta(lesson){
+  const parts = [];
+  if (lesson.attachedSet && lesson.attachedSet.words.length)
+    parts.push(lesson.attachedSet.name + " · " +
+      lesson.attachedSet.words.length + " " + t("materialWords"));
+  if (lesson.links && lesson.links.length)
+    parts.push(lesson.links.length + " " + t("materialLinksCount"));
+  return parts.join(" · ");
+}
+function materialShareLabel(lesson){
+  if (lesson.shareMode === "all") return t("shareAll");
+  if (lesson.shareMode === "groups"){
+    const names = (lesson.sharedGroups || []).map(code => {
+      const g = DB.teacherGroups.find(x => x.code === code);
+      return g ? g.name : code;
+    });
+    return t("shareGroups") +
+      (names.length ? (LANG==="ja"?"：":": ") + names.join(", ") : "");
+  }
+  return t("shareNone");
+}
+/* ---- teacher panel: lesson materials section ---- */
+function materialDraft(){
+  const th = state.teacher;
+  if (!th.materialDraft)
+    th.materialDraft = { id:null, title:"", body:"",
+      links:[{label:"", url:""}], setId:"",
+      shareMode:"none", sharedGroups:[] };
+  return th.materialDraft;
+}
+function captureMaterialDraft(){
+  const box = $("#materialsBox"); if (!box) return;
+  const draft = materialDraft();
+  const title = box.querySelector("#materialTitle");
+  if (!title) return;
+  draft.title = title.value;
+  draft.body = box.querySelector("#materialBody").value;
+  draft.links = Array.from(box.querySelectorAll(".linkeditrow")).map(row => ({
+    label: row.querySelector("[data-link-label]").value,
+    url: row.querySelector("[data-link-url]").value }));
+  if (!draft.links.length) draft.links = [{label:"", url:""}];
+}
+function renderTeacherMaterials(){
+  const box = $("#materialsBox"); if (!box) return;
+  const draft = materialDraft();
+  const editing = !!draft.id;
+  const shareRadio = (value, label) =>
+    '<label class="checkitem' + (draft.shareMode === value ? " sel" : "") +
+    '"><input type="radio" name="materialShare" value="' + value +
+    '" data-material-share="' + value + '"' +
+    (draft.shareMode === value ? " checked" : "") + "><span>" + label +
+    "</span></label>";
+  const setRadio = (value, label, small) =>
+    '<label class="checkitem' + (draft.setId === value ? " sel" : "") +
+    '"><input type="radio" name="materialSet" value="' + esc(value) +
+    '" data-material-set="' + esc(value) + '"' +
+    (draft.setId === value ? " checked" : "") + "><span>" + esc(label) +
+    (small ? "<small>" + esc(small) + "</small>" : "") + "</span></label>";
+  box.innerHTML =
+    '<div class="card"><label class="flabel" style="margin-top:0">' +
+      t("materialTitleLabel") + "</label>" +
+      '<input class="field" id="materialTitle" aria-label="' +
+        t("materialTitleLabel") + '" placeholder="' +
+        t("materialTitleHint") + '" value="' + esc(draft.title) + '">' +
+      '<label class="flabel">' + t("materialBody") + "</label>" +
+      '<textarea class="field" id="materialBody" rows="8" aria-label="' +
+        t("materialBody") + '">' + esc(draft.body) + "</textarea>" +
+      '<p class="sub" style="margin:7px 0 0;font-size:13px">' +
+        t("materialBodyHint") + "</p>" +
+      '<label class="flabel">' + t("materialLinks") + "</label>" +
+      draft.links.map((link, i) =>
+        '<div class="linkeditrow">' +
+          '<input class="field" data-link-label="' + i +
+            '" aria-label="' + t("materialLinkLabel") +
+            '" placeholder="' + t("materialLinkLabel") +
+            '" value="' + esc(link.label) + '">' +
+          '<input class="field" data-link-url="' + i +
+            '" aria-label="' + t("materialLinks") +
+            '" inputmode="url" autocomplete="off" placeholder="' +
+            t("materialLinkUrl") + '" value="' + esc(link.url) + '">' +
+          '<button class="btn ghost small" data-remove-link="' + i +
+            '" aria-label="' + t("removeLink") + '">✕</button></div>'
+      ).join("") +
+      '<button class="btn ghost small" id="addLinkBtn">＋ ' +
+        t("addLink") + "</button>" +
+      '<label class="flabel">' + t("materialSet") + "</label>" +
+      '<div class="checkgrid">' + setRadio("", t("materialNoSet"), "") +
+        DB.teacherSets.map(set => setRadio(set.id, setName(set),
+          set.words.length + " " + t("wordsCount"))).join("") + "</div>" +
+      (DB.teacherSets.length ? ""
+        : '<p class="sub" style="margin:10px 0 0">' +
+          t("materialNoSets") + "</p>") +
+      '<label class="flabel">' + t("materialShare") + "</label>" +
+      '<div class="checkgrid">' +
+        shareRadio("none", t("shareNone")) +
+        shareRadio("groups", t("shareGroups")) +
+        shareRadio("all", t("shareAll")) + "</div>" +
+      (draft.shareMode === "groups"
+        ? (DB.teacherGroups.length
+          ? '<div class="checkgrid" style="margin-top:10px">' +
+            DB.teacherGroups.map(g =>
+              '<label class="checkitem' +
+              (draft.sharedGroups.includes(g.code) ? " sel" : "") +
+              '"><input type="checkbox" data-material-group="' +
+              esc(g.code) + '"' +
+              (draft.sharedGroups.includes(g.code) ? " checked" : "") +
+              "><span>" + esc(g.name) + "<small>" + esc(g.code) +
+              "</small></span></label>").join("") + "</div>"
+          : '<p class="sub" style="margin:12px 0 0">' +
+            t("shareNoGroups") + "</p>")
+        : "") +
+      '<p class="err" id="materialErr"></p>' +
+      (state.materialsDenied
+        ? '<p class="err">' + t("materialsNotActive") + "</p>" : "") +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+        '<button class="btn navy" id="saveMaterialBtn">' +
+          t("saveMaterial") + "</button>" +
+        (editing
+          ? '<button class="btn ghost" id="cancelMaterialBtn">' +
+            t("cancel") + "</button>"
+          : "") +
+      "</div></div>" +
+    (DB.teacherLessons.length
+      ? DB.teacherLessons.map(lesson =>
+        '<div class="card" style="margin-top:14px">' +
+          '<b style="font-size:17px">' + esc(lesson.title) +
+            "<small style='display:block;color:var(--muted);font-weight:700'>" +
+            esc(materialShareLabel(lesson)) +
+            (materialMeta(lesson) ? " · " + esc(materialMeta(lesson)) : "") +
+            "</small></b>" +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
+            '<button class="btn ghost small" data-open-material="' +
+              esc(lesson.id) + '">' + t("openMaterial") + "</button>" +
+            '<button class="btn ghost small" data-edit-material="' +
+              esc(lesson.id) + '">' + t("editMaterial") + "</button>" +
+            '<button class="btn ghost small" data-delete-material="' +
+              esc(lesson.id) + '">' + t("deleteMaterial") +
+              "</button></div></div>").join("")
+      : "");
+  box.querySelector("#addLinkBtn").addEventListener("click", () => {
+    captureMaterialDraft();
+    draft.links.push({label:"", url:""});
+    renderTeacherMaterials();
+  });
+  box.querySelectorAll("[data-remove-link]").forEach(b =>
+    b.addEventListener("click", () => {
+      captureMaterialDraft();
+      draft.links.splice(Number(b.dataset.removeLink), 1);
+      if (!draft.links.length) draft.links = [{label:"", url:""}];
+      renderTeacherMaterials();
+    }));
+  box.querySelectorAll("[data-material-set]").forEach(r =>
+    r.addEventListener("change", () => {
+      captureMaterialDraft();
+      draft.setId = r.value;
+      renderTeacherMaterials();
+    }));
+  box.querySelectorAll("[data-material-share]").forEach(r =>
+    r.addEventListener("change", () => {
+      captureMaterialDraft();
+      draft.shareMode = r.value;
+      if (r.value !== "groups") draft.sharedGroups = [];
+      renderTeacherMaterials();
+    }));
+  box.querySelectorAll("[data-material-group]").forEach(c =>
+    c.addEventListener("change", () => {
+      captureMaterialDraft();
+      const code = c.dataset.materialGroup;
+      if (c.checked && !draft.sharedGroups.includes(code))
+        draft.sharedGroups.push(code);
+      if (!c.checked)
+        draft.sharedGroups = draft.sharedGroups.filter(x => x !== code);
+      c.closest(".checkitem").classList.toggle("sel", c.checked);
+    }));
+  box.querySelector("#saveMaterialBtn")
+    .addEventListener("click", saveMaterialFromDraft);
+  const cancelBtn = box.querySelector("#cancelMaterialBtn");
+  if (cancelBtn) cancelBtn.addEventListener("click", () => {
+    state.teacher.materialDraft = null;
+    renderTeacherMaterials();
+  });
+  box.querySelectorAll("[data-open-material]").forEach(b =>
+    b.addEventListener("click", () =>
+      openMaterialReader(b.dataset.openMaterial, "teacher")));
+  box.querySelectorAll("[data-edit-material]").forEach(b =>
+    b.addEventListener("click", () => {
+      const lesson = DB.teacherLessons.find(l => l.id === b.dataset.editMaterial);
+      if (!lesson) return;
+      state.teacher.materialDraft = {
+        id: lesson.id, title: lesson.title, body: lesson.body,
+        links: lesson.links.length
+          ? lesson.links.map(l => ({...l})) : [{label:"", url:""}],
+        setId: lesson.setId, shareMode: lesson.shareMode || "none",
+        sharedGroups: (lesson.sharedGroups || []).slice() };
+      renderTeacherMaterials();
+      $("#materialsBox").scrollIntoView({behavior:"smooth"});
+    }));
+  box.querySelectorAll("[data-delete-material]").forEach(b =>
+    b.addEventListener("click", () => {
+      const lesson = DB.teacherLessons.find(l => l.id === b.dataset.deleteMaterial);
+      openModal('<button class="iconbtn close" data-close aria-label="' +
+        t("close") + '">✕</button><h3>' + t("deleteMaterial") + "</h3>" +
+        '<p class="sub">' + esc(lesson ? lesson.title : "") + " — " +
+        t("deleteMaterialConfirm") + "</p>" +
+        '<div class="grid2"><button class="btn ghost" data-close>' +
+        t("cancel") + '</button><button class="btn red" id="deleteMaterialYes">' +
+        t("deleteMaterial") + "</button></div>");
+      bindClose();
+      $("#deleteMaterialYes").addEventListener("click", async () => {
+        try{
+          await deleteMaterialById(b.dataset.deleteMaterial);
+          closeModal(); toast(t("materialDeleted"));
+          renderTeacherMaterials();
+        }catch(e){ noteMaterialsError(e);
+          toast(state.materialsDenied
+            ? t("materialsNotActive") : t("saveFailed")); }
+      });
+    }));
+}
+async function saveMaterialFromDraft(){
+  captureMaterialDraft();
+  const draft = materialDraft();
+  const err = $("#materialErr"); err.textContent = "";
+  const title = draft.title.trim();
+  if (!title){ err.textContent = t("needMaterialTitle"); return; }
+  const links = [];
+  for (const row of draft.links){
+    const label = String(row.label || "").trim();
+    const rawUrl = String(row.url || "").trim();
+    if (!label && !rawUrl) continue;
+    const url = validMaterialUrl(rawUrl);
+    if (!url){ err.textContent = t("linkInvalid"); return; }
+    links.push({ label: label || new URL(url).hostname, url });
+  }
+  const body = draft.body.trim();
+  if (!body && !links.length && !draft.setId){
+    err.textContent = t("needMaterialContent"); return;
+  }
+  if (draft.shareMode === "groups" && !draft.sharedGroups.length){
+    err.textContent = DB.teacherGroups.length
+      ? t("materialNeedGroup") : t("shareNoGroups");
+    return;
+  }
+  const existing = draft.id
+    ? DB.teacherLessons.find(l => l.id === draft.id) : null;
+  let id = draft.id;
+  if (!id) id = groupsLocal() ? "lesson-" + Date.now()
+    : fbDb.collection("teacherLessons").doc().id;
+  const lesson = normalizeLesson(id, {
+    ownerUid: state.auth.uid, title, body, links,
+    setId: draft.setId,
+    attachedSet: existing ? existing.attachedSet : null,
+    shareMode: draft.shareMode,
+    sharedGroups: draft.shareMode === "groups"
+      ? draft.sharedGroups.slice() : [] });
+  lesson.attachedSet = attachedSetSnapshot(lesson);
+  try{
+    if (groupsLocal()){
+      const i = DB.teacherLessons.findIndex(l => l.id === id);
+      if (i >= 0) DB.teacherLessons[i] = lesson;
+      else DB.teacherLessons.push(lesson);
+      await applyLessonShare(lesson);
+    } else {
+      const batch = fbDb.batch();
+      const source = { ownerUid: state.auth.uid,
+        ownerEmail: state.auth.email, teacherId: state.teacher.id || "",
+        title, body, links, setId: lesson.setId,
+        attachedSet: lesson.attachedSet,
+        shareMode: lesson.shareMode, sharedGroups: lesson.sharedGroups,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+      if (!existing)
+        source.createdAt =
+          firebase.firestore.FieldValue.serverTimestamp();
+      batch.set(fbDb.collection("teacherLessons").doc(id), source,
+        {merge:true});
+      const codes = lesson.shareMode === "groups"
+        ? lesson.sharedGroups : [];
+      const payload = { ...lessonCopyPayload(lesson),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+      DB.teacherGroups.forEach(g => {
+        const ref = fbDb.collection("teacherGroups").doc(g.code)
+          .collection("sharedLessons").doc(id);
+        if (codes.includes(g.code)) batch.set(ref, payload);
+        else batch.delete(ref);
+      });
+      const allRef = fbDb.collection("sharedLessonsAll").doc(id);
+      if (lesson.shareMode === "all") batch.set(allRef, payload);
+      else batch.delete(allRef);
+      await batch.commit();
+      const i = DB.teacherLessons.findIndex(l => l.id === id);
+      if (i >= 0) DB.teacherLessons[i] = lesson;
+      else DB.teacherLessons.push(lesson);
+    }
+  }catch(e){
+    noteMaterialsError(e);
+    err.textContent = state.materialsDenied
+      ? t("materialsNotActive") : t("saveFailed");
+    return;
+  }
+  state.teacher.materialDraft = null;
+  toast(t("materialSaved"));
+  renderTeacherMaterials();
+}
+/* ---- student home card + material reader ---- */
+function materialsCardHtml(){
+  if (state.auth.role === "teacher") return "";
+  if (isGuest())
+    return "<h2>" + t("materialsFromTeacher") + "</h2>" +
+      '<div class="card"><p class="sub" style="margin-bottom:14px">' +
+      t("materialsGuestPrompt") + "</p>" +
+      '<button class="btn" id="materialsLoginBtn">' + t("login") +
+      "</button></div>";
+  if (!DB.sharedLessons.length && !state.materialsDenied) return "";
+  return "<h2>" + t("materialsFromTeacher") + "</h2>" +
+    (state.materialsDenied && !DB.sharedLessons.length
+      ? '<div class="card"><p class="err" style="margin:0">' +
+        t("materialsNotActive") + "</p></div>"
+      : DB.sharedLessons.map(lesson =>
+        '<button class="materialrow" data-open-material="' +
+          esc(lesson.id) + '"><span style="flex:1;min-width:0"><b>' +
+          esc(lesson.title) + "</b>" +
+          (materialMeta(lesson)
+            ? "<small>" + esc(materialMeta(lesson)) + "</small>" : "") +
+          '</span><span class="arr">›</span></button>').join(""));
+}
+function bindMaterialsCard(root){
+  const loginBtn = root.querySelector("#materialsLoginBtn");
+  if (loginBtn) loginBtn.addEventListener("click", openAuth);
+  root.querySelectorAll("[data-open-material]").forEach(b =>
+    b.addEventListener("click", () =>
+      openMaterialReader(b.dataset.openMaterial, "home")));
+}
+function openMaterialReader(id, from){
+  state.materialId = id;
+  if (from) state.materialFrom = from;
+  switchView("material");
+}
+function renderMaterial(){
+  const fromTeacher = state.materialFrom === "teacher" &&
+    state.auth.role === "teacher";
+  const backBtn = '<button class="btn ghost backbtn" id="materialBackBtn">← ' +
+    (fromTeacher ? t("navTeacher") : t("backToMaterials")) + "</button>";
+  const lesson = isGuest() ? null
+    : (DB.teacherLessons.find(l => l.id === state.materialId) ||
+       DB.sharedLessons.find(l => l.id === state.materialId));
+  if (!lesson){
+    $("#view-material").innerHTML = backBtn +
+      "<h1>" + t("materialsFromTeacher") + "</h1>" +
+      '<div class="card"><p class="sub" style="margin-bottom:14px">' +
+      t("materialsGuestPrompt") + "</p>" +
+      (isGuest()
+        ? '<button class="btn" id="materialLoginBtn">' + t("login") +
+          "</button>"
+        : "") + "</div>";
+    $("#materialBackBtn").addEventListener("click", () =>
+      switchView(fromTeacher ? "teacher" : "home"));
+    const loginBtn = $("#materialLoginBtn");
+    if (loginBtn) loginBtn.addEventListener("click", openAuth);
+    return;
+  }
+  const links = (lesson.links || []).filter(l => validMaterialUrl(l.url));
+  const words = lesson.attachedSet ? lesson.attachedSet.words : [];
+  $("#view-material").innerHTML = backBtn +
+    "<h1>" + esc(lesson.title) + "</h1>" +
+    (materialMeta(lesson)
+      ? '<p class="sub">' + esc(materialMeta(lesson)) + "</p>" : "") +
+    (lesson.body
+      ? '<div class="card material-body">' +
+        formatMaterialBody(lesson.body) + "</div>"
+      : "") +
+    (links.length
+      ? "<h2>" + t("materialLinksTitle") + "</h2>" +
+        '<div class="material-links">' + links.map(link =>
+          '<a class="material-link" href="' + esc(link.url) +
+          '" target="_blank" rel="noopener noreferrer">' +
+          (isPdfLink(link) ? '<span class="pdfbadge">PDF</span>' : "") +
+          "<span>" + esc(link.label || link.url) + "</span>" +
+          '<span class="ext">↗</span></a>').join("") + "</div>"
+      : "") +
+    (words.length
+      ? "<h2>" + t("materialPractice") + "</h2>" +
+        '<p class="sub">' + t("materialPracticeSub") + "</p>" +
+        '<div class="grid4">' + MODES.map(m =>
+          '<button class="modecard ' + m.cls + '" data-material-mode="' +
+          m.id + '">' + ICONS[m.icon] + "<b>" + t(m.key) + "</b><span>" +
+          esc(lesson.attachedSet.name) + "</span></button>").join("") +
+        "</div>"
+      : "");
+  $("#materialBackBtn").addEventListener("click", () =>
+    switchView(fromTeacher ? "teacher" : "home"));
+  $$("#view-material [data-material-mode]").forEach(b =>
+    b.addEventListener("click", () => {
+      const playWords = words.map(w => {
+        const word = W(w.pl, w.ja, w.kana || kanaFor(w.pl));
+        word.id = w.id || (lesson.attachedSet.id + ":" + w.pl);
+        if (!state.srs[word.id]) state.srs[word.id] =
+          {box:0, dueAt:todayStr(), intervalDays:0, lastReviewedAt:null,
+           seen:0, correct:0};
+        return { ...word, setId: lesson.attachedSet.id,
+                 set: { themePl: lesson.attachedSet.name,
+                        themeJa: lesson.attachedSet.name,
+                        themeEn: lesson.attachedSet.name } };
+      });
+      startPlay(b.dataset.materialMode, [lesson.attachedSet.id],
+        {order:"random", words:playWords, fromMaterial:lesson.id});
     }));
 }
 /* ---- student home card: my groups + join by code ---- */
@@ -13228,6 +14003,13 @@ async function loadTeacherData(){
         {box:0, dueAt:todayStr(), intervalDays:0, lastReviewedAt:null,
          seen:0, correct:0}; });
     });
+    try{
+      const lessonsSnap = await fbDb.collection("teacherLessons")
+        .where("ownerUid", "==", state.auth.uid).get();
+      DB.teacherLessons = lessonsSnap.docs.map(doc =>
+        normalizeLesson(doc.id, doc.data()));
+      state.materialsDenied = false;
+    }catch(e){ noteMaterialsError(e); }
     const sessSnap = await fbDb.collection("teacherSessions")
       .where("ownerUid", "==", state.auth.uid).get();
     const sessions = sessSnap.docs.map(doc => doc.data()).sort((a,b) =>
@@ -13299,7 +14081,9 @@ function resetSessionState(){
     set.words = set.words.filter(w => !customIds.has(w.id)));
   DB.teacherSets = [];
   DB.teacherGroups = []; DB.myGroups = []; DB.sharedSets = [];
-  state.groupsDenied = false;
+  DB.teacherLessons = []; DB.sharedLessons = [];
+  state.groupsDenied = false; state.materialsDenied = false;
+  state.materialId = null; state.materialFrom = "home";
   state.auth = { uid:null, email:null, role:"guest",
                  preview:false, ready:true };
   state.user = { nickname:t("guest"), level:"A1", xp:0, streak:0,
@@ -13346,7 +14130,7 @@ function resetSessionState(){
   state.teacher = { id:"", pin:"",
     selected:new Set(DB.publicSets.map(s => s.id)),
     order:"random", types:new Set(["flash","quiz"]), session:null,
-    sessionGroup:"" };
+    sessionGroup:"", materialDraft:null };
   state.declinedSessionGroups = new Set();
   syncUserLevel();
 }

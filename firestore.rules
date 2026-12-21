@@ -100,9 +100,34 @@ service cloud.firestore {
         allow create, update, delete: if isTeacher()
           && get(/databases/$(database)/documents/teacherGroups/$(code)).data.ownerUid == request.auth.uid;
       }
+      // Kopia materiału lekcji udostępnionego tej grupie
+      match /sharedLessons/{lessonId} {
+        allow read: if signedInReal()
+          && (request.auth.uid in get(/databases/$(database)/documents/teacherGroups/$(code)).data.members
+              || get(/databases/$(database)/documents/teacherGroups/$(code)).data.ownerUid == request.auth.uid);
+        allow create, update, delete: if isTeacher()
+          && get(/databases/$(database)/documents/teacherGroups/$(code)).data.ownerUid == request.auth.uid;
+      }
     }
     // Kopia zestawu dla wszystkich zalogowanych uczniów (gość nie czyta)
     match /sharedSetsAll/{setId} {
+      allow read: if signedInReal();
+      allow create, update: if isTeacher()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if isTeacher()
+        && resource.data.ownerUid == request.auth.uid;
+    }
+    // Materiały lekcji nauczyciela (źródło)
+    match /teacherLessons/{lessonId} {
+      allow read: if isTeacher()
+        && resource.data.ownerUid == request.auth.uid;
+      allow create: if isTeacher()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isTeacher()
+        && resource.data.ownerUid == request.auth.uid;
+    }
+    // Kopia materiału lekcji dla wszystkich zalogowanych uczniów
+    match /sharedLessonsAll/{lessonId} {
       allow read: if signedInReal();
       allow create, update: if isTeacher()
         && request.resource.data.ownerUid == request.auth.uid;
