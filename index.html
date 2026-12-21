@@ -141,6 +141,8 @@ h2 .more{margin-left:auto;font-size:13px;color:var(--blue);font-weight:800;paddi
 .chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
 .chipcount{background:var(--card2);color:var(--ink);border-radius:999px;padding:1px 8px;margin-left:8px;font-size:12.5px;font-weight:900;white-space:nowrap}
 .chip.active .chipcount{background:rgba(255,255,255,.26);color:#fff}
+.chip.softlocked{border-style:dashed;color:var(--ink)}
+.softlocknote{font-weight:900;color:var(--ink);line-height:1.6;margin:10px 0 4px}
 .filtergroup .chiprow{margin:8px 0 6px}
 .grouphead{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:900;color:var(--ink);margin:18px 0 2px}
 .grouphead::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}
@@ -874,7 +876,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.6";
+const BUILD_VERSION = "2026-12-22.7";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1310,6 +1312,10 @@ ja:{
   placeChoiceWithTest:"確認テストを受けて始める",
   placeChoiceWithoutTest:"テストなしで始める",
   placeChoiceBrowse:"レッスンを見るだけ",
+  modeSoftLockNote:"🔒 まず{current}レベルを終えるか、確認テストを受けてください",
+  modeSoftLockTitle:"{level}レベルを練習しますか？",
+  modeSoftLockBody:"学習パスでは{current}レベルです。まず{current}レベルを終えるか、確認テストを受けてください。それでも{level}レベルを練習することもできます。学習パスは変わりません。",
+  modeSoftLockTest:"確認テストを受ける", modeSoftLockAnyway:"それでも練習する",
   placeStartedUnitToast:"{place}から学習を始めます。それ以前のユニットは完了として記録され、いつでも見直せます。",
   placeLoginTitle:"ログインしてレベルを確認",
   placeLoginBody:"レベル判定テストと、選んだレベルからの学習は、ログインした生徒が使えます。ゲストはアカウントなしでA1を学習できます。",
@@ -1728,6 +1734,10 @@ en:{
   placeChoiceWithTest:"Start with the check test",
   placeChoiceWithoutTest:"Start without the test",
   placeChoiceBrowse:"Just view the lessons",
+  modeSoftLockNote:"🔒 First finish level {current} or take the check test",
+  modeSoftLockTitle:"Practise level {level}?",
+  modeSoftLockBody:"On the learning path you are at level {current}. First finish level {current} or take the check test. You can also practise level {level} anyway — your path will not change.",
+  modeSoftLockTest:"Take the check test", modeSoftLockAnyway:"Practise anyway",
   placeStartedUnitToast:"You are starting from {place}. Earlier units are marked as completed and remain available.",
   placeLoginTitle:"Log in to check your level",
   placeLoginBody:"The placement test and starting from a chosen level are available to logged-in students. Guests can learn level A1 without an account.",
@@ -2146,6 +2156,10 @@ pl:{
   placeChoiceWithTest:"Zacznij z testem sprawdzającym",
   placeChoiceWithoutTest:"Zacznij bez testu",
   placeChoiceBrowse:"Tylko zobacz lekcje",
+  modeSoftLockNote:"🔒 Najpierw ukończ poziom {current} albo zrób test sprawdzający",
+  modeSoftLockTitle:"Ćwiczyć poziom {level}?",
+  modeSoftLockBody:"Na ścieżce jesteś na poziomie {current}. Najpierw ukończ poziom {current} albo zrób test sprawdzający. Możesz też ćwiczyć poziom {level} mimo to — ścieżka się nie zmieni.",
+  modeSoftLockTest:"Zrób test sprawdzający", modeSoftLockAnyway:"Ćwicz mimo to",
   placeStartedUnitToast:"Zaczynasz naukę od {place}. Wcześniejsze jednostki są oznaczone jako ukończone i nadal dostępne.",
   placeLoginTitle:"Zaloguj się, aby sprawdzić poziom",
   placeLoginBody:"Test poziomujący i nauka od wybranego poziomu są dostępne dla zalogowanych uczniów. Gość może uczyć się poziomu A1 bez konta.",
@@ -6418,6 +6432,82 @@ function unitState(u){
   if (state.completedUnits.has(u.id)) return "done";
   return u.id === currentUnit().id ? "current" : "open";
 }
+/* ---- Modes soft lock, synchronised with the learning path ----
+   An approved student practises in Modes at (or below) the level of
+   their current path unit by default. A higher level shows a lock;
+   tapping it offers the placement/check test or "practise anyway",
+   which unlocks that level in Modes for this page session only —
+   in memory, never saved, and the path itself does not move.
+   Theme sets, teacher sets/materials, My words and SRS review are
+   never soft-locked. The teacher has no locks; a guest/pending
+   account keeps the existing A1-only login lock. */
+const LEVEL_ORDER = ["A1","A2","B1","B2","C1","C2"];
+const modeUnlockedLevels = new Set();
+function currentPathLevel(){
+  return isGuest() ? "A1" : currentUnit().level;
+}
+function modeLevelSoftLocked(level){
+  if (isGuest() || state.auth.role === "teacher") return false;
+  return LEVEL_ORDER.indexOf(level) >
+           LEVEL_ORDER.indexOf(currentPathLevel()) &&
+         !modeUnlockedLevels.has(level);
+}
+const modeLevelLockIcon = level =>
+  (!canAccessLevel(level) || modeLevelSoftLocked(level)) ? " 🔒" : "";
+/* Lesson-vocabulary words above the path level stay out of the mixed
+   "All" pool until unlocked; theme/teacher/my words have no lesson
+   level and always pass. */
+function modeWordAllowed(w){
+  const lv = wordLevel(w);
+  return !lv || !modeLevelSoftLocked(lv);
+}
+function modeSoftLockNoteHtml(){
+  if (!LEVEL_ORDER.some(lv => modeLevelSoftLocked(lv))) return "";
+  return '<p class="softlocknote">' +
+    t("modeSoftLockNote").replace("{current}", currentPathLevel()) + "</p>";
+}
+function openModeSoftLock(level, onOk){
+  const cur = currentPathLevel();
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    "<h3>" + t("modeSoftLockTitle").replace("{level}", level) + "</h3>" +
+    '<p class="sub" style="font-weight:700;color:var(--ink)">' +
+    t("modeSoftLockBody").replace(/\{current\}/g, cur)
+      .replace(/\{level\}/g, level) + "</p>" +
+    '<div class="placebtns">' +
+    '<button class="btn purple" id="softLockTestBtn">' +
+      t("modeSoftLockTest") + "</button>" +
+    '<button class="btn" id="softLockAnywayBtn">' +
+      t("modeSoftLockAnyway") + "</button>" +
+    '<button class="btn ghost" data-close>' + t("cancel") +
+    "</button></div>");
+  bindClose();
+  $("#softLockTestBtn").addEventListener("click", () => {
+    closeModal();
+    state.setupOpen = false;
+    state.modeFrom = "modes";
+    startPlacement("full", null);
+  });
+  $("#softLockAnywayBtn").addEventListener("click", () => {
+    modeUnlockedLevels.add(level);
+    closeModal();
+    if (onOk) onOk();
+  });
+}
+/* Gate for every level choice inside Modes: guest/pending above A1
+   keeps the login lock, a student above their path level gets the
+   soft-lock choice, everything else runs onOk at once. */
+function guardModeLevel(level, onOk){
+  if (!canAccessLevel(level)){ openLoginLock(level); return false; }
+  if (modeLevelSoftLocked(level)){ openModeSoftLock(level, onOk); return false; }
+  if (onOk) onOk();
+  return true;
+}
+/* Default level when a mode opens: the student's current path level
+   (A1 for a guest). The teacher keeps whatever was selected before. */
+function defaultModeLevel(prev){
+  return state.auth.role === "teacher" ? prev : currentPathLevel();
+}
 let speakSeq = 0;
 let speakDelayTimer = null;
 function speak(text, rate){
@@ -6754,8 +6844,12 @@ function bindModeBack(root){
   const b = root.querySelector("#modeBackBtn");
   if (b) b.addEventListener("click", goBackFromMode);
 }
-function openModeSetup(mode, from){
+function openModeSetup(mode, from, keepSet){
   state.setup.mode = mode;
+  /* A word mode opens on the student's current path level; keepSet is
+     for opening a teacher set from the bell, which must stay chosen. */
+  if (!keepSet && state.auth.role !== "teacher")
+    state.setup.setId = currentPathLevel().toLowerCase();
   state.setupOpen = true;
   state.modeFrom = from || "modes";
   switchView("modes");
@@ -6770,19 +6864,28 @@ function bindModeCards(root, from){
     openModeSetup(b.dataset.mode, from)));
   root.querySelectorAll("[data-listen-open]").forEach(b =>
     b.addEventListener("click", () => {
-      state.listen.phase = "list"; openModeView("listen", from);
+      state.listen.phase = "list";
+      state.listen.level = defaultModeLevel(state.listen.level);
+      openModeView("listen", from);
     }));
   root.querySelectorAll("[data-write-open]").forEach(b =>
     b.addEventListener("click", () => {
-      state.write.phase = "list"; openModeView("write", from);
+      state.write.phase = "list";
+      state.write.level = defaultModeLevel(state.write.level);
+      openModeView("write", from);
     }));
   root.querySelectorAll("[data-conv-open]").forEach(b =>
     b.addEventListener("click", () => {
-      state.conv.phase = "list"; openModeView("conv", from);
+      state.conv.phase = "list";
+      state.conv.level = defaultModeLevel(state.conv.level);
+      openModeView("conv", from);
     }));
   root.querySelectorAll("[data-exam-open]").forEach(b =>
     b.addEventListener("click", () => {
-      if (state.exam.phase !== "run") state.exam.phase = "list";
+      if (state.exam.phase !== "run"){
+        state.exam.phase = "list";
+        state.exam.level = defaultModeLevel(state.exam.level);
+      }
       openModeView("exam", from);
     }));
 }
@@ -7262,25 +7365,33 @@ function renderModes(){
   }
   const m = MODES.find(x => x.id === state.setup.mode) || MODES[0];
   const speaking = m.id === "speaking";
-  /* Speaking repeats example sentences, so besides the theme sets from
-     the single registry it also offers lesson vocabulary per level
-     (guests: A1 only, A2-C2 stay behind the login lock). */
-  if (!speaking && ["a1","a2","b1","b2","c1","c2"].includes(state.setup.setId))
-    state.setup.setId = "all";
-  let allCount = allSets().reduce((n,x)=>n+x.words.length,0), levelChips = "";
-  if (speaking){
-    const counts = {};
-    lessonWordsAll().forEach(w => counts[w.setId] = (counts[w.setId] || 0) + 1);
-    /* word count, same basis as the Words screen (the speaking pool
-       itself de-duplicates repeated example sentences) */
-    allCount = visibleWords().length + (state.auth.role === "teacher"
-      ? DB.teacherSets.reduce((n,x)=>n+x.words.length,0) : 0);
-    levelChips = ["A1","A2","B1","B2","C1","C2"].map(lv =>
-      '<button class="chip' + (state.setup.setId===lv.toLowerCase()?" active":"") +
-      '" data-level-set="' + lv + '">' + lv +
-      (canAccessLevel(lv) ? "" : " 🔒") + countBadge(counts[lv.toLowerCase()] || 0) +
-      "</button>").join("");
+  /* Every word mode (study, quiz, typing, listening, speaking) offers
+     the same two groups: lesson levels from the path — All / My words /
+     A1-C2 with word counts — and theme sets. A selected level the role
+     may not use (guest above A1, student above their path level and
+     not unlocked for this session) falls back to the path level. */
+  if (LEVEL_ORDER.map(lv => lv.toLowerCase()).includes(state.setup.setId)){
+    const lv = state.setup.setId.toUpperCase();
+    if (!canAccessLevel(lv) || modeLevelSoftLocked(lv))
+      state.setup.setId = currentPathLevel().toLowerCase();
   }
+  const counts = {};
+  lessonWordsAll().forEach(w => counts[w.setId] = (counts[w.setId] || 0) + 1);
+  /* "All" mixes theme/teacher sets with the lesson levels this role
+     may practise, so its count excludes soft-locked lesson words. */
+  const allCount = visibleWords().filter(modeWordAllowed).length +
+    (state.auth.role === "teacher"
+      ? DB.teacherSets.reduce((n,x)=>n+x.words.length,0) : 0);
+  const levelChips =
+    '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
+      t("all") + countBadge(allCount) + "</button>" +
+    '<button class="chip' + (state.setup.setId==="my"?" active":"") + '" data-set="my">' +
+      t("myOnly") + countBadge(state.myVocab.size) + "</button>" +
+    LEVEL_ORDER.map(lv =>
+      '<button class="chip' + (state.setup.setId===lv.toLowerCase()?" active":"") +
+      (modeLevelSoftLocked(lv) ? " softlocked" : "") +
+      '" data-level-set="' + lv + '">' + lv + modeLevelLockIcon(lv) +
+      countBadge(counts[lv.toLowerCase()] || 0) + "</button>").join("");
   const themeSetChips = allSets().map(s =>
     '<button class="chip' + (state.setup.setId===s.id?" active":"") +
     '" data-set="' + s.id + '">' + esc(setName(s)) + countBadge(s.words.length) +
@@ -7290,14 +7401,9 @@ function renderModes(){
     "<h1>" + t(m.key) + "</h1>" +
     '<p class="sub">' + t(m.sub) + "</p>" +
     "<h2>" + t("chooseSet") + "</h2>" +
-    (speaking
-      ? filterGroupHtml(t("filterLevelGroup"),
-          '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
-            t("all") + countBadge(allCount) + "</button>" + levelChips) +
-        filterGroupHtml(t("filterThemeGroup"), themeSetChips)
-      : filterGroupHtml(t("filterThemeGroup"),
-          '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
-            t("allSets") + countBadge(allCount) + "</button>" + themeSetChips)) +
+    filterGroupHtml(t("filterLevelGroup"), levelChips) +
+    modeSoftLockNoteHtml() +
+    filterGroupHtml(t("filterThemeGroup"), themeSetChips) +
     '<button class="btn block ' + m.btn + '" id="startModeBtn" style="margin-top:10px">' +
       t(m.key) + " · " + t("start") + "</button>";
   bindModeBack($("#view-modes"));
@@ -7306,21 +7412,18 @@ function renderModes(){
   }));
   $$("#view-modes [data-level-set]").forEach(b => b.addEventListener("click", () => {
     const lv = b.dataset.levelSet;
-    if (!canAccessLevel(lv)){ openLoginLock(lv); return; }
-    state.setup.setId = lv.toLowerCase(); renderModes();
+    guardModeLevel(lv, () => {
+      state.setup.setId = lv.toLowerCase(); renderModes();
+    });
   }));
   $("#startModeBtn").addEventListener("click", () => {
-    if (speaking){
-      const lv = ["a1","a2","b1","b2","c1","c2"].includes(state.setup.setId)
-        ? state.setup.setId.toUpperCase() : null;
-      if (lv && !canAccessLevel(lv)){ openLoginLock(lv); return; }
-      startPlay("speaking", [state.setup.setId],
-        {order:"random", words:speakingPool(state.setup.setId),
-         fromSetup:true});
-      return;
-    }
-    const ids = state.setup.setId === "all" ? allSets().map(s=>s.id) : [state.setup.setId];
-    startPlay(state.setup.mode, ids, {order:"random", fromSetup:true});
+    const doStart = () => startPlay(m.id, [state.setup.setId],
+      {order:"random", fromSetup:true,
+       words: speaking ? speakingPool(state.setup.setId)
+                       : modePool(state.setup.setId)});
+    const lv = LEVEL_ORDER.map(x => x.toLowerCase()).includes(state.setup.setId)
+      ? state.setup.setId.toUpperCase() : null;
+    if (lv) guardModeLevel(lv, doStart); else doStart();
   });
 }
 /* ---------------- play engine: study / quiz / typing / listening / speaking ---------------- */
@@ -7390,20 +7493,40 @@ function speakingPrompt(w){
     return { text:w.examplePl, ja:w.exampleJa || w.ja, kana:kanaFor(w.examplePl) };
   return { text:w.pl, ja:w.ja, kana:w.kana || kanaFor(w.pl) };
 }
-/* Same registry as every mode (8 public theme sets + the teacher's own
-   sets for the teacher) plus lesson vocabulary the role may access:
-   guests get A1 sentences only. "all" mixes everything accessible. */
-function speakingPool(setId){
+/* One word pool for every word mode, matching the two chip groups:
+   "all" = theme/teacher/shared sets plus the lesson levels this role
+   may practise (soft-locked levels stay out until unlocked for the
+   session; guests get A1 lesson words only), "my" = My words (never
+   locked), "a1".."c2" = that level's lesson vocabulary, anything
+   else = one theme/teacher/shared set. The same word taught in
+   several lessons enters once. */
+function modePool(setId){
   let words;
   if (setId === "all")
-    words = visibleWords().concat(state.auth.role === "teacher"
-      ? wordsForSets(DB.teacherSets.map(s => s.id)) : []);
-  else if (["a1","a2","b1","b2","c1","c2"].includes(setId))
+    words = visibleWords().filter(modeWordAllowed)
+      .concat(state.auth.role === "teacher"
+        ? wordsForSets(DB.teacherSets.map(s => s.id)) : []);
+  else if (setId === "my")
+    words = visibleWords()
+      .concat(state.auth.role === "teacher"
+        ? wordsForSets(DB.teacherSets.map(s => s.id)) : [])
+      .filter(w => state.myVocab.has(w.id));
+  else if (LEVEL_ORDER.map(lv => lv.toLowerCase()).includes(setId))
     words = lessonWordsAll().filter(w => w.setId === setId);
   else
     words = wordsForSets([setId]);
   const seen = new Set();
   return words.filter(w => {
+    const k = w.pl.toLowerCase() + "|" + w.ja;
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+}
+/* Speaking repeats example sentences, so its pool additionally drops
+   repeated sentences. */
+function speakingPool(setId){
+  const seen = new Set();
+  return modePool(setId).filter(w => {
     const k = (w.examplePl || w.pl).toLowerCase();
     if (seen.has(k)) return false;
     seen.add(k); return true;
@@ -7500,7 +7623,7 @@ function scoreSpeaking(target, heard){
 function choicesFor(word){
   const seenJa = new Set([word.ja]), seenPl = new Set([word.pl.toLowerCase()]);
   const pool = [];
-  for (const w of shuffle(visibleWords())){
+  for (const w of shuffle(visibleWords().filter(modeWordAllowed))){
     if (pool.length >= 3) break;
     if (w.id === word.id || seenJa.has(w.ja) || seenPl.has(w.pl.toLowerCase())) continue;
     seenJa.add(w.ja); seenPl.add(w.pl.toLowerCase()); pool.push(w);
@@ -8641,7 +8764,9 @@ function updateListenProgress(){
     "</p>";
 }
 function openDialogue(level, id){
-  if (!canAccessLevel(level)){ openLoginLock(level); return; }
+  if (!canAccessLevel(level) || modeLevelSoftLocked(level)){
+    guardModeLevel(level, () => openDialogue(level, id)); return;
+  }
   stopListening();
   state.listen = { level, id, phase:"play", answers:{},
                    listened:false, playing:false, line:-1,
@@ -8659,6 +8784,7 @@ function renderListen(){
   if (L.phase === "quiz" && listenDlg()) return renderListenQuiz();
   if (L.phase === "result" && listenDlg()) return renderListenResult();
   L.phase = "list";
+  if (modeLevelSoftLocked(L.level)) L.level = currentPathLevel();
   const levels = ["A1","A2","B1","B2","C1","C2"];
   const list = LISTENING[L.level] || [];
   const doneCount = list.filter(d => state.completedListening.has(d.id)).length;
@@ -8668,14 +8794,14 @@ function renderListen(){
     '<p class="sub">' + t("listenDlgSub") + "</p>" +
     "<h2>" + t("listenChooseLevel") + "</h2>" +
     '<div class="chiprow">' + levels.map(lv => {
-      const locked = !canAccessLevel(lv);
       const done = (LISTENING[lv] || [])
         .filter(d => state.completedListening.has(d.id)).length;
       return '<button class="chip' + (L.level===lv ? " active" : "") +
-        '" data-listen-level="' + lv + '">' + lv + (locked ? " 🔒" : "") +
+        (modeLevelSoftLocked(lv) ? " softlocked" : "") +
+        '" data-listen-level="' + lv + '">' + lv + modeLevelLockIcon(lv) +
         '<span class="chipcount">' + done + "/" +
         (LISTENING[lv] || []).length + "</span></button>";
-    }).join("") + "</div>" +
+    }).join("") + "</div>" + modeSoftLockNoteHtml() +
     '<p class="sub">' + L.level + " · " +
       t("listenDoneCount").replace("{n}", doneCount)
         .replace("{tot}", list.length) + "</p>" +
@@ -8697,10 +8823,11 @@ function renderListen(){
   $$("#view-listen [data-listen-level]").forEach(b =>
     b.addEventListener("click", () => {
       const lv = b.dataset.listenLevel;
-      if (!canAccessLevel(lv)){ openLoginLock(lv); return; }
-      stopListening();
-      state.listen.level = lv;
-      renderListen();
+      guardModeLevel(lv, () => {
+        stopListening();
+        state.listen.level = lv;
+        renderListen();
+      });
     }));
   $$("#view-listen [data-listen-dlg]").forEach(b =>
     b.addEventListener("click", () =>
@@ -9556,7 +9683,9 @@ function writeType(task){
   return LANG === "pl" ? task.type[0] : LANG === "en" ? task.type[2] : task.type[1];
 }
 function openWriting(level, id){
-  if (!canAccessLevel(level)){ openLoginLock(level); return; }
+  if (!canAccessLevel(level) || modeLevelSoftLocked(level)){
+    guardModeLevel(level, () => openWriting(level, id)); return;
+  }
   state.write = { level, id, phase:"edit", text:"", result:null, earned:0 };
   if (state.view !== "write") switchView("write"); else renderWrite();
   scrollTopNow();
@@ -9567,6 +9696,7 @@ function renderWrite(){
   if (W.phase === "edit" && writeTask()) return renderWriteEditor();
   if (W.phase === "result" && writeTask() && W.result) return renderWriteResult();
   W.phase = "list";
+  if (modeLevelSoftLocked(W.level)) W.level = currentPathLevel();
   const levels = ["A1","A2","B1","B2","C1","C2"];
   const list = WRITING[W.level] || [];
   const doneCount = list.filter(x => state.completedWriting.has(x.id)).length;
@@ -9576,14 +9706,14 @@ function renderWrite(){
     '<p class="sub">' + t("writeSub") + "</p>" +
     "<h2>" + t("listenChooseLevel") + "</h2>" +
     '<div class="chiprow">' + levels.map(lv => {
-      const locked = !canAccessLevel(lv);
       const done = (WRITING[lv] || [])
         .filter(x => state.completedWriting.has(x.id)).length;
       return '<button class="chip' + (W.level===lv ? " active" : "") +
-        '" data-write-level="' + lv + '">' + lv + (locked ? " 🔒" : "") +
+        (modeLevelSoftLocked(lv) ? " softlocked" : "") +
+        '" data-write-level="' + lv + '">' + lv + modeLevelLockIcon(lv) +
         '<span class="chipcount">' + done + "/" +
         (WRITING[lv] || []).length + "</span></button>";
-    }).join("") + "</div>" +
+    }).join("") + "</div>" + modeSoftLockNoteHtml() +
     '<p class="sub">' + W.level + " · " +
       t("listenDoneCount").replace("{n}", doneCount)
         .replace("{tot}", list.length) + "</p>" +
@@ -9605,9 +9735,10 @@ function renderWrite(){
   $$("#view-write [data-write-level]").forEach(b =>
     b.addEventListener("click", () => {
       const lv = b.dataset.writeLevel;
-      if (!canAccessLevel(lv)){ openLoginLock(lv); return; }
-      state.write.level = lv;
-      renderWrite();
+      guardModeLevel(lv, () => {
+        state.write.level = lv;
+        renderWrite();
+      });
     }));
   $$("#view-write [data-write-task]").forEach(b =>
     b.addEventListener("click", () =>
@@ -10212,7 +10343,9 @@ function convTitle(s){ return LANG === "pl" ? s.pl : LANG === "en" ? s.en : s.ja
 function convGoal(s){ return LANG === "pl" ? s.goal[0] : LANG === "en" ? s.goal[2] : s.goal[1]; }
 function convWho(s){ return LANG === "pl" ? s.who : s.who + "（" + s.whoJa + "）"; }
 function openConversation(level, id){
-  if (!canAccessLevel(level)){ openLoginLock(level); return; }
+  if (!canAccessLevel(level) || modeLevelSoftLocked(level)){
+    guardModeLevel(level, () => openConversation(level, id)); return;
+  }
   stopSpeaking(); stopListening();
   state.conv = { level, id, phase:"play", step:0, history:[],
                  order:shuffle([0,1,2]), showJa:false, hint:false,
@@ -10229,6 +10362,7 @@ function renderConv(){
   if (C.phase === "play" && convScenario()) return renderConvPlay();
   if (C.phase === "result" && convScenario()) return renderConvResult();
   C.phase = "list";
+  if (modeLevelSoftLocked(C.level)) C.level = currentPathLevel();
   const levels = ["A1","A2","B1","B2","C1","C2"];
   const list = CONVERSATIONS[C.level] || [];
   const doneCount = list.filter(s => state.completedConversations.has(s.id)).length;
@@ -10238,14 +10372,14 @@ function renderConv(){
     '<p class="sub">' + t("convSub") + "</p>" +
     "<h2>" + t("listenChooseLevel") + "</h2>" +
     '<div class="chiprow">' + levels.map(lv => {
-      const locked = !canAccessLevel(lv);
       const done = (CONVERSATIONS[lv] || [])
         .filter(s => state.completedConversations.has(s.id)).length;
       return '<button class="chip' + (C.level===lv ? " active" : "") +
-        '" data-conv-level="' + lv + '">' + lv + (locked ? " 🔒" : "") +
+        (modeLevelSoftLocked(lv) ? " softlocked" : "") +
+        '" data-conv-level="' + lv + '">' + lv + modeLevelLockIcon(lv) +
         '<span class="chipcount">' + done + "/" +
         (CONVERSATIONS[lv] || []).length + "</span></button>";
-    }).join("") + "</div>" +
+    }).join("") + "</div>" + modeSoftLockNoteHtml() +
     '<p class="sub">' + C.level + " · " +
       t("listenDoneCount").replace("{n}", doneCount)
         .replace("{tot}", list.length) + "</p>" +
@@ -10267,10 +10401,11 @@ function renderConv(){
   $$("#view-conv [data-conv-level]").forEach(b =>
     b.addEventListener("click", () => {
       const lv = b.dataset.convLevel;
-      if (!canAccessLevel(lv)){ openLoginLock(lv); return; }
-      stopSpeaking(); stopListening();
-      state.conv.level = lv;
-      renderConv();
+      guardModeLevel(lv, () => {
+        stopSpeaking(); stopListening();
+        state.conv.level = lv;
+        renderConv();
+      });
     }));
   $$("#view-conv [data-conv-scenario]").forEach(b =>
     b.addEventListener("click", () =>
@@ -11263,7 +11398,9 @@ function startExamClock(){
   examTick();
 }
 function openExam(level, id){
-  if (!canAccessLevel(level)){ openLoginLock(level); return; }
+  if (!canAccessLevel(level) || modeLevelSoftLocked(level)){
+    guardModeLevel(level, () => openExam(level, id)); return;
+  }
   stopExamClock();
   state.exam = { level, id, phase:"intro", part:0,
     answers:{l:{},r:{},g:{}}, flags:{}, writeText:"",
@@ -11276,7 +11413,9 @@ function openExam(level, id){
 function startExam(){
   const test = examTest(), E = state.exam;
   if (!test) return;
-  if (!canAccessLevel(E.level)){ openLoginLock(E.level); return; }
+  if (!canAccessLevel(E.level) || modeLevelSoftLocked(E.level)){
+    guardModeLevel(E.level, startExam); return;
+  }
   E.phase = "run"; E.part = 0;
   E.answers = {l:{},r:{},g:{}}; E.flags = {}; E.writeText = "";
   /* Option order is shuffled per attempt so the correct answer is not
@@ -11300,6 +11439,7 @@ function renderExam(){
   if (E.phase === "result" && examTest() && E.result)
     return renderExamResult();
   E.phase = "list";
+  if (modeLevelSoftLocked(E.level)) E.level = currentPathLevel();
   renderExamList();
 }
 function renderExamList(){
@@ -11313,14 +11453,14 @@ function renderExamList(){
     '<p class="sub">' + t("examSub") + "</p>" +
     "<h2>" + t("listenChooseLevel") + "</h2>" +
     '<div class="chiprow">' + levels.map(lv => {
-      const locked = !canAccessLevel(lv);
       const done = (EXAMS[lv] || [])
         .filter(x => state.completedExams.has(x.id)).length;
       return '<button class="chip' + (E.level===lv ? " active" : "") +
-        '" data-exam-level="' + lv + '">' + lv + (locked ? " 🔒" : "") +
+        (modeLevelSoftLocked(lv) ? " softlocked" : "") +
+        '" data-exam-level="' + lv + '">' + lv + modeLevelLockIcon(lv) +
         '<span class="chipcount">' + done + "/" +
         (EXAMS[lv] || []).length + "</span></button>";
-    }).join("") + "</div>" +
+    }).join("") + "</div>" + modeSoftLockNoteHtml() +
     '<p class="sub">' + E.level + " · " +
       t("listenDoneCount").replace("{n}", doneCount)
         .replace("{tot}", list.length) + "</p>" +
@@ -11344,9 +11484,10 @@ function renderExamList(){
   $$("#view-exam [data-exam-level]").forEach(b =>
     b.addEventListener("click", () => {
       const lv = b.dataset.examLevel;
-      if (!canAccessLevel(lv)){ openLoginLock(lv); return; }
-      state.exam.level = lv;
-      renderExam();
+      guardModeLevel(lv, () => {
+        state.exam.level = lv;
+        renderExam();
+      });
     }));
   $$("#view-exam [data-exam-test]").forEach(b =>
     b.addEventListener("click", () =>
@@ -15300,7 +15441,7 @@ async function openTeacherNews(){
       if (kind === "lesson") openMaterialReader(id, "home");
       else {
         state.setup.setId = id;
-        openModeSetup(state.setup.mode || "study", "home");
+        openModeSetup(state.setup.mode || "study", "home", true);
       }
     }));
 }
@@ -16895,6 +17036,7 @@ function resetSessionState(){
     order:"random", types:new Set(["flash","quiz"]), session:null,
     sessionGroup:"", tab:"session", setDraft:null, materialDraft:null };
   state.declinedSessionGroups = new Set();
+  modeUnlockedLevels.clear();
   syncUserLevel();
 }
 async function signOutFlow(){
