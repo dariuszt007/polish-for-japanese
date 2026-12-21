@@ -653,7 +653,11 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
      sharedSetsAll/{setId}          kopia zestawu dla wszystkich zalogowanych
                                     uczniów (gość nie czyta)
      teacherSessions/{pin}          sesja klasy: teacherId, ownerUid,
-                                    setIds, sets (migawka słów), order, types
+                                    setIds, sets (migawka słów), order, types,
+                                    groupCode/groupName (opcjonalna grupa:
+                                    zalogowany uczeń spoza grupy dostaje przy
+                                    dołączaniu pytanie o dołączenie do niej —
+                                    jedno skanowanie QR na lekcję i grupę)
      teacherSessions/{pin}/results  wyniki uczniów z sesji
    ===================================================================== */
 /* >>> WKLEJ TUTAJ konfigurację swojego projektu Firebase, np.:
@@ -676,12 +680,12 @@ const FIREBASE_CONFIG = {
 };
 /* >>> WERSJA STRONY — przy KAŻDYM wgraniu na GitHub podbij ten numer
    i wgraj obok index.html plik version.json z DOKŁADNIE tym samym
-   numerem, np. {"version":"2026-12-21.2"}. Strona sama sprawdza
+   numerem, np. {"version":"2026-12-21.3"}. Strona sama sprawdza
    version.json (przy otwarciu i powrocie do niej) i odświeża się
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-21.2";
+const BUILD_VERSION = "2026-12-21.3";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -799,7 +803,7 @@ ja:{
   nickname:"ニックネーム", join:"参加する", needTeacherId:"先生IDを入力してください。",
   needSets:"セットを1つ以上選んでください。", needTypes:"問題タイプを1つ以上選んでください。",
   needWords:"単語を1つ以上入力してください。", needSetName:"セット名を入力してください。",
-  groupsTitle:"グループ／クラス", groupsSub:"グループを作成して、参加コードを生徒に伝えてください。生徒は自分のアカウントでコードを一度入力します。",
+  groupsTitle:"グループ／クラス", groupsSub:"グループを作成してください。生徒は参加コードを一度入力するか、グループとつながったレッスンのQRコードを1回スキャンして参加します。",
   groupName:"グループ名", groupNameHint:"例：A1火曜クラス", groupCode:"参加コード", groupCodeHint:"空欄のままなら自動で作成します",
   createGroup:"グループを作成", groupCreated:"グループを作成しました。生徒にコードを伝えてください：",
   needGroupName:"グループ名を入力してください。", groupCodeTaken:"このコードはすでに使われています。別のコードにしてください。",
@@ -814,7 +818,7 @@ ja:{
   shareNone:"共有しない", shareGroups:"選んだグループに共有", shareAll:"ログインした全生徒に共有",
   shareNoSets:"まず上の欄で自分のセットを作成してください。", shareNoGroups:"まず上の欄でグループを作成してください。",
   shareSaved:"共有設定を保存しました。",
-  myGroups:"マイグループ", myGroupsSub:"先生のコードを入力するとグループに参加でき、自宅復習用のセットが見られます。",
+  myGroups:"マイグループ", myGroupsSub:"先生のコードを入力するか、レッスンのQRコードをスキャンするとグループに参加でき、自宅復習用のセットが見られます。",
   joinGroupCode:"グループコード", joinGroupBtn:"グループに参加",
   groupJoined:"グループに参加しました：", groupNotFound:"このコードのグループが見つかりません。コードを確認してください。",
   alreadyMember:"すでにこのグループに参加しています。", leaveGroup:"グループを離れる", groupLeft:"グループを離れました。",
@@ -824,6 +828,13 @@ ja:{
   updateSession:"セッションを更新（PINとQRはそのまま）",
   sessionUpdated:"セッションを更新しました。再度参加した生徒には新しい内容が表示されます。",
   updateSessionNote:"セットや問題タイプを変えたらセッションを更新してください。PINとQRコードは同じままです。すでにプレイ中の生徒は古い内容を最後まで続けます。",
+  sessionGroup:"このレッスンのグループ（任意）",
+  sessionGroupHint:"グループを選ぶと、ログインしていてまだグループに入っていない生徒に、参加時にグループへの参加確認が表示されます。QRスキャンは1回だけです。",
+  sessionGroupNone:"グループなし（レッスンのみ）", sessionGroupSummary:"グループ",
+  joinGroupPrompt:"グループ「{name}」に参加しますか？",
+  joinGroupPromptSub:"グループにずっと参加でき、先生が共有した自宅復習用のセットが見られます。",
+  joinGroupYes:"はい、参加します", joinGroupNo:"いいえ、レッスンのみ",
+  joinGroupGuestNote:"アカウントにログインすると、グループ「{name}」に参加して自宅でセットを復習できます。",
   loginTitle:"ログイン", email:"メールアドレス", password:"パスワード",
   register:"新規登録", guestContinue:"ゲストでつづける",
   authNote:"Firebase接続設定が入るまで、アカウントと進捗はこのセッション内だけに保存されます。",
@@ -1116,7 +1127,7 @@ en:{
   nickname:"Nickname", join:"Join", needTeacherId:"Please enter a Teacher ID.",
   needSets:"Choose at least one set.", needTypes:"Choose at least one question type.",
   needWords:"Enter at least one word.", needSetName:"Please enter a set name.",
-  groupsTitle:"Groups / classes", groupsSub:"Create a group and give students the join code. A student enters the code once on their account.",
+  groupsTitle:"Groups / classes", groupsSub:"Create a group. A student joins by entering the join code once, or with one scan of a lesson QR code linked to the group.",
   groupName:"Group name", groupNameHint:"e.g. Group A1 Tuesday", groupCode:"Join code", groupCodeHint:"Leave empty to generate it automatically",
   createGroup:"Create group", groupCreated:"Group created. Give students the code:",
   needGroupName:"Enter a group name.", groupCodeTaken:"This code is already taken. Choose another one.",
@@ -1131,7 +1142,7 @@ en:{
   shareNone:"Do not share", shareGroups:"Selected groups", shareAll:"All logged-in students",
   shareNoSets:"First create your own set above.", shareNoGroups:"First create a group above.",
   shareSaved:"Sharing saved.",
-  myGroups:"My groups", myGroupsSub:"Enter the teacher's code to join a group and see its sets for homework review.",
+  myGroups:"My groups", myGroupsSub:"Enter the teacher's code or scan a lesson QR code to join a group and see its sets for homework review.",
   joinGroupCode:"Group code", joinGroupBtn:"Join group",
   groupJoined:"Joined the group:", groupNotFound:"No group with this code. Check the code and try again.",
   alreadyMember:"You already belong to this group.", leaveGroup:"Leave group", groupLeft:"Left the group.",
@@ -1141,6 +1152,13 @@ en:{
   updateSession:"Update session (same PIN and QR)",
   sessionUpdated:"Session updated. Students who join again will see the new version.",
   updateSessionNote:"After changing sets or question types, update the session - the PIN and QR code stay the same. Students already playing finish the old version.",
+  sessionGroup:"Group for this lesson (optional)",
+  sessionGroupHint:"With a group selected, a logged-in student who is not in it yet is asked to join it when entering the lesson - one QR scan for both.",
+  sessionGroupNone:"No group (lesson only)", sessionGroupSummary:"Group",
+  joinGroupPrompt:"Join the group {name}?",
+  joinGroupPromptSub:"You will stay in the group and see sets the teacher shares for homework review.",
+  joinGroupYes:"Yes, join", joinGroupNo:"No, lesson only",
+  joinGroupGuestNote:"Log in to join the group {name} and review its sets at home.",
   loginTitle:"Log in", email:"Email", password:"Password",
   register:"Create account", guestContinue:"Continue as guest",
   authNote:"Until the Firebase config is connected, account and progress live only in this session.",
@@ -1433,7 +1451,7 @@ pl:{
   nickname:"Nick", join:"Dołącz", needTeacherId:"Wpisz ID nauczyciela.",
   needSets:"Wybierz co najmniej jeden zestaw.", needTypes:"Wybierz co najmniej jeden typ pytania.",
   needWords:"Wpisz co najmniej jedno słowo.", needSetName:"Wpisz nazwę zestawu.",
-  groupsTitle:"Grupy / klasy", groupsSub:"Utwórz grupę i podaj uczniom kod dołączenia. Uczeń wpisuje kod raz na swoim koncie.",
+  groupsTitle:"Grupy / klasy", groupsSub:"Utwórz grupę. Uczeń dołącza, wpisując kod raz na swoim koncie albo jednym skanowaniem QR lekcji połączonej z grupą.",
   groupName:"Nazwa grupy", groupNameHint:"np. Grupa A1 wtorek", groupCode:"Kod dołączenia", groupCodeHint:"Zostaw puste, aby wygenerować automatycznie",
   createGroup:"Utwórz grupę", groupCreated:"Grupa utworzona. Podaj uczniom kod:",
   needGroupName:"Wpisz nazwę grupy.", groupCodeTaken:"Ten kod jest już zajęty. Wybierz inny.",
@@ -1448,7 +1466,7 @@ pl:{
   shareNone:"Nie udostępniaj", shareGroups:"Wybranym grupom", shareAll:"Wszystkim zalogowanym uczniom",
   shareNoSets:"Najpierw utwórz własny zestaw powyżej.", shareNoGroups:"Najpierw utwórz grupę powyżej.",
   shareSaved:"Udostępnianie zapisane.",
-  myGroups:"Moje grupy", myGroupsSub:"Wpisz kod od nauczyciela, aby dołączyć do grupy i widzieć jej zestawy do powtórki w domu.",
+  myGroups:"Moje grupy", myGroupsSub:"Wpisz kod od nauczyciela albo zeskanuj QR lekcji, aby dołączyć do grupy i widzieć jej zestawy do powtórki w domu.",
   joinGroupCode:"Kod grupy", joinGroupBtn:"Dołącz do grupy",
   groupJoined:"Dołączono do grupy:", groupNotFound:"Nie znaleziono grupy o tym kodzie. Sprawdź kod i spróbuj ponownie.",
   alreadyMember:"Już należysz do tej grupy.", leaveGroup:"Opuść grupę", groupLeft:"Opuszczono grupę.",
@@ -1458,6 +1476,13 @@ pl:{
   updateSession:"Zaktualizuj sesję (ten sam PIN i QR)",
   sessionUpdated:"Sesja zaktualizowana. Uczniowie, którzy dołączą ponownie, zobaczą nową wersję.",
   updateSessionNote:"Po zmianie zestawów lub typów pytań zaktualizuj sesję — PIN i kod QR zostają te same. Uczniowie już grający dokończą starą wersję.",
+  sessionGroup:"Grupa tej lekcji (opcjonalnie)",
+  sessionGroupHint:"Po wybraniu grupy zalogowany uczeń, który jeszcze do niej nie należy, zobaczy przy dołączaniu pytanie o dołączenie do grupy — jedno skanowanie QR na lekcję i grupę.",
+  sessionGroupNone:"Bez grupy (tylko lekcja)", sessionGroupSummary:"Grupa",
+  joinGroupPrompt:"Dołączyć do grupy {name}?",
+  joinGroupPromptSub:"Będziesz należeć do grupy na stałe i zobaczysz zestawy udostępnione przez nauczyciela do powtórki w domu.",
+  joinGroupYes:"Tak, dołączam", joinGroupNo:"Nie, tylko lekcja",
+  joinGroupGuestNote:"Zaloguj się na konto, aby dołączyć do grupy {name} i powtarzać jej zestawy w domu.",
   loginTitle:"Logowanie", email:"E-mail", password:"Hasło",
   register:"Załóż konto", guestContinue:"Kontynuuj jako gość",
   authNote:"Do czasu podłączenia Firebase konto i postępy żyją tylko w tej sesji.",
@@ -5754,8 +5779,10 @@ const state = {
   startLevel: null,        // chosen start level (path anchor)
   startUnit: null,         // chosen start unit id, e.g. "B1-U6" (mid-level start)
   teacher: { id:"", pin:"", selected:new Set(DB.publicSets.map(s=>s.id)),
-             order:"random", types:new Set(["flash","quiz"]), session:null },
-  groupsDenied: false,      // Firestore rules for groups not published yet
+             order:"random", types:new Set(["flash","quiz"]), session:null,
+             sessionGroup:"" },   // group code linked to the next session
+  groupsDenied: false,
+  declinedSessionGroups: new Set(),  // "pin|code" the student said no to      // Firestore rules for groups not published yet
   play: null
 };
 function todayStr(d){
@@ -11948,6 +11975,9 @@ function renderTeacher(){
       "<span>" + t(d[1]) + "</span></label>").join("") + "</div>" +
     '<p class="err" id="typesErr"></p>' +
 
+    "<h2>" + t("sessionGroup") + '</h2><p class="sub">' +
+    t("sessionGroupHint") + '</p><div id="sessionGroupBox"></div>' +
+
     '<button class="btn block red" id="genSessionBtn" style="margin-top:18px">' + t("generateSession") + "</button>" +
     '<div id="sessionOut" style="margin-top:20px"></div>';
 
@@ -12011,6 +12041,7 @@ function renderTeacher(){
   renderTeacherSets();
   renderTeacherGroups();
   renderShareSection();
+  renderSessionGroupPicker();
   $("#selectAllBtn").addEventListener("click", () => {
     allSets().forEach(s => th.selected.add(s.id)); renderTeacherSets();
   });
@@ -12098,7 +12129,10 @@ async function generateSession(){
   }
   $("#studentPin").value = th.pin;
   const setIds = Array.from(th.selected);
+  const group = selectedSessionGroup();
   th.session = { teacherId: th.id, pin: th.pin, setIds,
+                 groupCode: group ? group.code : "",
+                 groupName: group ? group.name : "",
                  order: th.order, types: Array.from(th.types),
                  ownerUid: state.auth.uid,
                  /* word snapshot: a student who scans the QR plays exactly
@@ -12114,6 +12148,7 @@ async function generateSession(){
       await fbDb.collection("teacherSessions").doc(th.pin).set({
         teacherId: th.session.teacherId, pin: th.pin,
         ownerUid: state.auth.uid, ownerEmail: state.auth.email,
+        groupCode: th.session.groupCode, groupName: th.session.groupName,
         setIds, sets: th.session.sets,
         order: th.session.order, types: th.session.types, active: true,
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -12137,7 +12172,10 @@ function renderSession(){
       '<p class="sub" style="text-align:left">' + t("setsUsed") + (LANG==="ja"?"：":": ") +
         s.setIds.map(id => esc(setName(getSet(id)))).join((LANG==="ja"?"、":", ")) + "<br>" +
         t("orderLabel") + (LANG==="ja"?"：":": ") + (s.order === "random" ? t("orderRandom") : t("orderCreation")) + "<br>" +
-        t("typesLabel") + (LANG==="ja"?"：":": ") + s.types.map(x => typeLabel[x]).join((LANG==="ja"?"、":", ")) + "</p>" +
+        t("typesLabel") + (LANG==="ja"?"：":": ") + s.types.map(x => typeLabel[x]).join((LANG==="ja"?"、":", ")) +
+        (s.groupCode ? "<br>" + t("sessionGroupSummary") +
+          (LANG==="ja"?"：":": ") + esc(s.groupName || s.groupCode) +
+          " (" + esc(s.groupCode) + ")" : "") + "</p>" +
       '<div class="grid2"><button class="btn ghost" id="copyPinBtn">' + t("copyPin") + "</button>" +
       '<button class="btn" id="studentPreviewBtn">' + t("studentPreview") + "</button></div>" +
       '<button class="btn block navy" id="updateSessionBtn" style="margin-top:14px">' +
@@ -12421,6 +12459,8 @@ async function deleteGroup(code){
     await batch.commit();
   }
   DB.teacherGroups = DB.teacherGroups.filter(g => g.code !== code);
+  if (state.teacher.sessionGroup === code)
+    state.teacher.sessionGroup = "";
   for (const set of DB.teacherSets){
     if ((set.sharedGroups || []).includes(code)){
       set.sharedGroups = set.sharedGroups.filter(c => c !== code);
@@ -12540,6 +12580,7 @@ function renderTeacherGroups(){
       if (res.error){ err.textContent = res.error; return; }
       toast(t("groupCreated") + " " + res.group.code);
       renderTeacherGroups(); renderShareSection();
+      renderSessionGroupPicker();
     }catch(e){ noteGroupsError(e);
       err.textContent = state.groupsDenied
         ? t("groupsNotActive") : t("saveFailed"); }
@@ -12565,6 +12606,7 @@ function renderTeacherGroups(){
             $("#renameGroupErr").textContent = t("needGroupName"); return;
           }
           closeModal(); toast(t("groupRenamed")); renderTeacherGroups();
+          renderSessionGroupPicker();
         }catch(e){ noteGroupsError(e);
           $("#renameGroupErr").textContent = state.groupsDenied
             ? t("groupsNotActive") : t("saveFailed"); }
@@ -12586,6 +12628,7 @@ function renderTeacherGroups(){
           await deleteGroup(b.dataset.deleteGroup);
           closeModal(); toast(t("groupDeleted"));
           renderTeacherGroups(); renderShareSection();
+          renderSessionGroupPicker();
         }catch(e){ noteGroupsError(e);
           toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
       });
@@ -12598,6 +12641,45 @@ function renderTeacherGroups(){
         toast(t("memberRemoved")); renderTeacherGroups();
       }catch(e){ noteGroupsError(e);
         toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
+    }));
+}
+/* ---- teacher panel: optional group linked to the lesson session ----
+   One QR scan then covers both: a logged-in student who is not in the
+   group yet is asked to join it when entering the lesson. */
+function selectedSessionGroup(){
+  const th = state.teacher;
+  if (!th.sessionGroup) return null;
+  const g = DB.teacherGroups.find(x => x.code === th.sessionGroup);
+  if (g) return {code:g.code, name:g.name};
+  /* Groups may not have loaded (rules not published yet); keep the
+     code chosen earlier instead of silently dropping the link. */
+  const name = th.session && th.session.groupCode === th.sessionGroup
+    ? (th.session.groupName || th.sessionGroup) : th.sessionGroup;
+  return {code: th.sessionGroup, name};
+}
+function renderSessionGroupPicker(){
+  const box = $("#sessionGroupBox"); if (!box) return;
+  const th = state.teacher;
+  const options = [{code:"", name:t("sessionGroupNone")}]
+    .concat(DB.teacherGroups.map(g => ({code:g.code, name:g.name})));
+  if (th.sessionGroup &&
+      !options.some(o => o.code === th.sessionGroup)){
+    const g = selectedSessionGroup();
+    options.push({code:g.code, name:g.name});
+  }
+  box.innerHTML = '<div class="checkgrid">' + options.map(o =>
+    '<label class="checkitem' + (th.sessionGroup === o.code ? " sel" : "") +
+    '"><input type="radio" name="sessionGroup" value="' + esc(o.code) +
+    '" data-session-group="' + esc(o.code) + '"' +
+    (th.sessionGroup === o.code ? " checked" : "") + "><span>" +
+    esc(o.name) + (o.code ? "<small>" + esc(o.code) + "</small>" : "") +
+    "</span></label>").join("") + "</div>";
+  box.querySelectorAll("[data-session-group]").forEach(r =>
+    r.addEventListener("change", () => {
+      th.sessionGroup = r.value;
+      box.querySelectorAll(".checkitem").forEach(item =>
+        item.classList.toggle("sel",
+          item.querySelector("input").value === th.sessionGroup));
     }));
 }
 /* ---- teacher panel: share each own set (none / groups / all) ---- */
@@ -12749,6 +12831,9 @@ async function updateSession(){
   if (!th.selected.size){ toast(t("needSets")); return; }
   if (!th.types.size){ toast(t("needTypes")); return; }
   const setIds = Array.from(th.selected);
+  const group = selectedSessionGroup();
+  s.groupCode = group ? group.code : "";
+  s.groupName = group ? group.name : "";
   s.setIds = setIds;
   s.order = th.order;
   s.types = Array.from(th.types);
@@ -12762,6 +12847,7 @@ async function updateSession(){
     try{
       await fbDb.collection("teacherSessions").doc(s.pin).set({
         setIds: s.setIds, sets: s.sets, order: s.order, types: s.types,
+        groupCode: s.groupCode, groupName: s.groupName,
         active: true,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, {merge:true});
@@ -12818,27 +12904,39 @@ async function saveSessionResult(p, earned){
 /* After QR scan the student enters a nickname only — PIN is never asked
    again. Joining a class session does not change the account role: a guest
    stays a guest (A1 only), a student stays a student (no teacher panel). */
+/* The session may be linked to a group (teacher picked one when creating
+   it). A logged-in student who is not a member yet gets a one-tap prompt
+   to join the group permanently before the lesson starts — one QR scan
+   covers the lesson and the group. Members, guests and the teacher
+   previewing the student screen never see the prompt; saying no is
+   remembered for this session so it never nags again. */
+async function sessionGroupToOffer(session){
+  if (!session.groupCode || state.auth.role !== "student") return null;
+  const code = session.groupCode;
+  if (state.declinedSessionGroups.has(session.pin + "|" + code))
+    return null;
+  if (DB.myGroups.some(g => g.code === code)) return null;
+  /* myGroups may still be loading right after the QR scan, so check
+     membership on the group itself before offering. */
+  if (groupsLocal()){
+    const g = DB.localGroups[code];
+    if (!g || (g.members || []).includes(state.auth.uid)) return null;
+    return {code, name: g.name || session.groupName || code};
+  }
+  try{
+    const doc = await fbDb.collection("teacherGroups").doc(code).get();
+    if (!doc.exists) return null;
+    const data = doc.data();
+    if ((data.members || []).includes(state.auth.uid)) return null;
+    return {code, name: data.name || session.groupName || code};
+  }catch(e){ noteGroupsError(e); return null; }
+}
 function openJoin(session){
-  openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
-    "<h3>" + t("joinTitle") + '</h3><p class="sub">' + t("joinSub") + "</p>" +
-    '<label class="flabel">' + t("nickname") + '</label><input class="field" id="joinNick" aria-label="' + t("nickname") + '">' +
-    '<p class="err" id="joinErr"></p>' +
-    '<button class="btn block" id="joinBtn">' + t("join") + "</button>");
-  bindClose();
-  $("#joinNick").focus();
-  $("#joinBtn").addEventListener("click", async () => {
-    const nick = $("#joinNick").value.trim();
-    if (!nick){ $("#joinErr").textContent = t("nickname"); return; }
-    /* A signed-out student gets an anonymous account so the result can be
-       saved under the session; the role stays "guest". */
-    if (firebaseReady() && !fbAuth.currentUser){
-      try{ await fbAuth.signInAnonymously(); }catch(e){}
-    }
-    state.user.nickname = nick;
+  const startLesson = nick => {
     closeModal(); renderChrome();
     toast(t("welcome") + (LANG==="ja"?"、":", ") + nick);
     saveProgress();
-    const first = session.types[0];
+    const first = (session.types || [])[0];
     const modeMap = {flash:"study", quiz:"quiz", typing:"typing", listening:"listening", speaking:"speaking"};
     /* Prefer the session word snapshot (includes teacher custom sets);
        fall back to registry sets in preview mode. */
@@ -12851,7 +12949,67 @@ function openJoin(session){
     }
     startPlay(modeMap[first] || "study", session.setIds,
       {order: session.order, words, sessionPin: session.pin});
-  });
+  };
+  const offerGroup = (group, nick) => {
+    openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
+      "<h3>" + esc(t("joinGroupPrompt").replace("{name}", group.name)) + "</h3>" +
+      '<p class="sub">' + t("joinGroupPromptSub") + "</p>" +
+      '<div class="grid2" style="margin-top:16px">' +
+      '<button class="btn navy" id="joinGroupYesBtn">' + t("joinGroupYes") + "</button>" +
+      '<button class="btn ghost" id="joinGroupNoBtn">' + t("joinGroupNo") + "</button></div>");
+    bindClose();
+    $("#joinGroupYesBtn").addEventListener("click", async () => {
+      $("#joinGroupYesBtn").disabled = true;
+      $("#joinGroupNoBtn").disabled = true;
+      try{
+        const res = await joinGroup(group.code);
+        if (res.error && res.error !== t("alreadyMember"))
+          toast(res.error);
+        else toast(t("groupJoined") + " " + group.name);
+      }catch(e){ noteGroupsError(e);
+        toast(state.groupsDenied ? t("groupsNotActive") : t("saveFailed")); }
+      startLesson(nick);
+    });
+    $("#joinGroupNoBtn").addEventListener("click", () => {
+      state.declinedSessionGroups.add(session.pin + "|" + group.code);
+      startLesson(nick);
+    });
+  };
+  /* Wait briefly for Firebase to restore the account after a QR scan,
+     so a logged-in student is not mistaken for a guest. */
+  (async () => {
+    for (let i = 0; i < 40 && firebaseConfigured() &&
+         !state.auth.ready; i++)
+      await new Promise(r => setTimeout(r, 100));
+    const guestNote = session.groupCode && isGuest()
+      ? '<p class="sub" style="margin-top:12px">' +
+        esc(t("joinGroupGuestNote")
+          .replace("{name}", session.groupName || session.groupCode)) +
+        "</p>" : "";
+    openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
+      "<h3>" + t("joinTitle") + '</h3><p class="sub">' + t("joinSub") + "</p>" +
+      '<label class="flabel">' + t("nickname") + '</label><input class="field" id="joinNick" aria-label="' + t("nickname") + '">' +
+      guestNote +
+      '<p class="err" id="joinErr"></p>' +
+      '<button class="btn block" id="joinBtn">' + t("join") + "</button>");
+    bindClose();
+    $("#joinNick").focus();
+    $("#joinBtn").addEventListener("click", async () => {
+      const nick = $("#joinNick").value.trim();
+      if (!nick){ $("#joinErr").textContent = t("nickname"); return; }
+      $("#joinBtn").disabled = true;
+      /* A signed-out student gets an anonymous account so the result can
+         be saved under the session; the role stays "guest" and no group
+         prompt is shown (group membership needs a real account). */
+      if (firebaseReady() && !fbAuth.currentUser){
+        try{ await fbAuth.signInAnonymously(); }catch(e){}
+      }
+      state.user.nickname = nick;
+      const group = await sessionGroupToOffer(session);
+      if (group) offerGroup(group, nick);
+      else startLesson(nick);
+    });
+  })();
 }
 
 /* ---------------- Firebase Auth + Firestore + roles ----------------
@@ -13083,6 +13241,7 @@ async function loadTeacherData(){
       state.teacher.selected = new Set(s.setIds || []);
       state.teacher.types = new Set(s.types || ["flash","quiz"]);
       state.teacher.order = s.order || "random";
+      state.teacher.sessionGroup = s.groupCode || "";
     }
   }catch(e){ console.warn("teacher data", e); }
 }
@@ -13186,7 +13345,9 @@ function resetSessionState(){
   speechRateTouched = false;
   state.teacher = { id:"", pin:"",
     selected:new Set(DB.publicSets.map(s => s.id)),
-    order:"random", types:new Set(["flash","quiz"]), session:null };
+    order:"random", types:new Set(["flash","quiz"]), session:null,
+    sessionGroup:"" };
+  state.declinedSessionGroups = new Set();
   syncUserLevel();
 }
 async function signOutFlow(){
