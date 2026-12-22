@@ -957,7 +957,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.6";
+const BUILD_VERSION = "2026-12-23.7";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1177,6 +1177,11 @@ ja:{
   sessionTapDetails:"タップしてカレンダー追加・参加",
   sessionCalendarDesc:"先生とのライブレッスンです。次のページを開いて参加してください：",
   sessionCalendarSaved:"カレンダーファイルをダウンロードしました。開いて予定を追加してください。",
+  calendarChoiceTitle:"カレンダーに追加",
+  calendarChoiceNote:"ホーム画面のアプリからはカレンダーを直接開けません。方法を選んでください：",
+  calendarApple:"Appleカレンダー（.icsファイル）", calendarGoogle:"Googleカレンダー",
+  displayName:"表示名", saveDisplayName:"表示名を保存",
+  displayNameSaved:"表示名を保存しました。", displayNameEmpty:"表示名を入力してください。",
   joinGroupPrompt:"グループ「{name}」に参加しますか？",
   joinGroupPromptSub:"グループにずっと参加でき、先生が共有した自宅復習用のセットが見られます。",
   joinGroupYes:"はい、参加します", joinGroupNo:"いいえ、レッスンのみ",
@@ -1652,6 +1657,11 @@ en:{
   sessionTapDetails:"Tap to add to calendar or join",
   sessionCalendarDesc:"Live session with your teacher. Open this page and join the session:",
   sessionCalendarSaved:"Calendar file downloaded - open it to add the event.",
+  calendarChoiceTitle:"Add to calendar",
+  calendarChoiceNote:"From the home-screen app the calendar cannot open directly. Choose a method:",
+  calendarApple:"Apple Calendar (.ics file)", calendarGoogle:"Google Calendar",
+  displayName:"Display name", saveDisplayName:"Save name",
+  displayNameSaved:"Name saved.", displayNameEmpty:"Enter a name.",
   joinGroupPrompt:"Join the group {name}?",
   joinGroupPromptSub:"You will stay in the group and see sets the teacher shares for homework review.",
   joinGroupYes:"Yes, join", joinGroupNo:"No, lesson only",
@@ -2127,6 +2137,11 @@ pl:{
   sessionTapDetails:"Dotknij, aby dodać do kalendarza lub dołączyć",
   sessionCalendarDesc:"Sesja na żywo z nauczycielem. Otwórz stronę i dołącz do sesji:",
   sessionCalendarSaved:"Pobrano plik kalendarza — otwórz go, aby dodać wydarzenie.",
+  calendarChoiceTitle:"Dodaj do kalendarza",
+  calendarChoiceNote:"Z aplikacji na ekranie głównym kalendarz nie otwiera się bezpośrednio. Wybierz sposób:",
+  calendarApple:"Kalendarz Apple (plik .ics)", calendarGoogle:"Kalendarz Google",
+  displayName:"Nazwa wyświetlana", saveDisplayName:"Zapisz nazwę",
+  displayNameSaved:"Zapisano nazwę.", displayNameEmpty:"Wpisz nazwę.",
   joinGroupPrompt:"Dołączyć do grupy {name}?",
   joinGroupPromptSub:"Będziesz należeć do grupy na stałe i zobaczysz zestawy udostępnione przez nauczyciela do powtórki w domu.",
   joinGroupYes:"Tak, dołączam", joinGroupNo:"Nie, tylko lekcja",
@@ -19266,18 +19281,37 @@ async function sendGroupMessage(code, rawText){
    the home card until the end of the session day. */
 const SESSION_SITE_URL =
   "https://dariuszt007.github.io/polish-for-japanese/";
+function isStandaloneApp(){
+  return window.navigator.standalone === true ||
+    (window.matchMedia &&
+     window.matchMedia("(display-mode: standalone)").matches);
+}
+function downloadIcsFile(ics){
+  const blob = new Blob([ics],
+    {type:"text/calendar;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "polski-sesja.ics";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  toast(t("sessionCalendarSaved"));
+}
 function downloadSessionCalendar(item){
   if (!item.scheduledAt) return;
   const title = t("teacherNewsSession") +
     (LANG === "ja" ? "：" : ": ") + item.title;
+  const description = t("sessionCalendarDesc") + " " +
+    SESSION_SITE_URL +
+    (item.videoUrl ? "\n" + t("sessionCalendarVideo") + " " +
+      item.videoUrl : "") +
+    (item.videoPassword ? "\n" + t("sessionCalendarPassword") +
+      " " + item.videoPassword : "");
   const ics = buildSessionIcs({
     uid: "session-" + item.id + "@polish-for-japanese",
-    title,
-    description: t("sessionCalendarDesc") + " " + SESSION_SITE_URL +
-      (item.videoUrl ? "\n" + t("sessionCalendarVideo") + " " +
-        item.videoUrl : "") +
-      (item.videoPassword ? "\n" + t("sessionCalendarPassword") +
-        " " + item.videoPassword : ""),
+    title, description,
     url: SESSION_SITE_URL,
     location: item.videoUrl || "",
     scheduledAt: item.scheduledAt,
@@ -19287,6 +19321,37 @@ function downloadSessionCalendar(item){
   const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" &&
      navigator.maxTouchPoints > 1);
+  if (isIos && isStandaloneApp()){
+    /* Home-screen app on iPhone: navigating to a data:text/calendar
+       link silently does nothing there, so offer methods that work
+       from standalone — the .ics file download (iOS asks to save /
+       open it, opening adds the event) and a Google Calendar link,
+       which opens outside the app in Safari. */
+    const googleUrl = "https://calendar.google.com/calendar/render" +
+      "?action=TEMPLATE&text=" + encodeURIComponent(title) +
+      "&dates=" + icsUtc(item.scheduledAt) + "/" +
+      icsUtc(item.scheduledAt + 60 * 60 * 1000) +
+      "&details=" + encodeURIComponent(description) +
+      (item.videoUrl
+        ? "&location=" + encodeURIComponent(item.videoUrl) : "");
+    openModal('<button class="iconbtn close" data-close aria-label="' +
+      t("close") + '">✕</button>' +
+      "<h3>" + t("calendarChoiceTitle") + "</h3>" +
+      '<p class="sub">' + t("calendarChoiceNote") + "</p>" +
+      '<button class="btn block navy" id="calAppleBtn">' +
+        ICONS.calendar + t("calendarApple") + "</button>" +
+      '<div style="height:10px"></div>' +
+      '<a class="btn block ghost" id="calGoogleBtn" href="' +
+        esc(googleUrl) + '" target="_blank" rel="noopener">' +
+        ICONS.calendar + t("calendarGoogle") + "</a>");
+    bindClose();
+    $("#calAppleBtn").addEventListener("click", () => {
+      downloadIcsFile(ics);
+      closeModal();
+    });
+    $("#calGoogleBtn").addEventListener("click", closeModal);
+    return;
+  }
   if (isIos){
     /* iOS Safari opens a blob .ics as a blank white page and never
        offers the calendar. A data:text/calendar link tapped in the
@@ -19300,17 +19365,7 @@ function downloadSessionCalendar(item){
     a.remove();
     return;
   }
-  const blob = new Blob([ics],
-    {type:"text/calendar;charset=utf-8"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "polski-sesja.ics";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-  toast(t("sessionCalendarSaved"));
+  downloadIcsFile(ics);
 }
 function openSessionScreen(item){
   markTeacherNewsSeen("session", item.id);
@@ -19514,7 +19569,8 @@ async function saveSessionResult(p, earned){
     if (local){
       local.results = local.results || [];
       local.results.unshift({ uid: state.auth.uid,
-        nickname: state.user.nickname, mode: p.mode,
+        nickname: state.sessionNick || state.user.nickname,
+        mode: p.mode,
         score: p.score, correct: p.correct, total: p.words.length,
         createdAtMs: Date.now() });
     }
@@ -19524,7 +19580,8 @@ async function saveSessionResult(p, earned){
   try{
     await fbDb.collection("teacherSessions").doc(p.sessionPin)
       .collection("results").add({
-        uid: state.auth.uid, nickname: state.user.nickname,
+        uid: state.auth.uid,
+        nickname: state.sessionNick || state.user.nickname,
         mode: p.mode, score: p.score, correct: p.correct,
         total: p.words.length, xpEarned: earned,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -19625,6 +19682,11 @@ function finishSessionReading(){
 }
 function openJoin(session, opts){
   const startLesson = nick => {
+    /* The session pseudonym lives apart from the account nickname:
+       joining (or previewing) a session as e.g. a student must
+       never rename the signed-in account. Results are saved under
+       state.sessionNick; the account keeps its own name. */
+    state.sessionNick = nick;
     closeModal(); renderChrome();
     toast(t("welcome") + (LANG==="ja"?"、":", ") + nick);
     saveProgress();
@@ -19717,7 +19779,6 @@ function openJoin(session, opts){
       if (firebaseReady() && !fbAuth.currentUser){
         try{ await fbAuth.signInAnonymously(); }catch(e){}
       }
-      state.user.nickname = nick;
       const group = await sessionGroupToOffer(session);
       if (group) offerGroup(group, nick);
       else startLesson(nick);
@@ -20779,11 +20840,36 @@ function openAuth(){
           "</p>" : "") +
       (firebaseConfigured() ? "" :
         '<p class="sub" style="font-size:12.5px">' + t("firebaseOff") + "</p>") +
+      '<label class="flabel">' + t("displayName") +
+      '</label><input class="field" id="accountName" aria-label="' +
+      t("displayName") + '" value="' + esc(state.user.nickname) + '">' +
+      '<p class="err" id="accountNameErr"></p>' +
+      '<button class="btn block navy" id="accountNameSaveBtn">' +
+        t("saveDisplayName") + "</button>" +
+      '<div style="height:10px"></div>' +
       '<button class="btn block ghost" id="accountSettingsBtn">' +
         ICONS.gear + t("settings") + "</button>" +
       '<div style="height:10px"></div>' +
       '<button class="btn block red" id="signOutBtn">' + t("signOut") + "</button>");
     bindClose();
+    $("#accountNameSaveBtn").addEventListener("click", async () => {
+      const name = $("#accountName").value.trim();
+      if (!name || GENERIC_NICKS.includes(name)){
+        $("#accountNameErr").textContent = t("displayNameEmpty");
+        return;
+      }
+      state.user.nickname = name;
+      saveProgress(true);
+      saveLoginHint(name, state.auth.email);
+      if (firebaseReady() && fbAuth.currentUser &&
+          !fbAuth.currentUser.isAnonymous){
+        try{ await fbAuth.currentUser.updateProfile(
+          {displayName:name}); }catch(e){}
+      }
+      renderChrome();
+      toast(t("displayNameSaved"));
+      openAuth();
+    });
     $("#accountSettingsBtn").addEventListener("click", openSettings);
     $("#signOutBtn").addEventListener("click", signOutFlow);
     return;
