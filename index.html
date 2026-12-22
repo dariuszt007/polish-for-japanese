@@ -76,13 +76,25 @@ input[type="checkbox"]{min-height:0}
 .statpill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-family:Sora;font-weight:800;font-size:14px}
 .statpill svg{width:18px;height:18px}
 .loginbtn{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;flex:none}
-.settingsbtn{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 13px;font-weight:800;font-size:14px;flex:none;color:var(--ink)}
-.settingsbtn svg{width:19px;height:19px;flex:none}
-.settingsbtn:hover{border-color:var(--blue);color:var(--blue)}
 .bellbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 11px;flex:none;color:var(--ink);cursor:pointer}
 .bellbtn svg{width:19px;height:19px;flex:none}
 .bellbtn:hover{border-color:var(--blue);color:var(--blue)}
 .bellbadge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;border:2px solid var(--bg);line-height:1}
+/* lesson calendar (top-bar calendar icon, same sheet as bell/account) */
+.calhead{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
+.calhead b{flex:1;text-align:center;font-size:17px;font-weight:900;text-transform:capitalize}
+.calnavbtn{width:42px;height:42px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:20px;font-weight:900;color:var(--ink);flex:none}
+.calnavbtn:hover{color:var(--blue)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.caldow{text-align:center;font-size:12px;font-weight:900;color:var(--muted);padding:4px 0}
+.calday{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;font-weight:800;font-size:15px;color:var(--ink);background:var(--card2);min-height:0;padding:0}
+.calday.blank{background:none}
+.calday.lesson{background:var(--purple);color:#fff;cursor:pointer}
+.calday.today{box-shadow:inset 0 0 0 3px var(--red)}
+.calcount{position:absolute;top:3px;right:4px;font-size:10.5px;font-weight:900;background:#fff;color:var(--purple-d);border-radius:999px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px;line-height:1}
+.callist{display:grid;gap:12px;margin-top:18px}
+.callist .sessioncard{padding:16px}
+#accountSettingsBtn svg,#guestSettingsBtn svg,.sessionbtns .btn svg{width:20px;height:20px;flex:none}
 .ratehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .ratehead label{font-weight:900;font-size:16px}
 .ratevalue{background:var(--card2);border-radius:10px;padding:5px 12px;font-family:Sora;font-weight:800;font-size:16px;min-width:64px;text-align:center}
@@ -104,9 +116,7 @@ input[type="checkbox"]{min-height:0}
   .statpill{padding:6px 9px;font-size:13px;gap:4px}
   .statpill svg{width:15px;height:15px}
   .loginbtn{padding:7px 11px;font-size:13px}
-  .settingsbtn{padding:7px 9px}
   .bellbtn{padding:7px 8px}
-  .settingsbtn .settingslabel{display:none}
   .levelbadge{display:none}
 }
 .progresswrap{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
@@ -840,8 +850,14 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     "none"|"groups"|"all", sharedGroups)
      teacherGroups/{kod}            grupa/klasa: name, ownerUid, members[],
                                     memberNames{uid:nick}; kod = ID dokumentu;
-                                    opcjonalnie activeSession {pin, teacherId,
-                                    ownerUid, groupName, scheduledAt,
+                                    opcjonalnie activeSessions[] (lista
+                                    ogłoszeń sesji połączonych z grupą —
+                                    grupa może mieć kilka zaplanowanych
+                                    lekcji, np. dwie tego samego dnia)
+                                    i activeSession (najnowsze ogłoszenie,
+                                    dla starszych wersji strony); każde
+                                    ogłoszenie: {pin, teacherId, ownerUid,
+                                    groupName, scheduledAt,
                                     reminderMinutes, videoUrl,
                                     videoPassword, createdAt, updatedAt}
                                     (ms) — ogłoszenie sesji połączonej z grupą:
@@ -926,7 +942,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.2";
+const BUILD_VERSION = "2026-12-23.3";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1118,6 +1134,8 @@ ja:{
   sessionReminder:"リマインダー", reminderNone:"なし", reminder15:"15分前",
   reminder60:"1時間前", reminderDay:"1日前",
   upcomingSession:"次のセッション", addToCalendar:"カレンダーに追加",
+  lessonCalendar:"レッスンカレンダー", calendarEmpty:"予定されているレッスンはありません。",
+  calendarPrevMonth:"前の月", calendarNextMonth:"次の月", calendarToday:"今日",
   sessionVideo:"ビデオ通話",
   sessionVideoHint:"任意で会議のリンク（Zoom・Google Meet・Teams）を追加できます。生徒にはセッション画面と次のセッションのカードに大きな「ビデオ通話に参加」ボタンが表示され、リンクとパスワードはカレンダーの予定にも入ります。",
   sessionVideoUrl:"ビデオ通話のリンク",
@@ -1579,6 +1597,8 @@ en:{
   sessionReminder:"Reminder", reminderNone:"No reminder", reminder15:"15 minutes before",
   reminder60:"1 hour before", reminderDay:"1 day before",
   upcomingSession:"Upcoming session", addToCalendar:"Add to calendar",
+  lessonCalendar:"Lesson calendar", calendarEmpty:"No lessons scheduled.",
+  calendarPrevMonth:"Previous month", calendarNextMonth:"Next month", calendarToday:"Today",
   sessionVideo:"Video call",
   sessionVideoHint:"Optionally add a meeting link (Zoom, Google Meet, Teams). Students get a big \"Join the video call\" button on the session screen and the upcoming-session card, and the link and password also go into their calendar event.",
   sessionVideoUrl:"Video call link",
@@ -2040,6 +2060,8 @@ pl:{
   sessionReminder:"Przypomnienie", reminderNone:"Brak przypomnienia", reminder15:"15 minut przed",
   reminder60:"1 godzinę przed", reminderDay:"1 dzień przed",
   upcomingSession:"Nadchodząca sesja", addToCalendar:"Dodaj do kalendarza",
+  lessonCalendar:"Kalendarz lekcji", calendarEmpty:"Brak zaplanowanych lekcji.",
+  calendarPrevMonth:"Poprzedni miesiąc", calendarNextMonth:"Następny miesiąc", calendarToday:"Dziś",
   sessionVideo:"Rozmowa wideo",
   sessionVideoHint:"Opcjonalnie dodaj link do spotkania (Zoom, Google Meet, Teams). Uczeń zobaczy duży przycisk „Dołącz do rozmowy wideo” na ekranie sesji i na karcie nadchodzącej sesji, a link i hasło trafią też do wydarzenia w jego kalendarzu.",
   sessionVideoUrl:"Link do rozmowy wideo",
@@ -8076,9 +8098,9 @@ function renderChrome(){
       '<span class="statpill">' + ICONS.star + u.xp + ' ' + t("xp") + '</span>' +
       '<span class="statpill">' + ICONS.flame + effectiveStreak() + '</span>' +
       teacherNewsBellHtml() +
-      '<button class="settingsbtn" id="settingsBtn" aria-label="' + t("settings") +
-        '" title="' + t("settings") + '">' + ICONS.gear +
-        '<span class="settingslabel">' + t("settings") + '</span></button>' +
+      '<button class="bellbtn" id="calendarBtn" aria-label="' +
+        esc(t("lessonCalendar")) + '" title="' +
+        esc(t("lessonCalendar")) + '">' + ICONS.calendar + '</button>' +
       '<button class="loginbtn" id="loginBtn">' +
         (state.auth.role === "guest" ? t("login") : t("account")) + '</button>' +
     '</div>' +
@@ -8086,7 +8108,7 @@ function renderChrome(){
       lp.done + "/" + lp.total + " " + t("lessons") + '</span></div>' +
       '<div class="bar"><i style="width:' + lp.pct + '%"></i></div></div>';
   $("#loginBtn").addEventListener("click", openAuth);
-  $("#settingsBtn").addEventListener("click", openSettings);
+  $("#calendarBtn").addEventListener("click", openLessonCalendar);
   const bellBtn = $("#teacherNewsBtn");
   if (bellBtn) bellBtn.addEventListener("click", openTeacherNews);
 }
@@ -17742,8 +17764,22 @@ function sessionJoinNeedsConfirm(item, now){
 }
 const activeSessionId = a => a && a.pin
   ? a.pin + "@" + (stampMs(a.createdAt) || stampMs(a.updatedAt)) : "";
+/* Pure core: every session announcement on a group document. A
+   group may carry several planned lessons at once (activeSessions,
+   e.g. two lessons on the same day); activeSession alone is the
+   older single-announcement shape and still counts when the list
+   does not carry its PIN. */
+function groupAnnouncements(g){
+  const list = Array.isArray(g && g.activeSessions)
+    ? g.activeSessions.slice() : [];
+  const single = g && g.activeSession;
+  if (single && single.pin &&
+      !list.some(a => a && a.pin === single.pin))
+    list.push(single);
+  return list.filter(a => a && a.pin);
+}
 /* Pure core: session items from the student's own groups. groups
-   are the loaded group documents ({code, name, activeSession});
+   are the loaded group documents ({code, name, activeSessions});
    only somebody else's announcement still inside its visible
    window is listed. Read items stay listed (seen:true) until the
    window ends — only the badge ignores them. at is the planned
@@ -17751,27 +17787,28 @@ const activeSessionId = a => a && a.pin
 function sessionNewsItems(groups, seen, now, uid){
   const out = [], done = new Set();
   (groups || []).forEach(g => {
-    const a = g && g.activeSession;
-    const id = activeSessionId(a);
-    if (!id || done.has(id)) return;
-    done.add(id);
-    if (uid && a.ownerUid === uid) return;
-    const announcedAt = stampMs(a.updatedAt) || stampMs(a.createdAt);
-    const scheduledAt = stampMs(a.scheduledAt);
-    if (!announcedAt && !scheduledAt) return;
-    if (announcedAt && announcedAt - now > 5 * 60 * 1000) return;
-    if (now > sessionVisibleUntil(a)) return;
-    out.push({ kind:"session", id, pin:a.pin,
-               teacherId:a.teacherId || "", groupCode:g.code,
-               title:g.name || a.groupName || g.code,
-               at: scheduledAt || announcedAt,
-               announcedAt, scheduledAt,
-               reminderMinutes: normalizeReminderMinutes(
-                 a.reminderMinutes),
-               videoUrl: normalizeVideoUrl(a.videoUrl) || "",
-               videoPassword: normalizeVideoPassword(
-                 a.videoPassword),
-               seen: teacherNewsKey("session", id) in (seen || {}) });
+    groupAnnouncements(g).forEach(a => {
+      const id = activeSessionId(a);
+      if (!id || done.has(id)) return;
+      done.add(id);
+      if (uid && a.ownerUid === uid) return;
+      const announcedAt = stampMs(a.updatedAt) || stampMs(a.createdAt);
+      const scheduledAt = stampMs(a.scheduledAt);
+      if (!announcedAt && !scheduledAt) return;
+      if (announcedAt && announcedAt - now > 5 * 60 * 1000) return;
+      if (now > sessionVisibleUntil(a)) return;
+      out.push({ kind:"session", id, pin:a.pin,
+                 teacherId:a.teacherId || "", groupCode:g.code,
+                 title:g.name || a.groupName || g.code,
+                 at: scheduledAt || announcedAt,
+                 announcedAt, scheduledAt,
+                 reminderMinutes: normalizeReminderMinutes(
+                   a.reminderMinutes),
+                 videoUrl: normalizeVideoUrl(a.videoUrl) || "",
+                 videoPassword: normalizeVideoPassword(
+                   a.videoPassword),
+                 seen: teacherNewsKey("session", id) in (seen || {}) });
+    });
   });
   return out;
 }
@@ -17779,28 +17816,33 @@ function sessionNewsItems(groups, seen, now, uid){
    groups (fresh or not), so seen entries are pruned only once the
    announcement is gone or replaced. */
 function liveSessionNewsIds(groups){
-  return (groups || []).map(g => activeSessionId(g && g.activeSession))
+  return (groups || [])
+    .flatMap(g => groupAnnouncements(g).map(activeSessionId))
     .filter(Boolean);
 }
 /* Pure core: what generating/updating a session writes to group
    documents. prev is the session's previous {groupCode, pin} (or
-   null); existing is the announcement already on the target group.
-   Moving/unlinking clears the old group (only if its announcement
-   still carries the old PIN — checked again at write time); a fresh
-   generation always starts a new announcement, an update of the
-   same PIN keeps createdAt so it does not re-ring. No group: no
-   announcement at all. */
+   null); existing is the announcement list already on the target
+   group. The new announcement replaces the same PIN and sits next
+   to the group's other planned lessons (two lessons on one day =
+   two announcements); expired ones are pruned. Moving/unlinking
+   clears the old group (only that PIN — checked again at write
+   time); a fresh generation always starts a new announcement, an
+   update of the same PIN keeps createdAt so it does not re-ring.
+   No group: no announcement at all. */
 function planSessionAnnouncement(session, prev, existing, now, fresh,
                                  ownerUid){
   const clear = prev && prev.groupCode &&
       prev.groupCode !== (session.groupCode || "")
     ? { code: prev.groupCode, pin: prev.pin } : null;
   if (!session.groupCode) return { clear, set: null };
+  const list = Array.isArray(existing) ? existing : [];
+  const samePin = list.find(a => a && a.pin === session.pin);
   let createdAt = now;
-  if (!fresh && existing && existing.pin === session.pin)
-    createdAt = stampMs(existing.createdAt) ||
-                stampMs(existing.updatedAt) || now;
-  return { clear, set: { code: session.groupCode, announcement: {
+  if (!fresh && samePin)
+    createdAt = stampMs(samePin.createdAt) ||
+                stampMs(samePin.updatedAt) || now;
+  const announcement = {
     pin: session.pin, teacherId: session.teacherId || "",
     ownerUid: ownerUid || "", groupName: session.groupName || "",
     scheduledAt: stampMs(session.scheduledAt),
@@ -17808,7 +17850,14 @@ function planSessionAnnouncement(session, prev, existing, now, fresh,
       session.reminderMinutes),
     videoUrl: normalizeVideoUrl(session.videoUrl) || "",
     videoPassword: normalizeVideoPassword(session.videoPassword),
-    createdAt, updatedAt: now } } };
+    createdAt, updatedAt: now };
+  const announcements = list
+    .filter(a => a && a.pin && a.pin !== session.pin &&
+                 sessionVisibleUntil(a) >= now)
+    .slice(-19)
+    .concat([announcement]);
+  return { clear, set: { code: session.groupCode, announcement,
+                         announcements } };
 }
 /* Pure core: the session fetched by PIN must still be the announced
    one (same PIN, teacher and group) before a bell tap enters it. */
@@ -18114,6 +18163,187 @@ function bindUpcomingSessions(root){
       if (item) requestJoinSession(item, false);
     }));
 }
+/* ---- lesson calendar (top-bar calendar icon) ----
+   Same sheet as the bell and the account window. The lessons come
+   automatically from the planned group sessions (activeSession with
+   scheduledAt): a student sees the sessions of every group they
+   belong to, the teacher sees the sessions of their own groups,
+   guests (and anyone without a planned lesson) get the empty note.
+   A group document carries every planned lesson of the group, so
+   two lessons on the same day (same group or not) list as two
+   cards sorted by time; the month grid marks the day and badges
+   the count. */
+function calendarSessionItems(){
+  const role = state.auth.role;
+  if (role !== "student" && role !== "teacher") return [];
+  const groups = role === "teacher" ? DB.teacherGroups : DB.myGroups;
+  return sessionNewsItems(groups, state.teacherNews.seen, Date.now(),
+      role === "teacher" ? "" : state.auth.uid)
+    .filter(it => it.scheduledAt)
+    .sort((a,b) => a.scheduledAt - b.scheduledAt);
+}
+/* Opening the calendar re-reads the group documents first, like the
+   bell does, so a lesson planned while the page was open shows up
+   without a reload. */
+async function refreshGroupsForCalendar(){
+  if (state.auth.role === "student"){
+    await refreshMyGroupsForNews(true);
+    return;
+  }
+  if (state.auth.role !== "teacher" || groupsLocal() ||
+      !state.auth.uid) return;
+  try{
+    const snap = await fbDb.collection("teacherGroups")
+      .where("ownerUid", "==", state.auth.uid).get();
+    DB.teacherGroups = snap.docs.map(d => ({code:d.id, ...d.data()}));
+  }catch(e){ console.warn("refresh teacher groups for calendar", e); }
+}
+let calendarMonth = null;   /* Date at the 1st of the shown month */
+const calDayKey = ms => {
+  const d = new Date(ms);
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+};
+async function openLessonCalendar(){
+  await refreshGroupsForCalendar();
+  renderChrome();
+  const items = calendarSessionItems();
+  const now = new Date();
+  /* Open on the month of the first planned lesson when it is not
+     this month, so its marked day is visible at once. */
+  const first = items.length ? new Date(items[0].scheduledAt) : now;
+  calendarMonth = new Date(first.getFullYear(), first.getMonth(), 1);
+  renderLessonCalendar();
+}
+function renderLessonCalendar(){
+  const items = calendarSessionItems();
+  const locale = LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB"
+    : "ja-JP";
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+  const todayKey = calDayKey(Date.now());
+  const byDay = {};
+  items.forEach(it => {
+    const key = calDayKey(it.scheduledAt);
+    (byDay[key] = byDay[key] || []).push(it);
+  });
+  /* Weekday header, Monday first (2024-01-01 was a Monday). */
+  let grid = "";
+  for (let i = 0; i < 7; i++)
+    grid += '<span class="caldow">' + esc(new Date(2024, 0, 1 + i)
+      .toLocaleDateString(locale, {weekday:"short"})) + "</span>";
+  const firstDow = (new Date(year, month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  for (let i = 0; i < firstDow; i++)
+    grid += '<span class="calday blank"></span>';
+  for (let day = 1; day <= daysInMonth; day++){
+    const key = year + "-" + (month + 1) + "-" + day;
+    const dayItems = byDay[key] || [];
+    const cls = "calday" + (dayItems.length ? " lesson" : "") +
+      (key === todayKey ? " today" : "");
+    const label = new Date(year, month, day)
+      .toLocaleDateString(locale,
+        {weekday:"long", day:"numeric", month:"long", year:"numeric"}) +
+      (key === todayKey ? " (" + t("calendarToday") + ")" : "") +
+      (dayItems.length ? " · " + dayItems.map(it => it.title)
+        .join(", ") : "");
+    grid += dayItems.length
+      ? '<button type="button" class="' + cls + '" data-cal-day="' +
+        key + '" aria-label="' + esc(label) + '">' + day +
+        (dayItems.length > 1 ? '<span class="calcount">' +
+          dayItems.length + "</span>" : "") + "</button>"
+      : '<span class="' + cls + '" aria-label="' + esc(label) +
+        '">' + day + "</span>";
+  }
+  const isTeacher = state.auth.role === "teacher";
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    "<h3>" + t("lessonCalendar") + "</h3>" +
+    '<div class="calhead">' +
+    '<button type="button" class="calnavbtn" id="calPrevBtn" ' +
+      'aria-label="' + esc(t("calendarPrevMonth")) + '">‹</button>' +
+    "<b>" + esc(calendarMonth.toLocaleDateString(locale,
+      {month:"long", year:"numeric"})) + "</b>" +
+    '<button type="button" class="calnavbtn" id="calNextBtn" ' +
+      'aria-label="' + esc(t("calendarNextMonth")) + '">›</button>' +
+    "</div>" +
+    '<div class="calgrid">' + grid + "</div>" +
+    (items.length
+      ? '<div class="callist">' + items.map(it =>
+          '<div class="card sessioncard" data-cal-card="' +
+            calDayKey(it.scheduledAt) + '">' +
+          '<p class="sessiongroup">' + esc(it.title) + "</p>" +
+          '<p class="sessionwhen">' +
+            esc(formatSessionWhen(it.scheduledAt)) + "</p>" +
+          (it.reminderMinutes
+            ? '<p class="sub" style="margin:0;font-weight:800;' +
+              'color:var(--ink)">' + t("sessionReminder") +
+              (LANG==="ja"?"：":": ") +
+              t(reminderLabelKey(it.reminderMinutes)) + "</p>" : "") +
+          sessionVideoHtml(it) +
+          '<div class="sessionbtns">' +
+          '<button class="btn navy" data-cal-add="' + esc(it.id) +
+            '">' + ICONS.calendar + t("addToCalendar") + "</button>" +
+          (!isTeacher && calDayKey(it.scheduledAt) === todayKey
+            ? '<button class="btn" data-cal-join="' + esc(it.id) +
+              '">' + ICONS.play + t("joinSession") + "</button>" : "") +
+          "</div></div>").join("") + "</div>"
+      : '<p class="sub" style="margin:18px 0 0">' +
+        t("calendarEmpty") + "</p>"));
+  bindClose();
+  $("#calPrevBtn").addEventListener("click", () => {
+    calendarMonth = new Date(year, month - 1, 1);
+    renderLessonCalendar();
+  });
+  $("#calNextBtn").addEventListener("click", () => {
+    calendarMonth = new Date(year, month + 1, 1);
+    renderLessonCalendar();
+  });
+  /* Tapping a marked day scrolls to that day's first lesson card. */
+  $$("#sheet [data-cal-day]").forEach(b =>
+    b.addEventListener("click", () => {
+      const card = $('#sheet [data-cal-card="' + b.dataset.calDay +
+        '"]');
+      if (card) card.scrollIntoView({behavior:"smooth",
+        block:"center"});
+    }));
+  bindSessionVideoCopy($("#sheet"), id => calendarSessionItems()
+    .find(it => it.id === id));
+  $$("#sheet [data-cal-add]").forEach(b =>
+    b.addEventListener("click", () => {
+      const item = calendarSessionItems()
+        .find(it => it.id === b.dataset.calAdd);
+      if (item) downloadSessionCalendar(item);
+    }));
+  $$("#sheet [data-cal-join]").forEach(b =>
+    b.addEventListener("click", () => {
+      const item = calendarSessionItems()
+        .find(it => it.id === b.dataset.calJoin);
+      if (!item) return;
+      /* Joining later today still asks first; waiting returns to
+         the calendar instead of closing it. */
+      if (!sessionJoinNeedsConfirm(item, Date.now())){
+        enterSessionFromNews(item);
+        return;
+      }
+      openModal('<button class="iconbtn close" data-close ' +
+        'aria-label="' + t("close") + '">✕</button>' +
+        "<h3>" + t("joinSession") + "</h3>" +
+        '<p class="sessionearly" style="margin-top:0">' +
+          esc(t("sessionStartsAt").replace("{when}",
+            formatSessionWhen(item.scheduledAt))) + "</p>" +
+        '<p class="sub">' + t("joinEarlyQuestion") + "</p>" +
+        '<div class="grid2" style="margin-top:16px">' +
+        '<button class="btn red" id="calJoinAnywayBtn">' +
+          t("joinAnyway") + "</button>" +
+        '<button class="btn ghost" id="calJoinWaitBtn">' +
+          t("cancel") + "</button></div>");
+      bindClose();
+      $("#calJoinAnywayBtn").addEventListener("click", () =>
+        enterSessionFromNews(item));
+      $("#calJoinWaitBtn").addEventListener("click",
+        renderLessonCalendar);
+    }));
+}
 /* ---- student home card + material reader ---- */
 function materialsCardHtml(){
   if (state.auth.role === "teacher") return "";
@@ -18309,44 +18539,62 @@ async function copyText(text){
    PIN. Preview mode mirrors the same field on the local group.
    Returns false when the announcement could not be saved, so the
    teacher knows students will not see it in the bell. */
-function mirrorGroupAnnouncement(code, announcement){
+function mirrorGroupAnnouncement(code, announcement, announcements){
   const g = DB.teacherGroups.find(x => x.code === code);
-  if (g){
-    if (announcement) g.activeSession = announcement;
-    else delete g.activeSession;
-  }
+  if (!g) return;
+  if (announcement) g.activeSession = announcement;
+  else delete g.activeSession;
+  if (announcements && announcements.length)
+    g.activeSessions = announcements;
+  else delete g.activeSessions;
 }
+/* Remove one PIN's announcement from a group, keeping the group's
+   other planned lessons; activeSession falls back to the newest
+   remaining announcement for older page versions. */
 async function clearGroupAnnouncement(code, pin){
   if (!code || !pin) return;
   if (groupsLocal()){
     const g = DB.localGroups[code];
-    if (g && g.activeSession && g.activeSession.pin === pin){
+    if (!g) return;
+    const remaining = groupAnnouncements(g)
+      .filter(a => a.pin !== pin);
+    if (remaining.length === groupAnnouncements(g).length) return;
+    if (remaining.length){
+      g.activeSessions = remaining;
+      g.activeSession = remaining[remaining.length - 1];
+    } else {
+      delete g.activeSessions;
       delete g.activeSession;
-      mirrorGroupAnnouncement(code, null);
     }
+    mirrorGroupAnnouncement(code,
+      remaining[remaining.length - 1] || null, remaining);
     return;
   }
   const ref = fbDb.collection("teacherGroups").doc(code);
   const doc = await ref.get();
-  if (doc.exists && doc.data().activeSession &&
-      doc.data().activeSession.pin === pin){
-    await ref.update({
-      activeSession: firebase.firestore.FieldValue.delete() });
-    mirrorGroupAnnouncement(code, null);
-  }
+  if (!doc.exists) return;
+  const current = groupAnnouncements(doc.data());
+  const remaining = current.filter(a => a.pin !== pin);
+  if (remaining.length === current.length) return;
+  await ref.update({
+    activeSessions: remaining,
+    activeSession: remaining.length
+      ? remaining[remaining.length - 1]
+      : firebase.firestore.FieldValue.delete() });
+  mirrorGroupAnnouncement(code,
+    remaining[remaining.length - 1] || null, remaining);
 }
 async function announceSessionToGroup(session, prev, fresh){
   try{
-    let existing = null;
-    if (!fresh && session.groupCode){
+    let existing = [];
+    if (session.groupCode){
       if (groupsLocal()){
-        const g = DB.localGroups[session.groupCode];
-        existing = (g && g.activeSession) || null;
+        existing = groupAnnouncements(
+          DB.localGroups[session.groupCode]);
       } else {
         const doc = await fbDb.collection("teacherGroups")
           .doc(session.groupCode).get();
-        existing = doc.exists ? (doc.data().activeSession || null)
-                              : null;
+        existing = doc.exists ? groupAnnouncements(doc.data()) : [];
       }
     }
     const plan = planSessionAnnouncement(session, prev, existing,
@@ -18358,11 +18606,14 @@ async function announceSessionToGroup(session, prev, fresh){
       const g = DB.localGroups[plan.set.code];
       if (!g) return false;
       g.activeSession = plan.set.announcement;
+      g.activeSessions = plan.set.announcements;
     } else {
       await fbDb.collection("teacherGroups").doc(plan.set.code)
-        .update({ activeSession: plan.set.announcement });
+        .update({ activeSession: plan.set.announcement,
+                  activeSessions: plan.set.announcements });
     }
-    mirrorGroupAnnouncement(plan.set.code, plan.set.announcement);
+    mirrorGroupAnnouncement(plan.set.code, plan.set.announcement,
+      plan.set.announcements);
     return true;
   }catch(e){
     console.warn("announce session to group", e);
@@ -19861,8 +20112,12 @@ function openAuth(){
           "</p>" : "") +
       (firebaseConfigured() ? "" :
         '<p class="sub" style="font-size:12.5px">' + t("firebaseOff") + "</p>") +
+      '<button class="btn block ghost" id="accountSettingsBtn">' +
+        ICONS.gear + t("settings") + "</button>" +
+      '<div style="height:10px"></div>' +
       '<button class="btn block red" id="signOutBtn">' + t("signOut") + "</button>");
     bindClose();
+    $("#accountSettingsBtn").addEventListener("click", openSettings);
     $("#signOutBtn").addEventListener("click", signOutFlow);
     return;
   }
@@ -19887,6 +20142,8 @@ function openAuth(){
     '<button type="submit" class="btn block" id="authLogin">' + t("emailLogin") + "</button>" +
     '<div style="height:10px"></div><button type="button" class="btn block navy" id="authRegister">' + t("register") + "</button>" +
     '<div style="height:10px"></div><button type="button" class="btn block ghost" id="authGuest">' + t("guestContinue") + "</button></form>" +
+    '<div style="height:10px"></div><button type="button" class="btn block ghost" id="guestSettingsBtn">' +
+      ICONS.gear + t("settings") + "</button>" +
     (firebaseConfigured()
       ? ""
       : '<div class="previewbox"><p><b>' + t("firebaseOffTitle") + "</b><br>" +
@@ -19908,6 +20165,7 @@ function openAuth(){
     emailAuthFlow(true);
   });
   $("#authGuest").addEventListener("click", guestFlow);
+  $("#guestSettingsBtn").addEventListener("click", openSettings);
   $("#authForgot").addEventListener("click", forgotPasswordFlow);
   const ps = $("#previewStudentBtn"), pt = $("#previewTeacherBtn");
   if (ps) ps.addEventListener("click", () =>
