@@ -888,7 +888,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.10";
+const BUILD_VERSION = "2026-12-22.11";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1111,13 +1111,19 @@ ja:{
   welcome:"ようこそ", savedWord:"マイ単語帳に追加しました", removedWord:"マイ単語帳から外しました",
   wordAdded:"単語を追加しました。すべてのモードで使えます。",
   achFirst:"はじめの一歩", achFirstSub:"はじめて学習を完了する",
-  achWords:"単語コレクター", achWordsSub:"マイ単語帳に10語保存する",
-  achQuiz:"クイズマスター", achQuizSub:"クイズで500点以上取る",
-  achStreak:"継続は力なり", achStreakSub:"3日連続で学習する",
-  achTyping:"タイピング達人", achTypingSub:"タイピングで5問正解する",
-  achListen:"聞き取り上手", achListenSub:"リスニングで5問正解する",
+  achWords:"単語コレクター", achWordsSub:"マイ単語帳に50語保存する",
+  achQuiz:"クイズマスター", achQuizSub:"クイズで2000点以上取る",
+  achStreak:"継続は力なり", achStreakSub:"7日連続で学習する",
+  achTyping:"タイピング達人", achTypingSub:"タイピングで50問正解する",
+  achListen:"聞き取り上手", achListenSub:"リスニングで50問正解する",
   achUnit:"ユニット制覇", achUnitSub:"ユニットを1つ完了する",
-  achXp:"XPハンター", achXpSub:"合計300XPを獲得する",
+  achXp:"XPハンター", achXpSub:"合計3000XPを獲得する",
+  achLevel:"レベル制覇", achLevelSub:"レベル全体を完了する（レッスン＋モード教材の60%超を3モード以上で）",
+  achModesMaster:"モードマスター", achModesMasterSub:"1つのレベルのモード教材を60%超クリアする",
+  achThreeModes:"3つのモード", achThreeModesSub:"1つのレベルで3種類のモードで練習する",
+  achA0:"ゼロからのスタート", achA0Sub:"A0コースのレッスンをすべて完了する",
+  achConv80:"会話の達人", achConv80Sub:"会話シナリオで80%以上を取る",
+  achStreak30:"30日連続", achStreak30Sub:"30日連続で学習する",
   reviewTitle:"今日の復習", reviewSub:"間隔反復（SRS）で、忘れかけた単語から復習します。",
   learnedWords:"学習した単語", totalXp:"合計XP", streak:"連続日数",
   pathSub:"A0からC2まで順番に進みましょう。レベル修了には、そのレベルのレッスン完了と、モード教材の60％超（3つ以上のモードで）の正解が必要です。",
@@ -1541,13 +1547,19 @@ en:{
   welcome:"Welcome", savedWord:"Added to my vocabulary", removedWord:"Removed from my vocabulary",
   wordAdded:"Word added. It is now available in every mode.",
   achFirst:"First step", achFirstSub:"Finish your first study session",
-  achWords:"Word collector", achWordsSub:"Save 10 words to my vocabulary",
-  achQuiz:"Quiz master", achQuizSub:"Score 500+ in a quiz",
-  achStreak:"Consistency", achStreakSub:"Learn 3 days in a row",
-  achTyping:"Typing pro", achTypingSub:"Get 5 typing answers right",
-  achListen:"Good ear", achListenSub:"Get 5 listening answers right",
+  achWords:"Word collector", achWordsSub:"Save 50 words to my vocabulary",
+  achQuiz:"Quiz master", achQuizSub:"Score 2000+ in a quiz",
+  achStreak:"Consistency", achStreakSub:"Learn 7 days in a row",
+  achTyping:"Typing pro", achTypingSub:"Get 50 typing answers right",
+  achListen:"Good ear", achListenSub:"Get 50 listening answers right",
   achUnit:"Unit cleared", achUnitSub:"Complete one unit",
-  achXp:"XP hunter", achXpSub:"Earn 300 XP in total",
+  achXp:"XP hunter", achXpSub:"Earn 3000 XP in total",
+  achLevel:"Level completed", achLevelSub:"Finish a whole level: lessons plus over 60% of Modes in at least 3 modes",
+  achModesMaster:"Modes master", achModesMasterSub:"Clear over 60% of one level's Modes material",
+  achThreeModes:"Three modes", achThreeModesSub:"Practise in 3 different modes at one level",
+  achA0:"Start from zero", achA0Sub:"Complete all A0 course lessons",
+  achConv80:"Confident speaker", achConv80Sub:"Finish a conversation scenario with 80% or more",
+  achStreak30:"30-day streak", achStreak30Sub:"Learn 30 days in a row",
   reviewTitle:"Daily review", reviewSub:"Spaced repetition brings back words just before you forget them.",
   learnedWords:"Words learned", totalXp:"Total XP", streak:"Day streak",
   pathSub:"Move from A0 to C2 in order. A level is complete when its lessons are done and over 60% of its Modes material is solved correctly, in at least 3 modes.",
@@ -1971,13 +1983,19 @@ pl:{
   welcome:"Witaj", savedWord:"Dodano do mojego słownictwa", removedWord:"Usunięto z mojego słownictwa",
   wordAdded:"Słowo dodane. Działa we wszystkich trybach.",
   achFirst:"Pierwszy krok", achFirstSub:"Ukończ pierwszą sesję nauki",
-  achWords:"Kolekcjoner słów", achWordsSub:"Zapisz 10 słów",
-  achQuiz:"Mistrz quizu", achQuizSub:"Zdobądź 500+ pkt w quizie",
-  achStreak:"Systematyczność", achStreakSub:"Ucz się 3 dni z rzędu",
-  achTyping:"Mistrz pisania", achTypingSub:"5 poprawnych odpowiedzi w pisaniu",
-  achListen:"Dobry słuch", achListenSub:"5 poprawnych w słuchaniu",
+  achWords:"Kolekcjoner słów", achWordsSub:"Zapisz 50 słów",
+  achQuiz:"Mistrz quizu", achQuizSub:"Zdobądź 2000+ pkt w quizie",
+  achStreak:"Systematyczność", achStreakSub:"Ucz się 7 dni z rzędu",
+  achTyping:"Mistrz pisania", achTypingSub:"50 poprawnych odpowiedzi w pisaniu",
+  achListen:"Dobry słuch", achListenSub:"50 poprawnych w słuchaniu",
   achUnit:"Jednostka ukończona", achUnitSub:"Ukończ jedną jednostkę",
-  achXp:"Łowca XP", achXpSub:"Zdobądź łącznie 300 XP",
+  achXp:"Łowca XP", achXpSub:"Zdobądź łącznie 3000 XP",
+  achLevel:"Poziom ukończony", achLevelSub:"Zalicz cały poziom: lekcje i ponad 60% Trybów w min. 3 trybach",
+  achModesMaster:"Mistrz Trybów", achModesMasterSub:"Zrób ponad 60% materiału Trybów jednego poziomu",
+  achThreeModes:"Trzy tryby", achThreeModesSub:"Ćwicz w 3 różnych trybach na jednym poziomie",
+  achA0:"Start od zera", achA0Sub:"Ukończ wszystkie lekcje kursu A0",
+  achConv80:"Pewny rozmówca", achConv80Sub:"Ukończ scenariusz rozmowy z wynikiem 80% lub więcej",
+  achStreak30:"Seria 30 dni", achStreak30Sub:"Ucz się 30 dni z rzędu",
   reviewTitle:"Codzienna powtórka", reviewSub:"System SRS przypomina słowa tuż przed zapomnieniem.",
   learnedWords:"Poznane słowa", totalXp:"Łączne XP", streak:"Dni z rzędu",
   pathSub:"Idź od A0 do C2 po kolei. Poziom zaliczasz, gdy ukończysz jego lekcje i rozwiążesz pozytywnie ponad 60% materiału Trybów, w co najmniej 3 trybach.",
@@ -7809,20 +7827,47 @@ function bindModeCards(root, from){
       openModeView("exam", from);
     }));
 }
+/* Badges are computed from the learner's data on every render, not
+   stored as earned flags — raising a threshold therefore applies to
+   everyone at once (a badge below the new threshold shows as not yet
+   earned again). Thresholds were raised 2026-12-22 (XP 300->3000,
+   quiz 500->2000, streak 3->7, typing/listening 5->50, words 10->50)
+   and six badges added for the lessons+Modes advancement system. */
 function achievementsData(){
   const s = state.stats;
+  const streak = effectiveStreak();
+  const modesStats = LEVEL_ORDER.map(lv => levelModesStats(lv));
+  /* A level counts as completed when its lessons are all done and
+     its Modes condition is complete — the latter also covers a level
+     marked passed by start-from-here / placement, which marks the
+     earlier lessons completed and bypasses their Modes pool. */
+  const levelDone = LEVEL_ORDER.some((lv, i) => {
+    const ls = levelLessonsStats(lv);
+    return ls.total > 0 && ls.done >= ls.total && modesStats[i].complete;
+  });
+  const a0 = levelLessonsStats("A0");
   return [
     {icon:"medal",  name:t("achFirst"),  sub:t("achFirstSub"),  got:s.sessions >= 1},
-    {icon:"book",   name:t("achWords"),  sub:t("achWordsSub"),  got:state.myVocab.size >= 10},
-    {icon:"zap",    name:t("achQuiz"),   sub:t("achQuizSub"),   got:s.quizBest >= 500},
-    {icon:"flame",  name:t("achStreak"), sub:t("achStreakSub"), got:effectiveStreak() >= 3},
-    {icon:"keyboard",name:t("achTyping"),sub:t("achTypingSub"), got:s.typingCorrect >= 5},
-    {icon:"headphones",name:t("achListen"),sub:t("achListenSub"),got:s.listeningCorrect >= 5},
+    {icon:"book",   name:t("achWords"),  sub:t("achWordsSub"),  got:state.myVocab.size >= 50},
+    {icon:"zap",    name:t("achQuiz"),   sub:t("achQuizSub"),   got:s.quizBest >= 2000},
+    {icon:"flame",  name:t("achStreak"), sub:t("achStreakSub"), got:streak >= 7},
+    {icon:"keyboard",name:t("achTyping"),sub:t("achTypingSub"), got:s.typingCorrect >= 50},
+    {icon:"headphones",name:t("achListen"),sub:t("achListenSub"),got:s.listeningCorrect >= 50},
     {icon:"check",  name:t("achUnit"),   sub:t("achUnitSub"),   got:state.completedUnits.size >= 1},
-    {icon:"trophy", name:t("achXp"),     sub:t("achXpSub"),     got:state.user.xp >= 300},
+    {icon:"trophy", name:t("achXp"),     sub:t("achXpSub"),     got:state.user.xp >= 3000},
     {icon:"pen",    name:t("achWrite"),  sub:t("achWriteSub"),  got:(s.writingTasks || 0) >= 3},
     {icon:"chat",   name:t("achConv"),   sub:t("achConvSub"),   got:(s.conversationScenarios || 0) >= 3},
     {icon:"trophy", name:t("achExam"),   sub:t("achExamSub"),   got:(s.examPassed || 0) >= 1},
+    {icon:"path",   name:t("achLevel"),  sub:t("achLevelSub"),  got:levelDone},
+    {icon:"modes",  name:t("achModesMaster"),sub:t("achModesMasterSub"),
+     got:modesStats.some(ms => ms.done >= ms.need)},
+    {icon:"layers", name:t("achThreeModes"),sub:t("achThreeModesSub"),
+     got:modesStats.some(ms => ms.kinds >= 3)},
+    {icon:"star",   name:t("achA0"),     sub:t("achA0Sub"),
+     got:a0.total > 0 && a0.done >= a0.total},
+    {icon:"mic",    name:t("achConv80"), sub:t("achConv80Sub"),
+     got:Object.values(state.conversationScores || {}).some(sc => (sc || 0) >= 80)},
+    {icon:"flame",  name:t("achStreak30"),sub:t("achStreak30Sub"),got:streak >= 30},
   ];
 }
 function achGrid(limit){
@@ -8282,7 +8327,7 @@ function renderAchievements(){
       '<div class="statbox"><b>' + state.user.xp + "</b><span>" + t("totalXp") + "</span></div>" +
       '<div class="statbox"><b>' + effectiveStreak() + "</b><span>" + t("streak") + "</span></div>" +
       '<div class="statbox"><b>' + state.myVocab.size + "</b><span>" + t("myVocab") + "</span></div></div>" +
-    achGrid(9);
+    achGrid(achievementsData().length);
 }
 
 /* ---------------- modes: tile grid, then a separate screen per mode ----
