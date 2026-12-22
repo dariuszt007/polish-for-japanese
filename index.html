@@ -390,6 +390,13 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .dupwarn{color:var(--amber-d);font-size:13px;font-weight:700;line-height:1.55;margin:6px 2px 0}
 @media(prefers-color-scheme:dark){.dupwarn{color:var(--amber)}}
 .pastelist{min-height:96px}
+.setrow{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+.setrowhead{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:14px 16px;cursor:pointer;color:var(--ink);font:inherit}
+.setrowhead b{font-size:16px;overflow-wrap:anywhere}
+.setrowmeta{color:var(--muted);font-weight:700;font-size:13px;display:block;margin-top:2px}
+.setrowchev{margin-left:auto;color:var(--muted);font-weight:900;flex:none}
+.setrowbody{padding:0 16px 16px}
+.setactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .wordrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 @media(max-width:560px){.wordrow{grid-template-columns:1fr 1fr}.wordrow input:last-child{grid-column:1/-1}}
 /* teacher panel tabs: one section at a time, sticky under the top bar */
@@ -900,7 +907,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.21";
+const BUILD_VERSION = "2026-12-22.22";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1026,6 +1033,13 @@ ja:{
   dupInLesson:"{level}のレッスン", dupInSet:"セット「{name}」", dupInForm:"このフォーム内",
   dupSavedNote:"（重複する単語もそのまま保存しました）",
   copySet:"セットをコピー", copySuffix:" のコピー",
+  editSet:"編集", deleteSet:"セットを削除", editSetTitle:"セットを編集",
+  deleteSetConfirm:"このセットを削除しますか？共有先の生徒にも見えなくなります。",
+  setDeleted:"セットを削除しました。", setUpdated:"セットを更新しました。",
+  cancelEdit:"編集をやめる", pickSetNameNone:"— 既存の名前を選ぶ —",
+  searchMySets:"セット名で検索", noSetsFound:"その名前のセットはありません。",
+  shareStatusNone:"非共有", shareStatusGroups:"グループに共有中",
+  shareStatusAll:"全員に共有中",
   setCopied:"セットをコピーしました。コピーは「共有しない」から始まります。",
   addRow:"行を追加", saveSet:"セットを保存", setSaved:"セットを保存しました。すべてのモードに表示されます。",
   selectSets:"使うセットを選ぶ（1つ・複数・すべて）", selectAll:"すべて選択",
@@ -1475,6 +1489,13 @@ en:{
   dupInLesson:"in a {level} lesson", dupInSet:"in the set “{name}”", dupInForm:"in this form",
   dupSavedNote:"(duplicate words were kept)",
   copySet:"Copy set", copySuffix:" copy",
+  editSet:"Edit", deleteSet:"Delete set", editSetTitle:"Edit set",
+  deleteSetConfirm:"Delete this set? Students it is shared with will no longer see it.",
+  setDeleted:"Set deleted.", setUpdated:"Set updated.",
+  cancelEdit:"Cancel editing", pickSetNameNone:"— pick an existing name —",
+  searchMySets:"Search sets by name", noSetsFound:"No set with that name.",
+  shareStatusNone:"not shared", shareStatusGroups:"shared with groups",
+  shareStatusAll:"shared with everyone",
   setCopied:"Set copied. The copy starts unshared.",
   addRow:"Add row", saveSet:"Save set", setSaved:"Set saved. It now appears in every mode.",
   selectSets:"Choose sets (one, several, or all)", selectAll:"Select all",
@@ -1924,6 +1945,13 @@ pl:{
   dupInLesson:"w lekcji {level}", dupInSet:"w zestawie „{name}”", dupInForm:"w tym formularzu",
   dupSavedNote:"(powtórzone słowa zostały zapisane)",
   copySet:"Kopiuj zestaw", copySuffix:" kopia",
+  editSet:"Edytuj", deleteSet:"Usuń zestaw", editSetTitle:"Edytuj zestaw",
+  deleteSetConfirm:"Usunąć ten zestaw? Uczniowie, którym jest udostępniony, przestaną go widzieć.",
+  setDeleted:"Zestaw usunięty.", setUpdated:"Zestaw zaktualizowany.",
+  cancelEdit:"Anuluj edycję", pickSetNameNone:"— wybierz istniejącą nazwę —",
+  searchMySets:"Szukaj zestawu po nazwie", noSetsFound:"Nie ma zestawu o tej nazwie.",
+  shareStatusNone:"nieudostępniony", shareStatusGroups:"udostępniony grupom",
+  shareStatusAll:"udostępniony wszystkim",
   setCopied:"Zestaw skopiowany. Kopia zaczyna jako nieudostępniona.",
   addRow:"Dodaj wiersz", saveSet:"Zapisz zestaw", setSaved:"Zestaw zapisany. Pojawia się we wszystkich trybach.",
   selectSets:"Wybierz zestawy (jeden, kilka lub wszystkie)", selectAll:"Wybierz wszystkie",
@@ -7433,6 +7461,9 @@ const state = {
              sessionVideoPassword:"", // optional meeting password
              tab:"session",       // visible panel tab (session only)
              setDraft:null,       // custom-set form being written
+             editingSetId:null,   // own set loaded into the form (edit)
+             shareSearch:"",      // my-sets search text (session only)
+             openShareSet:null,   // expanded row in my sets (session only)
              materialDraft:null },// lesson material being written/edited
   groupsDenied: false,
   progressDenied: false,    // Firestore rules for group progress not published yet
@@ -7493,7 +7524,13 @@ const allSets = () => DB.publicSets.concat(
   state.auth.role === "teacher" ? DB.teacherSets : DB.sharedSets);
 const getSet = id => DB.publicSets.concat(DB.teacherSets, DB.sharedSets)
   .find(s => s.id === id);
-const allWords = () => DB.publicSets.concat(DB.sharedSets)
+/* Every word this role may see: thematic sets, the teacher's OWN sets
+   for the teacher (shared or not — they live in DB.teacherSets, never
+   in DB.sharedSets, which only a student fills from the shared copies)
+   or the sets shared with this student, plus lesson vocabulary. This
+   feeds Slowa (source filter, part of speech, search), review and the
+   mode pools, so it must mirror allSets() exactly. */
+const allWords = () => allSets()
   .flatMap(s => s.words.map(w => ({...w, setId:s.id, set:s})))
   .concat(lessonWordsAll());
 const wordsForSets = ids => ids.flatMap(id => { const s=getSet(id); return s ? s.words.map(w=>({...w,setId:id,set:s})) : []; });
@@ -8790,9 +8827,9 @@ let posScopeCache = { key:"", words:[] };
 function posScopeWords(){
   const maxIdx = posMaxLevelIdx();
   const key = state.auth.role + "|" + maxIdx + "|" +
-    DB.publicSets.concat(DB.sharedSets)
-      .reduce((a, s) => a + s.words.reduce((b, w) => b + w.pl.length, 0), 0) +
-    "|" + DB.sharedSets.map(s => s.id).join(",");
+    allSets()
+      .reduce((a, s) => a + s.words.reduce((b, w) => b + w.pl.length + w.ja.length, 0), 0) +
+    "|" + allSets().map(s => s.id + ":" + s.words.length).join(",");
   if (posScopeCache.key === key) return posScopeCache.words;
   const order = DB.levels.map(L => L.level.toLowerCase());
   const allowed = new Set(order.slice(0, maxIdx + 1));
@@ -9125,9 +9162,7 @@ function renderModes(){
   lessonWordsAll().forEach(w => counts[w.setId] = (counts[w.setId] || 0) + 1);
   /* "All" mixes theme/teacher sets with the lesson levels this role
      may practise, so its count excludes soft-locked lesson words. */
-  const allCount = visibleWords().filter(modeWordAllowed).length +
-    (state.auth.role === "teacher"
-      ? DB.teacherSets.reduce((n,x)=>n+x.words.length,0) : 0);
+  const allCount = visibleWords().filter(modeWordAllowed).length;
   const levelChips =
     '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
       t("all") + countBadge(allCount) + "</button>" +
@@ -9257,14 +9292,9 @@ function speakingPrompt(w){
 function modePool(setId){
   let words;
   if (setId === "all")
-    words = visibleWords().filter(modeWordAllowed)
-      .concat(state.auth.role === "teacher"
-        ? wordsForSets(DB.teacherSets.map(s => s.id)) : []);
+    words = visibleWords().filter(modeWordAllowed);
   else if (setId === "my")
-    words = visibleWords()
-      .concat(state.auth.role === "teacher"
-        ? wordsForSets(DB.teacherSets.map(s => s.id)) : [])
-      .filter(w => state.myVocab.has(w.id));
+    words = visibleWords().filter(w => state.myVocab.has(w.id));
   else if (LEVEL_ORDER.map(lv => lv.toLowerCase()).includes(setId))
     words = lessonWordsAll().filter(w => w.setId === setId);
   else
@@ -14517,11 +14547,9 @@ function updateAdminTabBadge(){
    same way: a fresh id, shareMode "none", words deduplicated inside
    the set, katakana filled from the Polish word when left empty.
    Returns the set, or null when Firestore refuses the write. */
-async function persistTeacherSet(name, rawWords){
-  let id = "custom-" + Date.now();
-  if (firebaseReady()) id = fbDb.collection("teacherSets").doc().id;
+function buildSetWords(id, rawWords){
   const seenWord = new Set();
-  const customWords = rawWords.filter(w => {
+  return rawWords.filter(w => {
     const k = w.pl.toLowerCase() + "|" + w.ja;
     if (seenWord.has(k)) return false; seenWord.add(k); return true;
   }).map((w,i) => {
@@ -14529,6 +14557,11 @@ async function persistTeacherSet(name, rawWords){
     word.id = id + ":" + i + ":" + w.pl;
     return word;
   });
+}
+async function persistTeacherSet(name, rawWords){
+  let id = "custom-" + Date.now();
+  if (firebaseReady()) id = fbDb.collection("teacherSets").doc().id;
+  const customWords = buildSetWords(id, rawWords);
   const set = { id, themePl:name, themeJa:name, themeEn:name,
     color:"#232c6b", public:false, custom:true, ownerUid: state.auth.uid,
     shareMode:"none", sharedGroups:[], words: customWords };
@@ -14550,6 +14583,64 @@ async function persistTeacherSet(name, rawWords){
     intervalDays:0, lastReviewedAt:null, seen:0, correct:0}; });
   state.teacher.selected.add(id);
   return set;
+}
+/* Edit one own set in place: same id, sharing (shareMode/groups) kept,
+   and the student-readable copies re-synced at once, so an edited
+   shared set reaches students without re-sharing. Word ids are
+   rebuilt from the set id, exactly as on creation. Returns the set,
+   or null when Firestore refuses the write. */
+async function updateTeacherSet(set, name, rawWords){
+  const customWords = buildSetWords(set.id, rawWords);
+  if (firebaseReady()){
+    try{
+      await fbDb.collection("teacherSets").doc(set.id).update({
+        name, themePl:name, themeJa:name, themeEn:name,
+        words: customWords.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }catch(e){ return null; }
+  }
+  set.themePl = name; set.themeJa = name; set.themeEn = name;
+  set.words = customWords;
+  customWords.forEach(w => { if (!state.srs[w.id])
+    state.srs[w.id] = {box:0, dueAt:todayStr(), intervalDays:0,
+      lastReviewedAt:null, seen:0, correct:0}; });
+  if (set.shareMode && set.shareMode !== "none"){
+    try{ await applyShare(set); }
+    catch(e){ noteGroupsError(e); }
+  }
+  return set;
+}
+/* Delete one own set and every student-readable copy of it. Only
+   copies known to exist are deleted (see knownCopies), so deleting
+   a never-shared set cannot fail on a missing copy document. */
+async function deleteTeacherSet(set){
+  if (groupsLocal()){
+    Object.values(DB.localGroups).forEach(g => {
+      if (g.sharedSets) delete g.sharedSets[set.id];
+    });
+    delete DB.localSharedAll[set.id];
+  } else {
+    const known = unionKnownCopies("sets", set);
+    const batch = fbDb.batch();
+    known.groups.forEach(code => batch.delete(
+      fbDb.collection("teacherGroups").doc(code)
+        .collection("sharedSets").doc(set.id)));
+    if (known.all)
+      batch.delete(fbDb.collection("sharedSetsAll").doc(set.id));
+    batch.delete(fbDb.collection("teacherSets").doc(set.id));
+    await batch.commit();
+    state.groupsDenied = false;
+  }
+  forgetCopies("sets", set.id);
+  DB.teacherSets = DB.teacherSets.filter(x => x.id !== set.id);
+  state.teacher.selected.delete(set.id);
+  if (state.teacher.editingSetId === set.id){
+    state.teacher.editingSetId = null;
+    state.teacher.setDraft = null;
+  }
+  if (state.teacher.openShareSet === set.id)
+    state.teacher.openShareSet = null;
 }
 /* Where a Polish headword already lives, for the duplicate note in
    the set form: lesson levels and set names (thematic sets and the
@@ -14699,30 +14790,36 @@ function renderTeacher(){
     '<div id="sessionOut" style="margin-top:20px"></div>';
 
   const setDraft = th.setDraft || { name:"", rows:[] };
-  /* Existing names the teacher can reuse for the new set: the site's
-     thematic sets and their own sets. Tapping a chip only fills the name
-     field; the set still saves as a separate teacher set with that name,
-     and typing a name by hand keeps working as before. */
+  const editingSet = th.editingSetId
+    ? DB.teacherSets.find(x => x.id === th.editingSetId) : null;
+  if (th.editingSetId && !editingSet) th.editingSetId = null;
+  /* Existing names the teacher can reuse, as one pulldown so the form
+     stays short: the site's thematic sets and their own sets. Picking
+     one only fills the name field; typing a name by hand works too. */
   const thematicNames = DB.publicSets.map(s => setName(s));
   const ownSetNames = [...new Set(DB.teacherSets.map(s => setName(s))
     .filter(n => n && !thematicNames.some(m =>
       m.trim().toLowerCase() === n.trim().toLowerCase())))];
-  const nameChip = name =>
-    '<button type="button" class="chip' +
-    (setDraft.name.trim() === name ? " active" : "") +
-    '" data-set-name="' + esc(name) + '">' + esc(name) + "</button>";
+  const nameOption = name =>
+    '<option value="' + esc(name) + '"' +
+    (setDraft.name.trim() === name ? " selected" : "") + ">" +
+    esc(name) + "</option>";
   const existingNamesHtml =
-    '<label class="flabel">' + t("pickSetName") + "</label>" +
-    '<p class="sub" style="margin:0">' + t("thematicSetNames") + "</p>" +
-    '<div class="chiprow" style="margin:6px 0 0">' +
-      thematicNames.map(nameChip).join("") + "</div>" +
-    (ownSetNames.length
-      ? '<p class="sub" style="margin:10px 0 0">' + t("mySetNames") + "</p>" +
-        '<div class="chiprow" style="margin:6px 0 0">' +
-          ownSetNames.map(nameChip).join("") + "</div>"
-      : "");
+    '<label class="flabel" for="existingSetName">' + t("pickSetName") +
+      "</label>" +
+    '<select class="field" id="existingSetName" aria-label="' +
+      t("pickSetName") + '">' +
+      '<option value="">' + t("pickSetNameNone") + "</option>" +
+      '<optgroup label="' + esc(t("thematicSetNames")) + '">' +
+        thematicNames.map(nameOption).join("") + "</optgroup>" +
+      (ownSetNames.length
+        ? '<optgroup label="' + esc(t("mySetNames")) + '">' +
+            ownSetNames.map(nameOption).join("") + "</optgroup>"
+        : "") +
+    "</select>";
   const setsHtml =
-    "<h2>" + t("createSet") + "</h2>" +
+    "<h2>" + (editingSet ? t("editSetTitle") + ": " +
+      esc(setName(editingSet)) : t("createSet")) + "</h2>" +
     '<div class="card"><label class="flabel" style="margin-top:0">' + t("setName") + "</label>" +
       '<input class="field" id="customSetName" aria-label="' + t("setName") +
         '" value="' + esc(setDraft.name) + '">' +
@@ -14739,7 +14836,12 @@ function renderTeacher(){
       '<p class="err" id="customErr"></p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
         '<button class="btn ghost" id="addRowBtn">＋ ' + t("addRow") + "</button>" +
-        '<button class="btn navy" id="saveSetBtn">' + t("saveSet") + "</button></div></div>" +
+        '<button class="btn navy" id="saveSetBtn">' + t("saveSet") + "</button>" +
+        (editingSet
+          ? '<button class="btn ghost" id="cancelEditSetBtn">' +
+            t("cancelEdit") + "</button>"
+          : "") +
+      "</div></div>" +
 
     "<h2>" + t("shareTitle") + '</h2><p class="sub">' + t("shareSub") +
     '</p><div id="shareBox"></div>';
@@ -14852,21 +14954,22 @@ function renderTeacher(){
     const draftRows = setDraft.rows.length
       ? setDraft.rows : [{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""}];
     draftRows.forEach(addRow);
-    /* Tapping an existing-name chip fills the name field; typing by hand
-       clears the highlight unless it matches a chip exactly. */
+    /* Picking an existing name in the pulldown fills the name field;
+       typing a name by hand moves the pulldown back to the placeholder
+       unless it matches an existing name exactly. */
     const nameInput = $("#customSetName");
-    const syncNameChips = () =>
-      $$("#view-teacher [data-set-name]").forEach(c =>
-        c.classList.toggle("active",
-          c.dataset.setName === nameInput.value.trim()));
-    $$("#view-teacher [data-set-name]").forEach(c =>
-      c.addEventListener("click", () => {
-        nameInput.value = c.dataset.setName;
-        $("#customErr").textContent = "";
-        syncNameChips();
-        nameInput.focus();
-      }));
-    nameInput.addEventListener("input", syncNameChips);
+    const nameSelect = $("#existingSetName");
+    const syncNameSelect = () => {
+      const v = nameInput.value.trim();
+      nameSelect.value = Array.from(nameSelect.options)
+        .some(o => o.value === v) ? v : "";
+    };
+    nameSelect.addEventListener("change", () => {
+      if (nameSelect.value) nameInput.value = nameSelect.value;
+      $("#customErr").textContent = "";
+    });
+    nameInput.addEventListener("input", syncNameSelect);
+    syncNameSelect();
     refreshDupNotes();
     /* Paste a whole list at once: one "Polish – Japanese" per line,
        separator –, —, -, =, tab, comma or semicolon. Pairs land in
@@ -14913,14 +15016,32 @@ function renderTeacher(){
       })).filter(w => w.pl && w.ja);
       if (!name){ $("#customErr").textContent = t("needSetName"); return; }
       if (!words.length){ $("#customErr").textContent = t("needWords"); return; }
-      const hasDup = words.some(w => duplicateSources(w.pl).length);
-      const set = await persistTeacherSet(name, words);
+      /* While editing, the set's own words are not duplicates. */
+      const editing = th.editingSetId
+        ? DB.teacherSets.find(x => x.id === th.editingSetId) : null;
+      const ownWords = editing
+        ? new Set(editing.words.map(w => w.pl.toLowerCase())) : null;
+      const hasDup = words.some(w => duplicateSources(w.pl).length &&
+        !(ownWords && ownWords.has(w.pl.toLowerCase()) &&
+          duplicateSources(w.pl).length === 1));
+      const set = editing
+        ? await updateTeacherSet(editing, name, words)
+        : await persistTeacherSet(name, words);
       if (!set){ $("#customErr").textContent = t("saveFailed"); return; }
-      toast(t("setSaved") + (hasDup ? " " + t("dupSavedNote") : ""));
+      toast((editing ? t("setUpdated") : t("setSaved")) +
+        (hasDup ? " " + t("dupSavedNote") : ""));
       /* The saved set leaves a blank form behind, not a draft copy. */
       th.setDraft = null;
+      th.editingSetId = null;
       $("#customSetName").value = "";
       rowsEl.innerHTML = "";
+      captureMaterialDraft();
+      renderTeacher();
+    });
+    const cancelEditBtn = $("#cancelEditSetBtn");
+    if (cancelEditBtn) cancelEditBtn.addEventListener("click", () => {
+      th.editingSetId = null;
+      th.setDraft = null;
       captureMaterialDraft();
       renderTeacher();
     });
@@ -16458,46 +16579,137 @@ function renderSessionGroupPicker(){
 /* ---- teacher panel: share each own set (none / groups / all) ---- */
 function renderShareSection(){
   const box = $("#shareBox"); if (!box) return;
+  const th = state.teacher;
   if (!DB.teacherSets.length){
     box.innerHTML = '<div class="card"><p class="sub" style="margin:0">' +
       t("shareNoSets") + "</p></div>";
     return;
   }
-  box.innerHTML = DB.teacherSets.map(set => {
-    const mode = set.shareMode || "none";
-    const radio = (value, label) =>
-      '<label class="checkitem' + (mode === value ? " sel" : "") + '">' +
-      '<input type="radio" name="share-' + esc(set.id) + '" value="' +
-      value + '" data-share-mode="' + esc(set.id) + '"' +
-      (mode === value ? " checked" : "") + "><span>" + label +
-      "</span></label>";
-    return '<div class="card" style="margin-bottom:14px"><b style="font-size:17px">' +
-      esc(setName(set)) + "<small style='display:block;color:var(--muted);" +
-      "font-weight:700'>" + set.words.length + " " + t("wordsCount") +
-      "</small></b>" +
-      '<div style="margin-top:10px"><button type="button" class="btn ghost" ' +
-        'data-copy-set="' + esc(set.id) + '">' + t("copySet") +
-        "</button></div>" +
-      '<div class="checkgrid" style="margin-top:12px">' +
-        radio("none", t("shareNone")) +
-        radio("groups", t("shareGroups")) +
-        radio("all", t("shareAll")) + "</div>" +
-      (mode === "groups"
-        ? (DB.teacherGroups.length
-          ? '<div class="checkgrid" style="margin-top:10px">' +
-            DB.teacherGroups.map(g =>
-              '<label class="checkitem' +
-              ((set.sharedGroups || []).includes(g.code) ? " sel" : "") +
-              '"><input type="checkbox" data-share-group="' + esc(set.id) +
-              "|" + esc(g.code) + '"' +
-              ((set.sharedGroups || []).includes(g.code) ? " checked" : "") +
-              "><span>" + esc(g.name) + "<small>" + esc(g.code) +
-              "</small></span></label>").join("") + "</div>"
-          : '<p class="sub" style="margin:12px 0 0">' + t("shareNoGroups") +
-            "</p>")
-        : "") +
-      "</div>";
-  }).join("");
+  /* My sets as collapsible rows — name, word count and sharing state
+     on one line; tapping expands the actions (edit / copy / delete)
+     and the sharing choice. A name search keeps a long list short:
+     with many sets there is no long scroll, only the row opened. */
+  const q = (th.shareSearch || "").trim().toLowerCase();
+  const shown = DB.teacherSets.filter(set =>
+    !q || setName(set).toLowerCase().includes(q));
+  const shareStatus = set => set.shareMode === "all"
+    ? t("shareStatusAll")
+    : set.shareMode === "groups" ? t("shareStatusGroups")
+    : t("shareStatusNone");
+  box.innerHTML =
+    '<input class="field" id="shareSearch" type="search" aria-label="' +
+      t("searchMySets") + '" placeholder="' + t("searchMySets") +
+      '" value="' + esc(th.shareSearch || "") +
+      '" style="margin-bottom:12px">' +
+    (shown.length ? shown.map(set => {
+      const mode = set.shareMode || "none";
+      const open = th.openShareSet === set.id;
+      const radio = (value, label) =>
+        '<label class="checkitem' + (mode === value ? " sel" : "") + '">' +
+        '<input type="radio" name="share-' + esc(set.id) + '" value="' +
+        value + '" data-share-mode="' + esc(set.id) + '"' +
+        (mode === value ? " checked" : "") + "><span>" + label +
+        "</span></label>";
+      return '<div class="setrow">' +
+        '<button type="button" class="setrowhead" data-toggle-set="' +
+          esc(set.id) + '" aria-expanded="' + open + '"><span><b>' +
+          esc(setName(set)) + '</b><span class="setrowmeta">' +
+          set.words.length + " " + t("wordsCount") + " · " +
+          shareStatus(set) + '</span></span>' +
+          '<span class="setrowchev">' + (open ? "▾" : "▸") +
+          "</span></button>" +
+        (open
+          ? '<div class="setrowbody">' +
+            '<div class="setactions">' +
+              '<button type="button" class="btn ghost small" ' +
+                'data-edit-set="' + esc(set.id) + '">' + t("editSet") +
+                "</button>" +
+              '<button type="button" class="btn ghost small" ' +
+                'data-copy-set="' + esc(set.id) + '">' + t("copySet") +
+                "</button>" +
+              '<button type="button" class="btn red small" ' +
+                'data-delete-set="' + esc(set.id) + '">' +
+                t("deleteSet") + "</button>" +
+            "</div>" +
+            '<div class="checkgrid" style="margin-top:12px">' +
+              radio("none", t("shareNone")) +
+              radio("groups", t("shareGroups")) +
+              radio("all", t("shareAll")) + "</div>" +
+            (mode === "groups"
+              ? (DB.teacherGroups.length
+                ? '<div class="checkgrid" style="margin-top:10px">' +
+                  DB.teacherGroups.map(g =>
+                    '<label class="checkitem' +
+                    ((set.sharedGroups || []).includes(g.code) ? " sel" : "") +
+                    '"><input type="checkbox" data-share-group="' + esc(set.id) +
+                    "|" + esc(g.code) + '"' +
+                    ((set.sharedGroups || []).includes(g.code) ? " checked" : "") +
+                    "><span>" + esc(g.name) + "<small>" + esc(g.code) +
+                    "</small></span></label>").join("") + "</div>"
+                : '<p class="sub" style="margin:12px 0 0">' + t("shareNoGroups") +
+                  "</p>")
+              : "") +
+            "</div>"
+          : "") +
+        "</div>";
+    }).join("")
+    : '<div class="card"><p class="sub" style="margin:0">' +
+        t("noSetsFound") + "</p></div>");
+  const search = $("#shareSearch");
+  search.addEventListener("input", () => {
+    th.shareSearch = search.value;
+    const pos = search.selectionStart;
+    renderShareSection();
+    const s2 = $("#shareSearch");
+    if (s2){ s2.focus(); try{ s2.setSelectionRange(pos, pos); }catch(e){} }
+  });
+  box.querySelectorAll("[data-toggle-set]").forEach(b =>
+    b.addEventListener("click", () => {
+      th.openShareSet = th.openShareSet === b.dataset.toggleSet
+        ? null : b.dataset.toggleSet;
+      renderShareSection();
+    }));
+  /* Editing loads the set into the form above (name + word rows);
+     saving then updates the same set, sharing untouched. */
+  box.querySelectorAll("[data-edit-set]").forEach(b =>
+    b.addEventListener("click", () => {
+      const set = DB.teacherSets.find(x => x.id === b.dataset.editSet);
+      if (!set) return;
+      th.editingSetId = set.id;
+      th.setDraft = { name: setName(set),
+        rows: set.words.map(w => ({ pl:w.pl, ja:w.ja, kana:w.kana })) };
+      captureMaterialDraft();
+      renderTeacher();
+      const nameInput = $("#customSetName");
+      if (nameInput){
+        nameInput.scrollIntoView({ block:"center" });
+        nameInput.focus();
+      }
+    }));
+  box.querySelectorAll("[data-delete-set]").forEach(b =>
+    b.addEventListener("click", () => {
+      const set = DB.teacherSets.find(x => x.id === b.dataset.deleteSet);
+      if (!set) return;
+      openModal('<button class="iconbtn close" data-close aria-label="' +
+        t("close") + '">✕</button>' +
+        "<h3>" + t("deleteSet") + "</h3>" +
+        '<p class="sub"><b>' + esc(setName(set)) + "</b> — " +
+        t("deleteSetConfirm") + "</p>" +
+        '<div class="grid2"><button class="btn ghost" data-close>' +
+        t("cancel") + '</button><button class="btn red" id="deleteSetYes">' +
+        t("deleteSet") + "</button></div>");
+      bindClose();
+      $("#deleteSetYes").addEventListener("click", async () => {
+        try{
+          await deleteTeacherSet(set);
+          closeModal(); toast(t("setDeleted"));
+          captureMaterialDraft();
+          renderTeacher();
+        }catch(e){ noteGroupsError(e);
+          toast(state.groupsDenied ? t("groupsNotActive")
+                                    : t("saveFailed")); }
+      });
+    }));
   /* Copying is deliberate, so no duplicate notes here: the copy gets
      a fresh id, the name plus " kopia" (numbered if taken) and starts
      unshared, ready to share with another group. */
