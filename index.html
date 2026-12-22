@@ -398,13 +398,14 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .setrowbody{padding:0 16px 16px}
 .setactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .wordrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.wordrow input[data-w="examplePl"],.wordrow input[data-w="exampleJa"]{grid-column:span 3}
 .wordrowwrap{border:1px solid var(--line);border-radius:15px;padding:10px;background:color-mix(in srgb,var(--bg) 55%,var(--card))}
 .wordrowhead{display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .wordrownum{font-weight:900;color:var(--muted);font-size:13px;margin-right:auto}
 .rowbtn{min-width:42px;height:38px;border-radius:11px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:900;font-size:16px;cursor:pointer;padding:0 10px}
 .rowbtn:disabled{opacity:.32;cursor:default}
 .rowbtn.del{color:var(--red)}
-@media(max-width:560px){.wordrow{grid-template-columns:1fr 1fr}.wordrow input:last-child{grid-column:1/-1}}
+@media(max-width:560px){.wordrow{grid-template-columns:1fr 1fr}.wordrow input[data-w="kana"],.wordrow input[data-w="examplePl"],.wordrow input[data-w="exampleJa"]{grid-column:1/-1}}
 /* teacher panel tabs: one section at a time, sticky under the top bar */
 .teachertabs{position:sticky;top:calc(var(--topbar-h,128px) + 6px);z-index:25;display:flex;gap:8px;overflow-x:auto;padding:8px 2px;margin:2px -2px 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .teachertabs::-webkit-scrollbar{display:none}
@@ -913,7 +914,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.23";
+const BUILD_VERSION = "2026-12-22.24";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1032,7 +1033,8 @@ ja:{
   studentPin:"生徒用PIN（数字のみ）", pinHint:"4〜6桁の数字", pinErr:"PINは4〜6桁の数字で入力してください。",
   generatePin:"PINを生成", createSet:"カスタム単語セットを作成", setName:"セット名",
   pickSetName:"既存の名前から選ぶ（自由入力も可）", thematicSetNames:"テーマ別セット", mySetNames:"自分のセット",
-  pasteList:"単語リストを貼り付け", pasteListHint:"1行に1語：「ポーランド語 – 日本語」。区切りは –、-、=、タブ、カンマが使えます。カタカナは自動で入ります。",
+  pasteList:"単語リストを貼り付け", pasteListHint:"1行に1語：「ポーランド語 – 日本語」。例文も付けられます：「ポーランド語 – 日本語 | 例文（ポーランド語） | 例文（日本語）」。区切りは –、-、=、タブ、カンマが使えます。カタカナは自動で入ります。",
+  examplePl:"例文（ポーランド語・任意）", exampleJa:"例文の日本語訳（任意）",
   pasteFill:"欄に入力", pasteDone:"{n}語を欄に入れました。内容を確認してから保存してください。",
   pasteNone:"読み取れる行がありません。「単語 – 意味」の形で書いてください。",
   dupWordWarn:"注意：「{word}」はすでに{where}にあります。そのまま保存できます。",
@@ -1490,7 +1492,8 @@ en:{
   studentPin:"Student PIN (numbers only)", pinHint:"4–6 digits", pinErr:"PIN must be 4–6 digits.",
   generatePin:"Generate PIN", createSet:"Create a custom word set", setName:"Set name",
   pickSetName:"Or pick an existing name (or type your own above)", thematicSetNames:"Thematic sets", mySetNames:"My sets",
-  pasteList:"Paste a word list", pasteListHint:"One word per line: “Polish – Japanese”. Separators: –, -, =, tab or comma. Katakana is filled in automatically.",
+  pasteList:"Paste a word list", pasteListHint:"One word per line: “Polish – Japanese”. An example sentence can follow: “Polish – Japanese | example in Polish | example in Japanese”. Separators: –, -, =, tab or comma. Katakana is filled in automatically.",
+  examplePl:"Example sentence in Polish (optional)", exampleJa:"Example translation in Japanese (optional)",
   pasteFill:"Fill the fields", pasteDone:"Put {n} words into the fields. Check them before saving.",
   pasteNone:"No readable lines. Write each line as “word – meaning”.",
   dupWordWarn:"Note: “{word}” is already {where}. You can still save it.",
@@ -1948,7 +1951,8 @@ pl:{
   studentPin:"PIN ucznia (tylko cyfry)", pinHint:"4–6 cyfr", pinErr:"PIN musi mieć 4–6 cyfr.",
   generatePin:"Generuj PIN", createSet:"Utwórz własny zestaw słów", setName:"Nazwa zestawu",
   pickSetName:"Albo wybierz istniejącą nazwę (możesz też wpisać własną powyżej)", thematicSetNames:"Zestawy tematyczne", mySetNames:"Moje zestawy",
-  pasteList:"Wklej listę słów", pasteListHint:"Jedno słowo w linii: „polskie – japońskie”. Separator: –, -, =, tabulator albo przecinek. Katakana wypełni się automatycznie.",
+  pasteList:"Wklej listę słów", pasteListHint:"Jedno słowo w linii: „polskie – japońskie”. Możesz dodać przykładowe zdanie: „polskie – japońskie | zdanie po polsku | zdanie po japońsku”. Separator: –, -, =, tabulator albo przecinek. Katakana wypełni się automatycznie.",
+  examplePl:"Przykładowe zdanie po polsku (opcjonalnie)", exampleJa:"Tłumaczenie zdania po japońsku (opcjonalnie)",
   pasteFill:"Wypełnij pola", pasteDone:"Wpisano {n} słów do pól. Sprawdź je przed zapisem.",
   pasteNone:"Nie rozpoznano żadnej linii. Zapisz każdą linię jako „słowo – znaczenie”.",
   dupWordWarn:"Uwaga: „{word}” jest już {where}. Możesz zapisać mimo to.",
@@ -8840,7 +8844,8 @@ function posScopeWords(){
   const maxIdx = posMaxLevelIdx();
   const key = state.auth.role + "|" + maxIdx + "|" +
     allSets()
-      .reduce((a, s) => a + s.words.reduce((b, w) => b + w.pl.length + w.ja.length, 0), 0) +
+      .reduce((a, s) => a + s.words.reduce((b, w) => b + w.pl.length + w.ja.length +
+        (w.examplePl ? w.examplePl.length : 0), 0), 0) +
     "|" + allSets().map(s => s.id + ":" + s.words.length).join(",");
   if (posScopeCache.key === key) return posScopeCache.words;
   const order = DB.levels.map(L => L.level.toLowerCase());
@@ -8871,6 +8876,11 @@ function posScopeWords(){
       if (!hit.ids.includes(w.id)) hit.ids.push(w.id);
       if (lv && !hit.levels.includes(lv)) hit.levels.push(lv);
       if (!lv) hit.inSet = true;
+      /* A teacher's example sentence still shows when the first
+         occurrence of the word (a lesson or theme set) has none. */
+      if (!hit.examplePl && w.examplePl){
+        hit.examplePl = w.examplePl; hit.exampleJa = w.exampleJa || "";
+      }
     } else {
       byPl.set(k, Object.assign({}, w,
         { pos: wordPos(w.pl), sources:[src], ids:[w.id],
@@ -8908,6 +8918,11 @@ function vocabMyWords(scope){
       if (!hit.ids.includes(w.id)) hit.ids.push(w.id);
       if (lv && !hit.levels.includes(lv)) hit.levels.push(lv);
       if (!lv) hit.inSet = true;
+      /* A teacher's example sentence still shows when the first
+         occurrence of the word (a lesson or theme set) has none. */
+      if (!hit.examplePl && w.examplePl){
+        hit.examplePl = w.examplePl; hit.exampleJa = w.exampleJa || "";
+      }
     } else {
       extra.set(k, Object.assign({}, w,
         { pos: wordPos(w.pl), sources:[src], ids:[w.id],
@@ -9286,9 +9301,9 @@ function stopSpeaking(){
   rec.onresult = rec.onerror = rec.onend = null;
   try{ rec.abort(); }catch(e){}
 }
-/* Lesson vocabulary carries an example sentence — repeat that; theme and
-   teacher sets have no sentences, so the word (or phrase) itself is the
-   target. */
+/* Lesson vocabulary carries an example sentence — repeat that; a
+   teacher set word may carry one too. Without a sentence the word
+   (or phrase) itself is the target. */
 function speakingPrompt(w){
   if (w.examplePl)
     return { text:w.examplePl, ja:w.exampleJa || w.ja, kana:kanaFor(w.examplePl) };
@@ -14567,8 +14582,22 @@ function buildSetWords(id, rawWords){
   }).map((w,i) => {
     const word = W(w.pl, w.ja, w.kana || kanaFor(w.pl));
     word.id = id + ":" + i + ":" + w.pl;
+    const examplePl = String(w.examplePl || "").trim();
+    const exampleJa = String(w.exampleJa || "").trim();
+    if (examplePl){ word.examplePl = examplePl; word.exampleJa = exampleJa; }
     return word;
   });
+}
+/* One word as stored in Firestore / shared copies / session snapshots:
+   the optional example sentence rides along only when present, so
+   sets without sentences keep exactly their old shape. */
+function storedWord(w){
+  const out = { id:w.id, pl:w.pl, ja:w.ja, kana:w.kana };
+  if (w.examplePl){
+    out.examplePl = w.examplePl;
+    out.exampleJa = w.exampleJa || "";
+  }
+  return out;
 }
 async function persistTeacherSet(name, rawWords){
   let id = "custom-" + Date.now();
@@ -14584,7 +14613,7 @@ async function persistTeacherSet(name, rawWords){
         teacherId: state.teacher.id || "", name,
         themePl:name, themeJa:name, themeEn:name,
         shareMode:"none", sharedGroups:[],
-        words: customWords.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})),
+        words: customWords.map(storedWord),
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
@@ -14607,7 +14636,7 @@ async function updateTeacherSet(set, name, rawWords){
     try{
       await fbDb.collection("teacherSets").doc(set.id).update({
         name, themePl:name, themeJa:name, themeEn:name,
-        words: customWords.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})),
+        words: customWords.map(storedWord),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
     }catch(e){ return null; }
@@ -14702,7 +14731,9 @@ function captureSetDraft(){
     rows: Array.from(document.querySelectorAll("#wordRows .wordrow"))
       .map(r => ({ pl: r.querySelector('[data-w="pl"]').value,
                    ja: r.querySelector('[data-w="ja"]').value,
-                   kana: r.querySelector('[data-w="kana"]').value })) };
+                   kana: r.querySelector('[data-w="kana"]').value,
+                   examplePl: r.querySelector('[data-w="examplePl"]').value,
+                   exampleJa: r.querySelector('[data-w="exampleJa"]').value })) };
 }
 function scrollTeacherPanelTop(){
   const view = $("#view-teacher"); if (!view) return;
@@ -14963,7 +14994,7 @@ function renderTeacher(){
       });
     };
     const addRow = values => {
-      const v = values || { pl:"", ja:"", kana:"" };
+      const v = Object.assign({ pl:"", ja:"", kana:"", examplePl:"", exampleJa:"" }, values || {});
       const wrap = document.createElement("div");
       wrap.className = "wordrowwrap";
       const head = document.createElement("div");
@@ -14987,7 +15018,13 @@ function renderTeacher(){
         '<input class="field" data-w="ja" placeholder="' + t("japaneseMeaning") +
           '" value="' + esc(v.ja) + '">' +
         '<input class="field" data-w="kana" placeholder="' + t("katakana") +
-          '" value="' + esc(v.kana) + '">';
+          '" value="' + esc(v.kana) + '">' +
+        '<input class="field" data-w="examplePl" placeholder="' +
+          t("examplePl") + '" aria-label="' + t("examplePl") +
+          '" value="' + esc(v.examplePl) + '">' +
+        '<input class="field" data-w="exampleJa" placeholder="' +
+          t("exampleJa") + '" aria-label="' + t("exampleJa") +
+          '" value="' + esc(v.exampleJa) + '">';
       const note = document.createElement("p");
       note.className = "dupwarn"; note.hidden = true;
       wrap.appendChild(head); wrap.appendChild(row); wrap.appendChild(note);
@@ -15028,7 +15065,7 @@ function renderTeacher(){
       return row;
     };
     const draftRows = setDraft.rows.length
-      ? setDraft.rows : [{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""}];
+      ? setDraft.rows : [{},{},{}];
     draftRows.forEach(addRow);
     th.setDraftFresh = false;
     /* Picking an existing name in the pulldown fills the name field;
@@ -15049,21 +15086,24 @@ function renderTeacher(){
     syncNameSelect();
     refreshDupNotes();
     /* Paste a whole list at once: one "Polish – Japanese" per line,
-       separator –, —, -, =, tab, comma or semicolon. Pairs land in
-       the empty rows first, then in new rows, katakana filled in;
-       the teacher still checks and saves the form as usual. */
+       separator –, —, -, =, tab, comma or semicolon, optionally
+       followed by "| example in Polish | example in Japanese".
+       Pairs land in the empty rows first, then in new rows, katakana
+       filled in; the teacher still checks and saves as usual. */
     $("#pasteFillBtn").addEventListener("click", () => {
       const lines = $("#pasteList").value.split(/\r?\n/);
       const pairs = [];
       lines.forEach(line => {
-        const text = line.trim();
+        const parts = line.split("|").map(x => x.trim());
+        const text = parts[0];
         /* Strong separators first, so a hyphen inside the Polish
            word (e-mail) is not mistaken for the separator. */
         const m = text.match(/^(.+?)\s*(?:\t|–|—|=|;|\s-\s)\s*(.+)$/) ||
                   text.match(/^(.+?)\s*(?:,|-)\s*(.+)$/);
         if (!m) return;
         const pl = m[1].trim(), ja = m[2].trim();
-        if (pl && ja) pairs.push({ pl, ja, kana: kanaFor(pl) });
+        if (pl && ja) pairs.push({ pl, ja, kana: kanaFor(pl),
+          examplePl: parts[1] || "", exampleJa: parts[2] || "" });
       });
       const msg = $("#pasteMsg");
       if (!pairs.length){ msg.textContent = t("pasteNone"); return; }
@@ -15076,6 +15116,8 @@ function renderTeacher(){
           row.querySelector('[data-w="pl"]').value = pair.pl;
           row.querySelector('[data-w="ja"]').value = pair.ja;
           row.querySelector('[data-w="kana"]').value = pair.kana;
+          row.querySelector('[data-w="examplePl"]').value = pair.examplePl;
+          row.querySelector('[data-w="exampleJa"]').value = pair.exampleJa;
         } else addRow(pair);
       });
       $("#pasteList").value = "";
@@ -15091,7 +15133,9 @@ function renderTeacher(){
       const words = Array.from(rowsEl.querySelectorAll(".wordrow")).map(r => ({
         pl: r.querySelector('[data-w="pl"]').value.trim(),
         ja: r.querySelector('[data-w="ja"]').value.trim(),
-        kana: r.querySelector('[data-w="kana"]').value.trim()
+        kana: r.querySelector('[data-w="kana"]').value.trim(),
+        examplePl: r.querySelector('[data-w="examplePl"]').value.trim(),
+        exampleJa: r.querySelector('[data-w="exampleJa"]').value.trim()
       })).filter(w => w.pl && w.ja);
       if (!name){ $("#customErr").textContent = t("needSetName"); return; }
       if (!words.length){ $("#customErr").textContent = t("needWords"); return; }
@@ -15302,7 +15346,7 @@ function buildSessionContent(){
   };
   const liveSnap = st => ({ id: st.id, themePl: st.themePl,
     themeJa: st.themeJa, themeEn: st.themeEn || st.themeJa,
-    words: st.words.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})) });
+    words: st.words.map(storedWord) });
   selectedSessionMaterials().forEach(lesson => {
     const snap = attachedSetSnapshot(lesson);
     if (!snap) return;
@@ -15310,8 +15354,7 @@ function buildSessionContent(){
     addSet(live ? liveSnap(live)
       : { id: snap.id, themePl: snap.name, themeJa: snap.name,
           themeEn: snap.name,
-          words: snap.words.map(w =>
-            ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})) });
+          words: snap.words.map(storedWord) });
   });
   Array.from(th.selected).forEach(id => {
     const st = getSet(id);
@@ -15643,7 +15686,7 @@ function setCopyPayload(set){
   return { sourceSetId: set.id, ownerUid: state.auth.uid,
     name: set.themePl, themePl: set.themePl, themeJa: set.themeJa,
     themeEn: set.themeEn || set.themeJa, color: set.color || "#232c6b",
-    words: set.words.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})) };
+    words: set.words.map(storedWord) };
 }
 function seedSharedSrs(){
   DB.sharedSets.forEach(set => set.words.forEach(w => {
@@ -15860,8 +15903,7 @@ function deriveShareState(codesOfGroup, allIds, stale){
 function copyIsStale(set, stale){
   const mine = JSON.stringify(setCopyPayload(set).words);
   return stale.some(([id, data]) => id === set.id &&
-    JSON.stringify((data.words || []).map(w =>
-      ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana}))) !== mine);
+    JSON.stringify((data.words || []).map(storedWord)) !== mine);
 }
 /* Write/delete the student-readable copies so they match the teacher's
    current choice for this set, and record the choice on the set doc. */
@@ -16753,7 +16795,8 @@ function renderShareSection(){
       if (!set) return;
       th.editingSetId = set.id;
       setSetDraft({ name: setName(set),
-        rows: set.words.map(w => ({ pl:w.pl, ja:w.ja, kana:w.kana })) });
+        rows: set.words.map(w => ({ pl:w.pl, ja:w.ja, kana:w.kana,
+          examplePl: w.examplePl || "", exampleJa: w.exampleJa || "" })) });
       captureMaterialDraft();
       renderTeacher();
       const nameInput = $("#customSetName");
@@ -16799,7 +16842,8 @@ function renderShareSection(){
       for (let n = 2; taken.has(name); n++)
         name = setName(set) + t("copySuffix") + " " + n;
       const copy = await persistTeacherSet(name,
-        set.words.map(w => ({ pl:w.pl, ja:w.ja, kana:w.kana })));
+        set.words.map(w => ({ pl:w.pl, ja:w.ja, kana:w.kana,
+          examplePl: w.examplePl || "", exampleJa: w.exampleJa || "" })));
       if (!copy){ b.disabled = false; toast(t("saveFailed")); return; }
       toast(t("setCopied"));
       captureSetDraft();
@@ -16880,8 +16924,7 @@ function normalizeLesson(id, d){
     attachedSet: d.attachedSet && d.attachedSet.words
       ? { id: d.attachedSet.id || d.setId || "",
           name: d.attachedSet.name || "",
-          words: (d.attachedSet.words || []).map(w =>
-            ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})) }
+          words: (d.attachedSet.words || []).map(storedWord) }
       : null,
     shareMode: d.shareMode || "none",
     sharedGroups: d.sharedGroups || [],
@@ -16917,7 +16960,7 @@ function attachedSetSnapshot(lesson){
   if (!lesson.setId) return null;
   const set = DB.teacherSets.find(s => s.id === lesson.setId);
   if (set) return { id: set.id, name: setName(set),
-    words: set.words.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})) };
+    words: set.words.map(storedWord) };
   if (lesson.attachedSet && lesson.attachedSet.id === lesson.setId)
     return lesson.attachedSet;
   return null;
@@ -19143,6 +19186,10 @@ function normalizeSet(id, d, isTeacherSet){
            words: (d.words || []).map(w => {
              const word = W(w.pl, w.ja, w.kana || kanaFor(w.pl));
              word.id = w.id || (id + ":" + w.pl);
+             if (w.examplePl){
+               word.examplePl = w.examplePl;
+               word.exampleJa = w.exampleJa || "";
+             }
              return word;
            }) };
 }
