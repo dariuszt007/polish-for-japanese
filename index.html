@@ -143,6 +143,13 @@ h2 .more{margin-left:auto;font-size:13px;color:var(--blue);font-weight:800;paddi
 .chip.active .chipcount{background:rgba(255,255,255,.26);color:#fff}
 .chip.softlocked{border-style:dashed;color:var(--ink)}
 .softlocknote{font-weight:900;color:var(--ink);line-height:1.6;margin:10px 0 4px}
+.levelprogress{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0 4px}
+.levelprogress .lprow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:900;color:var(--ink);font-size:15px;margin:8px 0 5px}
+.levelprogress .lprow:first-child{margin-top:0}
+.levelprogress .bar{margin-bottom:4px}
+.levelprogress .bar.modes>i{background:linear-gradient(90deg,var(--purple),#a78bfa)}
+.levelprogress .gate{font-weight:900;color:var(--ink);line-height:1.65;margin:12px 0 10px}
+.levelprogress .gate b{display:block;font-size:16.5px;margin-bottom:2px}
 .filtergroup .chiprow{margin:8px 0 6px}
 .grouphead{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:900;color:var(--ink);margin:18px 0 2px}
 .grouphead::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}
@@ -759,6 +766,10 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     z ekranu powitalnego), startLevel (poziom
                                     startu nauki), startUnit (jednostka startu
                                     w połowie poziomu, np. "B1-U6"),
+                                    modeProgress {passed:{poziom:[id zadań]},
+                                    modes:{poziom:[tryby]}, bypass:[poziomy]}
+                                    (warunek awansu: ponad 60% materiału
+                                    Trybów poziomu w min. 3 trybach),
                                     teacherNews {seen:{"set:id"|"lesson:id"|
                                     "session:pin@ms":ms}, initSets,
                                     initLessons} (nowości od nauczyciela:
@@ -877,7 +888,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.9";
+const BUILD_VERSION = "2026-12-22.10";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1109,7 +1120,7 @@ ja:{
   achXp:"XPハンター", achXpSub:"合計300XPを獲得する",
   reviewTitle:"今日の復習", reviewSub:"間隔反復（SRS）で、忘れかけた単語から復習します。",
   learnedWords:"学習した単語", totalXp:"合計XP", streak:"連続日数",
-  pathSub:"A0からC2まで、順番に進みましょう。完了すると次のユニットが解放されます。",
+  pathSub:"A0からC2まで順番に進みましょう。レベル修了には、そのレベルのレッスン完了と、モード教材の60％超（3つ以上のモードで）の正解が必要です。",
   unitDone:"ユニットを完了しました！次のユニットが解放されました。",
   emptyLesson:"レッスン内容は次のステップで追加されます。",
   typeFlash:"フラッシュカード", typeQuiz:"クイズ", typeTyping:"タイピング", typeListening:"リスニング",
@@ -1315,6 +1326,13 @@ ja:{
   placeChoiceWithoutTest:"テストなしで始める",
   placeChoiceBrowse:"レッスンを見るだけ",
   modeSoftLockNote:"🔒 まず{current}レベルを終えるか、確認テストを受けてください",
+  pathBarLessons:"レッスン", pathBarModes:"モード", pathBarTasks:"課題",
+  pathBarGoal:"目標：60％超（{need}課題）", pathBarKinds:"モード数：{n}/3",
+  pathModesDone:"✓ モード条件クリア",
+  pathGateTitle:"{level}のレッスンは完了 ― あとはモードです",
+  pathGateBody:"次のレベルへ進むには、{level}のモード教材の60％超を正解する必要があります。あと{n}課題（現在{done}/{pool}、{pct}％）、3つ以上のモードで練習してください（現在{kinds}/3）。",
+  pathGateBodyKinds:"課題数は足りています（{done}/{pool}、{pct}％）。あとは3つ以上のモードで練習することです（現在{kinds}/3）。",
+  pathGateBtn:"モードへ進む",
   modeSoftLockTitle:"{level}レベルを練習しますか？",
   modeSoftLockBody:"学習パスでは{current}レベルです。まず{current}レベルを終えるか、確認テストを受けてください。それでも{level}レベルを練習することもできます。学習パスは変わりません。",
   modeSoftLockTest:"確認テストを受ける", modeSoftLockAnyway:"それでも練習する",
@@ -1532,7 +1550,7 @@ en:{
   achXp:"XP hunter", achXpSub:"Earn 300 XP in total",
   reviewTitle:"Daily review", reviewSub:"Spaced repetition brings back words just before you forget them.",
   learnedWords:"Words learned", totalXp:"Total XP", streak:"Day streak",
-  pathSub:"Move from A0 to C2 in order. Finishing a unit unlocks the next.",
+  pathSub:"Move from A0 to C2 in order. A level is complete when its lessons are done and over 60% of its Modes material is solved correctly, in at least 3 modes.",
   unitDone:"Unit complete! The next unit is unlocked.",
   emptyLesson:"Lesson content will be added in the next step.",
   typeFlash:"Flashcards", typeQuiz:"Quiz", typeTyping:"Typing", typeListening:"Listening",
@@ -1738,6 +1756,13 @@ en:{
   placeChoiceWithoutTest:"Start without the test",
   placeChoiceBrowse:"Just view the lessons",
   modeSoftLockNote:"🔒 First finish level {current} or take the check test",
+  pathBarLessons:"Lessons", pathBarModes:"Modes", pathBarTasks:"tasks",
+  pathBarGoal:"goal: over 60% ({need} tasks)", pathBarKinds:"modes: {n}/3",
+  pathModesDone:"✓ Modes condition met",
+  pathGateTitle:"Level {level} lessons done — Modes remain",
+  pathGateBody:"To move to the next level, solve over 60% of the level {level} Modes material correctly: {n} tasks to go (you have {done}/{pool}, {pct}%), practising in at least 3 modes (you have {kinds}/3).",
+  pathGateBodyKinds:"You have enough tasks ({done}/{pool}, {pct}%). What remains is practising in at least 3 modes (you have {kinds}/3).",
+  pathGateBtn:"Go to Modes",
   modeSoftLockTitle:"Practise level {level}?",
   modeSoftLockBody:"On the learning path you are at level {current}. First finish level {current} or take the check test. You can also practise level {level} anyway — your path will not change.",
   modeSoftLockTest:"Take the check test", modeSoftLockAnyway:"Practise anyway",
@@ -1955,7 +1980,7 @@ pl:{
   achXp:"Łowca XP", achXpSub:"Zdobądź łącznie 300 XP",
   reviewTitle:"Codzienna powtórka", reviewSub:"System SRS przypomina słowa tuż przed zapomnieniem.",
   learnedWords:"Poznane słowa", totalXp:"Łączne XP", streak:"Dni z rzędu",
-  pathSub:"Idź od A0 do C2 po kolei. Ukończenie jednostki odblokowuje następną.",
+  pathSub:"Idź od A0 do C2 po kolei. Poziom zaliczasz, gdy ukończysz jego lekcje i rozwiążesz pozytywnie ponad 60% materiału Trybów, w co najmniej 3 trybach.",
   unitDone:"Jednostka ukończona! Następna odblokowana.",
   emptyLesson:"Treść lekcji zostanie dodana w następnym kroku.",
   typeFlash:"Fiszki", typeQuiz:"Quiz", typeTyping:"Pisanie", typeListening:"Słuchanie",
@@ -2161,6 +2186,13 @@ pl:{
   placeChoiceWithoutTest:"Zacznij bez testu",
   placeChoiceBrowse:"Tylko zobacz lekcje",
   modeSoftLockNote:"🔒 Najpierw ukończ poziom {current} albo zrób test sprawdzający",
+  pathBarLessons:"Lekcje", pathBarModes:"Tryby", pathBarTasks:"zadań",
+  pathBarGoal:"cel: ponad 60% ({need} zadań)", pathBarKinds:"tryby: {n}/3",
+  pathModesDone:"✓ Warunek Trybów spełniony",
+  pathGateTitle:"Lekcje poziomu {level} ukończone — zostały Tryby",
+  pathGateBody:"Aby przejść na wyższy poziom, rozwiąż pozytywnie ponad 60% materiału Trybów poziomu {level}: brakuje {n} zadań (masz {done}/{pool}, {pct}%) i ćwicz w co najmniej 3 trybach (masz {kinds}/3).",
+  pathGateBodyKinds:"Zadań masz już dość ({done}/{pool}, {pct}%). Brakuje tylko ćwiczeń w co najmniej 3 trybach (masz {kinds}/3).",
+  pathGateBtn:"Przejdź do Trybów",
   modeSoftLockTitle:"Ćwiczyć poziom {level}?",
   modeSoftLockBody:"Na ścieżce jesteś na poziomie {current}. Najpierw ukończ poziom {current} albo zrób test sprawdzający. Możesz też ćwiczyć poziom {level} mimo to — ścieżka się nie zmieni.",
   modeSoftLockTest:"Zrób test sprawdzający", modeSoftLockAnyway:"Ćwicz mimo to",
@@ -6917,6 +6949,7 @@ const state = {
   completedWriting: new Set(), writingScores: {},
   completedConversations: new Set(), conversationScores: {},
   completedExams: new Set(), examScores: {},
+  modeProgress: { passed:{}, modes:{}, bypass:[] }, // Modes pool per level
   exam: { level:"A1", id:null, phase:"list", part:0,
           answers:{l:{},r:{},g:{}}, flags:{}, writeText:"", order:{l:[],r:[],g:[]},
           deadline:0, startedAt:0, warned5:false, warned1:false,
@@ -7132,6 +7165,11 @@ function currentUnit(){
             hasProgressBeyondLevel(L.level)) continue;
         return u;
       }
+      /* Lessons of this level are done but the Modes condition is
+         not: the learner stays at this level (its last unit) and the
+         next level does not become current yet. */
+      if (pass === 0 && levelModesGate(L.level))
+        return L.units[L.units.length - 1];
     }
   }
   const accessible = DB.levels.filter(L => canAccessLevel(L.level));
@@ -7145,6 +7183,170 @@ function unitState(u){
   if (state.completedUnits.has(u.id)) return "done";
   return u.id === currentUnit().id ? "current" : "open";
 }
+/* ---- Modes material pool: the second advancement condition ----
+   Advancing to the next level needs BOTH all lessons of the current
+   level completed AND over 60% of the level's Modes material solved
+   correctly, in at least 3 different modes — the same over-60% rule
+   as a lesson pool, so clicking through lessons alone is not enough
+   and farming XP is not either (XP stays a score only).
+   The pool of a level is its distinct tasks: every lesson word of
+   the level once (solved in any word mode: study solo, quiz, word
+   typing, word listening, speaking), its listening dialogues, its
+   conversation scenarios and its text-writing tasks. A task counts
+   once, only when solved positively; repeats never count twice.
+   The mock exam and the placement test are not in the pool, and
+   teacher sets/materials/sessions never count toward the condition
+   (their XP still counts as before). Guests keep the progress for
+   the session and are never blocked in A0; the teacher has no
+   blocks. Start-from-here and the placement test mark earlier
+   levels as passed in this condition too (bypass). Nobody loses a
+   level already reached: a learner with progress in a higher level
+   is never pulled back (hasProgressBeyondLevel). */
+const MODE_KINDS = ["study","quiz","typing","listening","speaking",
+                    "listenDlg","writing","conversation"];
+const modePoolCache = {};
+function modePoolTasks(level){
+  if (modePoolCache[level]) return modePoolCache[level];
+  const tasks = new Set();
+  lessonWordsAll()
+    .filter(w => w.setId === level.toLowerCase())
+    .forEach(w => tasks.add("w:" + w.pl.toLowerCase()));
+  (LISTENING[level] || []).forEach(d => tasks.add("d:" + d.id));
+  (WRITING[level] || []).forEach(d => tasks.add("p:" + d.id));
+  (CONVERSATIONS[level] || []).forEach(d => tasks.add("c:" + d.id));
+  modePoolCache[level] = tasks;
+  return tasks;
+}
+function modeProgressEntry(level){
+  const mp = state.modeProgress;
+  if (!Array.isArray(mp.passed[level])) mp.passed[level] = [];
+  if (!Array.isArray(mp.modes[level])) mp.modes[level] = [];
+  return { passed: mp.passed[level], modes: mp.modes[level] };
+}
+/* Records one positively solved Modes task. Returns true only when
+   the task is new to the pool progress (each task counts once), but
+   the mode kind always counts toward the 3-mode variety — also on
+   a task solved positively before — so a learner who did the whole
+   pool in one mode can still gain the missing modes on the same
+   tasks instead of being blocked for good. */
+function recordModeTask(level, taskId, modeKind){
+  if (!level || !taskId || !modePoolTasks(level).has(taskId)) return false;
+  const e = modeProgressEntry(level);
+  if (modeKind && MODE_KINDS.includes(modeKind) &&
+      !e.modes.includes(modeKind))
+    e.modes.push(modeKind);
+  if (e.passed.includes(taskId)) return false;
+  e.passed.push(taskId);
+  return true;
+}
+function levelModesStats(level){
+  const pool = modePoolTasks(level);
+  const passed = state.modeProgress.passed[level] || [];
+  const done = passed.filter(id => pool.has(id)).length;
+  const kinds = (state.modeProgress.modes[level] || [])
+    .filter(k => MODE_KINDS.includes(k)).length;
+  const need = Math.floor(pool.size * 0.6) + 1;
+  const bypass = state.modeProgress.bypass.includes(level);
+  return { level, done, pool: pool.size, need, kinds, kindsNeed: 3,
+           bypass,
+           pct: pool.size ? Math.floor(done / pool.size * 100) : 100,
+           complete: bypass || (done >= need && kinds >= 3) };
+}
+function levelLessonsStats(level){
+  const L = DB.levels.find(x => x.level === level);
+  let done = 0, total = 0;
+  if (L) for (const u of L.units) for (const l of u.lessons){
+    if (!l.titlePl) continue;
+    total++;
+    if (state.completedLessons.has(l.id)) done++;
+  }
+  return { done, total };
+}
+/* True when the lessons of the level are done but the Modes
+   condition still blocks advancement from it. Guests/pending (A0
+   only) and the teacher are never blocked, and a learner already
+   beyond the level keeps their place. */
+function levelModesGate(level){
+  if (isGuest() || state.auth.role === "teacher") return false;
+  const ls = levelLessonsStats(level);
+  if (!ls.total || ls.done < ls.total) return false;
+  if (hasProgressBeyondLevel(level)) return false;
+  return !levelModesStats(level).complete;
+}
+/* Start-from-here / placement: earlier levels count as passed in
+   the Modes condition as well, like their lessons. */
+function bypassModesBefore(level){
+  const idx = LEVEL_ORDER.indexOf(level);
+  if (idx <= 0) return;
+  LEVEL_ORDER.slice(0, idx).forEach(lv => {
+    if (!state.modeProgress.bypass.includes(lv))
+      state.modeProgress.bypass.push(lv);
+  });
+}
+/* Retro credit at login for Modes activity from before this
+   condition existed, where the account data proves a positive
+   result: dialogue/writing/conversation best scores of at least
+   60%, and lesson words answered correctly at least once (SRS).
+   The mode kind is credited only where it is known (dialogues,
+   writing, conversation); word modes start counting variety from
+   now. Idempotent union, like the rest of the login merge. */
+function retroCreditModes(){
+  LEVEL_ORDER.forEach(level => {
+    (LISTENING[level] || []).forEach(d => {
+      const sc = state.listeningScores[d.id];
+      if (sc != null && sc * 5 >= d.qs.length * 3)
+        recordModeTask(level, "d:" + d.id, "listenDlg");
+    });
+    (WRITING[level] || []).forEach(d => {
+      if ((state.writingScores[d.id] || 0) >= 60)
+        recordModeTask(level, "p:" + d.id, "writing");
+    });
+    (CONVERSATIONS[level] || []).forEach(d => {
+      if ((state.conversationScores[d.id] || 0) >= 60)
+        recordModeTask(level, "c:" + d.id, "conversation");
+    });
+  });
+  lessonWordsAll().forEach(w => {
+    const e = state.srs[w.id];
+    if (e && e.correct > 0)
+      recordModeTask(wordLevel(w), "w:" + w.pl.toLowerCase(), null);
+  });
+}
+/* Two bars at the current level on the path: lessons and Modes,
+   dark bold text, plus a clear message and a Modes button when the
+   lessons are done and only Modes remain. */
+function levelProgressHtml(level){
+  if (state.auth.role === "teacher") return "";
+  if (level !== currentPathLevel()) return "";
+  const ls = levelLessonsStats(level), ms = levelModesStats(level);
+  const lPct = ls.total ? Math.round(ls.done / ls.total * 100) : 0;
+  const mPct = Math.min(100, Math.round(ms.done / ms.need * 100));
+  let gate = "";
+  if (levelModesGate(level)){
+    const missing = Math.max(0, ms.need - ms.done);
+    const body = (missing > 0 ? t("pathGateBody") : t("pathGateBodyKinds"))
+      .replace(/\{level\}/g, level).replace("{n}", missing)
+      .replace("{done}", ms.done).replace("{pool}", ms.pool)
+      .replace("{pct}", ms.pct).replace("{kinds}", ms.kinds);
+    gate = '<p class="gate"><b>' +
+      t("pathGateTitle").replace("{level}", level) + "</b>" + body +
+      '</p><button class="btn purple" data-goto-modes>' +
+      t("pathGateBtn") + "</button>";
+  }
+  return '<div class="levelprogress">' +
+    '<div class="lprow"><span>' + t("pathBarLessons") + " " + ls.done +
+      "/" + ls.total + "</span><span>" + lPct + "%</span></div>" +
+    '<div class="bar"><i style="width:' + lPct + '%"></i></div>' +
+    '<div class="lprow"><span>' + t("pathBarModes") + " " + ms.done +
+      "/" + ms.pool + " " + t("pathBarTasks") + " (" + ms.pct + "%)" +
+      "</span><span>" +
+      (ms.complete && !ms.bypass ? t("pathModesDone") + " · " : "") +
+      t("pathBarGoal").replace("{need}", ms.need) + " · " +
+      t("pathBarKinds").replace("{n}", ms.kinds) + "</span></div>" +
+    '<div class="bar modes"><i style="width:' + mPct + '%"></i></div>' +
+    gate + "</div>";
+}
+
 /* ---- Modes soft lock, synchronised with the learning path ----
    An approved student practises in Modes at (or below) the level of
    their current path unit by default. A higher level shows a lock;
@@ -7632,6 +7834,9 @@ function achGrid(limit){
 }
 function renderHome(){
   const u = currentUnit(), due = dueWords().length;
+  const gated = levelModesGate(u.level);
+  const gateMs = gated ? levelModesStats(u.level) : null;
+  const gateMissing = gated ? Math.max(0, gateMs.need - gateMs.done) : 0;
   const nextLesson = u.lessons.find(l => l.titlePl && !state.completedLessons.has(l.id)) ||
                      u.lessons.find(l => l.titlePl);
   const myWords = visibleWords().filter(w => state.myVocab.has(w.id)).slice(0,4);
@@ -7647,7 +7852,17 @@ function renderHome(){
       '<div class="meta"><span>' + u.level + '</span><span>' + t("unit") + " " + u.unit +
       '</span><span>' + u.lessons.filter(l => l.titlePl).length + " " + t("lessons") +
       '</span><span>' + t("minutes") + "</span></div>" +
-      '<button class="btn red" id="continueBtn">' + t("continueBtn") + "</button></div>" +
+      (gated
+        ? '<p style="font-weight:900">' +
+          t("pathGateTitle").replace("{level}", u.level) + "<br>" +
+          (gateMissing > 0 ? t("pathGateBody") : t("pathGateBodyKinds"))
+            .replace(/\{level\}/g, u.level).replace("{n}", gateMissing)
+            .replace("{done}", gateMs.done).replace("{pool}", gateMs.pool)
+            .replace("{pct}", gateMs.pct).replace("{kinds}", gateMs.kinds) +
+          "</p>"
+        : "") +
+      '<button class="btn red" id="continueBtn">' +
+        t(gated ? "pathGateBtn" : "continueBtn") + "</button></div>" +
 
     placementCardHtml("home") +
     upcomingSessionCardHtml() +
@@ -7684,7 +7899,9 @@ function renderHome(){
     '<h2>' + t("achievements") + '<button class="more" data-goto="achievements">' + t("seeAll") + "</button></h2>" +
     achGrid(4);
 
-  $("#continueBtn").addEventListener("click", () => nextLesson ? openLesson(nextLesson.id) : openUnit(u.id));
+  $("#continueBtn").addEventListener("click", () =>
+    gated ? switchView("modes")
+          : nextLesson ? openLesson(nextLesson.id) : openUnit(u.id));
   $("#reviewBtn").addEventListener("click", () => switchView("review"));
   $$("#view-home [data-goto]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.goto)));
   bindModeCards($("#view-home"), "home");
@@ -7716,7 +7933,7 @@ function renderPath(){
         ? '<div class="pathlevel" id="path-level-' + L.level + '">' + headerInner + "</div>"
         : '<button class="pathlevel" id="path-level-' + L.level +
           '" data-level-choice="' + L.level + '">' + headerInner + "</button>";
-      return header +
+      return header + levelProgressHtml(L.level) +
       '<div class="path">' + L.units.map(u => {
         const st = unitState(u);
         const inner = st === "done" ? ICONS.check : st === "locked" ? ICONS.lock : u.unit;
@@ -7748,6 +7965,8 @@ function renderPath(){
       const L = DB.levels.find(x => x.level === b.dataset.levelChoice);
       if (L && L.units.length) openStartChoice(L.units[0].id);
     }));
+  $$("#view-path [data-goto-modes]").forEach(b =>
+    b.addEventListener("click", () => switchView("modes")));
   bindStatusBanners($("#view-path"));
 }
 function findUnit(id){
@@ -8668,6 +8887,12 @@ function renderQuestion(){
    the next review out by the box interval; a mistake brings it back today. */
 const SRS_INTERVALS = [0, 1, 3, 7, 14, 30];   // days, by box 0..5
 function gradeSrsSilent(w, ok){
+  /* A positively solved lesson word counts once toward its level's
+     Modes pool, in the mode it was solved in. Teacher sessions and
+     materials, SRS review, theme/teacher/my words never count. */
+  const p = state.play;
+  if (ok && p && !p.sessionPin && !p.fromMaterial && !p.review)
+    recordModeTask(wordLevel(w), "w:" + w.pl.toLowerCase(), p.mode);
   const s = state.srs[w.id] || (state.srs[w.id] =
     {box:0, dueAt:null, intervalDays:0, lastReviewedAt:null, seen:0, correct:0});
   s.seen++;
@@ -9673,6 +9898,8 @@ function finishListenQuiz(){
   state.stats.listeningCorrect += correct;
   state.stats.listeningDialogs = (state.stats.listeningDialogs || 0) + 1;
   state.completedListening.add(d.id);
+  if (correct * 5 >= d.qs.length * 3)
+    recordModeTask(L.level, "d:" + d.id, "listenDlg");
   state.listeningScores[d.id] =
     Math.max(state.listeningScores[d.id] || 0, correct);
   saveProgress(true);
@@ -10567,6 +10794,8 @@ function finishWriting(){
   if (!state.completedWriting.has(task.id))
     state.stats.writingTasks = (state.stats.writingTasks || 0) + 1;
   state.completedWriting.add(task.id);
+  if (result.score >= 60)
+    recordModeTask(W.level, "p:" + task.id, "writing");
   state.writingScores[task.id] = Math.max(prevBest || 0, result.score);
   saveProgress(true);
   renderChrome();
@@ -11433,6 +11662,8 @@ function finishConversation(){
     state.stats.conversationScenarios =
       (state.stats.conversationScenarios || 0) + 1;
   state.completedConversations.add(s.id);
+  if (percent >= 60)
+    recordModeTask(C.level, "c:" + s.id, "conversation");
   state.conversationScores[s.id] =
     Math.max(state.conversationScores[s.id] || 0, percent);
   saveProgress(true);
@@ -12924,6 +13155,7 @@ function placeFinish(P, failedLevel){
   state.placementResult = { level:resultLevel, date:todayStr(),
     at:Date.now(), mode:P.mode, target:P.targetLevel,
     targetUnit:P.targetUnit || null, passedAll, blocks:P.blocks };
+  bypassModesBefore(resultLevel);
   saveProgress(true);
   renderPlacement();
   scrollTopNow();
@@ -12940,6 +13172,7 @@ function startFromLevel(level){
   });
   state.startLevel = level;
   state.startUnit = null;
+  bypassModesBefore(level);
   saveProgress(true);
   toast(level === "A0" ? t("placeStartedA0Toast")
     : level === "A1" ? t("placeStartedA1Toast")
@@ -12964,6 +13197,7 @@ function startFromUnit(unitId){
   }));
   state.startLevel = target.level;
   state.startUnit = target.id;
+  bypassModesBefore(target.level);
   saveProgress(true);
   toast(t("placeStartedUnitToast").replace("{place}", placeLabel(target)));
   switchView("path");
@@ -17074,6 +17308,7 @@ function serializeProgress(){
     conversationScores: state.conversationScores,
     completedExams: Array.from(state.completedExams),
     examScores: state.examScores,
+    modeProgress: state.modeProgress,
     savedWords: Array.from(state.myVocab),
     customWords: state.customWords,
     srs, stats: state.stats,
@@ -17131,6 +17366,22 @@ function applyUserData(data, fbUser, userDocOk){
   (data.completedExams || []).forEach(id => state.completedExams.add(id));
   for (const [id, sc] of Object.entries(data.examScores || {}))
     state.examScores[id] = Math.max(state.examScores[id] || 0, sc || 0);
+  const mp = data.modeProgress || {};
+  for (const [level, ids] of Object.entries(mp.passed || {}))
+    (ids || []).forEach(id => {
+      const e = modeProgressEntry(level);
+      if (!e.passed.includes(id)) e.passed.push(id);
+    });
+  for (const [level, kinds] of Object.entries(mp.modes || {}))
+    (kinds || []).forEach(k => {
+      const e = modeProgressEntry(level);
+      if (MODE_KINDS.includes(k) && !e.modes.includes(k)) e.modes.push(k);
+    });
+  (mp.bypass || []).forEach(lv => {
+    if (LEVEL_ORDER.includes(lv) &&
+        !state.modeProgress.bypass.includes(lv))
+      state.modeProgress.bypass.push(lv);
+  });
   (data.savedWords || []).forEach(id => state.myVocab.add(id));
   const cloudDate = data.lastStudyDate || null;
   if (cloudDate && (!state.user.lastStudyDate ||
@@ -17181,6 +17432,9 @@ function applyUserData(data, fbUser, userDocOk){
     state.startLevel = data.startLevel;
   if (data.startUnit && findUnit(data.startUnit))
     state.startUnit = data.startUnit;
+  /* Modes activity from before the advancement condition counts
+     where the account data proves a positive result. */
+  retroCreditModes();
   /* Teacher-news seen state from the account. If the user document
      could not be read, keep loaded=false: the bell stays quiet and
      nothing overwrites the stored state. */
@@ -17796,6 +18050,7 @@ function resetSessionState(){
   state.conversationScores = {};
   state.completedExams = new Set();
   state.examScores = {};
+  state.modeProgress = { passed:{}, modes:{}, bypass:[] };
   if (typeof stopExamClock === "function") stopExamClock();
   state.exam = { level:"A1", id:null, phase:"list", part:0,
                  answers:{l:{},r:{},g:{}}, flags:{}, writeText:"", order:{l:[],r:[],g:[]},
