@@ -417,14 +417,14 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .teachertabdesc{margin:0 0 4px}
 #view-teacher .teachertabdesc + h2{margin-top:16px}
 @media(max-width:560px){.teachertab{padding:10px 13px;font-size:14.5px}}
-/* Słowa: the search stays pinned under the top bar while the long
-   word list scrolls; the part-of-speech and source filters below
-   it scroll away as before. */
-.vocabsearch{position:sticky;top:calc(var(--topbar-h,128px) + 6px);z-index:25;padding:8px 0;margin:2px 0 4px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px)}
-.vocabsearch .field{padding-right:52px}
-.vocabsearch .field::-webkit-search-cancel-button{display:none}
-.vocabclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:11px;border:2px solid var(--line);background:var(--card2);color:var(--ink);font-weight:900;font-size:15px;cursor:pointer;display:grid;place-items:center}
-.vocabsearchwrap{position:relative}
+/* Słowa and Gramatyka: the search stays pinned under the top bar
+   while the long list scrolls; the filters below it scroll away
+   as before. */
+.vocabsearch,.gramsearch{position:sticky;top:calc(var(--topbar-h,128px) + 6px);z-index:25;padding:8px 0;margin:2px 0 4px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px)}
+.vocabsearch .field,.gramsearch .field{padding-right:52px}
+.vocabsearch .field::-webkit-search-cancel-button,.gramsearch .field::-webkit-search-cancel-button{display:none}
+.vocabclear,.gramclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:11px;border:2px solid var(--line);background:var(--card2);color:var(--ink);font-weight:900;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.vocabsearchwrap,.gramsearchwrap{position:relative}
 /* modal & toast */
 .overlay{position:fixed;inset:0;background:rgba(10,13,32,.55);z-index:60;display:none;align-items:flex-end;justify-content:center;padding:0}
 .overlay.on{display:flex}
@@ -922,7 +922,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.25";
+const BUILD_VERSION = "2026-12-22.26";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -8941,9 +8941,9 @@ function vocabMyWords(scope){
   out.forEach(w => { if (!w.sourceLabel) w.sourceLabel = w.sources.join(" · "); });
   return out;
 }
-/* Sticky bars (teacher tabs, the Słowa search) sit right under the
-   sticky top bar; measure it, as its height changes with width
-   and on rotation. */
+/* Sticky bars (teacher tabs, the Słowa and Gramatyka searches) sit
+   right under the sticky top bar; measure it, as its height changes
+   with width and on rotation. */
 function syncTopbarH(){
   const tb = $("#topbar");
   if (tb) document.documentElement.style
@@ -9093,14 +9093,20 @@ function openAddWord(){
 
 /* ---------------- grammar library ---------------- */
 function renderGrammar(){
+  syncTopbarH();
   const q = state.grammarQuery.trim().toLowerCase();
   const list = DB.grammar.filter(g => canAccessLevel(g.level) && (!q ||
     (g.titlePl + " " + g.titleJa + " " + g.keywords + " " + g.level).toLowerCase().includes(q)));
   $("#view-grammar").innerHTML =
     "<h1>" + t("grammarLib") + '</h1><p class="sub">' + t("grammarSub") + "</p>" +
     statusBanners() +
+    '<div class="gramsearch"><div class="gramsearchwrap">' +
     '<input class="field" id="gramSearch" aria-label="' + t("searchGrammar") + '" type="search" placeholder="' + t("searchGrammar") +
       '" value="' + esc(state.grammarQuery) + '">' +
+    (state.grammarQuery
+      ? '<button class="gramclear" id="gramClear" aria-label="' + t("close") + '">✕</button>'
+      : "") +
+    "</div></div>" +
     '<div style="display:grid;gap:12px;margin-top:16px">' +
     (list.length ? list.map(g =>
       '<button class="gramcard" data-gram="' + g.id + '"><span class="glv">' + g.level + "</span>" +
@@ -9114,6 +9120,12 @@ function renderGrammar(){
     state.grammarQuery = search.value;
     const pos = search.selectionStart; renderGrammar();
     const s2 = $("#gramSearch"); s2.focus(); s2.setSelectionRange(pos, pos);
+  });
+  const clearBtn = $("#gramClear");
+  if (clearBtn) clearBtn.addEventListener("click", () => {
+    state.grammarQuery = "";
+    renderGrammar();
+    $("#gramSearch").focus();
   });
   $$("#view-grammar [data-gram]").forEach(b =>
     b.addEventListener("click", () => openGrammar(b.dataset.gram)));
