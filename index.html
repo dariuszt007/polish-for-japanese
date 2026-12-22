@@ -161,6 +161,7 @@ h2 .more{margin-left:auto;font-size:13px;color:var(--blue);font-weight:800;paddi
 .sortrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .sortlabel{font-weight:900;color:var(--ink);font-size:14.5px;margin-right:2px}
 .sortrow .chip{min-height:40px;padding:7px 16px}
+.sortcount{margin-left:auto;font-weight:900;color:var(--muted);font-size:14.5px;white-space:nowrap}
 @media(prefers-color-scheme:dark){.chip.active{background:var(--purple);border-color:var(--purple)}}
 .field{width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;font-size:16px}
 .field:focus{border-color:var(--blue);outline:none}
@@ -896,7 +897,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.18";
+const BUILD_VERSION = "2026-12-22.19";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -974,12 +975,13 @@ ja:{
   learningPath:"学習パス", seeAll:"すべて見る", locked:"ロック中", completed:"完了", current:"学習中",
   myVocab:"マイ単語帳", myVocabEmpty:"まだ単語が保存されていません。単語帳で星をタップして追加しましょう。",
   browseVocab:"単語を見る", grammarLib:"文法ライブラリ", grammarSub:"日本語でもポーランド語でも検索できます",
-  achievements:"実績", vocabTitle:"単語帳", vocabSub:"テーマ別の公開セットは、すべてのモードで使えます。",
+  achievements:"実績", vocabTitle:"単語帳", vocabSub:"使える単語をすべて1つのリストで。検索・絞り込み・並び替えができます。",
   searchVocab:"単語を検索（ポーランド語・日本語・カタカナ）", all:"すべて", myOnly:"マイ単語",
   filterLevelGroup:"レッスンのレベル", filterThemeGroup:"テーマ別セット",
   themeGroupLife:"生活のテーマ", themeGroupFamilies:"語族（言葉の家族）", themeGroupSpecial:"類義語・反対語・コロケーション",
   sortLabel:"並び替え", sortDifficulty:"難易度",
   posGroup:"品詞", posVerb:"動詞", posNoun:"名詞", posAdj:"形容詞", posAdv:"副詞",
+  sourceGroup:"範囲", sourceAll:"すべて", sourceMyLevel:"私のレベル", sourceSets:"セット",
   addWord:"単語を追加", addWordTitle:"新しい単語を追加", polishWord:"ポーランド語", japaneseMeaning:"日本語の意味",
   addWordLoginMsg:"自分の単語を追加するにはログインしてください",
   addWordLoginSub:"追加した単語はアカウントに保存されるので、ページを閉じても消えず、どの端末でも使えます。",
@@ -1413,12 +1415,13 @@ en:{
   learningPath:"Learning path", seeAll:"See all", locked:"Locked", completed:"Completed", current:"Current",
   myVocab:"My vocabulary", myVocabEmpty:"No saved words yet. Tap the star in the word list to add some.",
   browseVocab:"Browse words", grammarLib:"Grammar library", grammarSub:"Search in Japanese or Polish",
-  achievements:"Achievements", vocabTitle:"Vocabulary", vocabSub:"Public theme sets are available in every mode.",
+  achievements:"Achievements", vocabTitle:"Vocabulary", vocabSub:"All your available words in one list — search, filter and sort.",
   searchVocab:"Search words (Polish, Japanese, katakana)", all:"All", myOnly:"My words",
   filterLevelGroup:"Level (lessons)", filterThemeGroup:"Themes (sets)",
   themeGroupLife:"Life topics", themeGroupFamilies:"Word families", themeGroupSpecial:"Synonyms, antonyms, collocations",
   sortLabel:"Sort", sortDifficulty:"Difficulty",
   posGroup:"Part of speech", posVerb:"Verbs", posNoun:"Nouns", posAdj:"Adjectives", posAdv:"Adverbs",
+  sourceGroup:"Source", sourceAll:"Everything", sourceMyLevel:"My level", sourceSets:"Sets",
   addWord:"Add a word", addWordTitle:"Add a new word", polishWord:"Polish word", japaneseMeaning:"Japanese meaning",
   addWordLoginMsg:"Log in to add your own words",
   addWordLoginSub:"Your own words are saved to your account, so they will not disappear when you close the page and will be available on every device.",
@@ -1852,12 +1855,13 @@ pl:{
   learningPath:"Ścieżka nauki", seeAll:"Zobacz wszystko", locked:"Zablokowane", completed:"Ukończone", current:"Aktualne",
   myVocab:"Moje słownictwo", myVocabEmpty:"Brak zapisanych słów. Dotknij gwiazdki na liście słów.",
   browseVocab:"Przeglądaj słowa", grammarLib:"Biblioteka gramatyki", grammarSub:"Szukaj po japońsku lub po polsku",
-  achievements:"Osiągnięcia", vocabTitle:"Słownictwo", vocabSub:"Publiczne zestawy tematyczne działają we wszystkich trybach.",
+  achievements:"Osiągnięcia", vocabTitle:"Słownictwo", vocabSub:"Wszystkie dostępne słowa w jednej liście — szukaj, filtruj i sortuj.",
   searchVocab:"Szukaj słów (polski, japoński, katakana)", all:"Wszystkie", myOnly:"Moje słowa",
   filterLevelGroup:"Poziom (lekcje)", filterThemeGroup:"Tematy (zestawy)",
   themeGroupLife:"Tematy życia", themeGroupFamilies:"Rodziny wyrazów", themeGroupSpecial:"Synonimy, antonimy, kolokacje",
   sortLabel:"Sortowanie", sortDifficulty:"Trudność",
   posGroup:"Część mowy", posVerb:"Czasowniki", posNoun:"Rzeczowniki", posAdj:"Przymiotniki", posAdv:"Przysłówki",
+  sourceGroup:"Źródło", sourceAll:"Wszystko", sourceMyLevel:"Mój poziom", sourceSets:"Zestawy",
   addWord:"Dodaj słowo", addWordTitle:"Dodaj nowe słowo", polishWord:"Polskie słowo", japaneseMeaning:"Znaczenie po japońsku",
   addWordLoginMsg:"Zaloguj się, aby dodawać własne słowa",
   addWordLoginSub:"Własne słowa zapisują się na Twoim koncie, więc nie zginą po zamknięciu strony i będą dostępne na każdym urządzeniu.",
@@ -7376,13 +7380,13 @@ const state = {
             listened:false, playing:false, line:-1, earned:0, correct:0 },
   exSetup: null, exPlay: null, vocabLimit: 60,
   stats: { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0, examTests:0, examPassed:0 },
-  vocabFilter: "all", vocabQuery: "", grammarQuery: "",
+  vocabQuery: "", grammarQuery: "",
   setup: { mode:"study", setId:"all" },
   setupOpen: false,        // core-mode setup on its own screen (not under the tile grid)
   modeFrom: null,          // view a mode screen was opened from ("home"|"modes"|...)
   settings: { speechRate: SPEECH_RATE_DEFAULT, wordSort: null },
-  vocabThemeGroup: null,   // open collapsible theme group in Słowa (session only)
-  vocabPos: "all",         // global part-of-speech view in Słowa (session only)
+  vocabPos: "all",         // part-of-speech filter in Słowa (session only)
+  vocabSource: "all",      // source filter in Słowa: all|level|sets|my (session only)
   modesThemeGroup: null,   // open collapsible theme group in Tryby (session only)
   placement: null,         // running placement/skip test (in-memory)
   placementResult: null,   // {level, date, at, mode, target, passedAll, blocks}
@@ -8485,7 +8489,10 @@ function bindClose(){
 
 /* ---------------- vocabulary ---------------- */
 function wordCard(w){
-  const starred = state.myVocab.has(w.id);
+  /* A merged Słowa entry stands for every occurrence of the word
+     (lesson levels and sets); it is starred when any of them is. */
+  const ids = w.ids && w.ids.length ? w.ids : [w.id];
+  const starred = ids.some(id => state.myVocab.has(id));
   return '<div class="wordcard"><div style="flex:1;min-width:0">' +
     '<div class="pl">' + esc(w.pl) + '</div><div class="kana">' + esc(w.kana) + "</div>" +
     '<div class="jp">' + esc(w.ja) + "</div>" +
@@ -8494,6 +8501,7 @@ function wordCard(w){
       esc(w.exampleJa || "") + "</span></div>" : "") + "</div>" +
     '<button class="iconbtn" data-speak="' + esc(w.pl) + '" aria-label="' + t("listenWord") + '">' + ICONS.speaker + "</button>" +
     '<button class="iconbtn' + (starred ? " starred" : "") + '" data-star="' + esc(w.id) +
+      '" data-star-ids="' + esc(JSON.stringify(ids)) +
       '" aria-label="' + t("myVocab") + '">' + (starred ? ICONS.star : ICONS.starOutline) + "</button></div>";
 }
 function bindWordCards(root){
@@ -8505,7 +8513,15 @@ function bindWordCards(root){
          leave "My words" untouched. */
       if (!canSaveWord()){ openStarLock(); return; }
       const id = b.dataset.star;
-      if (state.myVocab.has(id)){ state.myVocab.delete(id); toast(t("removedWord")); }
+      let ids = [id];
+      try {
+        const parsed = JSON.parse(b.dataset.starIds || "[]");
+        if (Array.isArray(parsed) && parsed.length) ids = parsed;
+      } catch (e) { /* keep the single id */ }
+      if (ids.some(x => state.myVocab.has(x))){
+        ids.forEach(x => state.myVocab.delete(x));
+        toast(t("removedWord"));
+      }
       else {
         state.myVocab.add(id); toast(t("savedWord"));
         const e = state.srs[id];
@@ -8513,7 +8529,7 @@ function bindWordCards(root){
       }
       saveProgress();
       if (state.view === "lesson"){
-        const starred = state.myVocab.has(id);
+        const starred = ids.some(x => state.myVocab.has(x));
         b.classList.toggle("starred", starred);
         b.innerHTML = starred ? ICONS.star : ICONS.starOutline;
       } else {
@@ -8521,12 +8537,13 @@ function bindWordCards(root){
       }
     }));
 }
-/* Two labelled filter groups wherever lesson levels (A1-C2) and theme
-   sets appear together: level group first, theme sets second, every
-   chip carrying its word count. Presentation only; ids and behaviour
+/* Labelled chip groups with a word count on every chip: in Tryby
+   the lesson levels (A0-C2) and the theme sets, in Słowa the part
+   of speech and the source. Presentation only; ids and behaviour
    of the chips are unchanged. */
-const countBadge = n => '<span class="chipcount">' +
-  Number(n || 0).toLocaleString(LANG === "pl" ? "pl-PL" : LANG === "ja" ? "ja-JP" : "en-US") + "</span>";
+const fmtNum = n => Number(n || 0).toLocaleString(
+  LANG === "pl" ? "pl-PL" : LANG === "ja" ? "ja-JP" : "en-US");
+const countBadge = n => '<span class="chipcount">' + fmtNum(n) + "</span>";
 const filterGroupHtml = (title, chipsHtml) =>
   '<div class="filtergroup"><h3 class="grouphead">' + esc(title) + "</h3>" +
   '<div class="chiprow">' + chipsHtml + "</div></div>";
@@ -8586,22 +8603,33 @@ function sortWords(words){
   return words.slice().sort(mode === "alpha" ? byAlpha
     : (a, b) => wordDifficulty(a.pl) - wordDifficulty(b.pl) || byAlpha(a, b));
 }
-function sortRowHtml(){
+function sortRowHtml(totalWords){
   const mode = state.settings.wordSort;
   const btn = (id, label) =>
     '<button class="chip' + (mode === id ? " active" : "") +
     '" data-sort="' + id + '" aria-pressed="' + (mode === id) + '">' +
     esc(label) + "</button>";
   return '<div class="sortrow"><span class="sortlabel">' + esc(t("sortLabel")) +
-    "</span>" + btn("alpha", "A–Z") + btn("difficulty", t("sortDifficulty")) + "</div>";
+    "</span>" + btn("alpha", "A–Z") + btn("difficulty", t("sortDifficulty")) +
+    (totalWords != null
+      ? '<span class="sortcount">' + fmtNum(totalWords) + " " +
+        esc(t("wordsCount")) + "</span>"
+      : "") + "</div>";
 }
-/* Global part-of-speech view: tapping Czasowniki / Rzeczowniki /
-   Przymiotniki / Przysłówki lists every word of that part of speech
-   the learner can reach — lesson vocabulary of the unlocked path
-   levels (guest/pending: A0; student: up to their own level;
-   teacher: everything) plus all theme sets — in one list, each word
-   labelled with its source (level or set name). "Wszystkie" is the
-   regular view (Poziom (lekcje) + Tematy (zestawy)), unchanged.
+/* Słowa is ONE list of the distinct headwords the learner can
+   reach — lesson vocabulary of the unlocked path levels (guest/
+   pending: A0; student: up to their own level; teacher: everything)
+   plus all theme sets — each word once, labelled with its source
+   (level or set name, e.g. "A0 · A1 · zwierzęta"). Two filters
+   shape the list: part of speech (Wszystkie / Czasowniki /
+   Rzeczowniki / Przymiotniki / Przysłówki) and source (Wszystko /
+   Mój poziom / Zestawy / Moje słowa), plus search and sorting.
+   There is no Poziom (lekcje) / Tematy (zestawy) split here; that
+   picker stays in Tryby, where the learner chooses what to
+   practise. Repetitions stay in the lessons themselves — a word
+   met at A1 returns at B1 in a harder sentence — but the
+   dictionary shows it once, so no counter adds up past the number
+   of distinct headwords.
    Entries carry no part-of-speech tag in the data, so it is inferred
    from the Polish form: infinitive endings (-ać/-eć/-ić/-yć/-uć/-ąć,
    -jść/-źć, pomóc-type -c), adjective endings (-y, -ski/-cki,
@@ -8744,7 +8772,10 @@ function posScopeWords(){
   });
   /* Lesson words first (earliest level first, they carry example
      sentences), then theme sets; duplicates merge into one entry
-     whose label names every source, e.g. "A1 · zwierzęta". */
+     whose label names every source, e.g. "A1 · zwierzęta". The
+     entry also keeps every occurrence id (for stars), the lesson
+     levels it occurs at (for "Mój poziom") and whether it belongs
+     to a set (for "Zestawy"). */
   const prio = w => {
     const i = order.indexOf(w.setId);
     return i >= 0 ? i : order.length;
@@ -8753,13 +8784,18 @@ function posScopeWords(){
   const byPl = new Map();
   raw.forEach(w => {
     const k = w.pl.toLowerCase();
-    const src = wordLevel(w) || setName(w.set);
+    const lv = wordLevel(w);
+    const src = lv || setName(w.set);
     const hit = byPl.get(k);
     if (hit){
       if (!hit.sources.includes(src)) hit.sources.push(src);
+      if (!hit.ids.includes(w.id)) hit.ids.push(w.id);
+      if (lv && !hit.levels.includes(lv)) hit.levels.push(lv);
+      if (!lv) hit.inSet = true;
     } else {
       byPl.set(k, Object.assign({}, w,
-        { pos: wordPos(w.pl), sources:[src] }));
+        { pos: wordPos(w.pl), sources:[src], ids:[w.id],
+          levels: lv ? [lv] : [], inSet: !lv }));
     }
   });
   const words = Array.from(byPl.values());
@@ -8767,113 +8803,101 @@ function posScopeWords(){
   posScopeCache = { key, words };
   return words;
 }
-/* Słowa → Poziom (lekcje) shows every lesson word ONCE, at the
-   lowest level where it first appears. Repetitions stay in the
-   lessons themselves — a word met at A1 returns at B1 in a harder
-   sentence — but the dictionary list and the level counters count
-   new words only, so the counters no longer add up past the number
-   of distinct headwords. 61 basic words live both in the lessons
-   and in the original theme sets (pies, chleb, książka, mama...);
-   in Słowa they show once, in their theme set, so the level
-   counters plus the theme sets equal the distinct headwords
-   (7266 + 1040 = 8306). Theme sets, lesson vocabulary and the
-   Modes pools are untouched; this only shapes the Słowa lists. */
-let vocabLevelCache = { key:"", byLevel:{} };
-function vocabLevelWords(){
-  const key = DB.publicSets.map(s => s.id + ":" + s.words.length + ":" +
-    s.words.reduce((a, w) => a + w.pl.length, 0)).join(",");
-  if (vocabLevelCache.key === key) return vocabLevelCache.byLevel;
-  const inTheme = new Set();
-  DB.publicSets.forEach(s => s.words.forEach(w =>
-    inTheme.add(w.pl.toLowerCase())));
-  const byLevel = { a0:[], a1:[], a2:[], b1:[], b2:[], c1:[], c2:[] };
-  const seen = new Set();
-  lessonWordsAll().forEach(w => {
+/* "Moje słowa" in Słowa: starred entries of the one list, plus any
+   starred word from a lesson above the unlocked scope — a student
+   may open and star any lesson, and that word still belongs here,
+   merged by headword like the rest of the list. */
+function vocabMyWords(scope){
+  if (!state.myVocab.size) return [];
+  const mine = scope.filter(w => w.ids.some(id => state.myVocab.has(id)));
+  const matched = new Set();
+  mine.forEach(w => w.ids.forEach(id => {
+    if (state.myVocab.has(id)) matched.add(id);
+  }));
+  if (matched.size >= state.myVocab.size) return mine;
+  const seen = new Set(mine.map(w => w.pl.toLowerCase()));
+  const extra = new Map();
+  visibleWords().forEach(w => {
+    if (!state.myVocab.has(w.id)) return;
     const k = w.pl.toLowerCase();
     if (seen.has(k)) return;
-    seen.add(k);
-    if (!inTheme.has(k)) byLevel[w.setId].push(w);
+    const lv = wordLevel(w);
+    const src = lv || setName(w.set);
+    const hit = extra.get(k);
+    if (hit){
+      if (!hit.sources.includes(src)) hit.sources.push(src);
+      if (!hit.ids.includes(w.id)) hit.ids.push(w.id);
+      if (lv && !hit.levels.includes(lv)) hit.levels.push(lv);
+      if (!lv) hit.inSet = true;
+    } else {
+      extra.set(k, Object.assign({}, w,
+        { pos: wordPos(w.pl), sources:[src], ids:[w.id],
+          levels: lv ? [lv] : [], inSet: !lv }));
+    }
   });
-  vocabLevelCache = { key, byLevel };
-  return byLevel;
+  const out = mine.concat(Array.from(extra.values()));
+  out.forEach(w => { if (!w.sourceLabel) w.sourceLabel = w.sources.join(" · "); });
+  return out;
 }
 function renderVocab(){
   const q = state.vocabQuery.trim().toLowerCase();
-  const filterLevel = ["a0","a1","a2","b1","b2","c1","c2"].includes(state.vocabFilter)
-    ? state.vocabFilter.toUpperCase() : null;
-  const filterLocked = filterLevel && !canAccessLevel(filterLevel);
-  const posMode = state.vocabPos !== "all";
-  const posScope = posScopeWords();
-  const posCounts = { verb:0, noun:0, adj:0, adv:0 };
-  posScope.forEach(w => { if (posCounts[w.pos] != null) posCounts[w.pos]++; });
-  const levelWords = vocabLevelWords();
-  const visWords = visibleWords();
-  let words;
-  if (posMode){
-    words = posScope.filter(w => w.pos === state.vocabPos);
-  } else if (filterLevel){
-    /* One entry per word, at its lowest lesson level (see
-       vocabLevelWords); a locked level still shows the lock card. */
-    words = levelWords[state.vocabFilter] || [];
-  } else {
-    words = visWords;
-    if (state.vocabFilter === "my") words = words.filter(w => state.myVocab.has(w.id));
-    else if (state.vocabFilter !== "all") words = words.filter(w => w.setId === state.vocabFilter);
-  }
+  const scope = posScopeWords();
+  const myLevel = currentPathLevel();
+  const myPool = vocabMyWords(scope);
+  const sourcePool = id => id === "level"
+      ? scope.filter(w => w.levels.includes(myLevel))
+    : id === "sets" ? scope.filter(w => w.inSet)
+    : id === "my" ? myPool
+    : scope;
+  const posFilter = words => state.vocabPos === "all"
+    ? words : words.filter(w => w.pos === state.vocabPos);
+  let words = posFilter(sourcePool(state.vocabSource));
   if (q) words = words.filter(w =>
-    (w.pl + " " + w.ja + " " + w.kana + " " + w.set.themePl + " " + w.set.themeJa +
-      " " + (w.sourceLabel || ""))
+    (w.pl + " " + w.ja + " " + w.kana + " " + w.set.themePl + " " +
+      w.set.themeJa + " " + (w.sourceLabel || ""))
       .toLowerCase().includes(q));
-  if (!posMode){
-    const seenPl = new Set();
-    words = words.filter(w => { const k = w.pl.toLowerCase();
-      if (seenPl.has(k)) return false; seenPl.add(k); return true; });
-  }
   words = sortWords(words);
   const totalWords = words.length;
   const shownWords = words.slice(0, state.vocabLimit);
-  /* Level counters = new words first met at that level (the list
-     above), and "Wszystkie" counts distinct visible headwords, so
-     every chip matches the list it opens. */
-  const levelChip = lv => ({ id: lv.toLowerCase(),
-    label: lv + (canAccessLevel(lv) ? "" : " 🔒"),
-    count: (levelWords[lv.toLowerCase()] || []).length });
-  const allCount = new Set(visWords.map(w => w.pl.toLowerCase())).size;
-  const levelChips = [{id:"all",label:t("all"),count:allCount},
-    {id:"my",label:t("myOnly"),count:state.myVocab.size},
-    levelChip("A0"),levelChip("A1"),levelChip("A2"),levelChip("B1"),levelChip("B2"),levelChip("C1"),levelChip("C2")];
-  const chipBtn = c =>
-    '<button class="chip' + (state.vocabFilter===c.id?" active":"") + '" data-filter="' + c.id + '">' +
+  /* Chip counts cross-filter: a part-of-speech chip counts the
+     current source, a source chip counts the current part of
+     speech, so every chip matches the list it opens. */
+  const inSource = sourcePool(state.vocabSource);
+  const posCounts = { all: inSource.length, verb:0, noun:0, adj:0, adv:0 };
+  inSource.forEach(w => { if (posCounts[w.pos] != null) posCounts[w.pos]++; });
+  const chipBtn = (attr, activeId) => c =>
+    '<button class="chip' + (activeId===c.id ? " active" : "") +
+    '" data-' + attr + '="' + c.id +
+    '" aria-pressed="' + (activeId===c.id) + '">' +
     esc(c.label) + countBadge(c.count) + "</button>";
-  const themeChipBtn = set => chipBtn(
-    {id:set.id, label:setName(set), count:set.words.length});
-  const posChipBtn = c =>
-    '<button class="chip' + (state.vocabPos===c.id?" active":"") + '" data-pos="' + c.id +
-    '" aria-pressed="' + (state.vocabPos===c.id) + '">' +
-    esc(c.label) + (c.count != null ? countBadge(c.count) : "") + "</button>";
-  const posChips = [{id:"all",label:t("all")},
+  const posChips = [{id:"all",label:t("all"),count:posCounts.all},
     {id:"verb",label:t("posVerb"),count:posCounts.verb},
     {id:"noun",label:t("posNoun"),count:posCounts.noun},
     {id:"adj",label:t("posAdj"),count:posCounts.adj},
     {id:"adv",label:t("posAdv"),count:posCounts.adv}];
+  const sourceChips = [
+    {id:"all",label:t("sourceAll"),count:posFilter(scope).length},
+    {id:"level",label:t("sourceMyLevel") + " (" + myLevel + ")",
+     count:posFilter(sourcePool("level")).length},
+    {id:"sets",label:t("sourceSets"),count:posFilter(sourcePool("sets")).length},
+    {id:"my",label:t("myOnly"),count:posFilter(myPool).length}];
   $("#view-vocab").innerHTML =
     "<h1>" + t("vocabTitle") + '</h1><p class="sub">' + t("vocabSub") + "</p>" +
     '<input class="field" id="vocabSearch" aria-label="' + t("searchVocab") + '" type="search" placeholder="' + t("searchVocab") +
       '" value="' + esc(state.vocabQuery) + '">' +
-    filterGroupHtml(t("posGroup"), posChips.map(posChipBtn).join("")) +
-    (posMode ? "" :
-      filterGroupHtml(t("filterLevelGroup"), levelChips.map(chipBtn).join("")) +
-      themeGroupsHtml(DB.publicSets.concat(DB.sharedSets), state.vocabFilter,
-        state.vocabThemeGroup, themeChipBtn)) +
-    (!posMode && filterLocked
-      ? lockCardHtml(filterLevel)
-      : shownWords.length
-      ? sortRowHtml() +
-        '<div class="wordgrid">' + shownWords.map(wordCard).join("") + "</div>" +
+    filterGroupHtml(t("posGroup"),
+      posChips.map(chipBtn("pos", state.vocabPos)).join("")) +
+    filterGroupHtml(t("sourceGroup"),
+      sourceChips.map(chipBtn("source", state.vocabSource)).join("")) +
+    sortRowHtml(totalWords) +
+    (shownWords.length
+      ? '<div class="wordgrid">' + shownWords.map(wordCard).join("") + "</div>" +
         (totalWords > shownWords.length
           ? '<div style="text-align:center;margin-top:18px"><button class="btn ghost" id="vocabMoreBtn">' +
             t("seeAll") + "（" + shownWords.length + " / " + totalWords + "）</button></div>" : "")
-      : '<div class="card empty"><b>' + t("noResults") + "</b></div>") +
+      : '<div class="card empty"><b>' +
+        (state.vocabSource === "my" && !q ? t("myVocabEmpty") : t("noResults")) +
+        "</b></div>") +
     (canAddOwnWord()
       ? '<div style="margin-top:22px"><button class="btn navy" id="addWordBtn">＋ ' + t("addWord") + "</button></div>"
       : addWordLockHtml());
@@ -8887,14 +8911,8 @@ function renderVocab(){
     state.vocabPos = b.dataset.pos; state.vocabLimit = 60;
     renderVocab();
   }));
-  $$("#view-vocab [data-theme-group]").forEach(b => b.addEventListener("click", () => {
-    const g = b.dataset.themeGroup;
-    state.vocabThemeGroup = state.vocabThemeGroup === g ? null : g;
-    renderVocab();
-  }));
-  $$("#view-vocab [data-filter]").forEach(b => b.addEventListener("click", () => {
-    state.vocabFilter = b.dataset.filter; state.vocabLimit = 60;
-    state.vocabThemeGroup = null;   // fold shut; selected set stays visible
+  $$("#view-vocab [data-source]").forEach(b => b.addEventListener("click", () => {
+    state.vocabSource = b.dataset.source; state.vocabLimit = 60;
     renderVocab();
   }));
   $$("#view-vocab [data-sort]").forEach(b => b.addEventListener("click", () => {
@@ -8910,7 +8928,6 @@ function renderVocab(){
   if (addWordBtn) addWordBtn.addEventListener("click", openAddWord);
   bindAddWordLock($("#view-vocab"));
   bindWordCards($("#view-vocab"));
-  bindLockCard($("#view-vocab"));
 }
 function openAddWord(){
   if (!canAddOwnWord()){
@@ -18845,14 +18862,13 @@ function resetSessionState(){
   state.startLevel = null;
   state.startUnit = null;
   state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0, examTests:0, examPassed:0 };
-  state.vocabFilter = "all"; state.vocabQuery = ""; state.grammarQuery = "";
-  state.vocabPos = "all";
+  state.vocabQuery = ""; state.grammarQuery = "";
+  state.vocabPos = "all"; state.vocabSource = "all";
   state.setup = { mode:"study", setId:"all" };
   state.setupOpen = false; state.modeFrom = null;
   state.settings = { speechRate: SPEECH_RATE_DEFAULT, wordSort: null };
   speechRateTouched = false;
   wordSortTouched = false;
-  state.vocabThemeGroup = null;
   state.modesThemeGroup = null;
   state.teacher = { id:"", pin:"",
     selected:new Set(DB.publicSets.map(s => s.id)),
