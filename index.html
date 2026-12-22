@@ -974,7 +974,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.11";
+const BUILD_VERSION = "2026-12-23.12";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1112,7 +1112,7 @@ ja:{
   shareStatusAll:"全員に共有中",
   setCopied:"セットをコピーしました。コピーは「共有しない」から始まります。",
   addRow:"行を追加", saveSet:"セットを保存", setSaved:"セットを保存しました。すべてのモードに表示されます。",
-  selectSets:"使うセットを選ぶ（1つ・複数・すべて）", selectAll:"すべて選択",
+  selectSets:"使うセットを選ぶ（1つ・複数・すべて）", selectAll:"すべて選択", deselectAll:"すべて解除",
   order:"出題順", orderCreation:"作成順", orderRandom:"ランダム",
   questionTypes:"問題タイプ（手動で選択）", generateSession:"PINとQRコードを生成",
   sessionReady:"クラスセッションの準備ができました", tapQrEnlarge:"QRコードをタップすると拡大します",
@@ -1594,7 +1594,7 @@ en:{
   shareStatusAll:"shared with everyone",
   setCopied:"Set copied. The copy starts unshared.",
   addRow:"Add row", saveSet:"Save set", setSaved:"Set saved. It now appears in every mode.",
-  selectSets:"Choose sets (one, several, or all)", selectAll:"Select all",
+  selectSets:"Choose sets (one, several, or all)", selectAll:"Select all", deselectAll:"Deselect all",
   order:"Question order", orderCreation:"Creation order", orderRandom:"Random",
   questionTypes:"Question types (choose manually)", generateSession:"Generate PIN & QR code",
   sessionReady:"Class session is ready", tapQrEnlarge:"Tap the QR code to enlarge",
@@ -2076,7 +2076,7 @@ pl:{
   shareStatusAll:"udostępniony wszystkim",
   setCopied:"Zestaw skopiowany. Kopia zaczyna jako nieudostępniona.",
   addRow:"Dodaj wiersz", saveSet:"Zapisz zestaw", setSaved:"Zestaw zapisany. Pojawia się we wszystkich trybach.",
-  selectSets:"Wybierz zestawy (jeden, kilka lub wszystkie)", selectAll:"Wybierz wszystkie",
+  selectSets:"Wybierz zestawy (jeden, kilka lub wszystkie)", selectAll:"Wybierz wszystkie", deselectAll:"Odznacz wszystkie",
   order:"Kolejność pytań", orderCreation:"Kolejność tworzenia", orderRandom:"Losowa",
   questionTypes:"Typy pytań (wybierz ręcznie)", generateSession:"Generuj PIN i kod QR",
   sessionReady:"Sesja klasowa jest gotowa", tapQrEnlarge:"Dotknij kodu QR, aby powiększyć",
@@ -7596,7 +7596,7 @@ const state = {
   onboarding: null,        // {choice:"zero"|"test"|"skip", date, at}
   startLevel: null,        // chosen start level (path anchor)
   startUnit: null,         // chosen start unit id, e.g. "B1-U6" (mid-level start)
-  teacher: { id:"", pin:"", selected:new Set(DB.publicSets.map(s=>s.id)),
+  teacher: { id:"", pin:"", selected:new Set(),
              selectedMaterials:new Set(), // materials attached to the session
              order:"random", types:new Set(["flash","quiz"]), session:null,
              sessionGroup:"",     // group code linked to the next session
@@ -15116,7 +15116,9 @@ function renderTeacher(){
     t("selectMaterialsHint") + '</p><div id="teacherMaterials"></div>' +
 
     "<h2>" + t("selectSets") + "</h2>" +
-    '<div style="margin-bottom:12px"><button class="btn ghost" id="selectAllBtn">' + t("selectAll") + "</button></div>" +
+    '<div style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap">' +
+      '<button class="btn ghost" id="selectAllBtn">' + t("selectAll") + "</button>" +
+      '<button class="btn ghost" id="deselectAllBtn">' + t("deselectAll") + "</button></div>" +
     '<div class="checkgrid" id="teacherSets"></div>' +
     '<p class="err" id="setsErr"></p>' +
 
@@ -15520,6 +15522,10 @@ function renderTeacher(){
       allSets().forEach(s => {
         if (!blocked.has(s.id)) th.selected.add(s.id);
       });
+      renderTeacherSets();
+    });
+    $("#deselectAllBtn").addEventListener("click", () => {
+      th.selected.clear();
       renderTeacherSets();
     });
     const idInput = $("#teacherId");
@@ -15934,21 +15940,28 @@ async function generateSession(){
 }
 const randomSessionPin = () =>
   String(Math.floor(100000 + Math.random() * 900000));
-/* Prepare the form for a new session: fresh PIN, empty date.
-   Materials/sets/group/video stay selected, and existing sessions
-   stay announced to students until their day ends or the teacher
-   ends them from "My sessions". */
+/* Prepare the form for a new session: back to the empty default
+   state -- nothing typed in (date/time, video link and password),
+   nothing selected (sets, materials, group), question types and
+   order at their defaults, and a fresh PIN. The teacher ID stays.
+   Existing sessions stay announced to students until their day
+   ends or the teacher ends them from "My sessions". */
 function resetSessionForm(){
   const th = state.teacher;
   th.session = null;
   th.editingSessionPin = null;
   th.pin = randomSessionPin();
+  th.selected = new Set();
+  th.selectedMaterials = new Set();
+  th.sessionGroup = "";
   th.sessionWhen = "";
-  const pinInput = $("#studentPin"), whenInput = $("#sessionWhen");
-  if (pinInput) pinInput.value = th.pin;
-  if (whenInput) whenInput.value = "";
-  refreshEditModeUI();
-  renderMySessions();
+  th.sessionReminder = 60;
+  th.sessionVideoUrl = "";
+  th.sessionVideoPassword = "";
+  th.order = "random";
+  th.types = new Set(["flash", "quiz"]);
+  if ($("#view-teacher") && th.tab === "session") renderTeacher();
+  else { refreshEditModeUI(); renderMySessions(); }
 }
 /* ---- my sessions: everything about an existing session ----
    Compact on a phone: under the new-session form one collapsed line
@@ -20691,7 +20704,6 @@ async function loadPublicSets(){
       const set = normalizeSet(doc.id, doc.data(), false);
       const i = DB.publicSets.findIndex(x => x.id === set.id);
       if (i >= 0) DB.publicSets[i] = set; else DB.publicSets.push(set);
-      state.teacher.selected.add(set.id);
       changed = true;
     });
     if (changed){
@@ -20731,7 +20743,6 @@ async function loadTeacherData(){
       normalizeSet(doc.id, doc.data(), true));
     DB.teacherSets.forEach(set => seedKnownCopies("sets", set));
     DB.teacherSets.forEach(set => {
-      state.teacher.selected.add(set.id);
       set.words.forEach(w => { if (!state.srs[w.id]) state.srs[w.id] =
         {box:0, dueAt:todayStr(), intervalDays:0, lastReviewedAt:null,
          seen:0, correct:0}; });
@@ -20763,27 +20774,13 @@ async function loadTeacherData(){
     sessions.forEach(sess => {
       if (sess.pin) DB.teacherSessions[sess.pin] = sess;
     });
+    /* The form always starts empty: the latest session is NOT loaded
+       back into it (its QR, PIN, edit and results live in
+       "My sessions"). Only the teacher ID carries over, so it does
+       not have to be typed again after every reload. */
     const latestActive = sessions.find(sess => sess.active !== false);
-    if (latestActive && !state.teacher.session){
-      const s = latestActive;
-      state.teacher.session = s;
-      state.teacher.id = s.teacherId || "";
-      state.teacher.pin = s.pin || "";
-      state.teacher.selected =
-        new Set(s.selectedSetIds || s.setIds || []);
-      state.teacher.selectedMaterials = new Set(s.materialIds ||
-        (s.materials || []).map(m => m.id));
-      pruneSessionSelection();
-      state.teacher.types = new Set(s.types || ["flash","quiz"]);
-      state.teacher.order = s.order || "random";
-      state.teacher.sessionGroup = s.groupCode || "";
-      state.teacher.sessionWhen = s.scheduledAt
-        ? toLocalInputValue(s.scheduledAt) : "";
-      state.teacher.sessionReminder =
-        normalizeReminderMinutes(s.reminderMinutes);
-      state.teacher.sessionVideoUrl = s.videoUrl || "";
-      state.teacher.sessionVideoPassword = s.videoPassword || "";
-    }
+    if (latestActive && !state.teacher.id)
+      state.teacher.id = latestActive.teacherId || "";
   }catch(e){ console.warn("teacher data", e); }
 }
 async function handleAuthUser(fbUser){
@@ -20919,7 +20916,7 @@ function resetSessionState(){
   wordSortTouched = false;
   state.modesThemeGroup = null;
   state.teacher = { id:"", pin:"",
-    selected:new Set(DB.publicSets.map(s => s.id)),
+    selected:new Set(),
     selectedMaterials:new Set(),
     order:"random", types:new Set(["flash","quiz"]), session:null,
     sessionGroup:"", sessionWhen:"", sessionReminder:60,
