@@ -387,6 +387,9 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .qrbox button{background:#fff;padding:14px;border-radius:18px;border:1px solid var(--line)}
 .qrbox img,.qrbox canvas{display:block}
 .wordrows{display:grid;gap:10px}
+.dupwarn{color:var(--amber-d);font-size:13px;font-weight:700;line-height:1.55;margin:6px 2px 0}
+@media(prefers-color-scheme:dark){.dupwarn{color:var(--amber)}}
+.pastelist{min-height:96px}
 .wordrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 @media(max-width:560px){.wordrow{grid-template-columns:1fr 1fr}.wordrow input:last-child{grid-column:1/-1}}
 /* teacher panel tabs: one section at a time, sticky under the top bar */
@@ -897,7 +900,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.20";
+const BUILD_VERSION = "2026-12-22.21";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1016,6 +1019,14 @@ ja:{
   studentPin:"生徒用PIN（数字のみ）", pinHint:"4〜6桁の数字", pinErr:"PINは4〜6桁の数字で入力してください。",
   generatePin:"PINを生成", createSet:"カスタム単語セットを作成", setName:"セット名",
   pickSetName:"既存の名前から選ぶ（自由入力も可）", thematicSetNames:"テーマ別セット", mySetNames:"自分のセット",
+  pasteList:"単語リストを貼り付け", pasteListHint:"1行に1語：「ポーランド語 – 日本語」。区切りは –、-、=、タブ、カンマが使えます。カタカナは自動で入ります。",
+  pasteFill:"欄に入力", pasteDone:"{n}語を欄に入れました。内容を確認してから保存してください。",
+  pasteNone:"読み取れる行がありません。「単語 – 意味」の形で書いてください。",
+  dupWordWarn:"注意：「{word}」はすでに{where}にあります。そのまま保存できます。",
+  dupInLesson:"{level}のレッスン", dupInSet:"セット「{name}」", dupInForm:"このフォーム内",
+  dupSavedNote:"（重複する単語もそのまま保存しました）",
+  copySet:"セットをコピー", copySuffix:" のコピー",
+  setCopied:"セットをコピーしました。コピーは「共有しない」から始まります。",
   addRow:"行を追加", saveSet:"セットを保存", setSaved:"セットを保存しました。すべてのモードに表示されます。",
   selectSets:"使うセットを選ぶ（1つ・複数・すべて）", selectAll:"すべて選択",
   order:"出題順", orderCreation:"作成順", orderRandom:"ランダム",
@@ -1457,6 +1468,14 @@ en:{
   studentPin:"Student PIN (numbers only)", pinHint:"4–6 digits", pinErr:"PIN must be 4–6 digits.",
   generatePin:"Generate PIN", createSet:"Create a custom word set", setName:"Set name",
   pickSetName:"Or pick an existing name (or type your own above)", thematicSetNames:"Thematic sets", mySetNames:"My sets",
+  pasteList:"Paste a word list", pasteListHint:"One word per line: “Polish – Japanese”. Separators: –, -, =, tab or comma. Katakana is filled in automatically.",
+  pasteFill:"Fill the fields", pasteDone:"Put {n} words into the fields. Check them before saving.",
+  pasteNone:"No readable lines. Write each line as “word – meaning”.",
+  dupWordWarn:"Note: “{word}” is already {where}. You can still save it.",
+  dupInLesson:"in a {level} lesson", dupInSet:"in the set “{name}”", dupInForm:"in this form",
+  dupSavedNote:"(duplicate words were kept)",
+  copySet:"Copy set", copySuffix:" copy",
+  setCopied:"Set copied. The copy starts unshared.",
   addRow:"Add row", saveSet:"Save set", setSaved:"Set saved. It now appears in every mode.",
   selectSets:"Choose sets (one, several, or all)", selectAll:"Select all",
   order:"Question order", orderCreation:"Creation order", orderRandom:"Random",
@@ -1898,6 +1917,14 @@ pl:{
   studentPin:"PIN ucznia (tylko cyfry)", pinHint:"4–6 cyfr", pinErr:"PIN musi mieć 4–6 cyfr.",
   generatePin:"Generuj PIN", createSet:"Utwórz własny zestaw słów", setName:"Nazwa zestawu",
   pickSetName:"Albo wybierz istniejącą nazwę (możesz też wpisać własną powyżej)", thematicSetNames:"Zestawy tematyczne", mySetNames:"Moje zestawy",
+  pasteList:"Wklej listę słów", pasteListHint:"Jedno słowo w linii: „polskie – japońskie”. Separator: –, -, =, tabulator albo przecinek. Katakana wypełni się automatycznie.",
+  pasteFill:"Wypełnij pola", pasteDone:"Wpisano {n} słów do pól. Sprawdź je przed zapisem.",
+  pasteNone:"Nie rozpoznano żadnej linii. Zapisz każdą linię jako „słowo – znaczenie”.",
+  dupWordWarn:"Uwaga: „{word}” jest już {where}. Możesz zapisać mimo to.",
+  dupInLesson:"w lekcji {level}", dupInSet:"w zestawie „{name}”", dupInForm:"w tym formularzu",
+  dupSavedNote:"(powtórzone słowa zostały zapisane)",
+  copySet:"Kopiuj zestaw", copySuffix:" kopia",
+  setCopied:"Zestaw skopiowany. Kopia zaczyna jako nieudostępniona.",
   addRow:"Dodaj wiersz", saveSet:"Zapisz zestaw", setSaved:"Zestaw zapisany. Pojawia się we wszystkich trybach.",
   selectSets:"Wybierz zestawy (jeden, kilka lub wszystkie)", selectAll:"Wybierz wszystkie",
   order:"Kolejność pytań", orderCreation:"Kolejność tworzenia", orderRandom:"Losowa",
@@ -14486,6 +14513,68 @@ function updateAdminTabBadge(){
   badge.textContent = n;
   badge.hidden = !(n > 0);
 }
+/* Save one teacher set (new or a copy of an existing one) exactly the
+   same way: a fresh id, shareMode "none", words deduplicated inside
+   the set, katakana filled from the Polish word when left empty.
+   Returns the set, or null when Firestore refuses the write. */
+async function persistTeacherSet(name, rawWords){
+  let id = "custom-" + Date.now();
+  if (firebaseReady()) id = fbDb.collection("teacherSets").doc().id;
+  const seenWord = new Set();
+  const customWords = rawWords.filter(w => {
+    const k = w.pl.toLowerCase() + "|" + w.ja;
+    if (seenWord.has(k)) return false; seenWord.add(k); return true;
+  }).map((w,i) => {
+    const word = W(w.pl, w.ja, w.kana || kanaFor(w.pl));
+    word.id = id + ":" + i + ":" + w.pl;
+    return word;
+  });
+  const set = { id, themePl:name, themeJa:name, themeEn:name,
+    color:"#232c6b", public:false, custom:true, ownerUid: state.auth.uid,
+    shareMode:"none", sharedGroups:[], words: customWords };
+  if (firebaseReady()){
+    try{
+      await fbDb.collection("teacherSets").doc(id).set({
+        ownerUid: state.auth.uid, ownerEmail: state.auth.email,
+        teacherId: state.teacher.id || "", name,
+        themePl:name, themeJa:name, themeEn:name,
+        shareMode:"none", sharedGroups:[],
+        words: customWords.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }catch(e){ return null; }
+  }
+  DB.teacherSets.push(set);
+  customWords.forEach(w => { state.srs[w.id] = {box:0, dueAt:todayStr(),
+    intervalDays:0, lastReviewedAt:null, seen:0, correct:0}; });
+  state.teacher.selected.add(id);
+  return set;
+}
+/* Where a Polish headword already lives, for the duplicate note in
+   the set form: lesson levels and set names (thematic sets and the
+   teacher's own). Built lazily and rebuilt when the teacher's sets
+   change; the note is information only, never a save block. */
+let dupIndexCache = { key:"", map:null };
+function duplicateSources(pl){
+  const key = LANG + "|" + DB.publicSets.length + "|" +
+    DB.teacherSets.map(x => x.id + ":" + x.words.length).join(",");
+  if (dupIndexCache.key !== key){
+    const map = new Map();
+    const add = (word, label) => {
+      const k = word.trim().toLowerCase(); if (!k) return;
+      if (!map.has(k)) map.set(k, []);
+      if (!map.get(k).includes(label)) map.get(k).push(label);
+    };
+    lessonWordsAll().forEach(w =>
+      add(w.pl, t("dupInLesson").replace("{level}", w.setId.toUpperCase())));
+    DB.publicSets.concat(DB.teacherSets).forEach(set =>
+      set.words.forEach(w =>
+        add(w.pl, t("dupInSet").replace("{name}", setName(set)))));
+    dupIndexCache = { key, map };
+  }
+  return dupIndexCache.map.get(pl.trim().toLowerCase()) || [];
+}
 function captureSetDraft(){
   const name = $("#customSetName"); if (!name) return;
   state.teacher.setDraft = { name: name.value,
@@ -14638,6 +14727,14 @@ function renderTeacher(){
       '<input class="field" id="customSetName" aria-label="' + t("setName") +
         '" value="' + esc(setDraft.name) + '">' +
       existingNamesHtml +
+      '<label class="flabel" for="pasteList">' + t("pasteList") + "</label>" +
+      '<p class="sub" style="margin:0">' + t("pasteListHint") + "</p>" +
+      '<textarea class="field pastelist" id="pasteList" rows="4" ' +
+        'aria-label="' + t("pasteList") + '" ' +
+        'placeholder="pies – 犬&#10;kot – 猫"></textarea>' +
+      '<p class="err info" id="pasteMsg"></p>' +
+      '<button type="button" class="btn ghost" id="pasteFillBtn">' +
+        t("pasteFill") + "</button>" +
       '<div class="wordrows" id="wordRows" style="margin-top:14px"></div>' +
       '<p class="err" id="customErr"></p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
@@ -14694,8 +14791,33 @@ function renderTeacher(){
   if (tab === "sets"){
     /* word rows for custom set, restored from the draft */
     const rowsEl = $("#wordRows");
+    /* Duplicate note under a row: the word already lives in a lesson
+       or a set (or twice in this form). Information only — saving
+       stays possible exactly as before. */
+    const refreshDupNotes = () => {
+      const rows = Array.from(rowsEl.querySelectorAll(".wordrow"));
+      const counts = {};
+      rows.forEach(r => {
+        const k = r.querySelector('[data-w="pl"]').value.trim().toLowerCase();
+        if (k) counts[k] = (counts[k] || 0) + 1;
+      });
+      rows.forEach(r => {
+        const pl = r.querySelector('[data-w="pl"]').value.trim();
+        const note = r.parentElement.querySelector(".dupwarn");
+        if (!note) return;
+        const where = pl ? duplicateSources(pl).slice() : [];
+        if (pl && counts[pl.toLowerCase()] > 1 &&
+            !where.includes(t("dupInForm"))) where.push(t("dupInForm"));
+        note.hidden = !where.length;
+        note.textContent = where.length
+          ? t("dupWordWarn").replace("{word}", pl)
+              .replace("{where}", where.join(LANG === "ja" ? "、" : ", "))
+          : "";
+      });
+    };
     const addRow = values => {
       const v = values || { pl:"", ja:"", kana:"" };
+      const wrap = document.createElement("div");
       const row = document.createElement("div");
       row.className = "wordrow";
       row.innerHTML =
@@ -14705,7 +14827,27 @@ function renderTeacher(){
           '" value="' + esc(v.ja) + '">' +
         '<input class="field" data-w="kana" placeholder="' + t("katakana") +
           '" value="' + esc(v.kana) + '">';
-      rowsEl.appendChild(row);
+      const note = document.createElement("p");
+      note.className = "dupwarn"; note.hidden = true;
+      wrap.appendChild(row); wrap.appendChild(note);
+      rowsEl.appendChild(wrap);
+      const plInput = row.querySelector('[data-w="pl"]');
+      const kanaInput = row.querySelector('[data-w="kana"]');
+      /* Katakana fills itself from the Polish word until the teacher
+         edits it by hand; a hand-written reading is never overwritten
+         (clearing the field hands it back to the automatic filling). */
+      let kanaTouched = !!v.kana.trim() && v.kana.trim() !== kanaFor(v.pl);
+      plInput.addEventListener("input", () => {
+        if (!kanaTouched)
+          kanaInput.value = plInput.value.trim()
+            ? kanaFor(plInput.value.trim()) : "";
+        refreshDupNotes();
+      });
+      kanaInput.addEventListener("input", () => {
+        kanaTouched = !!kanaInput.value.trim() &&
+          kanaInput.value.trim() !== kanaFor(plInput.value.trim());
+      });
+      return row;
     };
     const draftRows = setDraft.rows.length
       ? setDraft.rows : [{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""}];
@@ -14725,6 +14867,42 @@ function renderTeacher(){
         nameInput.focus();
       }));
     nameInput.addEventListener("input", syncNameChips);
+    refreshDupNotes();
+    /* Paste a whole list at once: one "Polish – Japanese" per line,
+       separator –, —, -, =, tab, comma or semicolon. Pairs land in
+       the empty rows first, then in new rows, katakana filled in;
+       the teacher still checks and saves the form as usual. */
+    $("#pasteFillBtn").addEventListener("click", () => {
+      const lines = $("#pasteList").value.split(/\r?\n/);
+      const pairs = [];
+      lines.forEach(line => {
+        const text = line.trim();
+        /* Strong separators first, so a hyphen inside the Polish
+           word (e-mail) is not mistaken for the separator. */
+        const m = text.match(/^(.+?)\s*(?:\t|–|—|=|;|\s-\s)\s*(.+)$/) ||
+                  text.match(/^(.+?)\s*(?:,|-)\s*(.+)$/);
+        if (!m) return;
+        const pl = m[1].trim(), ja = m[2].trim();
+        if (pl && ja) pairs.push({ pl, ja, kana: kanaFor(pl) });
+      });
+      const msg = $("#pasteMsg");
+      if (!pairs.length){ msg.textContent = t("pasteNone"); return; }
+      const emptyRows = Array.from(rowsEl.querySelectorAll(".wordrow"))
+        .filter(r => !r.querySelector('[data-w="pl"]').value.trim() &&
+                     !r.querySelector('[data-w="ja"]').value.trim());
+      pairs.forEach(pair => {
+        const row = emptyRows.shift();
+        if (row){
+          row.querySelector('[data-w="pl"]').value = pair.pl;
+          row.querySelector('[data-w="ja"]').value = pair.ja;
+          const kanaInput = row.querySelector('[data-w="kana"]');
+          if (!kanaInput.value.trim()) kanaInput.value = pair.kana;
+        } else addRow(pair);
+      });
+      $("#pasteList").value = "";
+      msg.textContent = t("pasteDone").replace("{n}", pairs.length);
+      refreshDupNotes();
+    });
     $("#addRowBtn").addEventListener("click", () => addRow());
     $("#saveSetBtn").addEventListener("click", async () => {
       const name = $("#customSetName").value.trim();
@@ -14735,38 +14913,10 @@ function renderTeacher(){
       })).filter(w => w.pl && w.ja);
       if (!name){ $("#customErr").textContent = t("needSetName"); return; }
       if (!words.length){ $("#customErr").textContent = t("needWords"); return; }
-      let id = "custom-" + Date.now();
-      if (firebaseReady()) id = fbDb.collection("teacherSets").doc().id;
-      const seenWord = new Set();
-      const customWords = words.filter(w => {
-        const k = w.pl.toLowerCase() + "|" + w.ja;
-        if (seenWord.has(k)) return false; seenWord.add(k); return true;
-      }).map((w,i) => {
-        const word = W(w.pl, w.ja, w.kana || kanaFor(w.pl));
-        word.id = id + ":" + i + ":" + w.pl;
-        return word;
-      });
-      const set = { id, themePl:name, themeJa:name, themeEn:name,
-        color:"#232c6b", public:false, custom:true, ownerUid: state.auth.uid,
-        shareMode:"none", sharedGroups:[], words: customWords };
-      if (firebaseReady()){
-        try{
-          await fbDb.collection("teacherSets").doc(id).set({
-            ownerUid: state.auth.uid, ownerEmail: state.auth.email,
-            teacherId: th.id || "", name,
-            themePl:name, themeJa:name, themeEn:name,
-            shareMode:"none", sharedGroups:[],
-            words: customWords.map(w => ({id:w.id, pl:w.pl, ja:w.ja, kana:w.kana})),
-            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-        }catch(e){ $("#customErr").textContent = t("saveFailed"); return; }
-      }
-      DB.teacherSets.push(set);
-      customWords.forEach(w => { state.srs[w.id] = {box:0, dueAt:todayStr(),
-        intervalDays:0, lastReviewedAt:null, seen:0, correct:0}; });
-      th.selected.add(id);
-      toast(t("setSaved"));
+      const hasDup = words.some(w => duplicateSources(w.pl).length);
+      const set = await persistTeacherSet(name, words);
+      if (!set){ $("#customErr").textContent = t("saveFailed"); return; }
+      toast(t("setSaved") + (hasDup ? " " + t("dupSavedNote") : ""));
       /* The saved set leaves a blank form behind, not a draft copy. */
       th.setDraft = null;
       $("#customSetName").value = "";
@@ -16325,6 +16475,9 @@ function renderShareSection(){
       esc(setName(set)) + "<small style='display:block;color:var(--muted);" +
       "font-weight:700'>" + set.words.length + " " + t("wordsCount") +
       "</small></b>" +
+      '<div style="margin-top:10px"><button type="button" class="btn ghost" ' +
+        'data-copy-set="' + esc(set.id) + '">' + t("copySet") +
+        "</button></div>" +
       '<div class="checkgrid" style="margin-top:12px">' +
         radio("none", t("shareNone")) +
         radio("groups", t("shareGroups")) +
@@ -16345,6 +16498,25 @@ function renderShareSection(){
         : "") +
       "</div>";
   }).join("");
+  /* Copying is deliberate, so no duplicate notes here: the copy gets
+     a fresh id, the name plus " kopia" (numbered if taken) and starts
+     unshared, ready to share with another group. */
+  box.querySelectorAll("[data-copy-set]").forEach(b =>
+    b.addEventListener("click", async () => {
+      const set = DB.teacherSets.find(x => x.id === b.dataset.copySet);
+      if (!set) return;
+      b.disabled = true;
+      const taken = new Set(DB.teacherSets.map(x => setName(x)));
+      let name = setName(set) + t("copySuffix");
+      for (let n = 2; taken.has(name); n++)
+        name = setName(set) + t("copySuffix") + " " + n;
+      const copy = await persistTeacherSet(name,
+        set.words.map(w => ({ pl:w.pl, ja:w.ja, kana:w.kana })));
+      if (!copy){ b.disabled = false; toast(t("saveFailed")); return; }
+      toast(t("setCopied"));
+      captureSetDraft();
+      renderTeacher();
+    }));
   box.querySelectorAll("[data-share-mode]").forEach(r =>
     r.addEventListener("change", async () => {
       const set = DB.teacherSets.find(s => s.id === r.dataset.shareMode);
