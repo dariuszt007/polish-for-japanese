@@ -398,6 +398,12 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .setrowbody{padding:0 16px 16px}
 .setactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .wordrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.wordrowwrap{border:1px solid var(--line);border-radius:15px;padding:10px;background:color-mix(in srgb,var(--bg) 55%,var(--card))}
+.wordrowhead{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.wordrownum{font-weight:900;color:var(--muted);font-size:13px;margin-right:auto}
+.rowbtn{min-width:42px;height:38px;border-radius:11px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:900;font-size:16px;cursor:pointer;padding:0 10px}
+.rowbtn:disabled{opacity:.32;cursor:default}
+.rowbtn.del{color:var(--red)}
 @media(max-width:560px){.wordrow{grid-template-columns:1fr 1fr}.wordrow input:last-child{grid-column:1/-1}}
 /* teacher panel tabs: one section at a time, sticky under the top bar */
 .teachertabs{position:sticky;top:calc(var(--topbar-h,128px) + 6px);z-index:25;display:flex;gap:8px;overflow-x:auto;padding:8px 2px;margin:2px -2px 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -907,7 +913,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.22";
+const BUILD_VERSION = "2026-12-22.23";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1037,6 +1043,8 @@ ja:{
   deleteSetConfirm:"このセットを削除しますか？共有先の生徒にも見えなくなります。",
   setDeleted:"セットを削除しました。", setUpdated:"セットを更新しました。",
   cancelEdit:"編集をやめる", pickSetNameNone:"— 既存の名前を選ぶ —",
+  moveWordUp:"上へ移動", moveWordDown:"下へ移動", deleteWordRow:"この単語を削除",
+  editSetHint:"各単語は変更・削除でき、↑ ↓ ボタンで順番も変えられます。保存すると同じセットが更新されます。",
   searchMySets:"セット名で検索", noSetsFound:"その名前のセットはありません。",
   shareStatusNone:"非共有", shareStatusGroups:"グループに共有中",
   shareStatusAll:"全員に共有中",
@@ -1493,6 +1501,8 @@ en:{
   deleteSetConfirm:"Delete this set? Students it is shared with will no longer see it.",
   setDeleted:"Set deleted.", setUpdated:"Set updated.",
   cancelEdit:"Cancel editing", pickSetNameNone:"— pick an existing name —",
+  moveWordUp:"Move word up", moveWordDown:"Move word down", deleteWordRow:"Delete this word",
+  editSetHint:"You can change or delete every word and reorder it with the ↑ ↓ buttons. Saving updates this same set.",
   searchMySets:"Search sets by name", noSetsFound:"No set with that name.",
   shareStatusNone:"not shared", shareStatusGroups:"shared with groups",
   shareStatusAll:"shared with everyone",
@@ -1949,6 +1959,8 @@ pl:{
   deleteSetConfirm:"Usunąć ten zestaw? Uczniowie, którym jest udostępniony, przestaną go widzieć.",
   setDeleted:"Zestaw usunięty.", setUpdated:"Zestaw zaktualizowany.",
   cancelEdit:"Anuluj edycję", pickSetNameNone:"— wybierz istniejącą nazwę —",
+  moveWordUp:"Przenieś słowo w górę", moveWordDown:"Przenieś słowo w dół", deleteWordRow:"Usuń to słowo",
+  editSetHint:"Każde słowo możesz zmienić, usunąć albo przenieść przyciskami ↑ ↓. Zapis aktualizuje ten sam zestaw.",
   searchMySets:"Szukaj zestawu po nazwie", noSetsFound:"Nie ma zestawu o tej nazwie.",
   shareStatusNone:"nieudostępniony", shareStatusGroups:"udostępniony grupom",
   shareStatusAll:"udostępniony wszystkim",
@@ -14637,7 +14649,7 @@ async function deleteTeacherSet(set){
   state.teacher.selected.delete(set.id);
   if (state.teacher.editingSetId === set.id){
     state.teacher.editingSetId = null;
-    state.teacher.setDraft = null;
+    setSetDraft(null);
   }
   if (state.teacher.openShareSet === set.id)
     state.teacher.openShareSet = null;
@@ -14647,27 +14659,45 @@ async function deleteTeacherSet(set){
    teacher's own). Built lazily and rebuilt when the teacher's sets
    change; the note is information only, never a save block. */
 let dupIndexCache = { key:"", map:null };
-function duplicateSources(pl){
+function duplicateSources(pl, excludeSetId){
+  /* The key carries the teacher sets' names and words, so editing a
+     word or renaming a set (same word count) still rebuilds. */
   const key = LANG + "|" + DB.publicSets.length + "|" +
-    DB.teacherSets.map(x => x.id + ":" + x.words.length).join(",");
+    DB.teacherSets.map(x => x.id + ":" + setName(x) + ":" +
+      x.words.map(w => w.pl).join("/")).join(",");
   if (dupIndexCache.key !== key){
     const map = new Map();
-    const add = (word, label) => {
+    const add = (word, label, setId) => {
       const k = word.trim().toLowerCase(); if (!k) return;
       if (!map.has(k)) map.set(k, []);
-      if (!map.get(k).includes(label)) map.get(k).push(label);
+      if (!map.get(k).some(x => x.label === label && x.setId === setId))
+        map.get(k).push({ label, setId });
     };
     lessonWordsAll().forEach(w =>
-      add(w.pl, t("dupInLesson").replace("{level}", w.setId.toUpperCase())));
+      add(w.pl, t("dupInLesson").replace("{level}", w.setId.toUpperCase()), null));
     DB.publicSets.concat(DB.teacherSets).forEach(set =>
       set.words.forEach(w =>
-        add(w.pl, t("dupInSet").replace("{name}", setName(set)))));
+        add(w.pl, t("dupInSet").replace("{name}", setName(set)), set.id)));
     dupIndexCache = { key, map };
   }
-  return dupIndexCache.map.get(pl.trim().toLowerCase()) || [];
+  return (dupIndexCache.map.get(pl.trim().toLowerCase()) || [])
+    .filter(x => !excludeSetId || x.setId !== excludeSetId)
+    .map(x => x.label);
+}
+/* Load a draft into the form (edit a set, cancel, clear after save).
+   renderTeacher() captures the on-screen form before repainting so
+   typing survives re-renders — but that capture must not overwrite a
+   draft set on purpose, or "Edytuj" loads the set's words and the
+   capture instantly replaces them with the old, empty form. */
+function setSetDraft(draft){
+  state.teacher.setDraft = draft;
+  state.teacher.setDraftFresh = true;
 }
 function captureSetDraft(){
   const name = $("#customSetName"); if (!name) return;
+  if (state.teacher.setDraftFresh){
+    state.teacher.setDraftFresh = false; return;
+  }
   state.teacher.setDraft = { name: name.value,
     rows: Array.from(document.querySelectorAll("#wordRows .wordrow"))
       .map(r => ({ pl: r.querySelector('[data-w="pl"]').value,
@@ -14819,7 +14849,9 @@ function renderTeacher(){
     "</select>";
   const setsHtml =
     "<h2>" + (editingSet ? t("editSetTitle") + ": " +
-      esc(setName(editingSet)) : t("createSet")) + "</h2>" +
+      esc(setName(editingSet)) + " (" + editingSet.words.length + " " +
+      t("wordsCount") + ")" : t("createSet")) + "</h2>" +
+    (editingSet ? '<p class="sub">' + t("editSetHint") + "</p>" : "") +
     '<div class="card"><label class="flabel" style="margin-top:0">' + t("setName") + "</label>" +
       '<input class="field" id="customSetName" aria-label="' + t("setName") +
         '" value="' + esc(setDraft.name) + '">' +
@@ -14907,7 +14939,7 @@ function renderTeacher(){
         const pl = r.querySelector('[data-w="pl"]').value.trim();
         const note = r.parentElement.querySelector(".dupwarn");
         if (!note) return;
-        const where = pl ? duplicateSources(pl).slice() : [];
+        const where = pl ? duplicateSources(pl, th.editingSetId).slice() : [];
         if (pl && counts[pl.toLowerCase()] > 1 &&
             !where.includes(t("dupInForm"))) where.push(t("dupInForm"));
         note.hidden = !where.length;
@@ -14917,9 +14949,36 @@ function renderTeacher(){
           : "";
       });
     };
+    /* Every word row is fully editable: change the word, meaning or
+       katakana, move it up/down (the saved order is the row order)
+       or delete just that word. Numbers and the disabled ends of
+       the move buttons follow every change. */
+    const renumberRows = () => {
+      const wraps = Array.from(rowsEl.children);
+      wraps.forEach((w, i) => {
+        w.querySelector(".wordrownum").textContent = (i + 1) + ".";
+        w.querySelector('[data-row-act="up"]').disabled = i === 0;
+        w.querySelector('[data-row-act="down"]').disabled =
+          i === wraps.length - 1;
+      });
+    };
     const addRow = values => {
       const v = values || { pl:"", ja:"", kana:"" };
       const wrap = document.createElement("div");
+      wrap.className = "wordrowwrap";
+      const head = document.createElement("div");
+      head.className = "wordrowhead";
+      head.innerHTML =
+        '<span class="wordrownum"></span>' +
+        '<button type="button" class="rowbtn" data-row-act="up" ' +
+          'aria-label="' + t("moveWordUp") + '" title="' +
+          t("moveWordUp") + '">↑</button>' +
+        '<button type="button" class="rowbtn" data-row-act="down" ' +
+          'aria-label="' + t("moveWordDown") + '" title="' +
+          t("moveWordDown") + '">↓</button>' +
+        '<button type="button" class="rowbtn del" data-row-act="del" ' +
+          'aria-label="' + t("deleteWordRow") + '" title="' +
+          t("deleteWordRow") + '">✕</button>';
       const row = document.createElement("div");
       row.className = "wordrow";
       row.innerHTML =
@@ -14931,8 +14990,24 @@ function renderTeacher(){
           '" value="' + esc(v.kana) + '">';
       const note = document.createElement("p");
       note.className = "dupwarn"; note.hidden = true;
-      wrap.appendChild(row); wrap.appendChild(note);
+      wrap.appendChild(head); wrap.appendChild(row); wrap.appendChild(note);
       rowsEl.appendChild(wrap);
+      head.querySelector('[data-row-act="up"]').addEventListener("click", () => {
+        const prev = wrap.previousElementSibling;
+        if (prev) rowsEl.insertBefore(wrap, prev);
+        renumberRows();
+      });
+      head.querySelector('[data-row-act="down"]').addEventListener("click", () => {
+        const next = wrap.nextElementSibling;
+        if (next) rowsEl.insertBefore(next, wrap);
+        renumberRows();
+      });
+      head.querySelector('[data-row-act="del"]').addEventListener("click", () => {
+        wrap.remove();
+        if (!rowsEl.children.length) addRow();
+        renumberRows();
+        refreshDupNotes();
+      });
       const plInput = row.querySelector('[data-w="pl"]');
       const kanaInput = row.querySelector('[data-w="kana"]');
       /* Katakana fills itself from the Polish word until the teacher
@@ -14949,11 +15024,13 @@ function renderTeacher(){
         kanaTouched = !!kanaInput.value.trim() &&
           kanaInput.value.trim() !== kanaFor(plInput.value.trim());
       });
+      renumberRows();
       return row;
     };
     const draftRows = setDraft.rows.length
       ? setDraft.rows : [{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""}];
     draftRows.forEach(addRow);
+    th.setDraftFresh = false;
     /* Picking an existing name in the pulldown fills the name field;
        typing a name by hand moves the pulldown back to the placeholder
        unless it matches an existing name exactly. */
@@ -14998,15 +15075,17 @@ function renderTeacher(){
         if (row){
           row.querySelector('[data-w="pl"]').value = pair.pl;
           row.querySelector('[data-w="ja"]').value = pair.ja;
-          const kanaInput = row.querySelector('[data-w="kana"]');
-          if (!kanaInput.value.trim()) kanaInput.value = pair.kana;
+          row.querySelector('[data-w="kana"]').value = pair.kana;
         } else addRow(pair);
       });
       $("#pasteList").value = "";
       msg.textContent = t("pasteDone").replace("{n}", pairs.length);
       refreshDupNotes();
     });
-    $("#addRowBtn").addEventListener("click", () => addRow());
+    $("#addRowBtn").addEventListener("click", () => {
+      const row = addRow();
+      row.querySelector('[data-w="pl"]').focus();
+    });
     $("#saveSetBtn").addEventListener("click", async () => {
       const name = $("#customSetName").value.trim();
       const words = Array.from(rowsEl.querySelectorAll(".wordrow")).map(r => ({
@@ -15019,11 +15098,8 @@ function renderTeacher(){
       /* While editing, the set's own words are not duplicates. */
       const editing = th.editingSetId
         ? DB.teacherSets.find(x => x.id === th.editingSetId) : null;
-      const ownWords = editing
-        ? new Set(editing.words.map(w => w.pl.toLowerCase())) : null;
-      const hasDup = words.some(w => duplicateSources(w.pl).length &&
-        !(ownWords && ownWords.has(w.pl.toLowerCase()) &&
-          duplicateSources(w.pl).length === 1));
+      const hasDup = words.some(w =>
+        duplicateSources(w.pl, editing ? editing.id : null).length);
       const set = editing
         ? await updateTeacherSet(editing, name, words)
         : await persistTeacherSet(name, words);
@@ -15031,7 +15107,7 @@ function renderTeacher(){
       toast((editing ? t("setUpdated") : t("setSaved")) +
         (hasDup ? " " + t("dupSavedNote") : ""));
       /* The saved set leaves a blank form behind, not a draft copy. */
-      th.setDraft = null;
+      setSetDraft(null);
       th.editingSetId = null;
       $("#customSetName").value = "";
       rowsEl.innerHTML = "";
@@ -15041,7 +15117,7 @@ function renderTeacher(){
     const cancelEditBtn = $("#cancelEditSetBtn");
     if (cancelEditBtn) cancelEditBtn.addEventListener("click", () => {
       th.editingSetId = null;
-      th.setDraft = null;
+      setSetDraft(null);
       captureMaterialDraft();
       renderTeacher();
     });
@@ -16676,8 +16752,8 @@ function renderShareSection(){
       const set = DB.teacherSets.find(x => x.id === b.dataset.editSet);
       if (!set) return;
       th.editingSetId = set.id;
-      th.setDraft = { name: setName(set),
-        rows: set.words.map(w => ({ pl:w.pl, ja:w.ja, kana:w.kana })) };
+      setSetDraft({ name: setName(set),
+        rows: set.words.map(w => ({ pl:w.pl, ja:w.ja, kana:w.kana })) });
       captureMaterialDraft();
       renderTeacher();
       const nameInput = $("#customSetName");
