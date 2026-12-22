@@ -896,7 +896,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.17";
+const BUILD_VERSION = "2026-12-22.18";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -8767,6 +8767,36 @@ function posScopeWords(){
   posScopeCache = { key, words };
   return words;
 }
+/* Słowa → Poziom (lekcje) shows every lesson word ONCE, at the
+   lowest level where it first appears. Repetitions stay in the
+   lessons themselves — a word met at A1 returns at B1 in a harder
+   sentence — but the dictionary list and the level counters count
+   new words only, so the counters no longer add up past the number
+   of distinct headwords. 61 basic words live both in the lessons
+   and in the original theme sets (pies, chleb, książka, mama...);
+   in Słowa they show once, in their theme set, so the level
+   counters plus the theme sets equal the distinct headwords
+   (7266 + 1040 = 8306). Theme sets, lesson vocabulary and the
+   Modes pools are untouched; this only shapes the Słowa lists. */
+let vocabLevelCache = { key:"", byLevel:{} };
+function vocabLevelWords(){
+  const key = DB.publicSets.map(s => s.id + ":" + s.words.length + ":" +
+    s.words.reduce((a, w) => a + w.pl.length, 0)).join(",");
+  if (vocabLevelCache.key === key) return vocabLevelCache.byLevel;
+  const inTheme = new Set();
+  DB.publicSets.forEach(s => s.words.forEach(w =>
+    inTheme.add(w.pl.toLowerCase())));
+  const byLevel = { a0:[], a1:[], a2:[], b1:[], b2:[], c1:[], c2:[] };
+  const seen = new Set();
+  lessonWordsAll().forEach(w => {
+    const k = w.pl.toLowerCase();
+    if (seen.has(k)) return;
+    seen.add(k);
+    if (!inTheme.has(k)) byLevel[w.setId].push(w);
+  });
+  vocabLevelCache = { key, byLevel };
+  return byLevel;
+}
 function renderVocab(){
   const q = state.vocabQuery.trim().toLowerCase();
   const filterLevel = ["a0","a1","a2","b1","b2","c1","c2"].includes(state.vocabFilter)
@@ -8776,11 +8806,17 @@ function renderVocab(){
   const posScope = posScopeWords();
   const posCounts = { verb:0, noun:0, adj:0, adv:0 };
   posScope.forEach(w => { if (posCounts[w.pos] != null) posCounts[w.pos]++; });
+  const levelWords = vocabLevelWords();
+  const visWords = visibleWords();
   let words;
   if (posMode){
     words = posScope.filter(w => w.pos === state.vocabPos);
+  } else if (filterLevel){
+    /* One entry per word, at its lowest lesson level (see
+       vocabLevelWords); a locked level still shows the lock card. */
+    words = levelWords[state.vocabFilter] || [];
   } else {
-    words = visibleWords();
+    words = visWords;
     if (state.vocabFilter === "my") words = words.filter(w => state.myVocab.has(w.id));
     else if (state.vocabFilter !== "all") words = words.filter(w => w.setId === state.vocabFilter);
   }
@@ -8796,12 +8832,14 @@ function renderVocab(){
   words = sortWords(words);
   const totalWords = words.length;
   const shownWords = words.slice(0, state.vocabLimit);
-  const levelCounts = {};
-  lessonWordsAll().forEach(w => levelCounts[w.setId] = (levelCounts[w.setId] || 0) + 1);
+  /* Level counters = new words first met at that level (the list
+     above), and "Wszystkie" counts distinct visible headwords, so
+     every chip matches the list it opens. */
   const levelChip = lv => ({ id: lv.toLowerCase(),
     label: lv + (canAccessLevel(lv) ? "" : " 🔒"),
-    count: levelCounts[lv.toLowerCase()] || 0 });
-  const levelChips = [{id:"all",label:t("all"),count:visibleWords().length},
+    count: (levelWords[lv.toLowerCase()] || []).length });
+  const allCount = new Set(visWords.map(w => w.pl.toLowerCase())).size;
+  const levelChips = [{id:"all",label:t("all"),count:allCount},
     {id:"my",label:t("myOnly"),count:state.myVocab.size},
     levelChip("A0"),levelChip("A1"),levelChip("A2"),levelChip("B1"),levelChip("B2"),levelChip("C1"),levelChip("C2")];
   const chipBtn = c =>
