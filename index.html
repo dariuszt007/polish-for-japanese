@@ -957,7 +957,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.4";
+const BUILD_VERSION = "2026-12-23.5";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1139,6 +1139,10 @@ ja:{
   updateSession:"セッションを更新（PINとQRはそのまま）",
   sessionUpdated:"セッションを更新しました。再度参加した生徒には新しい内容が表示されます。",
   updateSessionNote:"教材・セット・問題タイプ・日時・ビデオリンクを変えたらセッションを更新してください。PINとQRコードは同じままです。すでにプレイ中の生徒は古い内容を最後まで続けます。",
+  newSession:"新しいセッション", endSession:"セッションを終了",
+  sessionEnded:"セッションを終了しました。生徒のお知らせから消えました。",
+  newSessionNote:"「新しいセッション」は次のレッスン用に新しいPINを用意します（前のレッスンは生徒にそのまま残ります）。「セッションを終了」はこのレッスンを生徒のお知らせから消します。",
+  endSessionQuestion:"このセッションを終了しますか？生徒のお知らせとカレンダーから消えます。",
   sessionGroup:"このレッスンのグループ（任意）",
   sessionGroupHint:"グループを選ぶと、そのグループの生徒のお知らせ（ベル）に新しいセッションが表示され、PINなしで参加できます。まだグループに入っていない生徒には、QR参加時にグループへの参加確認が表示されます。",
   sessionGroupNone:"グループなし（レッスンのみ）", sessionGroupSummary:"グループ",
@@ -1602,6 +1606,10 @@ en:{
   updateSession:"Update session (same PIN and QR)",
   sessionUpdated:"Session updated. Students who join again will see the new version.",
   updateSessionNote:"After changing materials, sets, question types, the date/time or the video link, update the session - the PIN and QR code stay the same. Students already playing finish the old version.",
+  newSession:"New session", endSession:"End session",
+  sessionEnded:"Session ended. It disappeared from the students' bell.",
+  newSessionNote:"\"New session\" prepares a fresh PIN for the next lesson (the previous lesson stays with the students). \"End session\" removes this lesson from the students' bell.",
+  endSessionQuestion:"End this session? It will disappear from the students' bell and calendar.",
   sessionGroup:"Group for this lesson (optional)",
   sessionGroupHint:"With a group selected, students in that group see the new session in their bell and can join without a PIN. A logged-in student who is not in it yet is asked to join it when entering via QR.",
   sessionGroupNone:"No group (lesson only)", sessionGroupSummary:"Group",
@@ -2065,6 +2073,10 @@ pl:{
   updateSession:"Zaktualizuj sesję (ten sam PIN i QR)",
   sessionUpdated:"Sesja zaktualizowana. Uczniowie, którzy dołączą ponownie, zobaczą nową wersję.",
   updateSessionNote:"Po zmianie materiałów, zestawów, typów pytań, terminu lub linku wideo zaktualizuj sesję — PIN i kod QR zostają te same. Uczniowie już grający dokończą starą wersję.",
+  newSession:"Nowa sesja", endSession:"Zakończ sesję",
+  sessionEnded:"Sesja zakończona. Zniknęła z dzwonka uczniów.",
+  newSessionNote:"„Nowa sesja” przygotowuje nowy PIN na kolejną lekcję (poprzednia lekcja zostaje u uczniów). „Zakończ sesję” usuwa tę lekcję z dzwonka uczniów.",
+  endSessionQuestion:"Zakończyć tę sesję? Zniknie z dzwonka i kalendarza uczniów.",
   sessionGroup:"Grupa tej lekcji (opcjonalnie)",
   sessionGroupHint:"Po wybraniu grupy uczniowie tej grupy zobaczą nową sesję w dzwonku i wejdą bez PIN-u. Zalogowany uczeń spoza grupy zobaczy przy dołączaniu przez QR pytanie o dołączenie do niej.",
   sessionGroupNone:"Bez grupy (tylko lekcja)", sessionGroupSummary:"Grupa",
@@ -15595,11 +15607,21 @@ async function generateSession(){
       }
     }catch(e){ /* rules/read errors surface again on save */ }
   }
-  $("#studentPin").value = th.pin;
-  const prevSession = th.session
+  const group = selectedSessionGroup();
+  /* Generating again with a different day or group is a NEW lesson,
+     not an edit of the old one: give it a fresh PIN so the previous
+     planned lesson stays announced instead of being overwritten.
+     Same day and group regenerates the same session as before. */
+  let prevSession = th.session
     ? { groupCode: th.session.groupCode || "", pin: th.session.pin }
     : null;
-  const group = selectedSessionGroup();
+  if (th.session && th.pin === th.session.pin &&
+      (schedule.scheduledAt !== (th.session.scheduledAt || 0) ||
+       (group ? group.code : "") !== (th.session.groupCode || ""))){
+    th.pin = randomSessionPin();
+    prevSession = null;
+  }
+  $("#studentPin").value = th.pin;
   th.session = { teacherId: th.id, pin: th.pin,
                  materialIds: content.materialIds,
                  /* material snapshot: a student who scans the QR reads
@@ -15654,6 +15676,62 @@ async function generateSession(){
   renderSession();
   $("#sessionOut").scrollIntoView({behavior:"smooth"});
 }
+const randomSessionPin = () =>
+  String(Math.floor(100000 + Math.random() * 900000));
+/* Clear the finished session card and prepare the form for the next
+   lesson: fresh PIN, empty date. Materials/sets/group/video stay
+   selected, and the previous session stays announced to students
+   until its day ends or the teacher ends it. */
+function resetSessionForm(){
+  const th = state.teacher;
+  th.session = null;
+  th.pin = randomSessionPin();
+  th.sessionWhen = "";
+  const pinInput = $("#studentPin"), whenInput = $("#sessionWhen");
+  if (pinInput) pinInput.value = th.pin;
+  if (whenInput) whenInput.value = "";
+  const out = $("#sessionOut");
+  if (out) out.innerHTML = "";
+}
+function startNewSession(){
+  resetSessionForm();
+  const btn = $("#genSessionBtn");
+  if (btn) btn.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function confirmEndSession(){
+  const s = state.teacher.session;
+  if (!s) return;
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    "<h3>" + t("endSession") + "</h3>" +
+    '<p class="sub">' + t("endSessionQuestion") + "</p>" +
+    '<div class="grid2" style="margin-top:16px">' +
+    '<button class="btn red" id="endSessionYesBtn">' +
+      t("endSession") + "</button>" +
+    '<button class="btn ghost" data-close>' + t("cancel") +
+      "</button></div>");
+  bindClose();
+  $("#endSessionYesBtn").addEventListener("click", endSession);
+}
+/* End the session for good: its announcement leaves the group (bell
+   and lesson calendar), the session document is marked inactive,
+   and the form is ready for a new session. Other planned lessons
+   of the group are untouched. */
+async function endSession(){
+  const s = state.teacher.session;
+  closeModal();
+  if (!s) return;
+  try{
+    if (s.groupCode) await clearGroupAnnouncement(s.groupCode, s.pin);
+    if (firebaseReady() && !state.auth.preview)
+      await fbDb.collection("teacherSessions").doc(s.pin).set({
+        active: false,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, {merge:true});
+  }catch(e){ toast(t("saveFailed")); return; }
+  resetSessionForm();
+  toast(t("sessionEnded"));
+}
 function renderSession(){
   const s = state.teacher.session; if (!s || !$("#sessionOut")) return;
   const typeLabel = {flash:t("typeFlash"), quiz:t("typeQuiz"), typing:t("typeTyping"), listening:t("typeListening"), speaking:t("typeSpeaking")};
@@ -15700,6 +15778,13 @@ function renderSession(){
         t("updateSession") + "</button>" +
       '<p class="sub" style="text-align:left;margin-top:10px">' +
         t("updateSessionNote") + "</p>" +
+      '<div class="grid2" style="margin-top:14px">' +
+      '<button class="btn" id="newSessionBtn">' + t("newSession") +
+      "</button>" +
+      '<button class="btn ghost" id="endSessionBtn">' +
+      t("endSession") + "</button></div>" +
+      '<p class="sub" style="text-align:left;margin-top:10px">' +
+        t("newSessionNote") + "</p>" +
       '<h3 style="margin:24px 0 4px;font-size:18px;text-align:left">' + t("studentResults") + "</h3>" +
       '<div id="sessionResults" style="text-align:left"><p class="sub">' +
       t("noStudentResults") + "</p></div>" +
@@ -15729,6 +15814,8 @@ function renderSession(){
   });
   $("#studentPreviewBtn").addEventListener("click", () => openJoin(s));
   $("#updateSessionBtn").addEventListener("click", updateSession);
+  $("#newSessionBtn").addEventListener("click", startNewSession);
+  $("#endSessionBtn").addEventListener("click", confirmEndSession);
   const refreshBtn = $("#refreshResultsBtn");
   if (refreshBtn){
     refreshBtn.addEventListener("click", loadTeacherResults);
@@ -18058,11 +18145,18 @@ const icsUtc = ms => {
     pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + "Z";
 };
 const icsFold = line => {
+  /* RFC 5545: fold at 75 octets, never inside a character, so
+     Japanese/Polish text survives import on iPhone too. */
   const out = [];
-  let rest = line;
-  while (rest.length > 72){ out.push(rest.slice(0, 72));
-    rest = " " + rest.slice(72); }
-  out.push(rest);
+  let cur = "", bytes = 0;
+  for (const ch of line){
+    const n = ch.codePointAt(0) < 128 ? 1
+      : ch.codePointAt(0) < 2048 ? 2
+      : ch.codePointAt(0) < 65536 ? 3 : 4;
+    if (bytes + n > 73 && cur){ out.push(cur); cur = " "; bytes = 1; }
+    cur += ch; bytes += n;
+  }
+  out.push(cur);
   return out;
 };
 function buildSessionIcs(opts){
@@ -18923,25 +19017,31 @@ function downloadSessionCalendar(item){
     reminderMinutes: item.reminderMinutes,
     now: Date.now()
   });
-  const blob = new Blob([ics],
-    {type:"text/calendar;charset=utf-8"});
-  const url = URL.createObjectURL(blob);
   const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" &&
      navigator.maxTouchPoints > 1);
-  let opened = null;
-  /* iOS Safari ignores the download name for blob URLs and saves
-     the file instead of offering the calendar; opening the blob
-     lets iOS show the event with its add-to-calendar sheet. */
-  if (isIos) opened = window.open(url, "_blank");
-  if (!opened){
+  if (isIos){
+    /* iOS Safari opens a blob .ics as a blank white page and never
+       offers the calendar. A data:text/calendar link tapped in the
+       same tab makes iOS show its add-to-calendar sheet with the
+       event instead (the page itself stays underneath). */
     const a = document.createElement("a");
-    a.href = url;
-    a.download = "polski-sesja.ics";
+    a.href = "data:text/calendar;charset=utf-8," +
+      encodeURIComponent(ics);
     document.body.appendChild(a);
     a.click();
     a.remove();
+    return;
   }
+  const blob = new Blob([ics],
+    {type:"text/calendar;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "polski-sesja.ics";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   toast(t("sessionCalendarSaved"));
 }
