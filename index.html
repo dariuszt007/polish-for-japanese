@@ -797,7 +797,7 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     samo przy pierwszym logowaniu)
      publicSets/{setId}             publiczne zestawy tematyczne (odczyt
                                     dla wszystkich, zapis nauczyciel);
-                                    8 zestawów startowych jest też w kodzie
+                                    19 zestawów startowych jest też w kodzie
      teacherSets/{setId}            własne zestawy nauczyciela (+ shareMode:
                                     "none"|"groups"|"all", sharedGroups)
      teacherGroups/{kod}            grupa/klasa: name, ownerUid, members[],
@@ -888,7 +888,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.12";
+const BUILD_VERSION = "2026-12-22.13";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -6269,6 +6269,127 @@ const DB = {
     { id:"zdrowie", themePl:"zdrowie", themeJa:"健康", themeEn:"Health", color:"#e05a8a", public:true, words:[
       W("głowa","頭","グウォヴァ"),W("ręka","手","レンカ"),W("noga","脚","ノガ"),W("serce","心臓","セルツェ"),
       W("lekarstwo","薬","レカルストヴォ"),W("ból","痛み","ブル"),W("zdrowie","健康","ズドロヴィェ"),W("dentysta","歯医者","デンティスタ")]},
+    { id:"dom-mieszkanie", themePl:"dom i mieszkanie", themeJa:"家と住まい", themeEn:"Home and housing", color:"#c96a2c", public:true, words:[
+      W("jadalnia","食堂（ダイニング）","ヤダルニャ"),W("spiżarnia","食料庫、パントリー","スピジャルニャ"),W("piwnica","地下室","ピヴニツァ"),W("strych","屋根裏","ストルィフ"),
+      W("poddasze","屋根裏部屋","ポドダシェ"),W("taras","テラス","タラス"),W("weranda","ベランダ","ヴェランダ"),W("ganek","玄関ポーチ","ガネク"),
+      W("korytarz","廊下","コルィタシュ"),W("poręcz","手すり","ポレンチ"),W("parapet","窓台","パラペト"),W("firanka","レースカーテン","フィランカ"),
+      W("zasłona","カーテン","ザスウォナ"),W("żaluzje","ブラインド","ジャルズイェ"),W("wykładzina","カーペット（敷物）","ヴィクワヅィナ"),W("parkiet","寄木張りの床","パルキェト"),
+      W("płytki","タイル","プウィトキ"),W("kran","蛇口","クラン"),W("wanna","浴槽","ヴァンナ"),W("umywalka","洗面台","ウムィヴァルカ"),
+      W("sedes","便器","セデス"),W("szafka","小さな棚、キャビネット","シャフカ"),W("regał","棚、ラック","レガウ"),W("półka","棚板","プウカ"),
+      W("wieszak","ハンガー、掛け具","ヴィェシャク"),W("fotel","肘掛け椅子","フォテル"),W("wersalka","ソファベッド","ヴェルサルカ"),W("materac","マットレス","マテラツ"),
+      W("poduszka","枕","ポドゥシュカ"),W("kołdra","羽毛布団、掛け布団","コウドラ"),W("koc","毛布","コツ"),W("prześcieradło","シーツ","プシェシチェラドウォ"),
+      W("lodówka","冷蔵庫","ロドゥフカ"),W("zamrażarka","冷凍庫","ザムラジャルカ"),W("kuchenka","コンロ","クヘンカ"),W("piekarnik","オーブン","ピェカルニク"),
+      W("mikrofalówka","電子レンジ","ミクロファルフカ"),W("czajnik","やかん、電気ケトル","チャイニク"),W("odkurzacz","掃除機","オトクルジャチ"),W("żelazko","アイロン","ジェラスコ")]},
+    { id:"ubrania", themePl:"ubrania", themeJa:"服", themeEn:"Clothes", color:"#d64570", public:true, words:[
+      W("podkoszulek","Tシャツ、下着シャツ","ポトコシュレク"),W("kardigan","カーディガン","カルディガン"),W("bluza","トレーナー、スウェットシャツ","ブルザ"),W("dres","ジャージ、スウェットスーツ","ドレス"),
+      W("piżama","パジャマ","ピジャマ"),W("szlafrok","バスローブ、部屋着","シュラフロク"),W("marynarka","ジャケット（背広の上着）","マルィナルカ"),W("kamizelka","ベスト","カミゼルカ"),
+      W("krawat","ネクタイ","クラヴァト"),W("muszka","蝶ネクタイ","ムシュカ"),W("szorty","ショートパンツ","ショルティ"),W("futro","毛皮のコート","フトロ"),
+      W("kożuch","羊皮のコート","コジュフ"),W("przymierzalnia","試着室","プシミェジャルニャ"),W("kapelusz","帽子（つば付き）","カペルシュ"),W("beret","ベレー帽","ベレト"),
+      W("chusta","スカーフ、三角巾","フスタ"),W("pasek","ベルト","パセク"),W("szelki","サスペンダー","シェルキ"),W("skarpetki","靴下","スカルペトキ"),
+      W("rajstopy","タイツ","ライストプィ"),W("pończochy","ストッキング","ポインチョフィ"),W("bielizna","下着","ビェリズナ"),W("kąpielówki","海水パンツ","コンピェルフキ"),
+      W("trampki","スニーカー（キャンバス）","トラムプキ"),W("sandały","サンダル","サンダウィ"),W("klapki","スリッパ、サンダル","クラプキ"),W("kozaki","ロングブーツ","コザキ"),
+      W("botki","ショートブーツ","ボトキ"),W("szpilki","ハイヒール","シュピルキ"),W("baleriny","バレエシューズ、フラットシューズ","バレリヌィ"),W("kapcie","室内履き、スリッパ","カプチェ"),
+      W("sznurówki","靴ひも","シュヌルフキ"),W("podeszwa","靴底","ポデシュヴァ"),W("obcas","ヒール、かかと","オプツァス"),W("kieszeń","ポケット","キェシェニ"),
+      W("guzik","ボタン","グズィク"),W("zamek błyskawiczny","ファスナー、チャック","ザメク ブウィスカヴィチヌィ"),W("kołnierz","襟","コウニェシュ"),W("rękaw","袖","レンカフ")]},
+    { id:"pogoda-przyroda", themePl:"pogoda i przyroda", themeJa:"天気と自然", themeEn:"Weather and nature", color:"#2e9e8b", public:true, words:[
+      W("zachmurzenie","曇り具合、雲量","ザフムジェニェ"),W("przejaśnienie","晴れ間","プシェヤシニェニェ"),W("ulewa","土砂降り","ウレヴァ"),W("mżawka","霧雨","ムジャフカ"),
+      W("zamieć","吹雪、地吹雪","ザミェチ"),W("śnieżyca","吹雪、暴風雪","シニェジツァ"),W("szron","霜","シュロン"),W("rosa","露","ロサ"),
+      W("grzmot","雷鳴","グジュモト"),W("błyskawica","稲妻","ブウィスカヴィツァ"),W("piorun","落雷、雷","ピョルン"),W("huragan","ハリケーン、暴風","フラガン"),
+      W("wichura","暴風","ヴィフラ"),W("powiew","そよ風、一吹き","ポヴィェフ"),W("przymrozek","霜が降りるほどの冷え込み","プシムロゼク"),W("odwilż","雪解け、暖気","オドヴィルシュ"),
+      W("gołoledź","路面凍結","ゴウォレチ"),W("lawina","雪崩","ラヴィナ"),W("trzęsienie ziemi","地震","トシェンシェニェ ジェミ"),W("wulkan","火山","ヴルカン"),
+      W("pora roku","季節","ポラ ロク"),W("wschód słońca","日の出","フスフト スウォニツァ"),W("zachód słońca","日の入り","ザフト スウォニツァ"),W("zmierzch","夕暮れ、黄昏","ズミェシュフ"),
+      W("świt","夜明け","シヴィト"),W("pełnia","満月","ペウニャ"),W("zaćmienie","食（日食・月食）","ザチミェニェ"),W("gwiazda","星","グヴィャズダ"),
+      W("księżyc","月","クシェンジツ"),W("horyzont","地平線","ホルィゾント"),W("łąka","草原、牧草地","ウォンカ"),W("pastwisko","牧草地、放牧地","パストヴィスコ"),
+      W("pustynia","砂漠","プスティニャ"),W("oaza","オアシス","オアザ"),W("dżungla","ジャングル","ジュングラ"),W("wodospad","滝","ヴォドスパト"),
+      W("zatoka","湾","ザトカ"),W("wyspa","島","ヴィスパ"),W("półwysep","半島","プウヴィセプ"),W("wybrzeże","海岸","ヴィブジェジェ")]},
+    { id:"sport", themePl:"sport", themeJa:"スポーツ", themeEn:"Sport", color:"#e07b24", public:true, words:[
+      W("piłkarz","サッカー選手","ピウカシュ"),W("bramkarz","ゴールキーパー","ブラムカシュ"),W("obrońca","ディフェンダー、守備者","オブロニツァ"),W("napastnik","フォワード、攻撃手","ナパストニク"),
+      W("trener","コーチ、監督","トレネル"),W("boisko","競技場、グラウンド","ボイスコ"),W("bramka","ゴール","ブラムカ"),W("gol","ゴール（得点）","ゴル"),
+      W("rzut karny","ペナルティーキック","ジュト カルヌィ"),W("rzut rożny","コーナーキック","ジュト ロジュヌィ"),W("spalony","オフサイド","スパロヌィ"),W("faul","ファウル","ファウル"),
+      W("turniej","トーナメント、大会","トゥルニェイ"),W("liga","リーグ","リガ"),W("mistrzostwa","選手権、大会","ミストショストヴァ"),W("puchar","優勝杯、カップ戦","プハル"),
+      W("medal","メダル","メダル"),W("remis","引き分け","レミス"),W("dogrywka","延長戦","ドグルィフカ"),W("maraton","マラソン","マラトン"),
+      W("sprint","短距離走、スプリント","スプリント"),W("sztafeta","リレー","シュタフェタ"),W("skok w dal","走り幅跳び","スコク ヴ ダル"),W("skok wzwyż","走り高跳び","スコク ヴズヴィシュ"),
+      W("nurkowanie","ダイビング、潜水","ヌルコヴァニェ"),W("żeglarstwo","ヨット競技、セーリング","ジェグラルストヴォ"),W("kajakarstwo","カヤック競技","カヤカルストヴォ"),W("narciarstwo","スキー競技","ナルチャルストヴォ"),
+      W("łyżwiarstwo","スケート競技","ウィジュヴィャルストヴォ"),W("hokej","ホッケー、アイスホッケー","ホケイ"),W("łyżwy","スケート靴","ウィジュヴィ"),W("kask","ヘルメット","カスク"),
+      W("boks","ボクシング","ボクス"),W("zapasy","レスリング","ザパスィ"),W("szermierka","フェンシング","シェルミェルカ"),W("łucznictwo","アーチェリー、弓術","ウチニツトヴォ"),
+      W("wspinaczka","クライミング、登山","フスピナチカ"),W("kolarstwo","自転車競技","コラルストヴォ"),W("gimnastyka","体操","ギムナスティカ"),W("joga","ヨガ","ヨガ")]},
+    { id:"uczucia", themePl:"uczucia", themeJa:"感情", themeEn:"Feelings", color:"#b8548f", public:true, words:[
+      W("żal","残念さ、悔しさ","ジャル"),W("panika","パニック、恐慌","パニカ"),W("niepokój","不安、心配","ニェポクイ"),W("napięcie","緊張","ナピェンチェ"),
+      W("wściekłość","激怒","ヴシチェクウォシチ"),W("irytacja","いらだち","イルィタツヤ"),W("frustracja","フラストレーション、欲求不満","フルストラツヤ"),W("zażenowanie","恥ずかしさ、気まずさ","ザジェノヴァニェ"),
+      W("pycha","傲慢、高慢","プィハ"),W("pokora","謙虚さ","ポコラ"),W("zachwyt","感嘆、うっとりすること","ザフヴィト"),W("podziw","称賛、感心","ポヅィフ"),
+      W("zawiść","ねたみ、嫉妬","ザヴィシチ"),W("współczucie","同情、思いやり","フスプウチュチェ"),W("litość","憐れみ","リトシチ"),W("czułość","優しさ、愛情深さ","チュウォシチ"),
+      W("przywiązanie","愛着","プシヴィョンザニェ"),W("namiętność","情熱","ナミェントノシチ"),W("obojętność","無関心","オボイェントノシチ"),W("znudzenie","退屈","ズヌヅェニェ"),
+      W("ciekawość","好奇心","チェカヴォシチ"),W("zdziwienie","驚き","ズヅィヴィェニェ"),W("rozczarowanie","失望、がっかりすること","ロスチャロヴァニェ"),W("satysfakcja","満足感","サティスファクツヤ"),
+      W("niepewność","不確かさ、不安","ニェペヴノシチ"),W("samotność","孤独","サモトノシチ"),W("pustka","空虚さ","プストカ"),W("melancholia","憂鬱、メランコリー","メランホリャ"),
+      W("nostalgia","郷愁、懐かしさ","ノスタルギャ"),W("gorycz","苦々しさ","ゴルィチ"),W("poczucie winy","罪悪感","ポチュチェ ヴィヌィ"),W("wyrzuty sumienia","良心の呵責","ヴィジュティ スミェニャ"),
+      W("przebaczenie","許し","プシェバチェニェ"),W("uraza","恨み、わだかまり","ウラザ"),W("sympatia","好感、共感","スィムパティャ"),W("antypatia","反感","アンティパティャ"),
+      W("nieufność","不信感","ニェウフノシチ"),W("podejrzliwość","疑い深さ","ポデイジュリヴォシチ"),W("otwartość","開放性、率直さ","オトヴァルトシチ"),W("serdeczność","温かさ、親しみ","セルデチノシチ")]},
+    { id:"cialo-czlowieka", themePl:"ciało człowieka", themeJa:"体", themeEn:"The human body", color:"#c94f4f", public:true, words:[
+      W("czaszka","頭蓋骨","チャシュカ"),W("mózg","脳","ムスク"),W("czoło","額","チョウォ"),W("skroń","こめかみ","スクロニ"),
+      W("brew","眉","ブレフ"),W("rzęsa","まつげ","ジェンサ"),W("powieka","まぶた","ポヴィェカ"),W("źrenica","瞳孔","ジレニツァ"),
+      W("tęczówka","虹彩","テンチュフカ"),W("policzek","頬","ポリチェク"),W("nozdrze","鼻孔","ノズドジェ"),W("warga","唇","ヴァルガ"),
+      W("podniebienie","口蓋","ポドニェビェニェ"),W("mięsień","筋肉","ミェンシェニ"),W("kark","うなじ、首の後ろ","カルク"),W("krtań","喉頭","クルタニ"),
+      W("tchawica","気管","トハヴィツァ"),W("bark","肩","バルク"),W("łokieć","肘","ウォキェチ"),W("przedramię","前腕","プシェドラミェ"),
+      W("nadgarstek","手首","ナドガルステク"),W("dłoń","手のひら、手","ドウォニ"),W("paznokieć","爪","パズノキェチ"),W("pięść","拳","ピェンシチ"),
+      W("klatka piersiowa","胸郭、胸","クラトカ ピェルショヴァ"),W("żebro","肋骨","ジェブロ"),W("mostek","胸骨","モステク"),W("pępek","へそ","ペムペク"),
+      W("biodro","腰、股関節","ビョドロ"),W("udo","太もも","ウド"),W("kolano","膝","コラノ"),W("łydka","ふくらはぎ","ウィトカ"),
+      W("kostka","足首、くるぶし","コストカ"),W("stopa","足","ストパ"),W("pięta","かかと","ピェンタ"),W("skóra","皮膚、肌","スクラ"),
+      W("włos","髪の毛、毛","ヴウォス"),W("krew","血液、血","クレフ"),W("staw","関節","スタフ"),W("kość","骨","コシチ")]},
+    { id:"zakupy-pieniadze", themePl:"zakupy i pieniądze", themeJa:"買い物とお金", themeEn:"Shopping and money", color:"#3f9e4d", public:true, words:[
+      W("supermarket","スーパーマーケット","スペルマルケト"),W("kantor","両替所","カントル"),W("galeria handlowa","ショッピングモール","ガレリャ ハンドロヴァ"),W("targ","市場、市","タルク"),
+      W("bazar","バザール、市場","バザル"),W("stragan","屋台、露店","ストラガン"),W("kiosk","キオスク、売店","キョスク"),W("drogeria","ドラッグストア、化粧品店","ドロゲリャ"),
+      W("piekarnia","パン屋","ピェカルニャ"),W("cukiernia","洋菓子店、ケーキ屋","ツキェルニャ"),W("warzywniak","八百屋","ヴァジヴニャク"),W("kwiaciarnia","花屋","クフィャチャルニャ"),
+      W("jubiler","宝飾店、宝石商","ユビレル"),W("optyk","眼鏡店、検眼士","オプティク"),W("zegarmistrz","時計職人、時計店","ゼガルミストシュ"),W("szewc","靴修理職人","シェフツ"),
+      W("krawiec","仕立て屋、テーラー","クラヴィェツ"),W("kosmetyczka","エステティシャン、美容師","コスメティチカ"),W("pralnia","クリーニング店、洗濯場","プラルニャ"),W("kasjer","レジ係","カシェル"),
+      W("ekspedient","店員、販売員","エクスペディェント"),W("witryna","ショーウィンドウ","ヴィトルィナ"),W("wyprzedaż","セール、売り尽くし","ヴィプシェダシュ"),W("obniżka","値下げ","オブニシュカ"),
+      W("kupon","クーポン券","クポン"),W("cennik","価格表","ツェンニク"),W("metka","値札、タグ","メトカ"),W("etykieta","ラベル","エティキェタ"),
+      W("karta płatnicza","支払いカード","カルタ プワトニチャ"),W("przelew","銀行振込、送金","プシェレフ"),W("terminal płatniczy","決済端末","テルミナル プワトニチ"),W("bankomat","ATM、現金自動預払機","バンコマト"),
+      W("kredyt","ローン、信用貸し","クレディト"),W("pożyczka","借金、融資","ポジチカ"),W("odsetki","利息","オトセトキ"),W("oszczędności","貯蓄、貯金","オシュチェンドノシチ"),
+      W("lokata","定期預金","ロカタ"),W("giełda","証券取引所、株式市場","ギェウダ"),W("akcje","株式","アクツイェ"),W("waluta","通貨","ヴァルタ")]},
+    { id:"transport", themePl:"transport", themeJa:"交通", themeEn:"Transport", color:"#4a6fd4", public:true, words:[
+      W("trolejbus","トロリーバス","トロレイブス"),W("kolej","鉄道","コレイ"),W("lokomotywa","機関車","ロコモティヴァ"),W("przedział","車両のコンパートメント、区画","プシェジャウ"),
+      W("paliwo","燃料","パリヴォ"),W("zwrotnica","分岐器、ポイント","ズヴロトニツァ"),W("benzyna","ガソリン","ベンズィナ"),W("przejazd kolejowy","踏切","プシェヤスト コレヨヴィ"),
+      W("połączenie","接続、乗り継ぎ便","ポウォンチェニェ"),W("bezpośredni","直通の、直接の","ベスポシェドニ"),W("miejscówka","座席指定券","ミェイスツフカ"),W("kontroler","検札係、検査員","コントロレル"),
+      W("maszynista","機関士、運転士","マシニスタ"),W("motorniczy","路面電車の運転士","モトルニチ"),W("ciężarówka","トラック","チェンジャルフカ"),W("furgonetka","バン、小型貨物車","フルゴネトカ"),
+      W("motocykl","オートバイ","モトツィクル"),W("skuter","スクーター","スクテル"),W("hulajnoga","キックボード、電動キックボード","フライノガ"),W("deskorolka","スケートボード","デスコロルカ"),
+      W("rolki","ローラースケート、インラインスケート","ロルキ"),W("sanki","そり","サンキ"),W("prom","フェリー","プロム"),W("jacht","ヨット","ヤフト"),
+      W("kajak","カヤック","カヤク"),W("opona","タイヤ","オポナ"),W("śmigłowiec","ヘリコプター","シミグウォヴィェツ"),W("kierownica","ハンドル","キェロヴニツァ"),
+      W("hamulec","ブレーキ","ハムレツ"),W("terminal","ターミナル","テルミナル"),W("pas startowy","滑走路","パス スタルトヴィ"),W("odprawa","チェックイン、手続き","オトプラヴァ"),
+      W("bramka wejściowa","搭乗ゲート、入場ゲート","ブラムカ ヴェイシチョヴァ"),W("nadbagaż","超過手荷物","ナドバガシュ"),W("wiza","ビザ、査証","ヴィザ"),W("autostrada","高速道路","アウトストラダ"),
+      W("obwodnica","環状道路、バイパス","オブヴォドニツァ"),W("rondo","ロータリー、環状交差点","ロンド"),W("sygnalizacja","信号（設備）","スィグナリザツヤ"),W("przejście dla pieszych","横断歩道","プシェイシチェ ドラ ピェシフ")]},
+    { id:"swieta", themePl:"święta", themeJa:"祝日と行事", themeEn:"Holidays and celebrations", color:"#a86fd6", public:true, words:[
+      W("bombka","クリスマスの飾り玉、オーナメント","ボムプカ"),W("łańcuch","クリスマスツリーの飾りチェーン、鎖","ワインツフ"),W("szopka","クリスマスの馬小屋模型","ショプカ"),W("pasterka","深夜ミサ（クリスマス）","パステルカ"),
+      W("palma","枝の主日の棕櫚の枝","パルマ"),W("święconka","復活祭に祝福を受ける食べ物","シフィェンツォンカ"),W("baranek","子羊（復活祭の子羊像）","バラネク"),W("mazurek","マズレク（復活祭の平たいケーキ）","マズレク"),
+      W("lany poniedziałek","復活祭月曜日の水かけ祭り","ラヌィ ポニェジャウェク"),W("popielec","灰の水曜日","ポピェレツ"),W("wielki post","四旬節、レント","ヴィェルキ ポスト"),W("adwent","待降節、アドベント","アドヴェント"),
+      W("karnawał","謝肉祭、カーニバル","カルナヴァウ"),W("ostatki","謝肉祭の最終日々","オスタトキ"),W("tłusty czwartek","脂の木曜日（ドーナツの日）","トウスティ チヴァルテク"),W("pączek","ポンチェク（揚げドーナツ）","ポンチェク"),
+      W("faworki","ファヴォルキ（揚げ菓子）","ファヴォルキ"),W("andrzejki","聖アンデレの夜の占い行事","アンドジェイキ"),W("wróżba","占い、予言","ヴルジュバ"),W("mikołajki","聖ニコラウスの日（12月6日）","ミコワイキ"),
+      W("dzień ojca","父の日","ジェィニ オイツァ"),W("dzień dziecka","子どもの日","ジェィニ ジェツカ"),W("dzień kobiet","国際女性デー","ジェィニ コビェト"),W("walentynki","バレンタインデー","ヴァレンティンキ"),
+      W("sylwester","大晦日","スィルヴェステル"),W("fajerwerki","花火","ファイェルヴェルキ"),W("szampan","シャンパン","シャムパン"),W("upominek","贈り物、手土産","ウポミネク"),
+      W("bukiet","花束","ブキェト"),W("balony","風船","バロヌィ"),W("girlanda","ガーランド、花綱","ギルランダ"),W("konfetti","紙吹雪","コンフェッティ"),
+      W("zaręczyny","婚約","ザレンチヌィ"),W("komunia","初聖体拝領、聖体拝領","コムニャ"),W("bierzmowanie","堅信","ビェジュモヴァニェ"),W("pogrzeb","葬儀","ポグジェプ"),
+      W("żałoba","喪、服喪","ジャウォバ"),W("znicz","墓前に灯すランタンろうそく","ズニチ"),W("zaduszki","死者の日","ザドゥシュキ"),W("majówka","5月の連休","マユフカ")]},
+    { id:"komputer-internet", themePl:"komputer i internet", themeJa:"コンピュータとインターネット", themeEn:"Computers and the internet", color:"#35708f", public:true, words:[
+      W("laptop","ノートパソコン","ラップトップ"),W("pobieranie","ダウンロード","ポビェラニェ"),W("smartfon","スマートフォン","スマートフォン"),W("monitor","モニター","モニトル"),
+      W("klawiatura","キーボード","クラヴィャトゥラ"),W("touchpad","タッチパッド","タッチパッド"),W("drukarka","プリンター","ドルカルカ"),W("skaner","スキャナー","スカネル"),
+      W("głośnik","スピーカー","グウォシニク"),W("słuchawki","ヘッドホン、イヤホン","スウハフキ"),W("mikrofon","マイク","ミクロフォン"),W("kamera internetowa","ウェブカメラ","カメラ インテルネトヴァ"),
+      W("dysk twardy","ハードディスク","ディスク トヴァルディ"),W("procesor","プロセッサ、CPU","プロセソル"),W("karta graficzna","グラフィックカード","カルタ グラフィチナ"),W("płyta główna","マザーボード","プウィタ グウヴナ"),
+      W("zasilacz","電源ユニット","ザスィラチ"),W("zapora","ファイアウォール","ザポラ"),W("kabel","ケーブル","カベル"),W("ładowarka","充電器","ワドヴァルカ"),
+      W("pendrive","USBメモリ","ペンドライブ"),W("karta pamięci","メモリーカード","カルタ パミェンチ"),W("router","ルーター","ルーター"),W("antywirus","アンチウイルスソフト","アンティヴィルス"),
+      W("światłowód","光ファイバー","シヴィャトウォヴト"),W("wifi","Wi-Fi（無線LAN）","ヴィフィ"),W("login","ログインID","ロギン"),W("użytkownik","ユーザー","ウジトコヴニク"),
+      W("ustawienia","設定","ウスタヴィェニャ"),W("system operacyjny","オペレーティングシステム、OS","スィステム オペラツィイヌィ"),W("oprogramowanie","ソフトウェア","オプログラモヴァニェ"),W("przeglądarka","ブラウザ","プシェグロンダルカ"),
+      W("strona internetowa","ウェブサイト、ウェブページ","ストロナ インテルネトヴァ"),W("odnośnik","リンク","オドノシニク"),W("zakładka","ブックマーク、しおり","ザクワトカ"),W("wyszukiwarka","検索エンジン","ヴィシュキヴァルカ"),
+      W("spam","迷惑メール、スパム","スパム"),W("folder","フォルダ","フォルデル"),W("plik","ファイル","プリク"),W("arkusz","スプレッドシート、シート","アルクシュ")]},
+    { id:"kolokacje", themePl:"kolokacje", themeJa:"コロケーション（決まった言い回し）", themeEn:"Collocations", color:"#6b5ca5", public:true, words:[
+      W("popełnić błąd","間違いを犯す","ポペウニチ ブウォント"),W("zwrócić uwagę","注意を向ける、指摘する","ズヴルチチ ウヴァゲ"),W("mieć rację","正しい、道理がある","ミェチ ラツイェ"),W("zdać egzamin","試験に合格する","ズダチ エグザミン"),
+      W("wypełnić formularz","用紙に記入する","ヴィペウニチ フォルムラシュ"),W("podpisać umowę","契約に署名する","ポトピサチ ウモヴェ"),W("rozwiązać umowę","契約を解除する","ロズヴィョンザチ ウモヴェ"),W("zawrzeć porozumienie","合意を結ぶ","ザヴジェチ ポロズミェニェ"),
+      W("wyciągnąć wnioski","結論を引き出す","ヴィチョングノンチ ヴニョスキ"),W("ponieść odpowiedzialność","責任を負う","ポニェシチ オトポヴィェジャルノシチ"),W("wziąć odpowiedzialność","責任を引き受ける","ヴジョンチ オトポヴィェジャルノシチ"),W("postawić zarzut","告発する、嫌疑をかける","ポスタヴィチ ザジュト"),
+      W("ogłosić wyrok","判決を言い渡す","オグウォシチ ヴィロク"),W("złożyć odwołanie","不服申立てをする","ズウォジチ オドヴォワニェ"),W("wnieść skargę","訴えを提起する","ヴニェシチ スカルゲ"),W("udzielić pomocy","援助を与える","ウジェリチ ポモツィ"),
+      W("okazać wsparcie","支援を示す","オカザチ フスパルチェ"),W("udzielić pozwolenia","許可を与える","ウジェリチ ポズヴォレニャ"),W("spełnić wymagania","要件を満たす","スペウニチ ヴィマガニャ"),W("stawić czoła","立ち向かう","スタヴィチ チョワ"),
+      W("podjąć wyzwanie","挑戦を引き受ける","ポドヨンチ ヴィズヴァニェ"),W("sprostać wyzwaniu","課題に応える、挑戦に耐える","スプロスタチ ヴィズヴァニュ"),W("pokonać trudności","困難を克服する","ポコナチ トルドノシチ"),W("napotkać trudności","困難に直面する","ナポトカチ トルドノシチ"),
+      W("rozwiązać problem","問題を解決する","ロズヴィョンザチ プロブレム"),W("usunąć przeszkodę","障害を取り除く","ウスノンチ プシェシュコデ"),W("osiągnąć cel","目標を達成する","オショングノンチ ツェル"),W("dążyć do celu","目標を目指す","ドンジチ ド ツェル"),
+      W("realizować plan","計画を実行する","レアリゾヴァチ プラン"),W("wprowadzić w życie","実現する、実施する","フプロヴァジチ ヴ ジチェ"),W("odgrywać rolę","役割を果たす、演じる","オドグルィヴァチ ロレ"),W("pełnić funkcję","機能・職務を果たす","ペウニチ フンクツイェ"),
+      W("sprawować władzę","権力を握る、統治する","スプラヴォヴァチ ヴワヅェ"),W("objąć stanowisko","職に就く","オビョンチ スタノヴィスコ"),W("zrezygnować ze stanowiska","職を辞する","ズレズィグノヴァチ ゼ スタノヴィスカ"),W("cieszyć się popularnością","人気がある","チェシチ シェン ポプラルノシチェン"),
+      W("zdobyć uznanie","評価・承認を得る","ズドブィチ ウズナニェ"),W("rozwiać wątpliwości","疑問を晴らす","ロズヴィャチ ヴォントプリヴォシチ"),W("potwierdzić podejrzenia","疑いを裏付ける","ポトフィェルジチ ポデイジェニャ"),W("wysunąć hipotezę","仮説を立てる","ヴィスノンチ ヒポテゼ")]},
   ],
   levels: buildLevels(),
   grammar: buildGrammar(),
