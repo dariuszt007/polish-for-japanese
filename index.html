@@ -80,6 +80,10 @@ input[type="checkbox"]{min-height:0}
 .bellbtn svg{width:19px;height:19px;flex:none}
 .bellbtn:hover{border-color:var(--blue);color:var(--blue)}
 .bellbadge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;border:2px solid var(--bg);line-height:1}
+/* teacher's student preview: bar pinned in the sticky top bar */
+.studentpreviewbar{display:flex;align-items:center;gap:10px;background:var(--purple);color:#fff;border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:10px;box-shadow:0 4px 0 var(--purple-d)}
+.studentpreviewbar b{flex:1;min-width:0;font-size:14px;font-weight:900;line-height:1.35}
+.studentpreviewbar button{flex:none;background:#fff;color:var(--purple-d);font-weight:900;font-size:13.5px;border-radius:10px;padding:9px 12px;min-height:40px}
 /* lesson calendar (top-bar calendar icon, same sheet as bell/account) */
 .calhead{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
 .calhead b{flex:1;text-align:center;font-size:17px;font-weight:900;text-transform:capitalize}
@@ -957,7 +961,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.7";
+const BUILD_VERSION = "2026-12-23.8";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1099,7 +1103,9 @@ ja:{
   order:"出題順", orderCreation:"作成順", orderRandom:"ランダム",
   questionTypes:"問題タイプ（手動で選択）", generateSession:"PINとQRコードを生成",
   sessionReady:"クラスセッションの準備ができました", tapQrEnlarge:"QRコードをタップすると拡大します",
-  copyPin:"PINをコピー", copied:"コピーしました", studentPreview:"生徒画面をプレビュー",
+  copyPin:"PINをコピー", copied:"コピーしました", studentPreview:"生徒プレビュー",
+  studentPreviewBar:"生徒プレビュー — 生徒に見える画面です", backToTeacher:"先生画面に戻る",
+  studentPreviewNote:"名前の入力は不要です。先生のアカウントには何も保存されません。",
   joinTitle:"クラスに参加", joinSub:"ニックネームを入力してください（PINの入力は不要です）",
   nickname:"ニックネーム", join:"参加する", needTeacherId:"先生IDを入力してください。",
   needSets:"セットを1つ以上選んでください。", needTypes:"問題タイプを1つ以上選んでください。",
@@ -1579,7 +1585,9 @@ en:{
   order:"Question order", orderCreation:"Creation order", orderRandom:"Random",
   questionTypes:"Question types (choose manually)", generateSession:"Generate PIN & QR code",
   sessionReady:"Class session is ready", tapQrEnlarge:"Tap the QR code to enlarge",
-  copyPin:"Copy PIN", copied:"Copied", studentPreview:"Preview student screen",
+  copyPin:"Copy PIN", copied:"Copied", studentPreview:"Student preview",
+  studentPreviewBar:"Student preview — this is what a student sees", backToTeacher:"Back to teacher",
+  studentPreviewNote:"No name to enter. Nothing is saved to your teacher account.",
   joinTitle:"Join the class", joinSub:"Enter your nickname (no PIN needed)",
   nickname:"Nickname", join:"Join", needTeacherId:"Please enter a Teacher ID.",
   needSets:"Choose at least one set.", needTypes:"Choose at least one question type.",
@@ -2059,7 +2067,9 @@ pl:{
   order:"Kolejność pytań", orderCreation:"Kolejność tworzenia", orderRandom:"Losowa",
   questionTypes:"Typy pytań (wybierz ręcznie)", generateSession:"Generuj PIN i kod QR",
   sessionReady:"Sesja klasowa jest gotowa", tapQrEnlarge:"Dotknij kodu QR, aby powiększyć",
-  copyPin:"Kopiuj PIN", copied:"Skopiowano", studentPreview:"Podgląd ekranu ucznia",
+  copyPin:"Kopiuj PIN", copied:"Skopiowano", studentPreview:"Podgląd ucznia",
+  studentPreviewBar:"Podgląd ucznia — tak widzi stronę uczeń", backToTeacher:"Powrót do nauczyciela",
+  studentPreviewNote:"Bez wpisywania nazwy. Nic nie zapisuje się na Twoim koncie nauczyciela.",
   joinTitle:"Dołącz do klasy", joinSub:"Wpisz swój nick (PIN nie jest potrzebny)",
   nickname:"Nick", join:"Dołącz", needTeacherId:"Wpisz ID nauczyciela.",
   needSets:"Wybierz co najmniej jeden zestaw.", needTypes:"Wybierz co najmniej jeden typ pytania.",
@@ -7600,6 +7610,8 @@ const state = {
   materialId: null,         // lesson material open in the reader
   materialFrom: "home",     // reader back target: "home" | "teacher"
   declinedSessionGroups: new Set(),  // "pin|code" the student said no to      // Firestore rules for groups not published yet
+  studentPreview: null,    // teacher previewing as a student: account snapshot to restore
+  sessionNick: null,       // pseudonym inside a class session (never the account name)
   play: null
 };
 function todayStr(d){
@@ -8141,6 +8153,142 @@ function visibleNav(){
      never see the menu entry at all. */
   return NAV.filter(n => n[0] !== "teacher" || state.auth.role === "teacher");
 }
+/* ---- teacher's student preview ----
+   One tap in the teacher panel (or on a session card) switches the
+   whole page to what an approved student sees: name "Uczeń", no
+   teacher tab, the teacher's groups as the student's groups (bell,
+   lesson calendar, shared sets/materials), fresh progress. No name
+   is asked. The teacher account is snapshotted first and restored
+   exactly on "Powrót do nauczyciela"; while previewing, every save
+   path (progress, session results, group progress/practice, group
+   join/leave, news refresh) is blocked, so nothing — progress, XP,
+   account name, exercise results — is written to the teacher
+   account or to student statistics. The preview uid is fake, so
+   the teacher's own session/message announcements ring in the
+   bell exactly as they do for a student of the group. */
+function inStudentPreview(){ return !!state.studentPreview; }
+const clonePlain = x => x == null ? x : JSON.parse(JSON.stringify(x));
+function enterStudentPreview(session){
+  if (state.studentPreview || state.auth.role !== "teacher") return;
+  /* A debounced save from before the switch must not fire with
+     preview data under the teacher uid. */
+  clearTimeout(saveTimer);
+  clearTimeout(progressPublishTimer);
+  state.studentPreview = {
+    auth: { ...state.auth }, user: { ...state.user },
+    myVocab: new Set(state.myVocab),
+    customWords: state.customWords.slice(),
+    srs: clonePlain(state.srs),
+    completedUnits: new Set(state.completedUnits),
+    completedLessons: new Set(state.completedLessons),
+    exerciseProgress: clonePlain(state.exerciseProgress),
+    completedListening: new Set(state.completedListening),
+    listeningScores: { ...state.listeningScores },
+    completedWriting: new Set(state.completedWriting),
+    writingScores: { ...state.writingScores },
+    completedConversations: new Set(state.completedConversations),
+    conversationScores: { ...state.conversationScores },
+    completedExams: new Set(state.completedExams),
+    examScores: { ...state.examScores },
+    modeProgress: clonePlain(state.modeProgress),
+    stats: { ...state.stats }, settings: { ...state.settings },
+    placementResult: clonePlain(state.placementResult),
+    onboarding: clonePlain(state.onboarding),
+    startLevel: state.startLevel, startUnit: state.startUnit,
+    teacherNews: clonePlain(state.teacherNews),
+    sessionNick: state.sessionNick,
+    declinedSessionGroups: new Set(state.declinedSessionGroups),
+    currentLessonId: state.currentLessonId,
+    speechRateTouched, wordSortTouched,
+    modeUnlocked: new Set(modeUnlockedLevels),
+    myGroups: DB.myGroups, sharedSets: DB.sharedSets,
+    sharedLessons: DB.sharedLessons,
+    publicWordCounts: DB.publicSets.map(set => set.words.length)
+  };
+  state.auth = { ...state.auth, uid: "student-preview", email: null,
+                 role: "student", admin: false, accessStatus: null };
+  state.user = { nickname: t("studentNick"), level: "A0", xp: 0,
+                 streak: 0, lastStudyDate: null, guest: false };
+  state.myVocab = new Set(); state.customWords = [];
+  state.srs = {}; seedSrs();
+  state.completedUnits = new Set(); state.completedLessons = new Set();
+  state.exerciseProgress = {};
+  state.completedListening = new Set(); state.listeningScores = {};
+  state.completedWriting = new Set(); state.writingScores = {};
+  state.completedConversations = new Set();
+  state.conversationScores = {};
+  state.completedExams = new Set(); state.examScores = {};
+  state.modeProgress = { passed:{}, modes:{}, bypass:[] };
+  state.stats = { sessions:0, quizBest:0, typingCorrect:0,
+    listeningCorrect:0, speakingCorrect:0, listeningDialogs:0,
+    writingTasks:0, conversationScenarios:0, examTests:0,
+    examPassed:0 };
+  state.placementResult = null; state.onboarding = null;
+  state.startLevel = null; state.startUnit = null;
+  state.teacherNews = { seen:{}, initSets:true, initLessons:true,
+                        loaded:true };
+  state.sessionNick = null;
+  state.declinedSessionGroups = new Set();
+  state.currentLessonId = null;
+  modeUnlockedLevels.clear();
+  DB.myGroups = DB.teacherGroups.map(g => ({ ...g }));
+  DB.sharedSets = DB.teacherSets
+    .filter(set => set.shareMode && set.shareMode !== "none")
+    .map(set => ({ ...set, shared: true }));
+  DB.sharedLessons = DB.teacherLessons
+    .filter(l => l.shareMode && l.shareMode !== "none")
+    .map(l => ({ ...l, shared: true }));
+  seedSharedSrs();
+  closeModal();
+  switchView("home");
+  /* Session preview: straight into the lesson as "Uczeń" — no
+     nickname form, and the result is never saved (saveSessionResult
+     is blocked while previewing). */
+  if (session) openJoin(session, { direct: true });
+}
+function exitStudentPreview(){
+  const snap = state.studentPreview;
+  if (!snap) return;
+  clearTimeout(saveTimer);
+  clearTimeout(progressPublishTimer);
+  state.studentPreview = null;
+  state.auth = snap.auth; state.user = snap.user;
+  state.myVocab = snap.myVocab; state.customWords = snap.customWords;
+  state.srs = snap.srs;
+  state.completedUnits = snap.completedUnits;
+  state.completedLessons = snap.completedLessons;
+  state.exerciseProgress = snap.exerciseProgress;
+  state.completedListening = snap.completedListening;
+  state.listeningScores = snap.listeningScores;
+  state.completedWriting = snap.completedWriting;
+  state.writingScores = snap.writingScores;
+  state.completedConversations = snap.completedConversations;
+  state.conversationScores = snap.conversationScores;
+  state.completedExams = snap.completedExams;
+  state.examScores = snap.examScores;
+  state.modeProgress = snap.modeProgress;
+  state.stats = snap.stats; state.settings = snap.settings;
+  state.placementResult = snap.placementResult;
+  state.onboarding = snap.onboarding;
+  state.startLevel = snap.startLevel; state.startUnit = snap.startUnit;
+  state.teacherNews = snap.teacherNews;
+  state.sessionNick = snap.sessionNick;
+  state.declinedSessionGroups = snap.declinedSessionGroups;
+  state.currentLessonId = snap.currentLessonId;
+  speechRateTouched = snap.speechRateTouched;
+  wordSortTouched = snap.wordSortTouched;
+  modeUnlockedLevels.clear();
+  snap.modeUnlocked.forEach(lv => modeUnlockedLevels.add(lv));
+  DB.myGroups = snap.myGroups; DB.sharedSets = snap.sharedSets;
+  DB.sharedLessons = snap.sharedLessons;
+  /* A word added as the preview student lives only in the preview. */
+  DB.publicSets.forEach((set, i) => {
+    if (set.words.length > snap.publicWordCounts[i])
+      set.words.length = snap.publicWordCounts[i];
+  });
+  closeModal();
+  switchView("teacher");
+}
 function renderChrome(){
   syncUserLevel();
   $("#sidebar").innerHTML =
@@ -8160,6 +8308,12 @@ function renderChrome(){
   const u = state.user;
   const lp = pathLevelProgress();
   $("#topbar").innerHTML =
+    (state.studentPreview
+      ? '<div class="studentpreviewbar"><b>' +
+        t("studentPreviewBar") + '</b>' +
+        '<button id="exitStudentPreviewBtn">' +
+        t("backToTeacher") + "</button></div>"
+      : "") +
     '<div class="toprow">' +
       '<div class="avatar">' + esc(u.nickname.slice(0,1).toUpperCase()) + '</div>' +
       '<div class="who"><b>' + esc(u.nickname) + '</b><span>' + t("level") + " " + u.level + '</span></div>' +
@@ -8176,7 +8330,11 @@ function renderChrome(){
     '<div class="progresswrap"><div class="plabel"><span>' + lp.level + '</span><span>' +
       lp.done + "/" + lp.total + " " + t("lessons") + '</span></div>' +
       '<div class="bar"><i style="width:' + lp.pct + '%"></i></div></div>';
+  const exitPreviewBtn = $("#exitStudentPreviewBtn");
+  if (exitPreviewBtn)
+    exitPreviewBtn.addEventListener("click", exitStudentPreview);
   $("#loginBtn").addEventListener("click", openAuth);
+  syncTopbarH();
   $("#calendarBtn").addEventListener("click", openLessonCalendar);
   const bellBtn = $("#teacherNewsBtn");
   if (bellBtn) bellBtn.addEventListener("click", openTeacherNews);
@@ -15095,6 +15253,10 @@ function renderTeacher(){
     "<h1>" + t("teacherTitle") + '</h1><p class="sub">' + t("teacherSub") +
     (firebaseReady() ? " " + t("teacherSaveNote") : "") + "</p>" +
     statusBanners() +
+    '<button class="btn block purple" id="teacherStudentPreviewBtn" ' +
+      'style="margin:4px 0 6px">' + t("studentPreview") + "</button>" +
+    '<p class="sub" style="margin:0 0 14px">' +
+      t("studentPreviewNote") + "</p>" +
     '<div class="teachertabs" id="teacherTabs" role="tablist" aria-label="' +
       t("teacherTitle") + '">' +
       tabs.map(x =>
@@ -15118,6 +15280,8 @@ function renderTeacher(){
     tabsEl.scrollLeft = Math.max(0, activeTabBtn.offsetLeft - 8);
   $$("#teacherTabs [data-teacher-tab]").forEach(b =>
     b.addEventListener("click", () => switchTeacherTab(b.dataset.teacherTab)));
+  $("#teacherStudentPreviewBtn").addEventListener("click", () =>
+    enterStudentPreview());
 
   if (tab === "sets"){
     /* word rows for custom set, restored from the draft */
@@ -16094,7 +16258,8 @@ function renderSession(){
     }
     toast(ok ? t("copied") + (LANG==="ja"?"：":": ") + s.pin : t("copyFailed") + s.pin);
   });
-  $("#studentPreviewBtn").addEventListener("click", () => openJoin(s));
+  $("#studentPreviewBtn").addEventListener("click", () =>
+    enterStudentPreview(s));
   $("#updateSessionBtn").addEventListener("click", updateSession);
   $("#newSessionBtn").addEventListener("click", startNewSession);
   $("#endSessionBtn").addEventListener("click", confirmEndSession);
@@ -16227,6 +16392,7 @@ function planShareOps(known, mode, codes){
    re-synced so edits reach students). Student: groups they belong to
    + the shared sets they may practise at home. */
 async function loadGroupsData(){
+  if (inStudentPreview()) return;
   if (isGuest()){ DB.myGroups = []; DB.sharedSets = [];
                   DB.sharedLessons = []; return; }
   if (groupsLocal()){
@@ -16526,6 +16692,7 @@ async function removeGroupMember(code, uid){
           if (g.memberNames) delete g.memberNames[uid]; }
 }
 async function joinGroup(rawCode){
+  if (inStudentPreview()) return {error: t("studentPreviewNote")};
   const code = normalizeGroupCode(rawCode);
   if (!code) return {error: t("groupCodeInvalid")};
   let group;
@@ -16553,6 +16720,7 @@ async function joinGroup(rawCode){
   return {group};
 }
 async function leaveGroup(code){
+  if (inStudentPreview()) return;
   if (groupsLocal()){
     const g = DB.localGroups[code];
     if (g){ g.members = g.members.filter(m => m !== state.auth.uid);
@@ -16594,6 +16762,7 @@ async function fetchGroupForJoin(code){
   return {code, name: data.name || code, members: data.members || []};
 }
 async function maybeOfferGroupJoin(fromScan){
+  if (inStudentPreview()){ pendingGroupJoin = ""; return; }
   const code = pendingGroupJoin;
   if (!code || groupJoinOfferBusy) return;
   const role = state.auth.role;
@@ -16727,6 +16896,7 @@ function progressSummaryPayload(){
     lastStudyDate: state.user.lastStudyDate || null };
 }
 function publishGroupProgress(immediate){
+  if (inStudentPreview()) return;
   if (state.auth.role !== "student" || !state.auth.uid ||
       !DB.myGroups.length) return;
   clearTimeout(progressPublishTimer);
@@ -16734,6 +16904,7 @@ function publishGroupProgress(immediate){
   else progressPublishTimer = setTimeout(doPublishGroupProgress, 800);
 }
 async function doPublishGroupProgress(){
+  if (inStudentPreview()) return;
   if (state.auth.role !== "student" || !state.auth.uid ||
       !DB.myGroups.length) return;
   const base = progressSummaryPayload();
@@ -16787,6 +16958,7 @@ function practiceTarget(p){
   return null;
 }
 async function recordTeacherPractice(p){
+  if (inStudentPreview()) return;
   if (state.auth.role !== "student" || !state.auth.uid ||
       !DB.myGroups.length) return;
   const target = practiceTarget(p);
@@ -18544,6 +18716,7 @@ function teacherNewsBellHtml(){
 let lastNewsRefresh = 0;
 let newsRefreshInFlight = false;
 async function refreshNewsData(force){
+  if (inStudentPreview()) return;
   if (isGuest() || groupsLocal() || !state.auth.uid) return;
   if (newsRefreshInFlight) return;
   if (!force && Date.now() - lastNewsRefresh < 10000) return;
@@ -19129,6 +19302,7 @@ function bindGroupsCard(root){
   });
   root.querySelectorAll("[data-leave-group]").forEach(b =>
     b.addEventListener("click", async () => {
+      if (inStudentPreview()){ toast(t("studentPreviewNote")); return; }
       try{
         await leaveGroup(b.dataset.leaveGroup);
         toast(t("groupLeft")); switchView("home");
@@ -19563,6 +19737,8 @@ async function loadTeacherResults(){
   }
 }
 async function saveSessionResult(p, earned){
+  /* Preview results never reach the session statistics. */
+  if (inStudentPreview()) return;
   if (!p.sessionPin) return;
   if (!firebaseReady()){
     const local = DB.teacherSessions[p.sessionPin];
@@ -19598,6 +19774,7 @@ async function saveSessionResult(p, earned){
    previewing the student screen never see the prompt; saying no is
    remembered for this session so it never nags again. */
 async function sessionGroupToOffer(session){
+  if (inStudentPreview()) return null;
   if (!session.groupCode || state.auth.role !== "student") return null;
   const code = session.groupCode;
   if (state.declinedSessionGroups.has(session.pin + "|" + code))
@@ -19741,6 +19918,17 @@ function openJoin(session, opts){
       startLesson(nick);
     });
   };
+  /* The teacher joining a session (own session card, QR, PIN) is
+     always the student preview: one tap, name "Uczeń", no nickname
+     form, nothing saved. Already previewing: straight in. */
+  if (inStudentPreview()){
+    startLesson(t("studentNick"));
+    return;
+  }
+  if (state.auth.role === "teacher"){
+    enterStudentPreview(session);
+    return;
+  }
   /* Direct entry from the bell: the student is already logged in
      and a member of the session's group, so enter at once with the
      account nickname — no PIN, no QR, no nickname form. */
@@ -19873,9 +20061,12 @@ function serializeProgress(){
   };
 }
 function saveProgress(immediate){
+  /* Student preview writes nothing to the teacher account. */
+  if (inStudentPreview()) return;
   publishGroupProgress();
   if (!firebaseReady() || !state.auth.uid || state.auth.preview) return;
   const write = () => {
+    if (inStudentPreview()) return;
     if (!firebaseReady() || !state.auth.uid) return;
     fbDb.collection("users").doc(state.auth.uid)
       .set(serializeProgress(), {merge:true})
@@ -20513,6 +20704,9 @@ async function loadTeacherData(){
   }catch(e){ console.warn("teacher data", e); }
 }
 async function handleAuthUser(fbUser){
+  /* The preview owns the page state until the teacher returns;
+     an auth event must not overwrite the snapshot restore. */
+  if (inStudentPreview()) return;
   const seq = ++authSeq;
   if (!fbUser){
     const hadUser = !!state.auth.uid;
@@ -20840,19 +21034,31 @@ function openAuth(){
           "</p>" : "") +
       (firebaseConfigured() ? "" :
         '<p class="sub" style="font-size:12.5px">' + t("firebaseOff") + "</p>") +
-      '<label class="flabel">' + t("displayName") +
-      '</label><input class="field" id="accountName" aria-label="' +
-      t("displayName") + '" value="' + esc(state.user.nickname) + '">' +
-      '<p class="err" id="accountNameErr"></p>' +
-      '<button class="btn block navy" id="accountNameSaveBtn">' +
-        t("saveDisplayName") + "</button>" +
-      '<div style="height:10px"></div>' +
+      (state.studentPreview
+        ? '<p class="sub">' + t("studentPreviewNote") + "</p>" +
+          '<button class="btn block purple" id="accountBackToTeacherBtn">' +
+            t("backToTeacher") + "</button>" +
+          '<div style="height:10px"></div>'
+        : '<label class="flabel">' + t("displayName") +
+          '</label><input class="field" id="accountName" aria-label="' +
+          t("displayName") + '" value="' + esc(state.user.nickname) + '">' +
+          '<p class="err" id="accountNameErr"></p>' +
+          '<button class="btn block navy" id="accountNameSaveBtn">' +
+            t("saveDisplayName") + "</button>" +
+          '<div style="height:10px"></div>') +
       '<button class="btn block ghost" id="accountSettingsBtn">' +
         ICONS.gear + t("settings") + "</button>" +
-      '<div style="height:10px"></div>' +
-      '<button class="btn block red" id="signOutBtn">' + t("signOut") + "</button>");
+      (state.studentPreview ? ""
+        : '<div style="height:10px"></div>' +
+          '<button class="btn block red" id="signOutBtn">' +
+            t("signOut") + "</button>"));
     bindClose();
-    $("#accountNameSaveBtn").addEventListener("click", async () => {
+    const backToTeacherBtn = $("#accountBackToTeacherBtn");
+    if (backToTeacherBtn)
+      backToTeacherBtn.addEventListener("click", exitStudentPreview);
+    const accountNameSaveBtn = $("#accountNameSaveBtn");
+    if (accountNameSaveBtn)
+    accountNameSaveBtn.addEventListener("click", async () => {
       const name = $("#accountName").value.trim();
       if (!name || GENERIC_NICKS.includes(name)){
         $("#accountNameErr").textContent = t("displayNameEmpty");
@@ -20871,7 +21077,8 @@ function openAuth(){
       openAuth();
     });
     $("#accountSettingsBtn").addEventListener("click", openSettings);
-    $("#signOutBtn").addEventListener("click", signOutFlow);
+    const signOutBtn = $("#signOutBtn");
+    if (signOutBtn) signOutBtn.addEventListener("click", signOutFlow);
     return;
   }
   const hint = loadLoginHint();
