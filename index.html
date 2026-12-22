@@ -180,6 +180,13 @@ h2 .more{margin-left:auto;font-size:13px;color:var(--blue);font-weight:800;paddi
 .field{width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;font-size:16px}
 .field:focus{border-color:var(--blue);outline:none}
 label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
+.accountname-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.accountname-label{font-weight:800;font-size:13px;color:var(--muted)}
+.accountname-value{font-size:16px;overflow-wrap:anywhere}
+.accountname-pencil{width:38px;height:38px;border-radius:10px;color:var(--purple-d)}
+.accountname-pencil svg{width:17px;height:17px}
+@media(prefers-color-scheme:dark){.accountname-pencil{color:#c9b8ff}}
+#accountNameEdit{margin-top:8px}
 .err{color:var(--red);font-size:13px;font-weight:700;margin-top:7px;min-height:18px}
 .err.ok{color:var(--green-d)}
 .err.info{color:var(--muted)}
@@ -961,7 +968,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.8";
+const BUILD_VERSION = "2026-12-23.9";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1186,7 +1193,7 @@ ja:{
   calendarChoiceTitle:"カレンダーに追加",
   calendarChoiceNote:"ホーム画面のアプリからはカレンダーを直接開けません。方法を選んでください：",
   calendarApple:"Appleカレンダー（.icsファイル）", calendarGoogle:"Googleカレンダー",
-  displayName:"表示名", saveDisplayName:"表示名を保存",
+  displayName:"表示名", saveDisplayName:"表示名を保存", editDisplayName:"表示名を変更",
   displayNameSaved:"表示名を保存しました。", displayNameEmpty:"表示名を入力してください。",
   joinGroupPrompt:"グループ「{name}」に参加しますか？",
   joinGroupPromptSub:"グループにずっと参加でき、先生が共有した自宅復習用のセットが見られます。",
@@ -1668,7 +1675,7 @@ en:{
   calendarChoiceTitle:"Add to calendar",
   calendarChoiceNote:"From the home-screen app the calendar cannot open directly. Choose a method:",
   calendarApple:"Apple Calendar (.ics file)", calendarGoogle:"Google Calendar",
-  displayName:"Display name", saveDisplayName:"Save name",
+  displayName:"Display name", saveDisplayName:"Save name", editDisplayName:"Edit display name",
   displayNameSaved:"Name saved.", displayNameEmpty:"Enter a name.",
   joinGroupPrompt:"Join the group {name}?",
   joinGroupPromptSub:"You will stay in the group and see sets the teacher shares for homework review.",
@@ -2150,7 +2157,7 @@ pl:{
   calendarChoiceTitle:"Dodaj do kalendarza",
   calendarChoiceNote:"Z aplikacji na ekranie głównym kalendarz nie otwiera się bezpośrednio. Wybierz sposób:",
   calendarApple:"Kalendarz Apple (plik .ics)", calendarGoogle:"Kalendarz Google",
-  displayName:"Nazwa wyświetlana", saveDisplayName:"Zapisz nazwę",
+  displayName:"Nazwa wyświetlana", saveDisplayName:"Zapisz nazwę", editDisplayName:"Zmień nazwę wyświetlaną",
   displayNameSaved:"Zapisano nazwę.", displayNameEmpty:"Wpisz nazwę.",
   joinGroupPrompt:"Dołączyć do grupy {name}?",
   joinGroupPromptSub:"Będziesz należeć do grupy na stałe i zobaczysz zestawy udostępnione przez nauczyciela do powtórki w domu.",
@@ -8128,6 +8135,7 @@ const ICONS = {
   google:'<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.8z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.8c.9-2.8 3.6-4.9 6.8-4.9z"/></svg>',
   trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v4M8.5 21h7M12 18v3"/></svg>',
   pen:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>',
+  pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="M15 5l4 4"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>',
   bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>',
   calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
@@ -16927,6 +16935,35 @@ async function doPublishGroupProgress(){
     }catch(e){ noteProgressError(e); }
   }
 }
+/* A renamed student must show under the new name in the teacher's
+   group member list and progress cards. The teacher reads the
+   progress doc's nickname first (progressMemberName) and falls back
+   to the group's memberNames, so a rename refreshes both at once
+   instead of waiting for the next study activity. */
+async function syncDisplayNameToGroups(){
+  if (inStudentPreview()) return;
+  publishGroupProgress(true);
+  if (state.auth.role !== "student" || !state.auth.uid ||
+      !DB.myGroups.length) return;
+  const name = groupMemberName();
+  for (const g of DB.myGroups){
+    g.memberNames = g.memberNames || {};
+    g.memberNames[state.auth.uid] = name;
+    try{
+      if (groupsLocal()){
+        const local = DB.localGroups[g.code];
+        if (local){
+          local.memberNames = local.memberNames || {};
+          local.memberNames[state.auth.uid] = name;
+        }
+      } else {
+        const upd = {};
+        upd["memberNames." + state.auth.uid] = name;
+        await fbDb.collection("teacherGroups").doc(g.code).update(upd);
+      }
+    }catch(e){ noteGroupsError(e); }
+  }
+}
 const practicePct = (correct, total) =>
   total ? Math.round(correct / total * 100) : 0;
 /* Progress docs are student-written: never interpolate their numeric
@@ -21039,12 +21076,19 @@ function openAuth(){
           '<button class="btn block purple" id="accountBackToTeacherBtn">' +
             t("backToTeacher") + "</button>" +
           '<div style="height:10px"></div>'
-        : '<label class="flabel">' + t("displayName") +
-          '</label><input class="field" id="accountName" aria-label="' +
+        : '<div class="accountname-row"><span class="accountname-label">' +
+          t("displayName") + '</span><b class="accountname-value">' +
+          esc(state.user.nickname) + '</b>' +
+          '<button type="button" class="iconbtn accountname-pencil" ' +
+          'id="accountNameEditBtn" aria-label="' + t("editDisplayName") +
+          '" title="' + t("editDisplayName") + '" aria-expanded="false">' +
+          ICONS.pencil + "</button></div>" +
+          '<div id="accountNameEdit" hidden>' +
+          '<input class="field" id="accountName" aria-label="' +
           t("displayName") + '" value="' + esc(state.user.nickname) + '">' +
           '<p class="err" id="accountNameErr"></p>' +
           '<button class="btn block navy" id="accountNameSaveBtn">' +
-            t("saveDisplayName") + "</button>" +
+            t("saveDisplayName") + "</button></div>" +
           '<div style="height:10px"></div>') +
       '<button class="btn block ghost" id="accountSettingsBtn">' +
         ICONS.gear + t("settings") + "</button>" +
@@ -21056,6 +21100,27 @@ function openAuth(){
     const backToTeacherBtn = $("#accountBackToTeacherBtn");
     if (backToTeacherBtn)
       backToTeacherBtn.addEventListener("click", exitStudentPreview);
+    const accountNameEditBtn = $("#accountNameEditBtn");
+    if (accountNameEditBtn)
+    accountNameEditBtn.addEventListener("click", () => {
+      const box = $("#accountNameEdit");
+      const open = box.hidden;
+      box.hidden = !open;
+      accountNameEditBtn.setAttribute("aria-expanded", String(open));
+      if (open){
+        const inp = $("#accountName");
+        inp.focus(); inp.select();
+      }
+    });
+    const accountNameInput = $("#accountName");
+    if (accountNameInput)
+    accountNameInput.addEventListener("keydown", e => {
+      if (e.key === "Enter"){
+        e.preventDefault();
+        const b = $("#accountNameSaveBtn");
+        if (b) b.click();
+      }
+    });
     const accountNameSaveBtn = $("#accountNameSaveBtn");
     if (accountNameSaveBtn)
     accountNameSaveBtn.addEventListener("click", async () => {
@@ -21066,6 +21131,7 @@ function openAuth(){
       }
       state.user.nickname = name;
       saveProgress(true);
+      syncDisplayNameToGroups();
       saveLoginHint(name, state.auth.email);
       if (firebaseReady() && fbAuth.currentUser &&
           !fbAuth.currentUser.isAnonymous){
