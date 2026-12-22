@@ -896,7 +896,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.16";
+const BUILD_VERSION = "2026-12-22.17";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -979,6 +979,7 @@ ja:{
   filterLevelGroup:"レッスンのレベル", filterThemeGroup:"テーマ別セット",
   themeGroupLife:"生活のテーマ", themeGroupFamilies:"語族（言葉の家族）", themeGroupSpecial:"類義語・反対語・コロケーション",
   sortLabel:"並び替え", sortDifficulty:"難易度",
+  posGroup:"品詞", posVerb:"動詞", posNoun:"名詞", posAdj:"形容詞", posAdv:"副詞",
   addWord:"単語を追加", addWordTitle:"新しい単語を追加", polishWord:"ポーランド語", japaneseMeaning:"日本語の意味",
   addWordLoginMsg:"自分の単語を追加するにはログインしてください",
   addWordLoginSub:"追加した単語はアカウントに保存されるので、ページを閉じても消えず、どの端末でも使えます。",
@@ -1417,6 +1418,7 @@ en:{
   filterLevelGroup:"Level (lessons)", filterThemeGroup:"Themes (sets)",
   themeGroupLife:"Life topics", themeGroupFamilies:"Word families", themeGroupSpecial:"Synonyms, antonyms, collocations",
   sortLabel:"Sort", sortDifficulty:"Difficulty",
+  posGroup:"Part of speech", posVerb:"Verbs", posNoun:"Nouns", posAdj:"Adjectives", posAdv:"Adverbs",
   addWord:"Add a word", addWordTitle:"Add a new word", polishWord:"Polish word", japaneseMeaning:"Japanese meaning",
   addWordLoginMsg:"Log in to add your own words",
   addWordLoginSub:"Your own words are saved to your account, so they will not disappear when you close the page and will be available on every device.",
@@ -1855,6 +1857,7 @@ pl:{
   filterLevelGroup:"Poziom (lekcje)", filterThemeGroup:"Tematy (zestawy)",
   themeGroupLife:"Tematy życia", themeGroupFamilies:"Rodziny wyrazów", themeGroupSpecial:"Synonimy, antonimy, kolokacje",
   sortLabel:"Sortowanie", sortDifficulty:"Trudność",
+  posGroup:"Część mowy", posVerb:"Czasowniki", posNoun:"Rzeczowniki", posAdj:"Przymiotniki", posAdv:"Przysłówki",
   addWord:"Dodaj słowo", addWordTitle:"Dodaj nowe słowo", polishWord:"Polskie słowo", japaneseMeaning:"Znaczenie po japońsku",
   addWordLoginMsg:"Zaloguj się, aby dodawać własne słowa",
   addWordLoginSub:"Własne słowa zapisują się na Twoim koncie, więc nie zginą po zamknięciu strony i będą dostępne na każdym urządzeniu.",
@@ -7379,6 +7382,7 @@ const state = {
   modeFrom: null,          // view a mode screen was opened from ("home"|"modes"|...)
   settings: { speechRate: SPEECH_RATE_DEFAULT, wordSort: null },
   vocabThemeGroup: null,   // open collapsible theme group in Słowa (session only)
+  vocabPos: "all",         // global part-of-speech view in Słowa (session only)
   modesThemeGroup: null,   // open collapsible theme group in Tryby (session only)
   placement: null,         // running placement/skip test (in-memory)
   placementResult: null,   // {level, date, at, mode, target, passedAll, blocks}
@@ -8485,7 +8489,7 @@ function wordCard(w){
   return '<div class="wordcard"><div style="flex:1;min-width:0">' +
     '<div class="pl">' + esc(w.pl) + '</div><div class="kana">' + esc(w.kana) + "</div>" +
     '<div class="jp">' + esc(w.ja) + "</div>" +
-    '<span class="theme">' + esc(setName(w.set)) + "</span>" +
+    '<span class="theme">' + esc(w.sourceLabel || setName(w.set)) + "</span>" +
     (w.examplePl ? '<div class="word-example">' + esc(w.examplePl) + "<br><span>" +
       esc(w.exampleJa || "") + "</span></div>" : "") + "</div>" +
     '<button class="iconbtn" data-speak="' + esc(w.pl) + '" aria-label="' + t("listenWord") + '">' + ICONS.speaker + "</button>" +
@@ -8591,20 +8595,204 @@ function sortRowHtml(){
   return '<div class="sortrow"><span class="sortlabel">' + esc(t("sortLabel")) +
     "</span>" + btn("alpha", "A–Z") + btn("difficulty", t("sortDifficulty")) + "</div>";
 }
+/* Global part-of-speech view: tapping Czasowniki / Rzeczowniki /
+   Przymiotniki / Przysłówki lists every word of that part of speech
+   the learner can reach — lesson vocabulary of the unlocked path
+   levels (guest/pending: A0; student: up to their own level;
+   teacher: everything) plus all theme sets — in one list, each word
+   labelled with its source (level or set name). "Wszystkie" is the
+   regular view (Poziom (lekcje) + Tematy (zestawy)), unchanged.
+   Entries carry no part-of-speech tag in the data, so it is inferred
+   from the Polish form: infinitive endings (-ać/-eć/-ić/-yć/-uć/-ąć,
+   -jść/-źć, pomóc-type -c), adjective endings (-y, -ski/-cki,
+   participles -ący/-ony/-any), explicit adverb/pronoun/numeral/
+   function-word lists, nouns as the fallback. Numerals, pronouns,
+   prepositions, conjunctions, particles and multi-word expressions
+   (collocations included) fit none of the four groups and show only
+   under "Wszystkie"; a reflexive infinitive (uczyć się) is a verb. */
+const POS_OTHER = new Set(("ja ty on ona ono my wy oni one mnie ciebie " +
+  "jego jej nasz wasz ich mój twój swój ten ta to ci te tamten tamta tamto " +
+  "który która które którzy kto co kogo czego komu czemu kim czym nikt nic " +
+  "każdy każda każde wszyscy wszystko ktoś coś sam sama samo taki taka takie " +
+  "jaki jaka jakie czyj czyja czyje ile tyle żaden żadna żadne inny inna inne " +
+  "siebie sobie sobą się mi mu nam wam im pewien niektórzy swoje swoja gdy " +
+  "zero jeden jedna jedno dwa dwie trzy cztery pięć sześć siedem osiem " +
+  "dziewięć dziesięć jedenaście dwanaście trzynaście czternaście piętnaście " +
+  "szesnaście siedemnaście osiemnaście dziewiętnaście dwadzieścia trzydzieści " +
+  "czterdzieści pięćdziesiąt sześćdziesiąt siedemdziesiąt osiemdziesiąt " +
+  "dziewięćdziesiąt sto dwieście trzysta czterysta pięćset sześćset siedemset " +
+  "osiemset dziewięćset tysiąc milion miliard pierwszy pierwsza pierwsze " +
+  "drugi druga drugie trzeci trzecia trzecie czwarty piąty szósty siódmy ósmy " +
+  "dziewiąty dziesiąty jedenasty dwunasty dwudziesty trzydziesty setny " +
+  "tysięczny pół ćwierć czworo pięcioro sześcioro siedmioro ośmioro " +
+  "dziewięcioro dziesięcioro jedenaścioro dwanaścioro kilkoro kilkanaścioro " +
+  "kilkadziesięcioro dwoje troje oboje kilkanaście kilkadziesiąt kilka parę wiele " +
+  "i a ale lub albo czy że żeby aby jeśli jeżeli ponieważ bo więc jednak " +
+  "natomiast oraz ani niż jako nie tak chyba nawet " +
+  "tylko aż by niech oby no oj ach hej cześć pa halo brawo " +
+  "gdyby jakoby trzeba można warto " +
+  "w z na do od po za przed przez przy o u dla bez ku między nad pod przeciw " +
+  "przeciwko wobec według dzięki pomimo mimo podczas zamiast oprócz spod znad " +
+  "zza około naprzeciwko").split(" "));
+const POS_VERB_FORMS = new Set(("jest jestem jesteś jesteśmy jesteście są " +
+  "był była było byli były będę będziesz będzie będziemy będziecie będą " +
+  "mam masz ma mamy macie mają dziękuję proszę poproszę przepraszam żałuję " +
+  "kupię wynajmę dotyczy czyta mówi pisze opłaca " +
+  "pomóc ostrzec móc biec piec strzec wlec tłuc rzec " +
+  "iść jeść zjeść nieść zawieść wynieść przynieść odnieść podnieść siąść").split(" "));
+const POS_ADV = new Set(("bardzo rano jutro prosto blisko daleko dawno " +
+  "ostatnio niedługo dużo mało zimno gorąco ciepło smutno wesoło pieszo " +
+  "wolno dopiero często rzadko długo cicho głośno dlatego osobno ponadto " +
+  "wystarczająco rzekomo przyjacielsko dobrze oczywiście źle ciekawie " +
+  "pojutrze wkrótce serdecznie zwykle codziennie zawsze nagle wreszcie " +
+  "jednocześnie prawdopodobnie wzajemnie spokojnie szczerze uważnie " +
+  "jednogłośnie następnie dokładnie prawie krytycznie samodzielnie " +
+  "dosłownie przenośnie mianowicie przypuszczalnie wprawdzie szczęśliwie " +
+  "dziś też tam tutaj wczoraj przedwczoraj najpierw potem później wcześniej " +
+  "nigdy czasem wieczorem razem trochę może ponoć właśnie przecież gdzie " +
+  "kiedy jak ledwo niemal całkiem zupełnie nieco zbyt dosyć dość wprost " +
+  "wręcz akurat znów znowu wtedy więcej mniej najbardziej najmniej lepiej " +
+  "gorzej szybciej łatwiej trudniej kiedyś teraz szybko powoli niestety " +
+  "rzeczywiście naprawdę pewnie łatwo trudno ciężko lekko mocno słabo " +
+  "wysoko nisko głęboko szeroko wąsko krótko jasno ciemno chłodno miło " +
+  "przyjemnie samotnie wspólnie dzisiaj nocą latem zimą wiosną jesienią " +
+  "gdzieś jakoś też także już jeszcze wcale").split(" "));
+const POS_ADJ = new Set(("niebieski jasnoniebieski brzydki drogi tani wysoki " +
+  "niski gładki rzadki bliski daleki ciężki lekki towarzyski poprzedni " +
+  "uprzedni literacki średni bezpośredni przyjacielski maleńki prędki " +
+  "ubogi szybki głupi szeroki głęboki długi jasne pilne niemożliwe realne " +
+  "konieczne możliwe umeblowane mazowieckie małopolskie pomorskie " +
+  "dolnośląskie wielkopolskie śląskie zmęczona").split(" "));
+const POS_NOUN = new Set(("pamięć sieć płeć chęć nić maść śmierć dobroć " +
+  "garść pięść kość teść gość zięć część cześć powieść wieść korzyść zawiść " +
+  "kmieć paznokieć zamieć łokieć postać " +
+  "schody niemcy chiny urodziny domy koty psy kobiety szkoły kwiaty dżinsy " +
+  "buty plecy włosy witaminy zasłony imieniny narty hobby papierosy " +
+  "nadgodziny góry odpady bioodpady wybory okulary przeprosiny dziady " +
+  "inicjały ruiny wymioty szorty rajstopy pończochy sandały baleriny łyżwy " +
+  "zapasy balony zaręczyny luty ryby " +
+  "drzwi pani książki mężczyźni dzieci studenci studentki sprzedawczyni " +
+  "rękawiczki nożyczki nauczycielami lekarzami języki nudności umiejętności " +
+  "pomyślności świeczki czytelni warunki śmieci wiadomości obrączki " +
+  "obowiązki wnuki załączniki pierogi placki płytki szelki skarpetki " +
+  "kąpielówki trampki klapki kozaki botki szpilki sznurówki odsetki " +
+  "oszczędności rolki sanki ostatki faworki andrzejki mikołajki walentynki " +
+  "fajerwerki konfetti zaduszki słuchawki wifi święto " +
+  "woźny motorniczy budowniczy księgowy przełożony podwładny narzeczony " +
+  "dorosły krewny chrzestny znajomy uczony poszkodowany podejrzany " +
+  "miesiąc zając mleko oko ryzyko okienko żelazko łóżko południe spodnie").split(" "));
+function wordPos(pl){
+  const s = String(pl || "").trim().toLowerCase().replace(/[?!.,;:]+$/, "");
+  if (!s) return "other";
+  const parts = s.split(/\s+/);
+  if (parts.length > 1)
+    return parts.length === 2 && parts[1] === "się" &&
+      wordPos(parts[0]) === "verb" ? "verb" : "other";
+  if (s.length === 1) return "other";
+  if (POS_OTHER.has(s)) return "other";
+  if (POS_VERB_FORMS.has(s)) return "verb";
+  if (POS_ADV.has(s)) return "adv";
+  if (POS_ADJ.has(s)) return "adj";
+  if (POS_NOUN.has(s)) return "noun";
+  if (/(ąc|wszy|łszy)$/.test(s)) return "verb";       // robiąc, zrobiwszy
+  if (/(ono|ęto|owano|awano|ywano|arto)$/.test(s)) return "verb"; // zrobiono, przyjęto, budowano, otwarto
+  if (/(liśmy|liście|łem|łaś|łam)$/.test(s)) return "verb";
+  if (s.endsWith("ć")){
+    if (/ość$/.test(s)) return "noun";                // miłość, możliwość
+    if (/(jść|źć|aść)$/.test(s)) return "verb";       // pójść, znaleźć, ukraść
+    if (/(ać|eć|ić|yć|uć|ąć|óć)$/.test(s)) return "verb";
+    return "noun";                                    // część, pamięć (above)
+  }
+  /* adverb endings: -ko from -ki adjectives (szybko, blisko, daleko;
+     -sko/-łko/-cko nouns stay nouns), -cznie/-alnie/-dnie/-śnie type */
+  if (/ko$/.test(s) && !/(sko|łko|rko|cko|jko)$/.test(s)) return "adv";
+  if (/(cznie|icznie|ycznie|alnie|lnie|dnie|śnie|bnie)$/.test(s)) return "adv";
+  if (/(ący|ony|any|ęty|uty|ity)$/.test(s)) return "adj";
+  if (s.endsWith("y")) return "adj";
+  if (/(ski|cki|dzki)$/.test(s)) return "adj";
+  return "noun";
+}
+/* The learner's unlocked path scope for the global view: teacher all
+   levels, guest/pending A0 only, student up to their own level
+   (current path position, chosen start, placement result or highest
+   level already studied — whichever reaches furthest). */
+function posMaxLevelIdx(){
+  const order = DB.levels.map(L => L.level);
+  if (state.auth.role === "teacher") return order.length - 1;
+  if (isGuest()) return 0;
+  let idx = Math.max(0, order.indexOf(currentUnit().level));
+  const bump = lv => { const i = order.indexOf(lv); if (i > idx) idx = i; };
+  if (state.startLevel) bump(state.startLevel);
+  if (state.placementResult) bump(state.placementResult.level);
+  state.completedLessons.forEach(id => bump(String(id).split("-")[0]));
+  state.completedUnits.forEach(id => bump(String(id).split("-")[0]));
+  return idx;
+}
+let posScopeCache = { key:"", words:[] };
+function posScopeWords(){
+  const maxIdx = posMaxLevelIdx();
+  const key = state.auth.role + "|" + maxIdx + "|" +
+    DB.publicSets.concat(DB.sharedSets)
+      .reduce((a, s) => a + s.words.reduce((b, w) => b + w.pl.length, 0), 0) +
+    "|" + DB.sharedSets.map(s => s.id).join(",");
+  if (posScopeCache.key === key) return posScopeCache.words;
+  const order = DB.levels.map(L => L.level.toLowerCase());
+  const allowed = new Set(order.slice(0, maxIdx + 1));
+  const raw = allWords().filter(w => {
+    const lv = wordLevel(w);
+    return !lv || allowed.has(w.setId);
+  });
+  /* Lesson words first (earliest level first, they carry example
+     sentences), then theme sets; duplicates merge into one entry
+     whose label names every source, e.g. "A1 · zwierzęta". */
+  const prio = w => {
+    const i = order.indexOf(w.setId);
+    return i >= 0 ? i : order.length;
+  };
+  raw.sort((a, b) => prio(a) - prio(b));
+  const byPl = new Map();
+  raw.forEach(w => {
+    const k = w.pl.toLowerCase();
+    const src = wordLevel(w) || setName(w.set);
+    const hit = byPl.get(k);
+    if (hit){
+      if (!hit.sources.includes(src)) hit.sources.push(src);
+    } else {
+      byPl.set(k, Object.assign({}, w,
+        { pos: wordPos(w.pl), sources:[src] }));
+    }
+  });
+  const words = Array.from(byPl.values());
+  words.forEach(w => w.sourceLabel = w.sources.join(" · "));
+  posScopeCache = { key, words };
+  return words;
+}
 function renderVocab(){
   const q = state.vocabQuery.trim().toLowerCase();
   const filterLevel = ["a0","a1","a2","b1","b2","c1","c2"].includes(state.vocabFilter)
     ? state.vocabFilter.toUpperCase() : null;
   const filterLocked = filterLevel && !canAccessLevel(filterLevel);
-  let words = visibleWords();
-  if (state.vocabFilter === "my") words = words.filter(w => state.myVocab.has(w.id));
-  else if (state.vocabFilter !== "all") words = words.filter(w => w.setId === state.vocabFilter);
+  const posMode = state.vocabPos !== "all";
+  const posScope = posScopeWords();
+  const posCounts = { verb:0, noun:0, adj:0, adv:0 };
+  posScope.forEach(w => { if (posCounts[w.pos] != null) posCounts[w.pos]++; });
+  let words;
+  if (posMode){
+    words = posScope.filter(w => w.pos === state.vocabPos);
+  } else {
+    words = visibleWords();
+    if (state.vocabFilter === "my") words = words.filter(w => state.myVocab.has(w.id));
+    else if (state.vocabFilter !== "all") words = words.filter(w => w.setId === state.vocabFilter);
+  }
   if (q) words = words.filter(w =>
-    (w.pl + " " + w.ja + " " + w.kana + " " + w.set.themePl + " " + w.set.themeJa)
+    (w.pl + " " + w.ja + " " + w.kana + " " + w.set.themePl + " " + w.set.themeJa +
+      " " + (w.sourceLabel || ""))
       .toLowerCase().includes(q));
-  const seenPl = new Set();
-  words = words.filter(w => { const k = w.pl.toLowerCase();
-    if (seenPl.has(k)) return false; seenPl.add(k); return true; });
+  if (!posMode){
+    const seenPl = new Set();
+    words = words.filter(w => { const k = w.pl.toLowerCase();
+      if (seenPl.has(k)) return false; seenPl.add(k); return true; });
+  }
   words = sortWords(words);
   const totalWords = words.length;
   const shownWords = words.slice(0, state.vocabLimit);
@@ -8621,14 +8809,25 @@ function renderVocab(){
     esc(c.label) + countBadge(c.count) + "</button>";
   const themeChipBtn = set => chipBtn(
     {id:set.id, label:setName(set), count:set.words.length});
+  const posChipBtn = c =>
+    '<button class="chip' + (state.vocabPos===c.id?" active":"") + '" data-pos="' + c.id +
+    '" aria-pressed="' + (state.vocabPos===c.id) + '">' +
+    esc(c.label) + (c.count != null ? countBadge(c.count) : "") + "</button>";
+  const posChips = [{id:"all",label:t("all")},
+    {id:"verb",label:t("posVerb"),count:posCounts.verb},
+    {id:"noun",label:t("posNoun"),count:posCounts.noun},
+    {id:"adj",label:t("posAdj"),count:posCounts.adj},
+    {id:"adv",label:t("posAdv"),count:posCounts.adv}];
   $("#view-vocab").innerHTML =
     "<h1>" + t("vocabTitle") + '</h1><p class="sub">' + t("vocabSub") + "</p>" +
     '<input class="field" id="vocabSearch" aria-label="' + t("searchVocab") + '" type="search" placeholder="' + t("searchVocab") +
       '" value="' + esc(state.vocabQuery) + '">' +
-    filterGroupHtml(t("filterLevelGroup"), levelChips.map(chipBtn).join("")) +
-    themeGroupsHtml(DB.publicSets.concat(DB.sharedSets), state.vocabFilter,
-      state.vocabThemeGroup, themeChipBtn) +
-    (filterLocked
+    filterGroupHtml(t("posGroup"), posChips.map(posChipBtn).join("")) +
+    (posMode ? "" :
+      filterGroupHtml(t("filterLevelGroup"), levelChips.map(chipBtn).join("")) +
+      themeGroupsHtml(DB.publicSets.concat(DB.sharedSets), state.vocabFilter,
+        state.vocabThemeGroup, themeChipBtn)) +
+    (!posMode && filterLocked
       ? lockCardHtml(filterLevel)
       : shownWords.length
       ? sortRowHtml() +
@@ -8646,6 +8845,10 @@ function renderVocab(){
     const pos = search.selectionStart; renderVocab();
     const s2 = $("#vocabSearch"); s2.focus(); s2.setSelectionRange(pos, pos);
   });
+  $$("#view-vocab [data-pos]").forEach(b => b.addEventListener("click", () => {
+    state.vocabPos = b.dataset.pos; state.vocabLimit = 60;
+    renderVocab();
+  }));
   $$("#view-vocab [data-theme-group]").forEach(b => b.addEventListener("click", () => {
     const g = b.dataset.themeGroup;
     state.vocabThemeGroup = state.vocabThemeGroup === g ? null : g;
@@ -18605,6 +18808,7 @@ function resetSessionState(){
   state.startUnit = null;
   state.stats = { sessions:0, quizBest:0, typingCorrect:0, listeningCorrect:0, speakingCorrect:0, listeningDialogs:0, writingTasks:0, conversationScenarios:0, examTests:0, examPassed:0 };
   state.vocabFilter = "all"; state.vocabQuery = ""; state.grammarQuery = "";
+  state.vocabPos = "all";
   state.setup = { mode:"study", setId:"all" };
   state.setupOpen = false; state.modeFrom = null;
   state.settings = { speechRate: SPEECH_RATE_DEFAULT, wordSort: null };
