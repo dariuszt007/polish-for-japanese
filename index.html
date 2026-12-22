@@ -778,9 +778,13 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
       przed publikacją reguł. Po publikacji dotychczasowi uczniowie bez
       akceptacji staną się oczekujący przy następnym logowaniu (ich
       postępy zostają); nauczyciele z kolekcji "teachers" zachowują rolę.
-   7. Wgraj ten plik index.html na GitHub Pages. Kod QR nauczyciela
-      prowadzi na adres bieżącej strony (?join=1&teacher=...&pin=...),
-      więc po wgraniu skan otwiera aplikację, a uczeń wpisuje tylko nick.
+   7. Wgraj ten plik index.html na GitHub Pages. Kod QR sesji prowadzi
+      na publiczny adres strony (?join=1&teacher=...&pin=...), więc po
+      wgraniu skan otwiera aplikację, a uczeń wpisuje tylko nick. Przy
+      każdej grupie (Nauczyciel -> Grupy) jest też kod QR grupy
+      (?group=KOD): uczeń skanuje i dołącza do grupy bez wpisywania
+      kodu (gość najpierw się loguje, dołączenie dokańcza się po
+      zalogowaniu; ręczne wpisanie kodu na stronie Start też działa).
 
    Dopóki FIREBASE_CONFIG jest null, aplikacja działa w trybie podglądu
    (sesja w pamięci, bez localStorage): gość widzi tylko A0, a w oknie
@@ -922,7 +926,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.1";
+const BUILD_VERSION = "2026-12-23.2";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1077,7 +1081,7 @@ ja:{
   sessionDoneBtn:"終了する", sessionDoneTitle:"ありがとうございました！",
   sessionDoneSub:"教材を読み終えました。ホームに戻れます。",
   needWords:"単語を1つ以上入力してください。", needSetName:"セット名を入力してください。",
-  groupsTitle:"グループ／クラス", groupsSub:"グループを作成してください。生徒は参加コードを一度入力するか、グループとつながったレッスンのQRコードを1回スキャンして参加します。",
+  groupsTitle:"グループ／クラス", groupsSub:"グループを作成してください。生徒は参加コードを一度入力するか、グループのQRコード（またはグループとつながったレッスンのQRコード）をスキャンして参加します。",
   groupName:"グループ名", groupNameHint:"例：A1火曜クラス", groupCode:"参加コード", groupCodeHint:"空欄のままなら自動で作成します",
   createGroup:"グループを作成", groupCreated:"グループを作成しました。生徒にコードを伝えてください：",
   needGroupName:"グループ名を入力してください。", groupCodeTaken:"このコードはすでに使われています。別のコードにしてください。",
@@ -1087,12 +1091,14 @@ ja:{
   renameGroup:"名前を変更", deleteGroup:"グループを削除",
   deleteGroupConfirm:"グループを削除しますか？このグループに共有したセットは生徒に見えなくなります。",
   groupDeleted:"グループを削除しました。", groupRenamed:"グループ名を変更しました。", copyCode:"コードをコピー",
+  groupQrHint:"生徒がこのQRコードをスキャンすると、コードを入力せずにグループに参加できます。タップすると拡大します。",
+  joinGroupQrNo:"今はしない", groupQrTeacher:"これはあなたのグループのQRコードです。生徒に見せて参加してもらいましょう。",
   shareTitle:"自宅復習用にセットを共有",
   shareSub:"共有したセットは、ログインした生徒の学習モードにPINなしで表示されます。ゲストには表示されません。",
   shareNone:"共有しない", shareGroups:"選んだグループに共有", shareAll:"ログインした全生徒に共有",
   shareNoSets:"まず上の欄で自分のセットを作成してください。", shareNoGroups:"まず「グループ」タブでグループを作成してください。",
   shareSaved:"共有設定を保存しました。",
-  myGroups:"マイグループ", myGroupsSub:"先生のコードを入力するか、レッスンのQRコードをスキャンするとグループに参加でき、自宅復習用のセットが見られます。",
+  myGroups:"マイグループ", myGroupsSub:"先生のコードを入力するか、グループ（またはレッスン）のQRコードをスキャンするとグループに参加でき、自宅復習用のセットが見られます。",
   joinGroupCode:"グループコード", joinGroupBtn:"グループに参加",
   groupJoined:"グループに参加しました：", groupNotFound:"このコードのグループが見つかりません。コードを確認してください。",
   alreadyMember:"すでにこのグループに参加しています。", leaveGroup:"グループを離れる", groupLeft:"グループを離れました。",
@@ -1536,7 +1542,7 @@ en:{
   sessionDoneBtn:"Finish", sessionDoneTitle:"Thank you!",
   sessionDoneSub:"You have read the material. You can go back home.",
   needWords:"Enter at least one word.", needSetName:"Please enter a set name.",
-  groupsTitle:"Groups / classes", groupsSub:"Create a group. A student joins by entering the join code once, or with one scan of a lesson QR code linked to the group.",
+  groupsTitle:"Groups / classes", groupsSub:"Create a group. A student joins by entering the join code once, or by scanning the group QR code (or a lesson QR code linked to the group).",
   groupName:"Group name", groupNameHint:"e.g. Group A1 Tuesday", groupCode:"Join code", groupCodeHint:"Leave empty to generate it automatically",
   createGroup:"Create group", groupCreated:"Group created. Give students the code:",
   needGroupName:"Enter a group name.", groupCodeTaken:"This code is already taken. Choose another one.",
@@ -1546,12 +1552,14 @@ en:{
   renameGroup:"Rename", deleteGroup:"Delete group",
   deleteGroupConfirm:"Delete this group? Students will lose access to sets shared with this group.",
   groupDeleted:"Group deleted.", groupRenamed:"Group name changed.", copyCode:"Copy code",
+  groupQrHint:"A student scans this QR code and joins the group without typing the code. Tap to enlarge.",
+  joinGroupQrNo:"Not now", groupQrTeacher:"This is your group's QR code - show it to students so they can join.",
   shareTitle:"Share a set for homework review",
   shareSub:"A shared set appears in logged-in students' learning modes, without a PIN. Guests never see it.",
   shareNone:"Do not share", shareGroups:"Selected groups", shareAll:"All logged-in students",
   shareNoSets:"First create your own set above.", shareNoGroups:"First create a group in the Groups tab.",
   shareSaved:"Sharing saved.",
-  myGroups:"My groups", myGroupsSub:"Enter the teacher's code or scan a lesson QR code to join a group and see its sets for homework review.",
+  myGroups:"My groups", myGroupsSub:"Enter the teacher's code or scan the group (or lesson) QR code to join a group and see its sets for homework review.",
   joinGroupCode:"Group code", joinGroupBtn:"Join group",
   groupJoined:"Joined the group:", groupNotFound:"No group with this code. Check the code and try again.",
   alreadyMember:"You already belong to this group.", leaveGroup:"Leave group", groupLeft:"Left the group.",
@@ -1995,7 +2003,7 @@ pl:{
   sessionDoneBtn:"Zakończ", sessionDoneTitle:"Dziękuję!",
   sessionDoneSub:"Materiał przeczytany. Możesz wrócić na start.",
   needWords:"Wpisz co najmniej jedno słowo.", needSetName:"Wpisz nazwę zestawu.",
-  groupsTitle:"Grupy / klasy", groupsSub:"Utwórz grupę. Uczeń dołącza, wpisując kod raz na swoim koncie albo jednym skanowaniem QR lekcji połączonej z grupą.",
+  groupsTitle:"Grupy / klasy", groupsSub:"Utwórz grupę. Uczeń dołącza, wpisując kod raz na swoim koncie, skanując kod QR grupy albo QR lekcji połączonej z grupą.",
   groupName:"Nazwa grupy", groupNameHint:"np. Grupa A1 wtorek", groupCode:"Kod dołączenia", groupCodeHint:"Zostaw puste, aby wygenerować automatycznie",
   createGroup:"Utwórz grupę", groupCreated:"Grupa utworzona. Podaj uczniom kod:",
   needGroupName:"Wpisz nazwę grupy.", groupCodeTaken:"Ten kod jest już zajęty. Wybierz inny.",
@@ -2005,12 +2013,14 @@ pl:{
   renameGroup:"Zmień nazwę", deleteGroup:"Usuń grupę",
   deleteGroupConfirm:"Usunąć grupę? Uczniowie stracą dostęp do zestawów udostępnionych tej grupie.",
   groupDeleted:"Grupa usunięta.", groupRenamed:"Nazwa grupy zmieniona.", copyCode:"Kopiuj kod",
+  groupQrHint:"Uczeń skanuje ten kod QR i dołącza do grupy bez wpisywania kodu. Dotknij, aby powiększyć.",
+  joinGroupQrNo:"Nie teraz", groupQrTeacher:"To kod QR Twojej grupy — pokaż go uczniom, aby dołączyli.",
   shareTitle:"Udostępnij zestaw do powtórki w domu",
   shareSub:"Udostępniony zestaw pojawia się zalogowanym uczniom w trybach nauki, bez PIN-u. Goście nigdy go nie widzą.",
   shareNone:"Nie udostępniaj", shareGroups:"Wybranym grupom", shareAll:"Wszystkim zalogowanym uczniom",
   shareNoSets:"Najpierw utwórz własny zestaw powyżej.", shareNoGroups:"Najpierw utwórz grupę w zakładce Grupy.",
   shareSaved:"Udostępnianie zapisane.",
-  myGroups:"Moje grupy", myGroupsSub:"Wpisz kod od nauczyciela albo zeskanuj QR lekcji, aby dołączyć do grupy i widzieć jej zestawy do powtórki w domu.",
+  myGroups:"Moje grupy", myGroupsSub:"Wpisz kod od nauczyciela albo zeskanuj kod QR grupy lub lekcji, aby dołączyć do grupy i widzieć jej zestawy do powtórki w domu.",
   joinGroupCode:"Kod grupy", joinGroupBtn:"Dołącz do grupy",
   groupJoined:"Dołączono do grupy:", groupNotFound:"Nie znaleziono grupy o tym kodzie. Sprawdź kod i spróbuj ponownie.",
   alreadyMember:"Już należysz do tej grupy.", leaveGroup:"Opuść grupę", groupLeft:"Opuszczono grupę.",
@@ -14803,7 +14813,11 @@ function scrollTeacherPanelTop(){
   root.style.scrollBehavior = "";
 }
 function switchTeacherTab(tab){
-  if (state.teacher.tab === tab){ scrollTeacherPanelTop(); return; }
+  if (state.teacher.tab === tab){
+    scrollTeacherPanelTop();
+    if (tab === "groups") refreshTeacherGroups();
+    return;
+  }
   captureMaterialDraft();
   captureSetDraft();
   state.teacher.tab = tab;
@@ -15277,7 +15291,7 @@ function renderTeacher(){
     if (th.session) renderSession();
   }
 
-  if (tab === "groups") renderTeacherGroups();
+  if (tab === "groups"){ renderTeacherGroups(); refreshTeacherGroups(); }
   if (tab === "materials") renderTeacherMaterials();
 
   if (state.auth.admin){
@@ -15448,6 +15462,13 @@ function joinPayload(session){
   const base = "https://dariuszt007.github.io/polish-for-japanese/";
   return base + "?join=1&teacher=" + encodeURIComponent(session.teacherId) +
          "&pin=" + encodeURIComponent(session.pin);
+}
+function groupJoinPayload(code){
+  /* Group QR (Teacher -> Groups): the same public address with the
+     group code in the link, so a scan joins the group with no code
+     to type. Typing the code by hand on the home screen still works. */
+  const base = "https://dariuszt007.github.io/polish-for-japanese/";
+  return base + "?group=" + encodeURIComponent(code);
 }
 function drawQr(el, text, size){
   el.innerHTML = "";
@@ -16146,6 +16167,125 @@ async function leaveGroup(code){
   }
   await loadGroupsData();
 }
+/* ---- joining a group from its QR code (?group=KOD) ----
+   The teacher's group QR carries the code in the link, so the student
+   never types it. A signed-in approved student confirms with one tap.
+   A guest is asked to log in first; the code stays pending and the
+   join offer completes right after login (handleAuthUser /
+   previewLogin call maybeOfferGroupJoin again). "Not now" or the X
+   cancels the pending join. Typing the code by hand still works. */
+let pendingGroupJoin = "";
+let groupJoinOfferBusy = false;
+async function fetchGroupForJoin(code){
+  if (groupsLocal()){
+    const g = DB.localGroups[code];
+    return g ? {code, name: g.name || code, members: g.members || []}
+             : null;
+  }
+  const doc = await fbDb.collection("teacherGroups").doc(code).get();
+  if (!doc.exists) return null;
+  const data = doc.data();
+  return {code, name: data.name || code, members: data.members || []};
+}
+async function maybeOfferGroupJoin(fromScan){
+  const code = pendingGroupJoin;
+  if (!code || groupJoinOfferBusy) return;
+  const role = state.auth.role;
+  /* After an auth change only a real account completes the join; a
+     guest continuing as guest must not get the login prompt again. */
+  if (!fromScan && role === "guest") return;
+  groupJoinOfferBusy = true;
+  try{
+    if (role === "teacher"){
+      pendingGroupJoin = "";
+      toast(t("groupQrTeacher"));
+      return;
+    }
+    let group = null, fetchFailed = false;
+    try{ group = await fetchGroupForJoin(code); }
+    catch(e){
+      fetchFailed = true;
+      /* A guest may simply have no read access to the group yet;
+         that is not "groups are not active". */
+      if (role === "student") noteGroupsError(e);
+    }
+    if (role === "student"){
+      pendingGroupJoin = "";
+      if (!group){
+        toast(fetchFailed && state.groupsDenied
+          ? t("groupsNotActive") : t("groupNotFound"));
+        return;
+      }
+      if (group.members.includes(state.auth.uid) ||
+          DB.myGroups.some(g => g.code === code)){
+        toast(t("alreadyMember"));
+        return;
+      }
+      openModal('<button class="iconbtn close" data-close aria-label="' +
+        t("close") + '">✕</button>' +
+        "<h3>" + esc(t("joinGroupPrompt").replace("{name}", group.name)) +
+        "</h3>" +
+        '<p class="sub">' + t("joinGroupPromptSub") + "</p>" +
+        '<p class="privacynote">' + t("progressPrivacy") + "</p>" +
+        '<p class="err" id="groupQrErr"></p>' +
+        '<div class="grid2" style="margin-top:16px">' +
+        '<button class="btn navy" id="groupQrYesBtn">' +
+          t("joinGroupBtn") + "</button>" +
+        '<button class="btn ghost" data-close>' + t("joinGroupQrNo") +
+          "</button></div>");
+      bindClose();
+      $("#groupQrYesBtn").addEventListener("click", async () => {
+        $("#groupQrYesBtn").disabled = true;
+        try{
+          const res = await joinGroup(code);
+          if (res.error && res.error !== t("alreadyMember")){
+            $("#groupQrErr").textContent = res.error;
+            $("#groupQrYesBtn").disabled = false;
+            return;
+          }
+          closeModal();
+          toast(t("groupJoined") + " " + group.name);
+          if (state.view === "home") switchView("home");
+        }catch(e){ noteGroupsError(e);
+          $("#groupQrErr").textContent = state.groupsDenied
+            ? t("groupsNotActive") : t("saveFailed");
+          $("#groupQrYesBtn").disabled = false;
+        }
+      });
+      return;
+    }
+    if (isPending() || isRejected()){
+      /* Signed in but not approved yet: no group until the
+         administrator approves the account. */
+      pendingGroupJoin = "";
+      openModal('<button class="iconbtn close" data-close aria-label="' +
+        t("close") + '">✕</button>' + accessLockCardHtml() +
+        '<button class="btn block" data-close style="margin-top:16px">' +
+        t("close") + "</button>");
+      bindClose();
+      return;
+    }
+    /* Guest: ask to log in, keep the code pending so the join
+       completes after login without scanning again. */
+    const name = group ? group.name : code;
+    openModal('<button class="iconbtn close" data-close aria-label="' +
+      t("close") + '">✕</button>' +
+      "<h3>" + esc(t("joinGroupPrompt").replace("{name}", name)) +
+      "</h3>" +
+      '<p class="sub">' +
+        esc(t("joinGroupGuestNote").replace("{name}", name)) + "</p>" +
+      '<div class="grid2" style="margin-top:16px">' +
+      '<button class="btn navy" id="groupQrLoginBtn">' + t("login") +
+        "</button>" +
+      '<button class="btn ghost" data-close>' + t("joinGroupQrNo") +
+        "</button></div>");
+    bindClose();
+    /* The X / "Not now" cancels the pending join; logging in keeps it. */
+    $("#sheet").querySelectorAll("[data-close]").forEach(b =>
+      b.addEventListener("click", () => { pendingGroupJoin = ""; }));
+    $("#groupQrLoginBtn").addEventListener("click", openAuth);
+  } finally { groupJoinOfferBusy = false; }
+}
 /* ---- group progress: teacher sees members' path + own-item results ----
    A student who belongs to a group publishes a small summary of their
    own progress to teacherGroups/{code}/progress/{uid} — one doc per
@@ -16407,12 +16547,43 @@ function updateGroupProgressBoxes(){
   DB.teacherGroups.forEach(g => {
     const el = document.getElementById("groupProgress-" + g.code);
     if (el){ el.innerHTML = groupProgressHtml(g); bindGroupProgress(el); }
+    const count = document.getElementById("groupCount-" + g.code);
+    if (count) count.textContent = groupMemberUids(g).length;
   });
+}
+/* Re-read the teacher's groups (members included) and their progress.
+   The group documents were loaded once at login, so a student who
+   joined afterwards was invisible ("Students 0", "No students") and
+   the old Refresh button only re-read progress, never the members.
+   Now Refresh, opening the Groups tab and tapping it again all
+   re-read the groups, so the member list and count stay true. */
+let teacherGroupsRefreshing = false;
+async function refreshTeacherGroups(){
+  if (state.auth.role !== "teacher" || teacherGroupsRefreshing) return;
+  teacherGroupsRefreshing = true;
+  try{
+    await loadGroupsData();
+    if (state.view === "teacher" && state.teacher.tab === "groups")
+      renderTeacherGroups();
+    loadGroupProgress(true);
+  } finally { teacherGroupsRefreshing = false; }
+}
+function groupMemberUids(g){
+  /* The group document's members, plus anyone who already published
+     a progress summary to the group (a student who joined while the
+     teacher's page was open shows up even before the group document
+     is re-read). */
+  const uids = (g.members || []).slice();
+  const docs = state.groupProgress.byGroup[g.code] || {};
+  Object.keys(docs).forEach(uid => {
+    if (!uids.includes(uid)) uids.push(uid);
+  });
+  return uids;
 }
 function groupProgressHtml(g){
   const gp = state.groupProgress;
   const docs = gp.byGroup[g.code];
-  const members = g.members || [];
+  const members = groupMemberUids(g);
   const items = groupSharedItems(g.code);
   return '<div class="proghead"><b>' + t("groupProgress") + "</b>" +
       '<button class="btn ghost small" data-refresh-progress="1">' +
@@ -16472,7 +16643,7 @@ function bindGroupProgress(root){
       openItemProgress(code, kind, id);
     }));
   root.querySelectorAll("[data-refresh-progress]").forEach(b =>
-    b.addEventListener("click", () => loadGroupProgress(true)));
+    b.addEventListener("click", () => refreshTeacherGroups()));
   root.querySelectorAll("[data-remove-member]").forEach(b =>
     b.addEventListener("click", async () => {
       const [code, uid] = b.dataset.removeMember.split("|");
@@ -16621,18 +16792,46 @@ function renderTeacherGroups(){
               "<small style='display:block;color:var(--muted);font-weight:700'>" +
               t("groupCode") + (LANG==="ja"?"：":": ") +
               '<span class="groupcode">' + esc(g.code) + "</span> · " +
-              t("membersLabel") + " " + (g.members || []).length + "</small></b>" +
+              t("membersLabel") + ' <span id="groupCount-' + esc(g.code) +
+              '">' + groupMemberUids(g).length + "</span></small></b>" +
             '<button class="btn ghost small" data-copy-code="' + esc(g.code) +
               '">' + t("copyCode") + "</button>" +
             '<button class="btn ghost small" data-rename-group="' + esc(g.code) +
               '">' + t("renameGroup") + "</button>" +
             '<button class="btn ghost small" data-delete-group="' + esc(g.code) +
               '">' + t("deleteGroup") + "</button></div>" +
+          '<div class="qrbox" style="padding:12px 0 2px">' +
+            '<button data-group-qr="' + esc(g.code) + '" aria-label="' +
+              t("qrCode") + " " + esc(g.name) + '"></button></div>' +
+          '<p class="sub" style="text-align:center;margin:0 0 8px">' +
+            t("groupQrHint") + "</p>" +
 '<div id="groupProgress-' + esc(g.code) + '">' +
             groupProgressHtml(g) + "</div>" +
         "</div>").join("")
       : '<p class="sub" style="margin-top:14px">' + t("noGroups") + "</p>");
   bindGroupProgress(box);
+  /* Group QR codes: drawn per group, tap to enlarge (like the
+     session QR) so students can scan from the teacher's screen. */
+  box.querySelectorAll("[data-group-qr]").forEach(b => {
+    drawQr(b, groupJoinPayload(b.dataset.groupQr), 160);
+    b.addEventListener("click", () => {
+      const g = DB.teacherGroups.find(x => x.code === b.dataset.groupQr);
+      openModal('<button class="iconbtn close" data-close aria-label="' +
+        t("close") + '">✕</button><h3>' +
+        esc(g ? g.name : b.dataset.groupQr) + '</h3><p class="sub">' +
+        t("groupCode") + (LANG==="ja"?"：":": ") +
+        esc(b.dataset.groupQr) + "</p>" +
+        '<div class="qrbox"><div id="qrBig" role="img" aria-label="' +
+        t("qrCode") +
+        '" style="background:#fff;padding:16px;border-radius:18px"></div></div>' +
+        '<p class="sub" style="text-align:center">' + t("groupQrHint") +
+        '</p><button class="btn block" data-close>' + t("close") +
+        "</button>");
+      bindClose();
+      drawQr($("#qrBig"), groupJoinPayload(b.dataset.groupQr),
+             Math.min(320, window.innerWidth - 120));
+    });
+  });
   $("#createGroupBtn").addEventListener("click", async () => {
     const err = $("#groupErr"); err.textContent = "";
     try{
@@ -19399,6 +19598,9 @@ async function handleAuthUser(fbUser){
       toast(t("welcome") + (LANG==="ja"?"、":", ") + state.user.nickname);
   }
   if (showWelcome){ closeModal(); openWelcome(); }
+  /* A group QR scanned before login: offer the join now that the
+     account (and its role) is known. */
+  maybeOfferGroupJoin(false);
 }
 function resetSessionState(){
   const customIds = new Set(state.customWords.map(w => w.id));
@@ -19499,9 +19701,10 @@ function previewLogin(role, nick, uid){
         state.auth.preview) switchView(state.view);
   });
   closeModal();
-  if (shouldShowWelcome()){ openWelcome(); return; }
+  if (shouldShowWelcome()){ openWelcome(); maybeOfferGroupJoin(false); return; }
   switchView(state.view === "play" ? "home" : state.view);
   toast(t("welcome") + (LANG==="ja"?"、":", ") + state.user.nickname);
+  maybeOfferGroupJoin(false);
 }
 async function googleLoginFlow(){
   if (!firebaseConfigured()){ openAuth(); return; }
@@ -19900,6 +20103,27 @@ switchView("home");
   openJoin({ teacherId: params.get("teacher") || "", pin,
              setIds: DB.publicSets.map(s => s.id),
              order:"random", types:["flash"] });
+})();
+(async function checkGroupLink(){
+  /* Group QR scan (?group=KOD): remember the code, drop it from the
+     address so a reload does not offer the join again, wait briefly
+     for Firebase to restore the account, then offer the join. A guest
+     gets the login prompt and the join completes after login. */
+  const params = new URLSearchParams(location.search);
+  if (params.get("join") === "1") return;
+  const code = normalizeGroupCode(params.get("group") || "");
+  if (!code) return;
+  pendingGroupJoin = code;
+  try{
+    params.delete("group");
+    const qs = params.toString();
+    history.replaceState(null, "",
+      location.pathname + (qs ? "?" + qs : "") + location.hash);
+  }catch(e){}
+  for (let i = 0; i < 40 && firebaseConfigured() &&
+       !state.auth.ready; i++)
+    await new Promise(r => setTimeout(r, 100));
+  maybeOfferGroupJoin(true);
 })();
 </script>
 </body>
