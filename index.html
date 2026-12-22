@@ -974,7 +974,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.10";
+const BUILD_VERSION = "2026-12-23.11";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1155,14 +1155,13 @@ ja:{
   guestGroupsPrompt:"ログインすると先生のグループに参加して、自宅でセットを復習できます。",
   groupsNotActive:"グループ機能はまだ有効ではありません。先生が新しいFirestoreルールを公開する必要があります。",
   sharedSetsLabel:"自宅復習用のセット",
-  updateSession:"セッションを更新（PINとQRはそのまま）",
   sessionUpdated:"セッションを更新しました。再度参加した生徒には新しい内容が表示されます。",
-  updateSessionNote:"教材・セット・問題タイプ・日時・ビデオリンクを変えたらセッションを更新してください。PINとQRコードは同じままです。すでにプレイ中の生徒は古い内容を最後まで続けます。",
-  newSession:"新しいセッション", endSession:"セッションを終了",
+  endSession:"セッションを終了",
   sessionEnded:"セッションを終了しました。生徒のお知らせから消えました。",
-  newSessionNote:"「新しいセッション」は次のレッスン用に新しいPINを用意します（前のレッスンは生徒にそのまま残ります）。「セッションを終了」はこのレッスンを生徒のお知らせから消します。",
   endSessionQuestion:"このセッションを終了しますか？生徒のお知らせとカレンダーから消えます。",
   mySessions:"マイセッション", editSessionBtn:"編集", endSessionShort:"終了",
+  sessionDoneClose:"完了",
+  sessionInMySessions:"このセッションは下の「マイセッション」にあります。QRコード・PIN・生徒の結果はいつでもそこで確認できます。",
   deleteSessionBtn:"削除",
   deleteSessionQuestion:"このセッションを削除しますか？生徒のお知らせとカレンダーから消え、PINとQRコードも使えなくなります。",
   sessionDeleted:"セッションを削除しました。生徒のお知らせから消えました。",
@@ -1638,14 +1637,13 @@ en:{
   guestGroupsPrompt:"Log in to join the teacher's group and review its sets at home.",
   groupsNotActive:"Groups are not active yet. The teacher must first publish the new Firestore rules.",
   sharedSetsLabel:"Sets for homework review",
-  updateSession:"Update session (same PIN and QR)",
   sessionUpdated:"Session updated. Students who join again will see the new version.",
-  updateSessionNote:"After changing materials, sets, question types, the date/time or the video link, update the session - the PIN and QR code stay the same. Students already playing finish the old version.",
-  newSession:"New session", endSession:"End session",
+  endSession:"End session",
   sessionEnded:"Session ended. It disappeared from the students' bell.",
-  newSessionNote:"\"New session\" prepares a fresh PIN for the next lesson (the previous lesson stays with the students). \"End session\" removes this lesson from the students' bell.",
   endSessionQuestion:"End this session? It will disappear from the students' bell and calendar.",
   mySessions:"My sessions", editSessionBtn:"Edit", endSessionShort:"End",
+  sessionDoneClose:"Done",
+  sessionInMySessions:"You will find this session below in “My sessions” - its QR code, PIN and student results live there.",
   deleteSessionBtn:"Delete",
   deleteSessionQuestion:"Delete this session? It will disappear from the students' bell and calendar, and its PIN and QR code will stop working.",
   sessionDeleted:"Session deleted. It disappeared from the students' bell.",
@@ -2121,14 +2119,13 @@ pl:{
   guestGroupsPrompt:"Zaloguj się, aby dołączyć do grupy nauczyciela i powtarzać jej zestawy w domu.",
   groupsNotActive:"Grupy nie są jeszcze aktywne. Nauczyciel musi najpierw opublikować nowe reguły Firestore.",
   sharedSetsLabel:"Zestawy do powtórki w domu",
-  updateSession:"Zaktualizuj sesję (ten sam PIN i QR)",
   sessionUpdated:"Sesja zaktualizowana. Uczniowie, którzy dołączą ponownie, zobaczą nową wersję.",
-  updateSessionNote:"Po zmianie materiałów, zestawów, typów pytań, terminu lub linku wideo zaktualizuj sesję — PIN i kod QR zostają te same. Uczniowie już grający dokończą starą wersję.",
-  newSession:"Nowa sesja", endSession:"Zakończ sesję",
+  endSession:"Zakończ sesję",
   sessionEnded:"Sesja zakończona. Zniknęła z dzwonka uczniów.",
-  newSessionNote:"„Nowa sesja” przygotowuje nowy PIN na kolejną lekcję (poprzednia lekcja zostaje u uczniów). „Zakończ sesję” usuwa tę lekcję z dzwonka uczniów.",
   endSessionQuestion:"Zakończyć tę sesję? Zniknie z dzwonka i kalendarza uczniów.",
   mySessions:"Moje sesje", editSessionBtn:"Edytuj", endSessionShort:"Zakończ",
+  sessionDoneClose:"Gotowe",
+  sessionInMySessions:"Tę sesję znajdziesz poniżej w sekcji „Moje sesje” — tam są jej kod QR, PIN i wyniki uczniów.",
   deleteSessionBtn:"Usuń",
   deleteSessionQuestion:"Usunąć tę sesję? Zniknie z dzwonka i kalendarza uczniów, a jej PIN i kod QR przestaną działać.",
   sessionDeleted:"Sesja usunięta. Zniknęła z dzwonka uczniów.",
@@ -15188,7 +15185,6 @@ function renderTeacher(){
     '<button class="btn ghost block" id="cancelEditSessionBtn" ' +
       'style="margin-top:10px' + (editingPin ? "" : ";display:none") +
       '">' + t("cancelEditSession") + "</button>" +
-    '<div id="sessionOut" style="margin-top:20px"></div>' +
     '<div id="mySessionsBox" style="margin-top:20px"></div>';
 
   const setDraft = th.setDraft || { name:"", rows:[] };
@@ -15585,7 +15581,6 @@ function renderTeacher(){
     if (cancelEditSessionBtnEl)
       cancelEditSessionBtnEl.addEventListener("click",
         cancelEditSession);
-    if (th.session) renderSession();
     renderMySessions();
   }
 
@@ -15923,16 +15918,26 @@ async function generateSession(){
   if (sessionSaved &&
       !(await announceSessionToGroup(th.session, prevSession, true)))
     toast(t("sessionAnnounceFailed"));
-  renderSession();
-  renderMySessions();
-  $("#sessionOut").scrollIntoView({behavior:"smooth"});
+  if (sessionSaved){
+    /* The QR/PIN shows once, as a confirmation. Afterwards the form
+       is ready for a new session and this session lives below in
+       "My sessions" (list open, row collapsed), where its QR, PIN,
+       preview, edit/end/delete and student results all are. */
+    const created = th.session;
+    th.mySessionsOpen = true;
+    th.openMySession = null;
+    resetSessionForm();
+    showSessionConfirmation(created);
+  } else {
+    renderMySessions();
+  }
 }
 const randomSessionPin = () =>
   String(Math.floor(100000 + Math.random() * 900000));
-/* Clear the finished session card and prepare the form for the next
-   lesson: fresh PIN, empty date. Materials/sets/group/video stay
-   selected, and the previous session stays announced to students
-   until its day ends or the teacher ends it. */
+/* Prepare the form for a new session: fresh PIN, empty date.
+   Materials/sets/group/video stay selected, and existing sessions
+   stay announced to students until their day ends or the teacher
+   ends them from "My sessions". */
 function resetSessionForm(){
   const th = state.teacher;
   th.session = null;
@@ -15942,56 +15947,17 @@ function resetSessionForm(){
   const pinInput = $("#studentPin"), whenInput = $("#sessionWhen");
   if (pinInput) pinInput.value = th.pin;
   if (whenInput) whenInput.value = "";
-  const out = $("#sessionOut");
-  if (out) out.innerHTML = "";
   refreshEditModeUI();
   renderMySessions();
 }
-function startNewSession(){
-  resetSessionForm();
-  const btn = $("#genSessionBtn");
-  if (btn) btn.scrollIntoView({behavior:"smooth", block:"center"});
-}
-function confirmEndSession(){
-  const s = state.teacher.session;
-  if (!s) return;
-  openModal('<button class="iconbtn close" data-close aria-label="' +
-    t("close") + '">✕</button>' +
-    "<h3>" + t("endSession") + "</h3>" +
-    '<p class="sub">' + t("endSessionQuestion") + "</p>" +
-    '<div class="grid2" style="margin-top:16px">' +
-    '<button class="btn red" id="endSessionYesBtn">' +
-      t("endSession") + "</button>" +
-    '<button class="btn ghost" data-close>' + t("cancel") +
-      "</button></div>");
-  bindClose();
-  $("#endSessionYesBtn").addEventListener("click", endSession);
-}
-/* End the session for good: its announcement leaves the group (bell
-   and lesson calendar), the session document is marked inactive,
-   and the form is ready for a new session. Other planned lessons
-   of the group are untouched. */
-async function endSession(){
-  const s = state.teacher.session;
-  closeModal();
-  if (!s) return;
-  try{
-    if (s.groupCode) await clearGroupAnnouncement(s.groupCode, s.pin);
-    if (firebaseReady() && !state.auth.preview)
-      await fbDb.collection("teacherSessions").doc(s.pin).set({
-        active: false,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, {merge:true});
-  }catch(e){ toast(t("saveFailed")); return; }
-  delete DB.teacherSessions[s.pin];
-  resetSessionForm();
-  toast(t("sessionEnded"));
-}
-/* ---- my sessions: edit / end / delete earlier sessions ----
-   Compact on a phone: under the form one collapsed line
+/* ---- my sessions: everything about an existing session ----
+   Compact on a phone: under the new-session form one collapsed line
    "My sessions (n)"; each session is one collapsed row
-   (date/time + group), expanding to Edit / End / Delete. Edit loads
-   the session back into the form above and the main button becomes
+   (date/time + group). Expanding a row shows everything about that
+   session: PIN, QR code, summary, Copy PIN, Student preview,
+   Edit / End / Delete and the student results. Nothing about an
+   existing session sits permanently above this list. Edit loads the
+   session back into the form above and the main button becomes
    "Update session", saving under the same PIN and QR and refreshing
    the group announcement, so the students' bell and lesson calendar
    follow. The list holds the teacher's own still-active sessions
@@ -16046,15 +16012,39 @@ function renderMySessions(){
           '<span class="setrowchev">' + (rowOpen ? "▾" : "▸") +
           "</span></button>" +
         (rowOpen
-          ? '<div class="setrowbody"><div class="setactions" ' +
-            'style="margin-top:0">' +
+          ? '<div class="setrowbody" style="text-align:center">' +
+            '<div class="pinbig" style="font-size:40px">' +
+              esc(s.pin) + "</div>" +
+            '<div class="qrbox"><button type="button" ' +
+              'data-session-qr="' + esc(s.pin) + '" aria-label="' +
+              t("qrCode") + '"></button></div>' +
+            '<p class="sub">' + t("tapQrEnlarge") + "</p>" +
+            '<p class="sub" style="text-align:left">' +
+              sessionSummaryHtml(s) + "</p>" +
+            '<div class="grid2">' +
+            '<button type="button" class="btn ghost" ' +
+              'data-copy-session-pin="' + esc(s.pin) + '">' +
+              t("copyPin") + "</button>" +
+            '<button type="button" class="btn" ' +
+              'data-preview-my-session="' + esc(s.pin) + '">' +
+              t("studentPreview") + "</button></div>" +
+            '<div class="setactions">' +
             actionBtn("data-edit-my-session",
                       t("editSessionBtn"), "ghost") +
             actionBtn("data-end-my-session",
                       t("endSessionShort"), "ghost") +
             actionBtn("data-delete-my-session",
                       t("deleteSessionBtn"), "red") +
-            "</div></div>"
+            "</div>" +
+            '<h3 style="margin:24px 0 4px;font-size:18px;' +
+              'text-align:left">' + t("studentResults") + "</h3>" +
+            '<div id="sessionResults" style="text-align:left">' +
+              '<p class="sub">' + t("noStudentResults") + "</p></div>" +
+            (firebaseReady()
+              ? '<button type="button" class="btn ghost" ' +
+                'id="refreshResultsBtn">' + t("refresh") + "</button>"
+              : "") +
+            "</div>"
           : "") +
         "</div>";
     }).join("") : "") +
@@ -16081,6 +16071,32 @@ function renderMySessions(){
       confirmMySessionAction(b.dataset.deleteMySession,
         "deleteSessionBtn", "deleteSessionQuestion",
         "deleteSessionBtn", deleteMySession)));
+  /* The one expanded row: draw its QR and wire its actions. */
+  const openSession = open
+    ? list.find(x => x.pin === th.openMySession) : null;
+  if (openSession){
+    const qrBtn = box.querySelector("[data-session-qr]");
+    if (qrBtn){
+      drawQr(qrBtn, joinPayload(openSession), 190);
+      qrBtn.addEventListener("click", () =>
+        openSessionQrModal(openSession));
+    }
+    const copyBtn = box.querySelector("[data-copy-session-pin]");
+    if (copyBtn) copyBtn.addEventListener("click", () =>
+      copySessionPin(openSession));
+    const previewBtn = box.querySelector("[data-preview-my-session]");
+    if (previewBtn) previewBtn.addEventListener("click", () =>
+      enterStudentPreview(openSession));
+    const resultsBox = box.querySelector("#sessionResults");
+    const refreshBtn = box.querySelector("#refreshResultsBtn");
+    if (refreshBtn) refreshBtn.addEventListener("click", () =>
+      loadTeacherResults(openSession, resultsBox, true));
+    if (resultsBox){
+      if (firebaseReady()) loadTeacherResults(openSession, resultsBox);
+      else if (openSession.results && openSession.results.length)
+        renderResultRows(openSession.results, resultsBox);
+    }
+  }
 }
 /* The main form button follows the mode: generate a new session, or
    update the one loaded from "My sessions" (PIN field locked then,
@@ -16134,9 +16150,9 @@ function editMySession(pin){
   scrollTeacherPanelTop();
 }
 function cancelEditSession(){
-  state.teacher.editingSessionPin = null;
-  refreshEditModeUI();
-  renderMySessions();
+  /* Back to a fresh new-session form (new PIN), so a later Generate
+     can never overwrite the session that was being edited. */
+  resetSessionForm();
 }
 function confirmMySessionAction(pin, titleKey, questionKey, btnKey,
                                 action){
@@ -16195,101 +16211,88 @@ async function deleteMySession(pin){
   forgetMySession(pin);
   toast(t("sessionDeleted"));
 }
-function renderSession(){
-  const s = state.teacher.session; if (!s || !$("#sessionOut")) return;
+/* One-line-per-fact summary of a session (materials, sets, order,
+   types, group, day/time, video), shared by the one-time creation
+   confirmation and the expanded row in "My sessions". */
+function sessionSummaryHtml(s){
   const typeLabel = {flash:t("typeFlash"), quiz:t("typeQuiz"), typing:t("typeTyping"), listening:t("typeListening"), speaking:t("typeSpeaking")};
-  $("#sessionOut").innerHTML =
-    '<div class="card" style="text-align:center"><h3 style="margin:0 0 4px;font-size:20px">' +
-      t("sessionReady") + "</h3>" +
-      '<p class="sub">' + t("teacherId") + (LANG==="ja"?"：":": ") + esc(s.teacherId) + "</p>" +
-      '<div class="pinbig">' + esc(s.pin) + "</div>" +
-      '<div class="qrbox"><button id="qrBtn" aria-label="' + t("qrCode") + '"></button></div>' +
-      '<p class="sub">' + t("tapQrEnlarge") + "</p>" +
-      '<p class="sub" style="text-align:left">' +
-        (s.materials && s.materials.length
-          ? t("tabMaterials") + (LANG==="ja"?"：":": ") +
-            s.materials.map(m => esc(m.title))
-              .join((LANG==="ja"?"、":", ")) + "<br>"
-          : "") +
-        t("setsUsed") + (LANG==="ja"?"：":": ") +
-        (s.setIds && s.setIds.length
-          ? s.setIds.map(id => esc(sessionSetName(s, id)))
-              .join((LANG==="ja"?"、":", ")) +
-            "<br>" + t("orderLabel") + (LANG==="ja"?"：":": ") +
-            (s.order === "random" ? t("orderRandom") : t("orderCreation")) +
-            "<br>" + t("typesLabel") + (LANG==="ja"?"：":": ") +
-            (s.types || []).map(x => typeLabel[x])
-              .join((LANG==="ja"?"、":", "))
-          : t("sessionNoSets")) +
-        (s.groupCode ? "<br>" + t("sessionGroupSummary") +
-          (LANG==="ja"?"：":": ") + esc(s.groupName || s.groupCode) +
-          " (" + esc(s.groupCode) + ")" : "") +
-        (s.scheduledAt ? "<br>" + t("sessionWhen") +
-          (LANG==="ja"?"：":": ") + "<b>" +
-          esc(formatSessionWhen(s.scheduledAt)) + "</b> · " +
-          t("sessionReminder") + (LANG==="ja"?"：":": ") +
-          t(reminderLabelKey(normalizeReminderMinutes(
-            s.reminderMinutes))) : "") +
-        (s.videoUrl ? "<br>" + t("sessionVideoUrl") +
-          (LANG==="ja"?"：":": ") + "<b>" + esc(s.videoUrl) + "</b>" +
-          (s.videoPassword ? "<br>" + t("videoPassword") +
-            (LANG==="ja"?"：":": ") + "<b>" +
-            esc(s.videoPassword) + "</b>" : "") : "") + "</p>" +
-      '<div class="grid2"><button class="btn ghost" id="copyPinBtn">' + t("copyPin") + "</button>" +
-      '<button class="btn" id="studentPreviewBtn">' + t("studentPreview") + "</button></div>" +
-      '<button class="btn block navy" id="updateSessionBtn" style="margin-top:14px">' +
-        t("updateSession") + "</button>" +
-      '<p class="sub" style="text-align:left;margin-top:10px">' +
-        t("updateSessionNote") + "</p>" +
-      '<div class="grid2" style="margin-top:14px">' +
-      '<button class="btn" id="newSessionBtn">' + t("newSession") +
-      "</button>" +
-      '<button class="btn ghost" id="endSessionBtn">' +
-      t("endSession") + "</button></div>" +
-      '<p class="sub" style="text-align:left;margin-top:10px">' +
-        t("newSessionNote") + "</p>" +
-      '<h3 style="margin:24px 0 4px;font-size:18px;text-align:left">' + t("studentResults") + "</h3>" +
-      '<div id="sessionResults" style="text-align:left"><p class="sub">' +
-      t("noStudentResults") + "</p></div>" +
-      (firebaseReady()
-        ? '<button class="btn ghost" id="refreshResultsBtn">' + t("refresh") + "</button>"
-        : "") + "</div>";
-  drawQr($("#qrBtn"), joinPayload(s), 190);
-  $("#qrBtn").addEventListener("click", () => {
-    openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
-      "<h3>" + t("sessionReady") + '</h3><div class="pinbig">' + esc(s.pin) + "</div>" +
-      '<div class="qrbox"><div id="qrBig" role="img" aria-label="' + t("qrCode") + '" style="background:#fff;padding:16px;border-radius:18px"></div></div>' +
-      '<button class="btn block" data-close>' + t("close") + "</button>");
-    bindClose();
-    drawQr($("#qrBig"), joinPayload(s), Math.min(320, window.innerWidth - 120));
-  });
-  $("#copyPinBtn").addEventListener("click", async () => {
-    let ok = false;
-    try{ await navigator.clipboard.writeText(s.pin); ok = true; }catch(e){
-      try{
-        const ta = document.createElement("textarea");
-        ta.value = s.pin; ta.style.position = "fixed"; ta.style.opacity = "0";
-        document.body.appendChild(ta); ta.select();
-        ok = document.execCommand("copy"); ta.remove();
-      }catch(e2){}
-    }
-    toast(ok ? t("copied") + (LANG==="ja"?"：":": ") + s.pin : t("copyFailed") + s.pin);
-  });
-  $("#studentPreviewBtn").addEventListener("click", () =>
-    enterStudentPreview(s));
-  $("#updateSessionBtn").addEventListener("click", updateSession);
-  $("#newSessionBtn").addEventListener("click", startNewSession);
-  $("#endSessionBtn").addEventListener("click", confirmEndSession);
-  const refreshBtn = $("#refreshResultsBtn");
-  if (refreshBtn){
-    refreshBtn.addEventListener("click", loadTeacherResults);
-    loadTeacherResults();
-  } else if (s.results && s.results.length){
-    renderResultRows(s.results);
-  }
+  const colon = LANG === "ja" ? "：" : ": ";
+  return (s.materials && s.materials.length
+      ? t("tabMaterials") + colon +
+        s.materials.map(m => esc(m.title))
+          .join(LANG === "ja" ? "、" : ", ") + "<br>"
+      : "") +
+    t("setsUsed") + colon +
+    (s.setIds && s.setIds.length
+      ? s.setIds.map(id => esc(sessionSetName(s, id)))
+          .join(LANG === "ja" ? "、" : ", ") +
+        "<br>" + t("orderLabel") + colon +
+        (s.order === "random" ? t("orderRandom") : t("orderCreation")) +
+        "<br>" + t("typesLabel") + colon +
+        (s.types || []).map(x => typeLabel[x])
+          .join(LANG === "ja" ? "、" : ", ")
+      : t("sessionNoSets")) +
+    (s.groupCode ? "<br>" + t("sessionGroupSummary") + colon +
+      esc(s.groupName || s.groupCode) +
+      " (" + esc(s.groupCode) + ")" : "") +
+    (s.scheduledAt ? "<br>" + t("sessionWhen") + colon + "<b>" +
+      esc(formatSessionWhen(s.scheduledAt)) + "</b> · " +
+      t("sessionReminder") + colon +
+      t(reminderLabelKey(normalizeReminderMinutes(
+        s.reminderMinutes))) : "") +
+    (s.videoUrl ? "<br>" + t("sessionVideoUrl") + colon + "<b>" +
+      esc(s.videoUrl) + "</b>" +
+      (s.videoPassword ? "<br>" + t("videoPassword") + colon +
+        "<b>" + esc(s.videoPassword) + "</b>" : "") : "");
 }
-function renderResultRows(rows){
-  const box = $("#sessionResults");
+async function copySessionPin(s){
+  let ok = false;
+  try{ await navigator.clipboard.writeText(s.pin); ok = true; }catch(e){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = s.pin; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      ok = document.execCommand("copy"); ta.remove();
+    }catch(e2){}
+  }
+  toast(ok ? t("copied") + (LANG==="ja"?"：":": ") + s.pin : t("copyFailed") + s.pin);
+}
+function openSessionQrModal(s){
+  openModal('<button class="iconbtn close" data-close aria-label="' + t("close") + '">✕</button>' +
+    "<h3>" + t("sessionReady") + '</h3><div class="pinbig">' + esc(s.pin) + "</div>" +
+    '<div class="qrbox"><div id="qrBig" role="img" aria-label="' + t("qrCode") + '" style="background:#fff;padding:16px;border-radius:18px"></div></div>' +
+    '<button class="btn block" data-close>' + t("close") + "</button>");
+  bindClose();
+  drawQr($("#qrBig"), joinPayload(s), Math.min(320, window.innerWidth - 120));
+}
+/* Shown once, right after a session is generated: PIN and QR to
+   show the class, then Done. It never stays on the page - later the
+   same QR/PIN is in "My sessions", under that session. */
+function showSessionConfirmation(s){
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    '<h3 style="text-align:center">' + t("sessionReady") + "</h3>" +
+    '<p class="sub" style="text-align:center">' + t("teacherId") +
+      (LANG==="ja"?"：":": ") + esc(s.teacherId) + "</p>" +
+    '<div class="pinbig">' + esc(s.pin) + "</div>" +
+    '<div class="qrbox"><div id="confirmQr" role="img" aria-label="' +
+      t("qrCode") +
+      '" style="background:#fff;padding:14px;border-radius:18px;' +
+      'border:1px solid var(--line)"></div></div>' +
+    '<p class="sub">' + sessionSummaryHtml(s) + "</p>" +
+    '<p class="sub">' + t("sessionInMySessions") + "</p>" +
+    '<div class="grid2" style="margin-top:14px">' +
+    '<button class="btn ghost" id="confirmCopyPinBtn">' +
+      t("copyPin") + "</button>" +
+    '<button class="btn" data-close>' + t("sessionDoneClose") +
+      "</button></div>");
+  bindClose();
+  drawQr($("#confirmQr"), joinPayload(s),
+    Math.min(240, window.innerWidth - 140));
+  $("#confirmCopyPinBtn").addEventListener("click", () =>
+    copySessionPin(s));
+}
+function renderResultRows(rows, box){
   if (!box) return;
   const modeLabel = {study:t("typeFlash"), quiz:t("typeQuiz"),
     typing:t("typeTyping"), listening:t("typeListening"), speaking:t("typeSpeaking")};
@@ -19771,22 +19774,31 @@ async function updateSession(){
      unlinking the group clears the old announcement. */
   if (!(await announceSessionToGroup(s, prevSession, false))){
     toast(t("sessionAnnounceFailed"));
-    renderSession();
+    renderMySessions();
     return;
   }
-  th.editingSessionPin = null;
-  refreshEditModeUI();
+  /* Done editing: the form is a fresh new-session form again and
+     the updated session is expanded in "My sessions", QR included. */
+  th.mySessionsOpen = true;
+  th.openMySession = s.pin;
+  resetSessionForm();
   toast(t("sessionUpdated"));
-  renderSession();
-  renderMySessions();
+  const box = $("#mySessionsBox");
+  if (box) box.scrollIntoView({behavior:"smooth", block:"start"});
 }
 /* Teacher-only view of student results stored under the session in
    Firestore (teacherSessions/{pin}/results). Rules let only the session
    owner read them. */
-async function loadTeacherResults(){
-  const s = state.teacher.session;
-  const box = $("#sessionResults");
+async function loadTeacherResults(s, box, force){
   if (!s || !box || !firebaseReady()) return;
+  /* Re-rendering the list must not refetch every time; the Refresh
+     button in the expanded row forces a fresh read. */
+  if (!force && s._resultsRows &&
+      Date.now() - (s._resultsAt || 0) < 15000){
+    if (s._resultsRows.length) renderResultRows(s._resultsRows, box);
+    else box.innerHTML = '<p class="sub">' + t("noStudentResults") + "</p>";
+    return;
+  }
   box.innerHTML = '<p class="sub">' + t("resultsLoading") + "</p>";
   try{
     const snap = await fbDb.collection("teacherSessions").doc(s.pin)
@@ -19794,13 +19806,17 @@ async function loadTeacherResults(){
     const rows = snap.docs.map(d => d.data()).sort((a,b) =>
       ((b.createdAt && b.createdAt.seconds) || 0) -
       ((a.createdAt && a.createdAt.seconds) || 0));
+    s._resultsRows = rows;
+    s._resultsAt = Date.now();
+    if (!box.isConnected) return;
     if (!rows.length){
       box.innerHTML = '<p class="sub">' + t("noStudentResults") + "</p>";
       return;
     }
-    renderResultRows(rows);
+    renderResultRows(rows, box);
   }catch(e){
-    box.innerHTML = '<p class="sub">' + t("saveFailed") + "</p>";
+    if (box.isConnected)
+      box.innerHTML = '<p class="sub">' + t("saveFailed") + "</p>";
   }
 }
 async function saveSessionResult(p, earned){
