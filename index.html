@@ -957,7 +957,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.5";
+const BUILD_VERSION = "2026-12-23.6";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1143,6 +1143,14 @@ ja:{
   sessionEnded:"セッションを終了しました。生徒のお知らせから消えました。",
   newSessionNote:"「新しいセッション」は次のレッスン用に新しいPINを用意します（前のレッスンは生徒にそのまま残ります）。「セッションを終了」はこのレッスンを生徒のお知らせから消します。",
   endSessionQuestion:"このセッションを終了しますか？生徒のお知らせとカレンダーから消えます。",
+  mySessions:"マイセッション", editSessionBtn:"編集", endSessionShort:"終了",
+  deleteSessionBtn:"削除",
+  deleteSessionQuestion:"このセッションを削除しますか？生徒のお知らせとカレンダーから消え、PINとQRコードも使えなくなります。",
+  sessionDeleted:"セッションを削除しました。生徒のお知らせから消えました。",
+  updateSessionShort:"セッションを更新", cancelEditSession:"編集をキャンセル",
+  editingSessionNote:"セッション（PIN {pin}）を編集中です。PINとQRコードはそのままです。",
+  editingNow:"編集中", sessionNoGroup:"グループなし",
+  sessionNowLabel:"今すぐのセッション",
   sessionGroup:"このレッスンのグループ（任意）",
   sessionGroupHint:"グループを選ぶと、そのグループの生徒のお知らせ（ベル）に新しいセッションが表示され、PINなしで参加できます。まだグループに入っていない生徒には、QR参加時にグループへの参加確認が表示されます。",
   sessionGroupNone:"グループなし（レッスンのみ）", sessionGroupSummary:"グループ",
@@ -1610,6 +1618,14 @@ en:{
   sessionEnded:"Session ended. It disappeared from the students' bell.",
   newSessionNote:"\"New session\" prepares a fresh PIN for the next lesson (the previous lesson stays with the students). \"End session\" removes this lesson from the students' bell.",
   endSessionQuestion:"End this session? It will disappear from the students' bell and calendar.",
+  mySessions:"My sessions", editSessionBtn:"Edit", endSessionShort:"End",
+  deleteSessionBtn:"Delete",
+  deleteSessionQuestion:"Delete this session? It will disappear from the students' bell and calendar, and its PIN and QR code will stop working.",
+  sessionDeleted:"Session deleted. It disappeared from the students' bell.",
+  updateSessionShort:"Update session", cancelEditSession:"Cancel editing",
+  editingSessionNote:"You are editing the session with PIN {pin}. The PIN and QR code stay the same.",
+  editingNow:"editing", sessionNoGroup:"No group",
+  sessionNowLabel:"Session starting now",
   sessionGroup:"Group for this lesson (optional)",
   sessionGroupHint:"With a group selected, students in that group see the new session in their bell and can join without a PIN. A logged-in student who is not in it yet is asked to join it when entering via QR.",
   sessionGroupNone:"No group (lesson only)", sessionGroupSummary:"Group",
@@ -2077,6 +2093,14 @@ pl:{
   sessionEnded:"Sesja zakończona. Zniknęła z dzwonka uczniów.",
   newSessionNote:"„Nowa sesja” przygotowuje nowy PIN na kolejną lekcję (poprzednia lekcja zostaje u uczniów). „Zakończ sesję” usuwa tę lekcję z dzwonka uczniów.",
   endSessionQuestion:"Zakończyć tę sesję? Zniknie z dzwonka i kalendarza uczniów.",
+  mySessions:"Moje sesje", editSessionBtn:"Edytuj", endSessionShort:"Zakończ",
+  deleteSessionBtn:"Usuń",
+  deleteSessionQuestion:"Usunąć tę sesję? Zniknie z dzwonka i kalendarza uczniów, a jej PIN i kod QR przestaną działać.",
+  sessionDeleted:"Sesja usunięta. Zniknęła z dzwonka uczniów.",
+  updateSessionShort:"Zaktualizuj sesję", cancelEditSession:"Anuluj edycję",
+  editingSessionNote:"Edytujesz sesję o PIN-ie {pin}. PIN i kod QR zostają te same.",
+  editingNow:"edytowana", sessionNoGroup:"Bez grupy",
+  sessionNowLabel:"Sesja na teraz",
   sessionGroup:"Grupa tej lekcji (opcjonalnie)",
   sessionGroupHint:"Po wybraniu grupy uczniowie tej grupy zobaczą nową sesję w dzwonku i wejdą bez PIN-u. Zalogowany uczeń spoza grupy zobaczy przy dołączaniu przez QR pytanie o dołączenie do niej.",
   sessionGroupNone:"Bez grupy (tylko lekcja)", sessionGroupSummary:"Grupa",
@@ -7547,6 +7571,9 @@ const state = {
              editingSetId:null,   // own set loaded into the form (edit)
              shareSearch:"",      // my-sets search text (session only)
              openShareSet:null,   // expanded row in my sets (session only)
+             mySessionsOpen:false, // "My sessions" list expanded
+             openMySession:null,   // expanded row in my sessions (PIN)
+             editingSessionPin:null, // session loaded into the form
              materialDraft:null },// lesson material being written/edited
   groupsDenied: false,
   progressDenied: false,    // Firestore rules for group progress not published yet
@@ -14882,6 +14909,7 @@ function renderTeacher(){
   if (!tabs.some(x => x[0] === th.tab)) th.tab = "session";
   const tab = th.tab;
   const typeDefs = [["flash","typeFlash"],["quiz","typeQuiz"],["typing","typeTyping"],["listening","typeListening"],["speaking","typeSpeaking"]];
+  const editingPin = th.editingSessionPin || "";
   syncTopbarH();
 
   const sessionHtml =
@@ -14891,8 +14919,10 @@ function renderTeacher(){
       '<p class="err" id="teacherIdErr"></p>' +
       '<label class="flabel">' + t("studentPin") + "</label>" +
       '<div style="display:flex;gap:10px"><input class="field" id="studentPin" aria-label="' + t("studentPin") + '" inputmode="numeric" ' +
-        'autocomplete="off" placeholder="' + t("pinHint") + '" value="' + esc(th.pin) + '" style="flex:1">' +
-        '<button class="btn ghost" id="genPinBtn">' + t("generatePin") + "</button></div>" +
+        'autocomplete="off" placeholder="' + t("pinHint") + '" value="' + esc(th.pin) + '" style="flex:1"' +
+        (editingPin ? " readonly" : "") + ">" +
+        '<button class="btn ghost" id="genPinBtn"' +
+        (editingPin ? " disabled" : "") + ">" + t("generatePin") + "</button></div>" +
       '<p class="err" id="pinErr"></p></div>' +
 
     "<h2>" + t("selectMaterials") + '</h2><p class="sub">' +
@@ -14956,8 +14986,20 @@ function renderTeacher(){
       esc(th.sessionVideoPassword || "") + '">' +
     '<p class="err" id="sessionVideoErr"></p>' +
 
-    '<button class="btn block red" id="genSessionBtn" style="margin-top:18px">' + t("generateSession") + "</button>" +
-    '<div id="sessionOut" style="margin-top:20px"></div>';
+    '<button class="btn block ' + (editingPin ? "navy" : "red") +
+      '" id="genSessionBtn" style="margin-top:18px">' +
+      t(editingPin ? "updateSessionShort" : "generateSession") +
+      "</button>" +
+    '<p class="sub" id="editingSessionNote" style="margin:10px 0 0' +
+      (editingPin ? "" : ";display:none") + '">' +
+      (editingPin
+        ? esc(t("editingSessionNote").replace("{pin}", editingPin))
+        : "") + "</p>" +
+    '<button class="btn ghost block" id="cancelEditSessionBtn" ' +
+      'style="margin-top:10px' + (editingPin ? "" : ";display:none") +
+      '">' + t("cancelEditSession") + "</button>" +
+    '<div id="sessionOut" style="margin-top:20px"></div>' +
+    '<div id="mySessionsBox" style="margin-top:20px"></div>';
 
   const setDraft = th.setDraft || { name:"", rows:[] };
   const editingSet = th.editingSetId
@@ -15336,8 +15378,19 @@ function renderTeacher(){
     videoPassInput.addEventListener("input", () => {
       th.sessionVideoPassword = videoPassInput.value;
     });
-    $("#genSessionBtn").addEventListener("click", generateSession);
+    $("#genSessionBtn").addEventListener("click", () => {
+      /* While a session from "My sessions" is loaded into the form,
+         the main button updates that session (same PIN and QR)
+         instead of generating a new one. */
+      if (th.editingSessionPin) updateSession();
+      else generateSession();
+    });
+    const cancelEditSessionBtnEl = $("#cancelEditSessionBtn");
+    if (cancelEditSessionBtnEl)
+      cancelEditSessionBtnEl.addEventListener("click",
+        cancelEditSession);
     if (th.session) renderSession();
+    renderMySessions();
   }
 
   if (tab === "groups"){ renderTeacherGroups(); refreshTeacherGroups(); }
@@ -15637,7 +15690,8 @@ async function generateSession(){
                  videoUrl: video.videoUrl,
                  videoPassword: video.videoPassword,
                  order: th.order, types: Array.from(th.types),
-                 ownerUid: state.auth.uid,
+                 ownerUid: state.auth.uid, active: true,
+                 createdAt: Date.now(), updatedAt: Date.now(),
                  /* word snapshot of the final, deduplicated set list:
                     a student who scans the QR plays exactly these
                     words, even from the teacher's custom sets */
@@ -15674,6 +15728,7 @@ async function generateSession(){
       !(await announceSessionToGroup(th.session, prevSession, true)))
     toast(t("sessionAnnounceFailed"));
   renderSession();
+  renderMySessions();
   $("#sessionOut").scrollIntoView({behavior:"smooth"});
 }
 const randomSessionPin = () =>
@@ -15685,6 +15740,7 @@ const randomSessionPin = () =>
 function resetSessionForm(){
   const th = state.teacher;
   th.session = null;
+  th.editingSessionPin = null;
   th.pin = randomSessionPin();
   th.sessionWhen = "";
   const pinInput = $("#studentPin"), whenInput = $("#sessionWhen");
@@ -15692,6 +15748,8 @@ function resetSessionForm(){
   if (whenInput) whenInput.value = "";
   const out = $("#sessionOut");
   if (out) out.innerHTML = "";
+  refreshEditModeUI();
+  renderMySessions();
 }
 function startNewSession(){
   resetSessionForm();
@@ -15729,8 +15787,217 @@ async function endSession(){
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, {merge:true});
   }catch(e){ toast(t("saveFailed")); return; }
+  delete DB.teacherSessions[s.pin];
   resetSessionForm();
   toast(t("sessionEnded"));
+}
+/* ---- my sessions: edit / end / delete earlier sessions ----
+   Compact on a phone: under the form one collapsed line
+   "My sessions (n)"; each session is one collapsed row
+   (date/time + group), expanding to Edit / End / Delete. Edit loads
+   the session back into the form above and the main button becomes
+   "Update session", saving under the same PIN and QR and refreshing
+   the group announcement, so the students' bell and lesson calendar
+   follow. The list holds the teacher's own still-active sessions
+   inside their visible window (planned: until the end of the lesson
+   day; starting now: 24 h), newest lesson last by start time. */
+function mySessionList(){
+  const th = state.teacher, now = Date.now();
+  const startMs = s => stampMs(s.scheduledAt) ||
+    stampMs(s.createdAt) || stampMs(s.updatedAt);
+  return Object.values(DB.teacherSessions)
+    .filter(s => s && s.pin && s.active !== false &&
+      (!state.auth.uid || !s.ownerUid ||
+       s.ownerUid === state.auth.uid) &&
+      (s.pin === th.editingSessionPin ||
+       sessionVisibleUntil(s) >= now))
+    .sort((a, b) => startMs(a) - startMs(b));
+}
+function mySessionWhen(s){
+  return s.scheduledAt ? formatSessionWhen(s.scheduledAt)
+                       : t("sessionNowLabel");
+}
+function mySessionGroup(s){
+  return s.groupCode ? (s.groupName || s.groupCode)
+                     : t("sessionNoGroup");
+}
+function renderMySessions(){
+  const box = $("#mySessionsBox"); if (!box) return;
+  const th = state.teacher, list = mySessionList();
+  if (!list.length){ box.innerHTML = ""; return; }
+  const open = !!th.mySessionsOpen;
+  box.innerHTML =
+    '<div class="setrow">' +
+    '<button type="button" class="setrowhead" id="mySessionsToggle" ' +
+      'aria-expanded="' + open + '"><span><b>' + t("mySessions") +
+      " (" + list.length + ')</b></span>' +
+      '<span class="setrowchev">' + (open ? "▾" : "▸") +
+      "</span></button>" +
+    (open ? list.map(s => {
+      const rowOpen = th.openMySession === s.pin;
+      const meta = mySessionGroup(s) + " · PIN " + s.pin +
+        (th.editingSessionPin === s.pin
+          ? " · " + t("editingNow") : "");
+      const actionBtn = (attr, label, cls) =>
+        '<button type="button" class="btn ' + cls + ' small" ' +
+        'style="flex:1;min-width:0" ' + attr + '="' + esc(s.pin) +
+        '">' + label + "</button>";
+      return '<div style="border-top:1px solid var(--line)">' +
+        '<button type="button" class="setrowhead" data-my-session="' +
+          esc(s.pin) + '" aria-expanded="' + rowOpen + '"><span><b>' +
+          esc(mySessionWhen(s)) + '</b><span class="setrowmeta">' +
+          esc(meta) + '</span></span>' +
+          '<span class="setrowchev">' + (rowOpen ? "▾" : "▸") +
+          "</span></button>" +
+        (rowOpen
+          ? '<div class="setrowbody"><div class="setactions" ' +
+            'style="margin-top:0">' +
+            actionBtn("data-edit-my-session",
+                      t("editSessionBtn"), "ghost") +
+            actionBtn("data-end-my-session",
+                      t("endSessionShort"), "ghost") +
+            actionBtn("data-delete-my-session",
+                      t("deleteSessionBtn"), "red") +
+            "</div></div>"
+          : "") +
+        "</div>";
+    }).join("") : "") +
+    "</div>";
+  $("#mySessionsToggle").addEventListener("click", () => {
+    th.mySessionsOpen = !th.mySessionsOpen;
+    renderMySessions();
+  });
+  box.querySelectorAll("[data-my-session]").forEach(b =>
+    b.addEventListener("click", () => {
+      th.openMySession = th.openMySession === b.dataset.mySession
+        ? null : b.dataset.mySession;
+      renderMySessions();
+    }));
+  box.querySelectorAll("[data-edit-my-session]").forEach(b =>
+    b.addEventListener("click", () =>
+      editMySession(b.dataset.editMySession)));
+  box.querySelectorAll("[data-end-my-session]").forEach(b =>
+    b.addEventListener("click", () =>
+      confirmMySessionAction(b.dataset.endMySession, "endSession",
+        "endSessionQuestion", "endSessionShort", endMySession)));
+  box.querySelectorAll("[data-delete-my-session]").forEach(b =>
+    b.addEventListener("click", () =>
+      confirmMySessionAction(b.dataset.deleteMySession,
+        "deleteSessionBtn", "deleteSessionQuestion",
+        "deleteSessionBtn", deleteMySession)));
+}
+/* The main form button follows the mode: generate a new session, or
+   update the one loaded from "My sessions" (PIN field locked then,
+   so the PIN and QR cannot change by accident). */
+function refreshEditModeUI(){
+  const pin = state.teacher.editingSessionPin || "";
+  const btn = $("#genSessionBtn");
+  if (btn){
+    btn.textContent = t(pin ? "updateSessionShort"
+                            : "generateSession");
+    btn.classList.toggle("navy", !!pin);
+    btn.classList.toggle("red", !pin);
+  }
+  const note = $("#editingSessionNote");
+  if (note){
+    note.style.display = pin ? "" : "none";
+    note.textContent = pin
+      ? t("editingSessionNote").replace("{pin}", pin) : "";
+  }
+  const cancel = $("#cancelEditSessionBtn");
+  if (cancel) cancel.style.display = pin ? "" : "none";
+  const pinInput = $("#studentPin");
+  if (pinInput) pinInput.readOnly = !!pin;
+  const genPin = $("#genPinBtn");
+  if (genPin) genPin.disabled = !!pin;
+}
+/* Load an earlier session into the existing form: date/time,
+   reminder, group, sets, materials, video link and password (plus
+   order and question types). Saving goes through updateSession, so
+   the PIN/QR stay and the group announcement is refreshed. */
+function editMySession(pin){
+  const s = DB.teacherSessions[pin]; if (!s) return;
+  const th = state.teacher;
+  th.session = s;
+  th.editingSessionPin = s.pin;
+  th.id = s.teacherId || th.id;
+  th.pin = s.pin;
+  th.selected = new Set(s.selectedSetIds || s.setIds || []);
+  th.selectedMaterials = new Set(s.materialIds ||
+    (s.materials || []).map(m => m.id));
+  pruneSessionSelection();
+  th.types = new Set(s.types || ["flash", "quiz"]);
+  th.order = s.order || "random";
+  th.sessionGroup = s.groupCode || "";
+  th.sessionWhen = s.scheduledAt
+    ? toLocalInputValue(s.scheduledAt) : "";
+  th.sessionReminder = normalizeReminderMinutes(s.reminderMinutes);
+  th.sessionVideoUrl = s.videoUrl || "";
+  th.sessionVideoPassword = s.videoPassword || "";
+  renderTeacher();
+  scrollTeacherPanelTop();
+}
+function cancelEditSession(){
+  state.teacher.editingSessionPin = null;
+  refreshEditModeUI();
+  renderMySessions();
+}
+function confirmMySessionAction(pin, titleKey, questionKey, btnKey,
+                                action){
+  const s = DB.teacherSessions[pin]; if (!s) return;
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    "<h3>" + t(titleKey) + "</h3>" +
+    '<p class="sub"><b>' + esc(mySessionWhen(s)) + "</b> · " +
+    esc(mySessionGroup(s)) + " · PIN " + esc(s.pin) + "</p>" +
+    '<p class="sub">' + t(questionKey) + "</p>" +
+    '<div class="grid2" style="margin-top:16px">' +
+    '<button class="btn ghost" data-close>' + t("cancel") +
+      "</button>" +
+    '<button class="btn red" id="mySessionYesBtn">' + t(btnKey) +
+      "</button></div>");
+  bindClose();
+  $("#mySessionYesBtn").addEventListener("click", () => action(pin));
+}
+/* Shared cleanup after ending/deleting from the list: the row
+   leaves, and if that session was loaded in the form, the form is
+   reset for a new session. */
+function forgetMySession(pin){
+  const th = state.teacher;
+  delete DB.teacherSessions[pin];
+  if (th.openMySession === pin) th.openMySession = null;
+  if (th.session && th.session.pin === pin) resetSessionForm();
+  else renderMySessions();
+}
+async function endMySession(pin){
+  const s = DB.teacherSessions[pin];
+  closeModal();
+  if (!s) return;
+  try{
+    if (s.groupCode) await clearGroupAnnouncement(s.groupCode, s.pin);
+    if (firebaseReady() && !state.auth.preview)
+      await fbDb.collection("teacherSessions").doc(s.pin).set({
+        active: false,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, {merge:true});
+  }catch(e){ toast(t("saveFailed")); return; }
+  forgetMySession(pin);
+  toast(t("sessionEnded"));
+}
+/* Delete removes the session document itself (PIN/QR stop working)
+   and its group announcement. The document goes first: if that
+   fails, nothing has changed and the teacher can retry. */
+async function deleteMySession(pin){
+  const s = DB.teacherSessions[pin];
+  closeModal();
+  if (!s) return;
+  try{
+    if (firebaseReady() && !state.auth.preview)
+      await fbDb.collection("teacherSessions").doc(s.pin).delete();
+    if (s.groupCode) await clearGroupAnnouncement(s.groupCode, s.pin);
+  }catch(e){ toast(t("saveFailed")); return; }
+  forgetMySession(pin);
+  toast(t("sessionDeleted"));
 }
 function renderSession(){
   const s = state.teacher.session; if (!s || !$("#sessionOut")) return;
@@ -19162,6 +19429,13 @@ async function updateSession(){
   }
   const prevSession = { groupCode: s.groupCode || "", pin: s.pin };
   const group = selectedSessionGroup();
+  const idInput = $("#teacherId");
+  if (idInput && idInput.value.trim() &&
+      !HIRAGANA.test(idInput.value.trim())){
+    s.teacherId = idInput.value.trim();
+    th.id = s.teacherId;
+  }
+  s.updatedAt = Date.now();
   s.groupCode = group ? group.code : "";
   s.groupName = group ? group.name : "";
   s.scheduledAt = schedule.scheduledAt;
@@ -19179,6 +19453,7 @@ async function updateSession(){
   if (firebaseReady() && !state.auth.preview){
     try{
       await fbDb.collection("teacherSessions").doc(s.pin).set({
+        teacherId: s.teacherId,
         materialIds: s.materialIds, materials: s.materials,
         selectedSetIds: s.selectedSetIds,
         setIds: s.setIds, sets: s.sets, order: s.order, types: s.types,
@@ -19203,8 +19478,11 @@ async function updateSession(){
     renderSession();
     return;
   }
+  th.editingSessionPin = null;
+  refreshEditModeUI();
   toast(t("sessionUpdated"));
   renderSession();
+  renderMySessions();
 }
 /* Teacher-only view of student results stored under the session in
    Firestore (teacherSessions/{pin}/results). Rules let only the session
@@ -20147,8 +20425,12 @@ async function loadTeacherData(){
     }).sort((a,b) =>
       ((b.createdAt && b.createdAt.seconds) || 0) -
       ((a.createdAt && a.createdAt.seconds) || 0));
-    if (sessions.length && !state.teacher.session){
-      const s = sessions[0];
+    sessions.forEach(sess => {
+      if (sess.pin) DB.teacherSessions[sess.pin] = sess;
+    });
+    const latestActive = sessions.find(sess => sess.active !== false);
+    if (latestActive && !state.teacher.session){
+      const s = latestActive;
       state.teacher.session = s;
       state.teacher.id = s.teacherId || "";
       state.teacher.pin = s.pin || "";
@@ -20239,6 +20521,7 @@ function resetSessionState(){
   DB.teacherSets = [];
   DB.teacherGroups = []; DB.myGroups = []; DB.sharedSets = [];
   DB.teacherLessons = []; DB.sharedLessons = [];
+  DB.teacherSessions = {};
   DB.knownSharedCopies = {sets:{}, lessons:{}};
   state._teacherRetryArmed = true;
   state.groupsDenied = false; state.materialsDenied = false;
@@ -20301,7 +20584,12 @@ function resetSessionState(){
     selected:new Set(DB.publicSets.map(s => s.id)),
     selectedMaterials:new Set(),
     order:"random", types:new Set(["flash","quiz"]), session:null,
-    sessionGroup:"", tab:"session", setDraft:null, materialDraft:null };
+    sessionGroup:"", sessionWhen:"", sessionReminder:60,
+    sessionVideoUrl:"", sessionVideoPassword:"",
+    tab:"session", setDraft:null, editingSetId:null,
+    shareSearch:"", openShareSet:null,
+    mySessionsOpen:false, openMySession:null,
+    editingSessionPin:null, materialDraft:null };
   state.declinedSessionGroups = new Set();
   modeUnlockedLevels.clear();
   syncUserLevel();
