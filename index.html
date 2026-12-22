@@ -664,11 +664,19 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
 .newsrow.news-session{border-color:var(--purple-d);background:color-mix(in srgb,var(--purple) 9%,var(--card))}
 .newsrow.news-set{border-color:var(--blue-d);background:color-mix(in srgb,var(--blue) 9%,var(--card))}
 .newsrow.news-lesson{border-color:#0b6e45;background:color-mix(in srgb,var(--green) 10%,var(--card))}
+.newsrow.news-message{border-color:var(--amber-d);background:color-mix(in srgb,var(--amber) 12%,var(--card))}
+.news-message .newstitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.newsmsgtext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.5px;line-height:1.65;font-weight:700;color:var(--ink)}
+.news-message-label{background:#9a6206}
+.groupmsg{margin-top:16px;border-top:2px solid var(--line);padding-top:6px}
+textarea.field.groupmsgfield{min-height:76px}
+.groupmsgrecent{margin:6px 0 0;overflow-wrap:anywhere}
 .newsicon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff}
 .newsicon svg{width:24px;height:24px}
 .news-session .newsicon,.news-session .newslabel{background:var(--purple-d)}
 .news-set .newsicon,.news-set .newslabel{background:var(--blue-d)}
 .news-lesson .newsicon,.news-lesson .newslabel{background:#0b6e45}
+.news-message .newsicon,.news-message .newslabel{background:#9a6206}
 .newsbody{flex:1;min-width:0}
 .newsmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
 .newslabel{color:#fff;font-weight:900;font-size:12px;letter-spacing:.05em;border-radius:999px;padding:4px 10px;line-height:1.4}
@@ -819,9 +827,10 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     (warunek awansu: ponad 60% materiału
                                     Trybów poziomu w min. 3 trybach),
                                     teacherNews {seen:{"set:id"|"lesson:id"|
-                                    "session:pin@ms":ms}, initSets,
-                                    initLessons} (nowości od nauczyciela:
-                                    widziane zestawy/materiały/sesje grup);
+                                    "session:pin@ms"|"message:id":ms},
+                                    initSets, initLessons} (nowości od
+                                    nauczyciela: widziane zestawy/materiały/
+                                    sesje grup/wiadomości do grupy);
                                     opcjonalnie role (tylko odczyt)
      teachers/{email}               role:"teacher" (nadaje właściciel
                                     w konsoli albo administrator w Panelu
@@ -867,7 +876,13 @@ textarea.field{resize:vertical;line-height:1.65;min-height:120px}
                                     karta na stronie głównej i plik .ics
                                     z przypomnieniem; bez terminu: 24 h)
                                     i wchodzą bez PIN-u/QR; sesja bez grupy
-                                    niczego tu nie zapisuje
+                                    niczego tu nie zapisuje; opcjonalnie
+                                    messages[] (wiadomości nauczyciela do
+                                    grupy, najnowsze na końcu, max 20):
+                                    {id, text, at, ownerUid} — członkowie
+                                    widzą je w dzwonku jako WIADOMOŚĆ
+                                    (30 dni, też jako przeczytane),
+                                    bez odpowiedzi uczniów
      teacherGroups/{kod}/sharedSets/{setId}
                                     kopia zestawu udostępnionego grupie do
                                     powtórki w domu (czytają tylko członkowie)
@@ -942,7 +957,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.3";
+const BUILD_VERSION = "2026-12-23.4";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1166,7 +1181,7 @@ ja:{
   materialDeleted:"教材を削除しました。", needMaterialTitle:"教材のタイトルを入力してください。",
   needMaterialContent:"本文・リンク・問題セットのどれか1つを入れてください。",
   linkInvalid:"リンクが正しくありません。https:// で始まるアドレスを入力してください。",
-  materialsFromTeacher:"先生からの教材", teacherNewsTitle:"先生からのお知らせ", teacherNewsMaterial:"教材", teacherNewsSet:"問題セット", teacherNewsSession:"ライブレッスン", teacherNewsJoin:"タップして参加", teacherNewsMaterialSub:"本文とリンク", sessionAnnounceFailed:"セッションは作成できましたが、グループのお知らせに保存できませんでした。生徒にはQRコードかPINを伝えてください。", teacherNewsEmpty:"先生からの新しいお知らせはありません。", materialsGuestPrompt:"ログインすると、先生が共有したレッスン教材（本文・リンク・問題セット）が見られます。",
+  materialsFromTeacher:"先生からの教材", teacherNewsTitle:"先生からのお知らせ", teacherNewsMaterial:"教材", teacherNewsSet:"問題セット", teacherNewsSession:"ライブレッスン", teacherNewsJoin:"タップして参加", teacherNewsMaterialSub:"本文とリンク", sessionAnnounceFailed:"セッションは作成できましたが、グループのお知らせに保存できませんでした。生徒にはQRコードかPINを伝えてください。", teacherNewsEmpty:"先生からの新しいお知らせはありません。", teacherNewsMessage:"メッセージ", groupMessageLabel:"グループへのメッセージ", groupMessageHint:"例：木曜日の19時にレッスンがあります。生徒のベルに表示されます。", sendGroupMessage:"メッセージを送信", groupMessageSent:"グループにメッセージを送信しました", groupMessageEmpty:"メッセージを入力してください。", groupMessageRecent:"最近のメッセージ", backToNews:"お知らせに戻る", materialsGuestPrompt:"ログインすると、先生が共有したレッスン教材（本文・リンク・問題セット）が見られます。",
   openMaterial:"開く", materialLinksTitle:"リンク", materialPractice:"問題セットで練習",
   materialPracticeSub:"この教材の単語をモードで練習できます。", backToMaterials:"教材一覧に戻る", backToMaterial:"教材に戻る",
   materialsNotActive:"教材機能はまだ有効ではありません。先生が新しいFirestoreルールを公開する必要があります。",
@@ -1629,7 +1644,7 @@ en:{
   materialDeleted:"Material deleted.", needMaterialTitle:"Enter a material title.",
   needMaterialContent:"Add content, a link, or an attached set.",
   linkInvalid:"That link is not valid. Enter an address starting with https://",
-  materialsFromTeacher:"Materials from your teacher", teacherNewsTitle:"News from your teacher", teacherNewsMaterial:"Lesson material", teacherNewsSet:"Question set", teacherNewsSession:"Live session", teacherNewsJoin:"Tap to join", teacherNewsMaterialSub:"Text and links", sessionAnnounceFailed:"The session was created, but the group announcement could not be saved. Give students the QR code or PIN.", teacherNewsEmpty:"No news from your teacher.", materialsGuestPrompt:"Log in to see lesson materials your teacher shares (content, links and question sets).",
+  materialsFromTeacher:"Materials from your teacher", teacherNewsTitle:"News from your teacher", teacherNewsMaterial:"Lesson material", teacherNewsSet:"Question set", teacherNewsSession:"Live session", teacherNewsJoin:"Tap to join", teacherNewsMaterialSub:"Text and links", sessionAnnounceFailed:"The session was created, but the group announcement could not be saved. Give students the QR code or PIN.", teacherNewsEmpty:"No news from your teacher.", teacherNewsMessage:"MESSAGE", groupMessageLabel:"Message to the group", groupMessageHint:"E.g. Lesson on Thursday at 7 pm. Students will see it in the bell.", sendGroupMessage:"Send message", groupMessageSent:"Message sent to the group", groupMessageEmpty:"Write the message first.", groupMessageRecent:"Recent messages", backToNews:"Back to news", materialsGuestPrompt:"Log in to see lesson materials your teacher shares (content, links and question sets).",
   openMaterial:"Open", materialLinksTitle:"Links", materialPractice:"Practise the question set",
   materialPracticeSub:"Practise this material's words in a mode.", backToMaterials:"Back to materials", backToMaterial:"Back to material",
   materialsNotActive:"Materials are not active yet. The teacher must first publish the new Firestore rules.",
@@ -2092,7 +2107,7 @@ pl:{
   materialDeleted:"Materiał usunięty.", needMaterialTitle:"Wpisz tytuł materiału.",
   needMaterialContent:"Dodaj treść, link albo podpięty zestaw.",
   linkInvalid:"Ten link jest nieprawidłowy. Wpisz adres zaczynający się od https://",
-  materialsFromTeacher:"Materiały od nauczyciela", teacherNewsTitle:"Nowości od nauczyciela", teacherNewsMaterial:"MATERIAŁ LEKCJI", teacherNewsSet:"ZESTAW PYTAŃ", teacherNewsSession:"SESJA NA ŻYWO", teacherNewsJoin:"Dotknij, aby dołączyć", teacherNewsMaterialSub:"Tekst i linki", sessionAnnounceFailed:"Sesja została utworzona, ale nie udało się zapisać ogłoszenia dla grupy. Podaj uczniom kod QR albo PIN.", teacherNewsEmpty:"Brak nowości od nauczyciela.", materialsGuestPrompt:"Zaloguj się, aby widzieć materiały lekcji udostępnione przez nauczyciela (treść, linki i zestawy pytań).",
+  materialsFromTeacher:"Materiały od nauczyciela", teacherNewsTitle:"Nowości od nauczyciela", teacherNewsMaterial:"MATERIAŁ LEKCJI", teacherNewsSet:"ZESTAW PYTAŃ", teacherNewsSession:"SESJA NA ŻYWO", teacherNewsJoin:"Dotknij, aby dołączyć", teacherNewsMaterialSub:"Tekst i linki", sessionAnnounceFailed:"Sesja została utworzona, ale nie udało się zapisać ogłoszenia dla grupy. Podaj uczniom kod QR albo PIN.", teacherNewsEmpty:"Brak nowości od nauczyciela.", teacherNewsMessage:"WIADOMOŚĆ", groupMessageLabel:"Wiadomość do grupy", groupMessageHint:"Np. W czwartek lekcja o 19:00. Uczniowie zobaczą ją w dzwonku.", sendGroupMessage:"Wyślij wiadomość", groupMessageSent:"Wiadomość wysłana do grupy", groupMessageEmpty:"Wpisz treść wiadomości.", groupMessageRecent:"Ostatnie wiadomości", backToNews:"Wróć do nowości", materialsGuestPrompt:"Zaloguj się, aby widzieć materiały lekcji udostępnione przez nauczyciela (treść, linki i zestawy pytań).",
   openMaterial:"Otwórz", materialLinksTitle:"Linki", materialPractice:"Ćwicz zestaw pytań",
   materialPracticeSub:"Powtórz słowa z tego materiału w wybranym trybie.", backToMaterials:"Wróć do materiałów", backToMaterial:"Wróć do materiału",
   materialsNotActive:"Materiały nie są jeszcze aktywne. Nauczyciel musi najpierw opublikować nowe reguły Firestore.",
@@ -16788,6 +16803,32 @@ function openItemProgress(code, kind, id){
   bindClose();
 }
 /* ---- teacher panel: groups section ---- */
+/* Teacher message to the group: one field + send button on the
+   group card, with the last sent messages under it so the teacher
+   sees what students were told. Students read it in the bell as
+   WIADOMOŚĆ; there are no replies. */
+function groupMessageFormHtml(g){
+  const recent = groupMessages(g).slice(-3).reverse();
+  return '<div class="groupmsg">' +
+    '<label class="flabel" for="groupMsg-' + esc(g.code) + '">' +
+      t("groupMessageLabel") + "</label>" +
+    '<textarea class="field groupmsgfield" id="groupMsg-' +
+      esc(g.code) + '" maxlength="' + GROUP_MESSAGE_MAX_LEN +
+      '" placeholder="' + esc(t("groupMessageHint")) +
+      '"></textarea>' +
+    '<p class="err" id="groupMsgErr-' + esc(g.code) + '"></p>' +
+    '<button class="btn navy" data-send-group-msg="' + esc(g.code) +
+      '">' + t("sendGroupMessage") + "</button>" +
+    (recent.length
+      ? '<p class="sub" style="margin:14px 0 0;font-weight:900">' +
+          t("groupMessageRecent") + "</p>" +
+        recent.map(m =>
+          '<p class="sub groupmsgrecent"><b>' +
+            esc(fmtNewsDateTime(stampMs(m.at))) + "</b> · " +
+            esc(m.text) + "</p>").join("")
+      : "") +
+    "</div>";
+}
 function renderTeacherGroups(){
   const box = $("#groupsBox"); if (!box) return;
   ensureGroupProgressLoaded();
@@ -16829,9 +16870,50 @@ function renderTeacherGroups(){
             t("groupQrHint") + "</p>" +
 '<div id="groupProgress-' + esc(g.code) + '">' +
             groupProgressHtml(g) + "</div>" +
+          groupMessageFormHtml(g) +
         "</div>").join("")
       : '<p class="sub" style="margin-top:14px">' + t("noGroups") + "</p>");
   bindGroupProgress(box);
+  box.querySelectorAll("[data-send-group-msg]").forEach(b =>
+    b.addEventListener("click", async () => {
+      const code = b.dataset.sendGroupMsg;
+      const input = document.getElementById("groupMsg-" + code);
+      const err = document.getElementById("groupMsgErr-" + code);
+      if (err) err.textContent = "";
+      if (!input || !input.value.trim()){
+        if (err) err.textContent = t("groupMessageEmpty");
+        return;
+      }
+      b.disabled = true;
+      try{
+        const msg = await sendGroupMessage(code, input.value);
+        if (!msg){
+          if (err) err.textContent = t("saveFailed");
+          b.disabled = false;
+          return;
+        }
+        toast(t("groupMessageSent"));
+        /* Keep unsent drafts of the other groups across the
+           re-render; the sent group's field starts empty. */
+        const drafts = {};
+        box.querySelectorAll("[data-send-group-msg]").forEach(x => {
+          const el = document.getElementById(
+            "groupMsg-" + x.dataset.sendGroupMsg);
+          if (el && x.dataset.sendGroupMsg !== code && el.value)
+            drafts[x.dataset.sendGroupMsg] = el.value;
+        });
+        captureMaterialDraft();
+        renderTeacherGroups();
+        Object.keys(drafts).forEach(c => {
+          const el = document.getElementById("groupMsg-" + c);
+          if (el) el.value = drafts[c];
+        });
+      }catch(e){ noteGroupsError(e);
+        if (err) err.textContent = state.groupsDenied
+          ? t("groupsNotActive") : t("saveFailed");
+        b.disabled = false;
+      }
+    }));
   /* Group QR codes: drawn per group, tap to enlarge (like the
      session QR) so students can scan from the teacher's screen. */
   box.querySelectorAll("[data-group-qr]").forEach(b => {
@@ -17700,7 +17782,14 @@ async function saveMaterialFromDraft(){
    already opened it, while generating a new session (new
    createdAt) does. A session without a group announces nothing and
    stays QR/PIN only. The teacher never gets news about their own
-   session. */
+   session. A teacher message to a group is stored the same way
+   (teacherGroups/{code}.messages, capped list) and rings as its
+   own WIADOMOŚĆ type; tapping opens it in full and marks it read,
+   and it stays listed as read for 30 days. No student replies.
+   While the page is visible the bell/calendar data re-reads
+   itself every minute (and at once on return to the page), so a
+   message, session, set or material sent while the student has
+   the page open rings the bell without a reload. */
 /* TEACHER-NEWS-START */
 const sharedItemStamp = item => item && item.updatedAt &&
     item.updatedAt.seconds ? item.updatedAt.seconds * 1000
@@ -17820,6 +17909,51 @@ function liveSessionNewsIds(groups){
     .flatMap(g => groupAnnouncements(g).map(activeSessionId))
     .filter(Boolean);
 }
+/* Pure core: teacher messages to a group live on the group document
+   itself (teacherGroups/{code}.messages: [{id, text, at, ownerUid}],
+   newest last, capped), like session announcements — members read
+   their group document and the owner writes it, so no new
+   collection or rules are needed. Students cannot reply. A message
+   stays on the bell list (read or not) for 30 days, so a student
+   can re-read an announcement; older ones leave the list even
+   while still stored, and a student joining the group later is
+   not flooded with ancient messages. */
+const GROUP_MESSAGE_MAX = 20;       /* kept on the group document */
+const GROUP_MESSAGE_MAX_LEN = 500;
+const MESSAGE_NEWS_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+function groupMessages(g){
+  return (Array.isArray(g && g.messages) ? g.messages : [])
+    .filter(m => m && m.id && typeof m.text === "string" &&
+                 m.text.trim());
+}
+function messageNewsItems(groups, seen, now, uid){
+  const out = [], done = new Set();
+  (groups || []).forEach(g => {
+    groupMessages(g).forEach(m => {
+      if (done.has(m.id)) return;
+      done.add(m.id);
+      if (uid && m.ownerUid === uid) return;
+      const at = stampMs(m.at);
+      if (!at || at - now > 5 * 60 * 1000) return;
+      if (now - at > MESSAGE_NEWS_MAX_AGE_MS) return;
+      out.push({ kind:"message", id:m.id, title:m.text, text:m.text,
+                 groupCode:g.code, groupName:g.name || g.code, at,
+                 seen: teacherNewsKey("message", m.id) in (seen || {}) });
+    });
+  });
+  return out;
+}
+/* Pure core: ids of every message still stored on the student's
+   groups, so seen entries are pruned only once a message is pushed
+   out of the capped list. */
+function liveMessageNewsIds(groups){
+  return (groups || []).flatMap(g => groupMessages(g).map(m => m.id));
+}
+/* Pure core: appending a message keeps only the newest ones. */
+function planGroupMessages(existing, msg){
+  return groupMessages({ messages: existing })
+    .concat([msg]).slice(-GROUP_MESSAGE_MAX);
+}
 /* Pure core: what generating/updating a session writes to group
    documents. prev is the session's previous {groupCode, pin} (or
    null); existing is the announcement list already on the target
@@ -17867,7 +18001,7 @@ function sessionMatchesAnnouncement(session, item){
     (session.groupCode || "") === (item.groupCode || "");
 }
 function syncTeacherNewsState(tn, setIds, lessonIds, setsOk, lessonsOk, now,
-                              sessionIds, groupsOk){
+                              sessionIds, groupsOk, messageIds){
   let changed = false;
   const syncKind = (kind, ids, ok, initKey) => {
     if (!ok) return;
@@ -17894,6 +18028,16 @@ function syncTeacherNewsState(tn, setIds, lessonIds, setsOk, lessonsOk, now,
       .map(id => teacherNewsKey("session", id)));
     Object.keys(tn.seen).forEach(key => {
       if (key.startsWith("session:") && !live.has(key)){
+        delete tn.seen[key]; changed = true;
+      }
+    });
+    /* Messages likewise: no first-run init (the list starts empty
+       and the 30-day window keeps old ones silent); prune seen
+       entries whose message left the student's groups. */
+    const liveMsg = new Set((messageIds || [])
+      .map(id => teacherNewsKey("message", id)));
+    Object.keys(tn.seen).forEach(key => {
+      if (key.startsWith("message:") && !liveMsg.has(key)){
         delete tn.seen[key]; changed = true;
       }
     });
@@ -17959,14 +18103,19 @@ function teacherNewsItems(){
   /* Group sessions ring only for students of the group; the teacher
      (whose own groups load as teacherGroups, not myGroups) never
      gets news about their own session. */
-  if (state.auth.role === "student")
+  if (state.auth.role === "student"){
     news.push(...sessionNewsItems(DB.myGroups,
       state.teacherNews.seen, Date.now(), state.auth.uid));
+    news.push(...messageNewsItems(DB.myGroups,
+      state.teacherNews.seen, Date.now(), state.auth.uid));
+  }
   /* Sessions always sit on top of the bell list (soonest planned
-     first); sets and materials follow, newest first. Read sessions
-     stay in the list until their day ends. */
+     first), then the teacher's group messages (newest first); sets
+     and materials follow, newest first. Read sessions and messages
+     stay in the list until their window ends. */
+  const rank = k => k === "session" ? 0 : k === "message" ? 1 : 2;
   return news.sort((a,b) =>
-    (a.kind === "session" ? 0 : 1) - (b.kind === "session" ? 0 : 1) ||
+    rank(a.kind) - rank(b.kind) ||
     (a.kind === "session" && b.kind === "session"
       ? a.at - b.at : b.at - a.at));
 }
@@ -17975,7 +18124,8 @@ function syncTeacherNews(setsOk, lessonsOk, groupsOk){
   const changed = syncTeacherNewsState(state.teacherNews,
     DB.sharedSets.map(s => s.id), DB.sharedLessons.map(l => l.id),
     setsOk, lessonsOk, Date.now(),
-    liveSessionNewsIds(DB.myGroups), !!groupsOk);
+    liveSessionNewsIds(DB.myGroups), !!groupsOk,
+    liveMessageNewsIds(DB.myGroups));
   if (changed) saveProgress();
 }
 function markTeacherNewsSeen(kind, id){
@@ -17998,51 +18148,149 @@ function teacherNewsBellHtml(){
     (n ? '<span class="bellbadge">' + (n > 9 ? "9+" : n) + "</span>" : "") +
     "</button>";
 }
-/* The teacher usually creates the session while students already
-   have the page open, so opening the bell first re-reads the
-   student's own groups (the announcement lives there). Sets and
-   materials keep loading at login, as before. */
-let lastNewsGroupRefresh = 0;
-async function refreshMyGroupsForNews(force){
-  if (state.auth.role !== "student" || groupsLocal() ||
-      !state.auth.uid) return;
-  if (!force && Date.now() - lastNewsGroupRefresh < 30000) return;
-  lastNewsGroupRefresh = Date.now();
+/* The teacher usually sends the message / creates the session /
+   shares the set while students already have the page open, so the
+   bell and calendar data re-reads itself: every minute while the
+   page is visible, and at once when the student returns to the
+   page (visibilitychange / focus / pageshow). One light refresh
+   covers everything the bell and the lesson calendar show — the
+   student's groups (session announcements + group messages), the
+   shared sets and the shared materials; the teacher re-reads
+   their own groups, so their calendar and member counts stay
+   current too. Nothing reloads and the current screen is never
+   re-rendered, so an exercise in progress is not disturbed: only
+   the top bar (the red badge) re-renders, and only when the
+   unread count actually changed. A hidden page does not check at
+   all, so the free Firestore read quota is spent only while a
+   student is really looking at the page (about one small batch
+   of reads per minute). Failed parts keep their previous data
+   and never prune the seen state. */
+let lastNewsRefresh = 0;
+let newsRefreshInFlight = false;
+async function refreshNewsData(force){
+  if (isGuest() || groupsLocal() || !state.auth.uid) return;
+  if (newsRefreshInFlight) return;
+  if (!force && Date.now() - lastNewsRefresh < 10000) return;
+  newsRefreshInFlight = true;
+  lastNewsRefresh = Date.now();
   try{
+    if (state.auth.role === "teacher"){
+      const snap = await fbDb.collection("teacherGroups")
+        .where("ownerUid", "==", state.auth.uid).get();
+      DB.teacherGroups = snap.docs.map(d => ({code:d.id, ...d.data()}));
+      DB.teacherGroups.forEach(g => {
+        const el = document.getElementById("groupCount-" + g.code);
+        if (el) el.textContent = groupMemberUids(g).length;
+      });
+      return;
+    }
+    if (state.auth.role !== "student") return;
     const snap = await fbDb.collection("teacherGroups")
       .where("members", "array-contains", state.auth.uid).get();
     DB.myGroups = snap.docs.map(d => ({code:d.id, ...d.data()}));
-    syncTeacherNews(false, false, true);
-  }catch(e){ console.warn("refresh groups for news", e); }
+    let setsOk = false, lessonsOk = false;
+    try{
+      const copies = [];
+      for (const g of DB.myGroups){
+        const cs = await fbDb.collection("teacherGroups").doc(g.code)
+          .collection("sharedSets").get();
+        cs.docs.forEach(d => copies.push({id:d.id, ...d.data()}));
+      }
+      const allSnap = await fbDb.collection("sharedSetsAll").get();
+      allSnap.docs.forEach(d => copies.push({id:d.id, ...d.data()}));
+      DB.sharedSets = dedupeSharedSets(copies);
+      seedSharedSrs();
+      setsOk = true;
+    }catch(e){ console.warn("refresh shared sets", e); }
+    try{
+      const lessonCopies = [];
+      for (const g of DB.myGroups){
+        const cs = await fbDb.collection("teacherGroups").doc(g.code)
+          .collection("sharedLessons").get();
+        cs.docs.forEach(d =>
+          lessonCopies.push({id:d.id, ...d.data()}));
+      }
+      const allLessonsSnap =
+        await fbDb.collection("sharedLessonsAll").get();
+      allLessonsSnap.docs.forEach(d =>
+        lessonCopies.push({id:d.id, ...d.data()}));
+      DB.sharedLessons = dedupeSharedLessons(lessonCopies);
+      lessonsOk = true;
+    }catch(e){ console.warn("refresh shared lessons", e); }
+    syncTeacherNews(setsOk, lessonsOk, true);
+  }catch(e){ console.warn("refresh news data", e); }
+  finally{ newsRefreshInFlight = false; }
 }
-/* Returning to the page refreshes the badge too, so a session
-   announced while the student was away rings without a reload. */
-["focus", "pageshow"].forEach(ev => window.addEventListener(ev, () => {
-  refreshMyGroupsForNews().then(() => {
-    if (state.auth.role === "student") renderChrome();
+function refreshNewsAndChrome(force){
+  const unread = () =>
+    teacherNewsItems().filter(it => !it.seen).length;
+  const before = unread();
+  return refreshNewsData(force).then(() => {
+    if (!isGuest() && unread() !== before) renderChrome();
   });
-}));
+}
+setInterval(() => {
+  if (document.visibilityState === "visible")
+    refreshNewsAndChrome();
+}, 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible")
+    refreshNewsAndChrome();
+});
+["focus", "pageshow"].forEach(ev =>
+  window.addEventListener(ev, () => refreshNewsAndChrome()));
+/* Short day + time in the page language (group messages). */
+function fmtNewsDateTime(ms){
+  return new Date(ms).toLocaleString(
+    LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB" : "ja-JP",
+    { day:"numeric", month:"numeric",
+      hour:"2-digit", minute:"2-digit" });
+}
+/* Tapping a group message opens it in full and marks it read; it
+   stays on the bell list as read for 30 days. No replies. */
+function openMessageNews(item){
+  markTeacherNewsSeen("message", item.id);
+  renderChrome();
+  openModal('<button class="iconbtn close" data-close aria-label="' +
+    t("close") + '">✕</button>' +
+    '<p style="margin:0 0 8px"><span class="newslabel ' +
+      'news-message-label">' + esc(t("teacherNewsMessage")) +
+      "</span></p>" +
+    "<h3>" + esc(item.groupName) + "</h3>" +
+    '<p class="sub">' + esc(fmtNewsDateTime(item.at)) + "</p>" +
+    '<p class="newsmsgtext">' + esc(item.text) + "</p>" +
+    '<div class="grid2"><button class="btn ghost" id="newsBackBtn">' +
+      t("backToNews") + '</button>' +
+    '<button class="btn" data-close>' + t("close") +
+      "</button></div>");
+  bindClose();
+  $("#newsBackBtn").addEventListener("click", openTeacherNews);
+}
 async function openTeacherNews(){
-  await refreshMyGroupsForNews(true);
+  await refreshNewsData(true);
   renderChrome();
   const items = teacherNewsItems();
   /* Each kind has its own colour, icon and label, so a student can
-     tell a live session from a question set and a lesson material
-     at a glance — colour is never the only cue. */
+     tell a live session from a group message, a question set and a
+     lesson material at a glance — colour is never the only cue. */
   const NEWS_KINDS = {
     session:{ icon:ICONS.play,  label:"teacherNewsSession" },
+    message:{ icon:ICONS.chat,  label:"teacherNewsMessage" },
     set:    { icon:ICONS.cards, label:"teacherNewsSet" },
     lesson: { icon:ICONS.book,  label:"teacherNewsMaterial" }
   };
   /* A planned session shows its planned day/time, never the time
-     the teacher created or updated it. */
+     the teacher created or updated it. A message shows when the
+     teacher sent it. */
   const newsDate = it => !it.at ? "" : esc(it.kind === "session"
     ? formatSessionWhen(it.at)
+    : it.kind === "message" ? fmtNewsDateTime(it.at)
     : new Date(it.at).toLocaleDateString(
         LANG === "pl" ? "pl-PL" : LANG === "en" ? "en-GB" : "ja-JP"));
   const newsSub = it => it.kind === "session"
       ? (it.scheduledAt ? t("sessionTapDetails")
                         : t("teacherNewsJoin"))
+    : it.kind === "message" ? it.groupName
     : it.kind === "lesson" ? t("teacherNewsMaterialSub")
     : it.words ? it.words + " " + t("wordsCount") : "";
   openModal('<button class="iconbtn close" data-close aria-label="' +
@@ -18082,6 +18330,12 @@ async function openTeacherNews(){
         if (item.scheduledAt || item.videoUrl)
           openSessionScreen(item);
         else enterSessionFromNews(item);
+        return;
+      }
+      if (kind === "message"){
+        const item = items.find(it => it.kind === "message" &&
+                                      it.id === id);
+        if (item) openMessageNews(item);
         return;
       }
       markTeacherNewsSeen(kind, id);
@@ -18186,17 +18440,7 @@ function calendarSessionItems(){
    bell does, so a lesson planned while the page was open shows up
    without a reload. */
 async function refreshGroupsForCalendar(){
-  if (state.auth.role === "student"){
-    await refreshMyGroupsForNews(true);
-    return;
-  }
-  if (state.auth.role !== "teacher" || groupsLocal() ||
-      !state.auth.uid) return;
-  try{
-    const snap = await fbDb.collection("teacherGroups")
-      .where("ownerUid", "==", state.auth.uid).get();
-    DB.teacherGroups = snap.docs.map(d => ({code:d.id, ...d.data()}));
-  }catch(e){ console.warn("refresh teacher groups for calendar", e); }
+  await refreshNewsData(true);
 }
 let calendarMonth = null;   /* Date at the 1st of the shown month */
 const calDayKey = ms => {
@@ -18619,6 +18863,41 @@ async function announceSessionToGroup(session, prev, fresh){
     console.warn("announce session to group", e);
     return false;
   }
+}
+/* Send a teacher message to a group: appended to the capped
+   messages list on the group document itself, which members read
+   and the owner writes — the same place and rules as the session
+   announcement, so students find it in the bell (WIADOMOŚĆ) with
+   no new collection. The fresh document is read first, so a
+   message sent from another device is not overwritten. Preview
+   mode mirrors the same field on the local group. Returns the
+   message, or null when the text is empty / the group is gone;
+   a failed write throws, so the teacher sees the error. */
+async function sendGroupMessage(code, rawText){
+  const text = String(rawText || "").trim()
+    .slice(0, GROUP_MESSAGE_MAX_LEN);
+  if (!text) return null;
+  const msg = {
+    id: Date.now().toString(36) + "-" +
+        Math.random().toString(36).slice(2, 8),
+    text, at: Date.now(), ownerUid: state.auth.uid || "" };
+  let messages;
+  if (groupsLocal()){
+    const g = DB.localGroups[code];
+    if (!g) return null;
+    messages = planGroupMessages(g.messages, msg);
+    g.messages = messages;
+  } else {
+    const ref = fbDb.collection("teacherGroups").doc(code);
+    const doc = await ref.get();
+    if (!doc.exists) return null;
+    messages = planGroupMessages(doc.data().messages, msg);
+    await ref.update({ messages,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+  }
+  const g = DB.teacherGroups.find(x => x.code === code);
+  if (g) g.messages = messages;
+  return msg;
 }
 /* Planned-session screen (bell tap / home card): planned day/time,
    group, [Add to calendar] and [Join the session]. Opening it
