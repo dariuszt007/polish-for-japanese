@@ -897,7 +897,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.19";
+const BUILD_VERSION = "2026-12-22.20";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1015,6 +1015,7 @@ ja:{
   teacherIdErr:"先生IDにひらがなは使えません。",
   studentPin:"生徒用PIN（数字のみ）", pinHint:"4〜6桁の数字", pinErr:"PINは4〜6桁の数字で入力してください。",
   generatePin:"PINを生成", createSet:"カスタム単語セットを作成", setName:"セット名",
+  pickSetName:"既存の名前から選ぶ（自由入力も可）", thematicSetNames:"テーマ別セット", mySetNames:"自分のセット",
   addRow:"行を追加", saveSet:"セットを保存", setSaved:"セットを保存しました。すべてのモードに表示されます。",
   selectSets:"使うセットを選ぶ（1つ・複数・すべて）", selectAll:"すべて選択",
   order:"出題順", orderCreation:"作成順", orderRandom:"ランダム",
@@ -1455,6 +1456,7 @@ en:{
   teacherIdErr:"Teacher ID cannot contain hiragana.",
   studentPin:"Student PIN (numbers only)", pinHint:"4–6 digits", pinErr:"PIN must be 4–6 digits.",
   generatePin:"Generate PIN", createSet:"Create a custom word set", setName:"Set name",
+  pickSetName:"Or pick an existing name (or type your own above)", thematicSetNames:"Thematic sets", mySetNames:"My sets",
   addRow:"Add row", saveSet:"Save set", setSaved:"Set saved. It now appears in every mode.",
   selectSets:"Choose sets (one, several, or all)", selectAll:"Select all",
   order:"Question order", orderCreation:"Creation order", orderRandom:"Random",
@@ -1895,6 +1897,7 @@ pl:{
   teacherIdErr:"ID nauczyciela nie może zawierać hiragany.",
   studentPin:"PIN ucznia (tylko cyfry)", pinHint:"4–6 cyfr", pinErr:"PIN musi mieć 4–6 cyfr.",
   generatePin:"Generuj PIN", createSet:"Utwórz własny zestaw słów", setName:"Nazwa zestawu",
+  pickSetName:"Albo wybierz istniejącą nazwę (możesz też wpisać własną powyżej)", thematicSetNames:"Zestawy tematyczne", mySetNames:"Moje zestawy",
   addRow:"Dodaj wiersz", saveSet:"Zapisz zestaw", setSaved:"Zestaw zapisany. Pojawia się we wszystkich trybach.",
   selectSets:"Wybierz zestawy (jeden, kilka lub wszystkie)", selectAll:"Wybierz wszystkie",
   order:"Kolejność pytań", orderCreation:"Kolejność tworzenia", orderRandom:"Losowa",
@@ -14607,11 +14610,34 @@ function renderTeacher(){
     '<div id="sessionOut" style="margin-top:20px"></div>';
 
   const setDraft = th.setDraft || { name:"", rows:[] };
+  /* Existing names the teacher can reuse for the new set: the site's
+     thematic sets and their own sets. Tapping a chip only fills the name
+     field; the set still saves as a separate teacher set with that name,
+     and typing a name by hand keeps working as before. */
+  const thematicNames = DB.publicSets.map(s => setName(s));
+  const ownSetNames = [...new Set(DB.teacherSets.map(s => setName(s))
+    .filter(n => n && !thematicNames.some(m =>
+      m.trim().toLowerCase() === n.trim().toLowerCase())))];
+  const nameChip = name =>
+    '<button type="button" class="chip' +
+    (setDraft.name.trim() === name ? " active" : "") +
+    '" data-set-name="' + esc(name) + '">' + esc(name) + "</button>";
+  const existingNamesHtml =
+    '<label class="flabel">' + t("pickSetName") + "</label>" +
+    '<p class="sub" style="margin:0">' + t("thematicSetNames") + "</p>" +
+    '<div class="chiprow" style="margin:6px 0 0">' +
+      thematicNames.map(nameChip).join("") + "</div>" +
+    (ownSetNames.length
+      ? '<p class="sub" style="margin:10px 0 0">' + t("mySetNames") + "</p>" +
+        '<div class="chiprow" style="margin:6px 0 0">' +
+          ownSetNames.map(nameChip).join("") + "</div>"
+      : "");
   const setsHtml =
     "<h2>" + t("createSet") + "</h2>" +
     '<div class="card"><label class="flabel" style="margin-top:0">' + t("setName") + "</label>" +
       '<input class="field" id="customSetName" aria-label="' + t("setName") +
         '" value="' + esc(setDraft.name) + '">' +
+      existingNamesHtml +
       '<div class="wordrows" id="wordRows" style="margin-top:14px"></div>' +
       '<p class="err" id="customErr"></p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
@@ -14684,6 +14710,21 @@ function renderTeacher(){
     const draftRows = setDraft.rows.length
       ? setDraft.rows : [{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""},{pl:"",ja:"",kana:""}];
     draftRows.forEach(addRow);
+    /* Tapping an existing-name chip fills the name field; typing by hand
+       clears the highlight unless it matches a chip exactly. */
+    const nameInput = $("#customSetName");
+    const syncNameChips = () =>
+      $$("#view-teacher [data-set-name]").forEach(c =>
+        c.classList.toggle("active",
+          c.dataset.setName === nameInput.value.trim()));
+    $$("#view-teacher [data-set-name]").forEach(c =>
+      c.addEventListener("click", () => {
+        nameInput.value = c.dataset.setName;
+        $("#customErr").textContent = "";
+        syncNameChips();
+        nameInput.focus();
+      }));
+    nameInput.addEventListener("input", syncNameChips);
     $("#addRowBtn").addEventListener("click", () => addRow());
     $("#saveSetBtn").addEventListener("click", async () => {
       const name = $("#customSetName").value.trim();
