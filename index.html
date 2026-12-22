@@ -153,6 +153,14 @@ h2 .more{margin-left:auto;font-size:13px;color:var(--blue);font-weight:800;paddi
 .filtergroup .chiprow{margin:8px 0 6px}
 .grouphead{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:900;color:var(--ink);margin:18px 0 2px}
 .grouphead::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}
+.themegroup{margin:8px 0}
+.themegrouphead{display:flex;align-items:center;gap:8px;width:100%;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;font-weight:900;font-size:15.5px;color:var(--ink);min-height:50px;text-align:left}
+.themegrouphead .chipcount{margin-left:0}
+.themegrouparr{margin-left:auto;font-size:15px;font-weight:900;color:var(--ink)}
+.themegroup .chiprow{margin:8px 0 4px}
+.sortrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.sortlabel{font-weight:900;color:var(--ink);font-size:14.5px;margin-right:2px}
+.sortrow .chip{min-height:40px;padding:7px 16px}
 @media(prefers-color-scheme:dark){.chip.active{background:var(--purple);border-color:var(--purple)}}
 .field{width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;font-size:16px}
 .field:focus{border-color:var(--blue);outline:none}
@@ -888,7 +896,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.14";
+const BUILD_VERSION = "2026-12-22.15";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -969,6 +977,8 @@ ja:{
   achievements:"実績", vocabTitle:"単語帳", vocabSub:"テーマ別の公開セットは、すべてのモードで使えます。",
   searchVocab:"単語を検索（ポーランド語・日本語・カタカナ）", all:"すべて", myOnly:"マイ単語",
   filterLevelGroup:"レッスンのレベル", filterThemeGroup:"テーマ別セット",
+  themeGroupLife:"生活のテーマ", themeGroupFamilies:"語族（言葉の家族）", themeGroupSpecial:"類義語・反対語・コロケーション",
+  sortLabel:"並び替え", sortDifficulty:"難易度",
   addWord:"単語を追加", addWordTitle:"新しい単語を追加", polishWord:"ポーランド語", japaneseMeaning:"日本語の意味",
   addWordLoginMsg:"自分の単語を追加するにはログインしてください",
   addWordLoginSub:"追加した単語はアカウントに保存されるので、ページを閉じても消えず、どの端末でも使えます。",
@@ -1405,6 +1415,8 @@ en:{
   achievements:"Achievements", vocabTitle:"Vocabulary", vocabSub:"Public theme sets are available in every mode.",
   searchVocab:"Search words (Polish, Japanese, katakana)", all:"All", myOnly:"My words",
   filterLevelGroup:"Level (lessons)", filterThemeGroup:"Themes (sets)",
+  themeGroupLife:"Life topics", themeGroupFamilies:"Word families", themeGroupSpecial:"Synonyms, antonyms, collocations",
+  sortLabel:"Sort", sortDifficulty:"Difficulty",
   addWord:"Add a word", addWordTitle:"Add a new word", polishWord:"Polish word", japaneseMeaning:"Japanese meaning",
   addWordLoginMsg:"Log in to add your own words",
   addWordLoginSub:"Your own words are saved to your account, so they will not disappear when you close the page and will be available on every device.",
@@ -1841,6 +1853,8 @@ pl:{
   achievements:"Osiągnięcia", vocabTitle:"Słownictwo", vocabSub:"Publiczne zestawy tematyczne działają we wszystkich trybach.",
   searchVocab:"Szukaj słów (polski, japoński, katakana)", all:"Wszystkie", myOnly:"Moje słowa",
   filterLevelGroup:"Poziom (lekcje)", filterThemeGroup:"Tematy (zestawy)",
+  themeGroupLife:"Tematy życia", themeGroupFamilies:"Rodziny wyrazów", themeGroupSpecial:"Synonimy, antonimy, kolokacje",
+  sortLabel:"Sortowanie", sortDifficulty:"Trudność",
   addWord:"Dodaj słowo", addWordTitle:"Dodaj nowe słowo", polishWord:"Polskie słowo", japaneseMeaning:"Znaczenie po japońsku",
   addWordLoginMsg:"Zaloguj się, aby dodawać własne słowa",
   addWordLoginSub:"Własne słowa zapisują się na Twoim koncie, więc nie zginą po zamknięciu strony i będą dostępne na każdym urządzeniu.",
@@ -7321,6 +7335,7 @@ const clampSpeechRate = v => {
     Math.round(n / 0.05) * 0.05));
 };
 let speechRateTouched = false;  // changed this session before login -> wins over cloud
+let wordSortTouched = false;    // same, for the word-list sort order
 const state = {
   view: "home",
   /* role: "guest" (A0 only, no teacher panel) | "pending" (signed in,
@@ -7362,7 +7377,9 @@ const state = {
   setup: { mode:"study", setId:"all" },
   setupOpen: false,        // core-mode setup on its own screen (not under the tile grid)
   modeFrom: null,          // view a mode screen was opened from ("home"|"modes"|...)
-  settings: { speechRate: SPEECH_RATE_DEFAULT },
+  settings: { speechRate: SPEECH_RATE_DEFAULT, wordSort: null },
+  vocabThemeGroup: null,   // open collapsible theme group in Słowa (session only)
+  modesThemeGroup: null,   // open collapsible theme group in Tryby (session only)
   placement: null,         // running placement/skip test (in-memory)
   placementResult: null,   // {level, date, at, mode, target, passedAll, blocks}
   onboarding: null,        // {choice:"zero"|"test"|"skip", date, at}
@@ -8509,6 +8526,71 @@ const countBadge = n => '<span class="chipcount">' +
 const filterGroupHtml = (title, chipsHtml) =>
   '<div class="filtergroup"><h3 class="grouphead">' + esc(title) + "</h3>" +
   '<div class="chiprow">' + chipsHtml + "</div></div>";
+/* Theme sets fold into three groups so the picker stays three rows
+   tall: life topics, word families, synonyms/antonyms/collocations.
+   Teacher/shared sets (unknown ids) land in life topics. Tapping a
+   group row opens/closes it; while closed, the selected set still
+   shows as a single chip under its group. */
+const THEME_GROUPS = [
+  { id:"life",     key:"themeGroupLife",
+    test: s => !/^rodziny-/.test(s.id) &&
+               !["synonimy","antonimy","kolokacje"].includes(s.id) },
+  { id:"families", key:"themeGroupFamilies",
+    test: s => /^rodziny-/.test(s.id) },
+  { id:"special",  key:"themeGroupSpecial",
+    test: s => ["synonimy","antonimy","kolokacje"].includes(s.id) },
+];
+function themeGroupsHtml(sets, selectedId, openGroupId, chipHtml){
+  const rows = THEME_GROUPS.map(g => {
+    const inGroup = sets.filter(g.test);
+    if (!inGroup.length) return "";
+    const open = openGroupId === g.id;
+    const selected = inGroup.find(s => s.id === selectedId);
+    return '<div class="themegroup">' +
+      '<button class="themegrouphead" data-theme-group="' + g.id +
+        '" aria-expanded="' + open + '"><span>' + esc(t(g.key)) + "</span>" +
+        countBadge(inGroup.length) +
+        '<span class="themegrouparr">' + (open ? "▾" : "▸") + "</span></button>" +
+      (open
+        ? '<div class="chiprow">' + inGroup.map(chipHtml).join("") + "</div>"
+        : selected
+          ? '<div class="chiprow">' + chipHtml(selected) + "</div>"
+          : "") +
+      "</div>";
+  }).join("");
+  return '<div class="filtergroup"><h3 class="grouphead">' +
+    esc(t("filterThemeGroup")) + "</h3>" + rows + "</div>";
+}
+/* Word-list sorting: A-Z (Polish alphabet) or by difficulty — word
+   length plus Polish special letters/clusters (szcz, sz, cz, dż, rz,
+   ch, ą, ż, ł...) and multi-word phrases count as harder. The choice
+   is saved on the account (settings.wordSort); tapping the active
+   button again returns to the set's own order. */
+function wordDifficulty(pl){
+  const s = String(pl || "").toLowerCase();
+  let score = s.replace(/[^a-ząćęłńóśźż]/g, "").length;
+  score += (s.match(/szcz/g) || []).length * 3;
+  score += (s.match(/sz|cz|dż|dź|rz|ch/g) || []).length * 1.5;
+  score += (s.match(/[ąćęłńóśźż]/g) || []).length * 1.2;
+  score += (s.match(/\s+/g) || []).length * 2;
+  return score;
+}
+function sortWords(words){
+  const mode = state.settings.wordSort;
+  if (mode !== "alpha" && mode !== "difficulty") return words;
+  const byAlpha = (a, b) => a.pl.localeCompare(b.pl, "pl");
+  return words.slice().sort(mode === "alpha" ? byAlpha
+    : (a, b) => wordDifficulty(a.pl) - wordDifficulty(b.pl) || byAlpha(a, b));
+}
+function sortRowHtml(){
+  const mode = state.settings.wordSort;
+  const btn = (id, label) =>
+    '<button class="chip' + (mode === id ? " active" : "") +
+    '" data-sort="' + id + '" aria-pressed="' + (mode === id) + '">' +
+    esc(label) + "</button>";
+  return '<div class="sortrow"><span class="sortlabel">' + esc(t("sortLabel")) +
+    "</span>" + btn("alpha", "A–Z") + btn("difficulty", t("sortDifficulty")) + "</div>";
+}
 function renderVocab(){
   const q = state.vocabQuery.trim().toLowerCase();
   const filterLevel = ["a0","a1","a2","b1","b2","c1","c2"].includes(state.vocabFilter)
@@ -8523,6 +8605,7 @@ function renderVocab(){
   const seenPl = new Set();
   words = words.filter(w => { const k = w.pl.toLowerCase();
     if (seenPl.has(k)) return false; seenPl.add(k); return true; });
+  words = sortWords(words);
   const totalWords = words.length;
   const shownWords = words.slice(0, state.vocabLimit);
   const levelCounts = {};
@@ -8533,21 +8616,23 @@ function renderVocab(){
   const levelChips = [{id:"all",label:t("all"),count:visibleWords().length},
     {id:"my",label:t("myOnly"),count:state.myVocab.size},
     levelChip("A0"),levelChip("A1"),levelChip("A2"),levelChip("B1"),levelChip("B2"),levelChip("C1"),levelChip("C2")];
-  const themeChips = DB.publicSets.concat(DB.sharedSets).map(s =>
-    ({id:s.id, label:setName(s), count:s.words.length}));
   const chipBtn = c =>
     '<button class="chip' + (state.vocabFilter===c.id?" active":"") + '" data-filter="' + c.id + '">' +
     esc(c.label) + countBadge(c.count) + "</button>";
+  const themeChipBtn = set => chipBtn(
+    {id:set.id, label:setName(set), count:set.words.length});
   $("#view-vocab").innerHTML =
     "<h1>" + t("vocabTitle") + '</h1><p class="sub">' + t("vocabSub") + "</p>" +
     '<input class="field" id="vocabSearch" aria-label="' + t("searchVocab") + '" type="search" placeholder="' + t("searchVocab") +
       '" value="' + esc(state.vocabQuery) + '">' +
     filterGroupHtml(t("filterLevelGroup"), levelChips.map(chipBtn).join("")) +
-    filterGroupHtml(t("filterThemeGroup"), themeChips.map(chipBtn).join("")) +
+    themeGroupsHtml(DB.publicSets.concat(DB.sharedSets), state.vocabFilter,
+      state.vocabThemeGroup, themeChipBtn) +
     (filterLocked
       ? lockCardHtml(filterLevel)
       : shownWords.length
-      ? '<div class="wordgrid">' + shownWords.map(wordCard).join("") + "</div>" +
+      ? sortRowHtml() +
+        '<div class="wordgrid">' + shownWords.map(wordCard).join("") + "</div>" +
         (totalWords > shownWords.length
           ? '<div style="text-align:center;margin-top:18px"><button class="btn ghost" id="vocabMoreBtn">' +
             t("seeAll") + "（" + shownWords.length + " / " + totalWords + "）</button></div>" : "")
@@ -8561,8 +8646,22 @@ function renderVocab(){
     const pos = search.selectionStart; renderVocab();
     const s2 = $("#vocabSearch"); s2.focus(); s2.setSelectionRange(pos, pos);
   });
+  $$("#view-vocab [data-theme-group]").forEach(b => b.addEventListener("click", () => {
+    const g = b.dataset.themeGroup;
+    state.vocabThemeGroup = state.vocabThemeGroup === g ? null : g;
+    renderVocab();
+  }));
   $$("#view-vocab [data-filter]").forEach(b => b.addEventListener("click", () => {
-    state.vocabFilter = b.dataset.filter; state.vocabLimit = 60; renderVocab();
+    state.vocabFilter = b.dataset.filter; state.vocabLimit = 60;
+    state.vocabThemeGroup = null;   // fold shut; selected set stays visible
+    renderVocab();
+  }));
+  $$("#view-vocab [data-sort]").forEach(b => b.addEventListener("click", () => {
+    const mode = b.dataset.sort;
+    state.settings.wordSort = state.settings.wordSort === mode ? null : mode;
+    wordSortTouched = true;
+    if (state.auth.uid) saveProgress(true);
+    renderVocab();
   }));
   const moreBtn = $("#vocabMoreBtn");
   if (moreBtn) moreBtn.addEventListener("click", () => { state.vocabLimit += 120; renderVocab(); });
@@ -8751,10 +8850,10 @@ function renderModes(){
       (modeLevelSoftLocked(lv) ? " softlocked" : "") +
       '" data-level-set="' + lv + '">' + lv + modeLevelLockIcon(lv) +
       countBadge(counts[lv.toLowerCase()] || 0) + "</button>").join("");
-  const themeSetChips = allSets().map(s =>
+  const themeChipBtn = s =>
     '<button class="chip' + (state.setup.setId===s.id?" active":"") +
     '" data-set="' + s.id + '">' + esc(setName(s)) + countBadge(s.words.length) +
-    "</button>").join("");
+    "</button>";
   $("#view-modes").innerHTML =
     modeBackHtml() +
     "<h1>" + t(m.key) + "</h1>" +
@@ -8762,12 +8861,20 @@ function renderModes(){
     "<h2>" + t("chooseSet") + "</h2>" +
     filterGroupHtml(t("filterLevelGroup"), levelChips) +
     modeSoftLockNoteHtml() +
-    filterGroupHtml(t("filterThemeGroup"), themeSetChips) +
+    themeGroupsHtml(allSets(), state.setup.setId, state.modesThemeGroup,
+      themeChipBtn) +
     '<button class="btn block ' + m.btn + '" id="startModeBtn" style="margin-top:10px">' +
       t(m.key) + " · " + t("start") + "</button>";
   bindModeBack($("#view-modes"));
+  $$("#view-modes [data-theme-group]").forEach(b => b.addEventListener("click", () => {
+    const g = b.dataset.themeGroup;
+    state.modesThemeGroup = state.modesThemeGroup === g ? null : g;
+    renderModes();
+  }));
   $$("#view-modes [data-set]").forEach(b => b.addEventListener("click", () => {
-    state.setup.setId = b.dataset.set; renderModes();
+    state.setup.setId = b.dataset.set;
+    state.modesThemeGroup = null;   // fold shut; selected set stays visible
+    renderModes();
   }));
   $$("#view-modes [data-level-set]").forEach(b => b.addEventListener("click", () => {
     const lv = b.dataset.levelSet;
@@ -17734,7 +17841,9 @@ function serializeProgress(){
     savedWords: Array.from(state.myVocab),
     customWords: state.customWords,
     srs, stats: state.stats,
-    settings: { speechRate: clampSpeechRate(state.settings.speechRate) },
+    settings: { speechRate: clampSpeechRate(state.settings.speechRate),
+                wordSort: ["alpha","difficulty"].includes(state.settings.wordSort)
+                  ? state.settings.wordSort : null },
     placement: state.placementResult || null,
     onboarding: state.onboarding || null,
     startLevel: state.startLevel || null,
@@ -17819,6 +17928,9 @@ function applyUserData(data, fbUser, userDocOk){
   if (!speechRateTouched && data.settings &&
       Number.isFinite(Number(data.settings.speechRate)))
     state.settings.speechRate = clampSpeechRate(data.settings.speechRate);
+  if (!wordSortTouched && data.settings &&
+      ["alpha","difficulty"].includes(data.settings.wordSort))
+    state.settings.wordSort = data.settings.wordSort;
   if (data.stats) for (const k of Object.keys(state.stats))
     state.stats[k] = Math.max(state.stats[k] || 0, data.stats[k] || 0);
   if (data.srs) for (const [id, e] of Object.entries(data.srs)){
@@ -18495,8 +18607,11 @@ function resetSessionState(){
   state.vocabFilter = "all"; state.vocabQuery = ""; state.grammarQuery = "";
   state.setup = { mode:"study", setId:"all" };
   state.setupOpen = false; state.modeFrom = null;
-  state.settings = { speechRate: SPEECH_RATE_DEFAULT };
+  state.settings = { speechRate: SPEECH_RATE_DEFAULT, wordSort: null };
   speechRateTouched = false;
+  wordSortTouched = false;
+  state.vocabThemeGroup = null;
+  state.modesThemeGroup = null;
   state.teacher = { id:"", pin:"",
     selected:new Set(DB.publicSets.map(s => s.id)),
     selectedMaterials:new Set(),
