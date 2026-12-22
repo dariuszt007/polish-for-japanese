@@ -922,7 +922,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-22.26";
+const BUILD_VERSION = "2026-12-23.1";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -7629,7 +7629,8 @@ function hasProgressBeyondA0(){
   if (state.startLevel && state.startLevel !== "A0") return true;
   if (state.startUnit && !String(state.startUnit).startsWith("A0-"))
     return true;
-  return !!state.placementResult;
+  return !!(state.placementResult &&
+    state.placementResult.level !== "A0");
 }
 function unitTitleOf(u){
   return LANG === "pl" ? u.titlePl
@@ -13906,8 +13907,17 @@ const PLACE_LEVEL_INFO = {
        ja:"文体・レジスター・イディオム・皮肉・専門分野の言語まで、ほぼ母語話者のようにポーランド語を使いこなせます。",
        en:"You use Polish almost like a native speaker: style, register, idioms, irony and specialised varieties pose no difficulty." }
 };
+/* Levels a skip check test covers: the levels below the target.
+   Starting at A1 tests A0 (vocabulary drawn from the A0 lessons —
+   A0 has no exam bank); A2 and above test A1..level below, as
+   before. Inside A0 there is nothing below, so no test. */
+function placeSkipLevels(target){
+  if (target === "A1") return ["A0"];
+  const idx = placeIdx(target);
+  return idx > 0 ? PLACE_LEVELS.slice(0, idx) : [];
+}
 function placeSkippedLabel(target){
-  const below = PLACE_LEVELS.slice(0, placeIdx(target));
+  const below = placeSkipLevels(target);
   return below.length === 1 ? below[0] : below[0] + "–" + below[below.length - 1];
 }
 function placeDateLabel(iso){
@@ -13987,7 +13997,7 @@ function newPlacement(mode, targetLevel, targetUnit){
   return { phase:"intro", mode, targetLevel:targetLevel || null,
     targetUnit:targetUnit || null,
     levels: mode === "skip"
-      ? PLACE_LEVELS.slice(0, placeIdx(targetLevel))
+      ? placeSkipLevels(targetLevel)
       : PLACE_LEVELS.slice(),
     levelIdx:0, block:[], qIdx:0, selected:null, tiebreak:false,
     blockCorrect:0, tieCorrect:0, usedIds:new Set(), blocks:{},
@@ -14081,9 +14091,9 @@ function placeFinish(P, failedLevel){
 /* Start learning from a level: earlier lessons/units are marked as
    completed (and stay available), the path points at this level. */
 function startFromLevel(level){
-  const idx = placeIdx(level);
+  const idx = LEVEL_ORDER.indexOf(level);
   DB.levels.forEach(L => {
-    if (placeIdx(L.level) < idx) L.units.forEach(u => {
+    if (LEVEL_ORDER.indexOf(L.level) < idx) L.units.forEach(u => {
       state.completedUnits.add(u.id);
       u.lessons.forEach(l => state.completedLessons.add(l.id));
     });
@@ -14219,10 +14229,13 @@ function openPlacementLock(){
    learning start from that place: earlier units/lessons are marked
    completed but stay available, and the chosen unit anchors
    "continue learning". Teacher sees the same dialog for units ahead
-   and can choose without the test. Inside A1 there is no level
-   below to test, so only the no-test start is offered. Guests never
-   see the dialog: A1 opens directly, higher levels show the login
-   lock as before. */
+   and can choose without the test. One rule for every level: a unit
+   ahead of the current position shows the dialog — from A0, an A1
+   unit offers the check test of the A0 material, like A2 and above
+   test the levels below. Only inside A0 is there no test (nothing
+   below it), so only the no-test start is offered there. Guests
+   never see the dialog: A0 opens directly, higher levels show the
+   login lock as before. */
 function unitOrderIndex(unitId){
   let idx = 0;
   for (const L of DB.levels) for (const u of L.units){
@@ -14239,16 +14252,16 @@ function openStartChoice(unitId){
      lessons directly, no dialog. A level header passes its first
      unit, so it follows the same rule. */
   if (state.completedUnits.has(u.id) ||
-      unitOrderIndex(u.id) <= unitOrderIndex(currentUnit().id) ||
-      (u.level === "A1" && currentUnit().level === "A0")){
+      unitOrderIndex(u.id) <= unitOrderIndex(currentUnit().id)){
     openUnit(u.id); return;
   }
   const place = placeLabel(u);
-  const canTest = placeIdx(u.level) > 0;
+  const skipLevels = placeSkipLevels(u.level);
+  const canTest = skipLevels.length > 0;
   const body = canTest
     ? t("placeChoiceBody").replace("{place}", place)
         .replace(/\{skipped\}/g, placeSkippedLabel(u.level))
-        .replace("{n}", placeIdx(u.level))
+        .replace("{n}", skipLevels.length)
     : t("placeChoiceBodyNoTest").replace("{place}", place);
   openModal('<button class="iconbtn close" data-close aria-label="' +
     t("close") + '">✕</button>' +
@@ -18792,7 +18805,8 @@ function applyUserData(data, fbUser, userDocOk){
   state.user.nickname = cloudNick || sessionNick ||
     (fbUser && fbUser.displayName) ||
     (fbUser && fbUser.email ? fbUser.email.split("@")[0] : t("guest"));
-  if (data.placement && PLACE_LEVELS.includes(data.placement.level))
+  if (data.placement && (PLACE_LEVELS.includes(data.placement.level) ||
+      data.placement.level === "A0"))
     state.placementResult = data.placement;
   if (data.onboarding && data.onboarding.choice)
     state.onboarding = data.onboarding;
