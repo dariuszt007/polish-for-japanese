@@ -91,12 +91,18 @@ input[type="checkbox"]{min-height:0}
 .calnavbtn:hover{color:var(--blue)}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .caldow{text-align:center;font-size:12px;font-weight:900;color:var(--muted);padding:4px 0}
-.calday{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;font-weight:800;font-size:15px;color:var(--ink);background:var(--card2);min-height:0;padding:0}
-.calday.blank{background:none}
-.calday.lesson{background:var(--purple);color:#fff;cursor:pointer}
+.calday{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;font-weight:800;font-size:15px;color:var(--ink);background:var(--card2);min-height:0;padding:0;cursor:pointer}
+.calday.blank{background:none;cursor:default}
+.calday.lesson{background:var(--purple);color:#fff}
 .calday.today{box-shadow:inset 0 0 0 3px var(--red)}
-.calcount{position:absolute;top:3px;right:4px;font-size:10.5px;font-weight:900;background:#fff;color:var(--purple-d);border-radius:999px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px;line-height:1}
-.callist{display:grid;gap:12px;margin-top:18px}
+.calday.selected{box-shadow:inset 0 0 0 3px var(--navy);font-weight:900}
+.calday.lesson.selected{box-shadow:inset 0 0 0 3px #fff}
+.calday.today.selected{box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 6px var(--navy)}
+.calday.lesson.today.selected{box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 6px #fff}
+@media(prefers-color-scheme:dark){.calday.selected{box-shadow:inset 0 0 0 3px #fff}.calday.today.selected{box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 6px #fff}}
+.calcount{position:absolute;top:3px;right:3px;font-size:11px;font-weight:900;background:var(--red);color:#fff;border:2px solid var(--card);border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px;line-height:1}
+.calselday{font-weight:900;font-size:15.5px;margin:18px 0 0;text-transform:capitalize}
+.callist{display:grid;gap:12px;margin-top:12px}
 .callist .sessioncard{padding:16px}
 #accountSettingsBtn svg,#guestSettingsBtn svg,.sessionbtns .btn svg{width:20px;height:20px;flex:none}
 .ratehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
@@ -968,7 +974,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.9";
+const BUILD_VERSION = "2026-12-23.10";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1176,6 +1182,7 @@ ja:{
   upcomingSession:"次のセッション", addToCalendar:"カレンダーに追加",
   lessonCalendar:"レッスンカレンダー", calendarEmpty:"予定されているレッスンはありません。",
   calendarPrevMonth:"前の月", calendarNextMonth:"次の月", calendarToday:"今日",
+  calendarDayEmpty:"この日はレッスンがありません。",
   sessionVideo:"ビデオ通話",
   sessionVideoHint:"任意で会議のリンク（Zoom・Google Meet・Teams）を追加できます。生徒にはセッション画面と次のセッションのカードに大きな「ビデオ通話に参加」ボタンが表示され、リンクとパスワードはカレンダーの予定にも入ります。",
   sessionVideoUrl:"ビデオ通話のリンク",
@@ -1658,6 +1665,7 @@ en:{
   upcomingSession:"Upcoming session", addToCalendar:"Add to calendar",
   lessonCalendar:"Lesson calendar", calendarEmpty:"No lessons scheduled.",
   calendarPrevMonth:"Previous month", calendarNextMonth:"Next month", calendarToday:"Today",
+  calendarDayEmpty:"No lessons on this day.",
   sessionVideo:"Video call",
   sessionVideoHint:"Optionally add a meeting link (Zoom, Google Meet, Teams). Students get a big \"Join the video call\" button on the session screen and the upcoming-session card, and the link and password also go into their calendar event.",
   sessionVideoUrl:"Video call link",
@@ -2140,6 +2148,7 @@ pl:{
   upcomingSession:"Nadchodząca sesja", addToCalendar:"Dodaj do kalendarza",
   lessonCalendar:"Kalendarz lekcji", calendarEmpty:"Brak zaplanowanych lekcji.",
   calendarPrevMonth:"Poprzedni miesiąc", calendarNextMonth:"Następny miesiąc", calendarToday:"Dziś",
+  calendarDayEmpty:"Brak lekcji tego dnia.",
   sessionVideo:"Rozmowa wideo",
   sessionVideoHint:"Opcjonalnie dodaj link do spotkania (Zoom, Google Meet, Teams). Uczeń zobaczy duży przycisk „Dołącz do rozmowy wideo” na ekranie sesji i na karcie nadchodzącej sesji, a link i hasło trafią też do wydarzenia w jego kalendarzu.",
   sessionVideoUrl:"Link do rozmowy wideo",
@@ -19011,8 +19020,12 @@ function bindUpcomingSessions(root){
    guests (and anyone without a planned lesson) get the empty note.
    A group document carries every planned lesson of the group, so
    two lessons on the same day (same group or not) list as two
-   cards sorted by time; the month grid marks the day and badges
-   the count. */
+   cards sorted by time; the month grid marks lesson days purple,
+   today with a red outline, and a day with several sessions with
+   a small red count in its corner. Only the selected day's
+   sessions list under the grid: today is selected on open, and
+   tapping any day selects it (an empty day shows the no-lessons
+   note for that day). */
 function calendarSessionItems(){
   const role = state.auth.role;
   if (role !== "student" && role !== "teacher") return [];
@@ -19029,6 +19042,7 @@ async function refreshGroupsForCalendar(){
   await refreshNewsData(true);
 }
 let calendarMonth = null;   /* Date at the 1st of the shown month */
+let calendarSelectedDay = null;   /* calDayKey of the selected day */
 const calDayKey = ms => {
   const d = new Date(ms);
   return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
@@ -19036,12 +19050,12 @@ const calDayKey = ms => {
 async function openLessonCalendar(){
   await refreshGroupsForCalendar();
   renderChrome();
-  const items = calendarSessionItems();
   const now = new Date();
-  /* Open on the month of the first planned lesson when it is not
-     this month, so its marked day is visible at once. */
-  const first = items.length ? new Date(items[0].scheduledAt) : now;
-  calendarMonth = new Date(first.getFullYear(), first.getMonth(), 1);
+  /* Open on the current month with today selected: today's
+     sessions (if any) show under the grid at once, otherwise the
+     no-lessons note for today. */
+  calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  calendarSelectedDay = calDayKey(now.getTime());
   renderLessonCalendar();
 }
 function renderLessonCalendar(){
@@ -19069,22 +19083,30 @@ function renderLessonCalendar(){
     const key = year + "-" + (month + 1) + "-" + day;
     const dayItems = byDay[key] || [];
     const cls = "calday" + (dayItems.length ? " lesson" : "") +
-      (key === todayKey ? " today" : "");
+      (key === todayKey ? " today" : "") +
+      (key === calendarSelectedDay ? " selected" : "");
     const label = new Date(year, month, day)
       .toLocaleDateString(locale,
         {weekday:"long", day:"numeric", month:"long", year:"numeric"}) +
       (key === todayKey ? " (" + t("calendarToday") + ")" : "") +
       (dayItems.length ? " · " + dayItems.map(it => it.title)
         .join(", ") : "");
-    grid += dayItems.length
-      ? '<button type="button" class="' + cls + '" data-cal-day="' +
-        key + '" aria-label="' + esc(label) + '">' + day +
-        (dayItems.length > 1 ? '<span class="calcount">' +
-          dayItems.length + "</span>" : "") + "</button>"
-      : '<span class="' + cls + '" aria-label="' + esc(label) +
-        '">' + day + "</span>";
+    grid += '<button type="button" class="' + cls +
+      '" data-cal-day="' + key + '" aria-pressed="' +
+      (key === calendarSelectedDay) + '" aria-label="' +
+      esc(label) + '">' + day +
+      (dayItems.length > 1 ? '<span class="calcount">' +
+        dayItems.length + "</span>" : "") + "</button>";
   }
   const isTeacher = state.auth.role === "teacher";
+  const selectedItems = byDay[calendarSelectedDay] || [];
+  const selParts = (calendarSelectedDay || todayKey).split("-")
+    .map(Number);
+  const selectedLabel = new Date(selParts[0], selParts[1] - 1,
+      selParts[2]).toLocaleDateString(locale,
+      {weekday:"long", day:"numeric", month:"long", year:"numeric"}) +
+    (calendarSelectedDay === todayKey
+      ? " (" + t("calendarToday") + ")" : "");
   openModal('<button class="iconbtn close" data-close aria-label="' +
     t("close") + '">✕</button>' +
     "<h3>" + t("lessonCalendar") + "</h3>" +
@@ -19097,10 +19119,11 @@ function renderLessonCalendar(){
       'aria-label="' + esc(t("calendarNextMonth")) + '">›</button>' +
     "</div>" +
     '<div class="calgrid">' + grid + "</div>" +
-    (items.length
-      ? '<div class="callist">' + items.map(it =>
-          '<div class="card sessioncard" data-cal-card="' +
-            calDayKey(it.scheduledAt) + '">' +
+    (calendarSelectedDay
+      ? '<p class="calselday">' + esc(selectedLabel) + "</p>" +
+        (selectedItems.length
+        ? '<div class="callist">' + selectedItems.map(it =>
+          '<div class="card sessioncard">' +
           '<p class="sessiongroup">' + esc(it.title) + "</p>" +
           '<p class="sessionwhen">' +
             esc(formatSessionWhen(it.scheduledAt)) + "</p>" +
@@ -19117,24 +19140,31 @@ function renderLessonCalendar(){
             ? '<button class="btn" data-cal-join="' + esc(it.id) +
               '">' + ICONS.play + t("joinSession") + "</button>" : "") +
           "</div></div>").join("") + "</div>"
-      : '<p class="sub" style="margin:18px 0 0">' +
-        t("calendarEmpty") + "</p>"));
+        : '<p class="sub" style="margin:10px 0 0">' +
+          t("calendarDayEmpty") + "</p>")
+      : ""));
   bindClose();
+  /* Changing month clears the selection: that month's sessions
+     show only after tapping a day in it. */
   $("#calPrevBtn").addEventListener("click", () => {
     calendarMonth = new Date(year, month - 1, 1);
+    calendarSelectedDay = null;
     renderLessonCalendar();
   });
   $("#calNextBtn").addEventListener("click", () => {
     calendarMonth = new Date(year, month + 1, 1);
+    calendarSelectedDay = null;
     renderLessonCalendar();
   });
-  /* Tapping a marked day scrolls to that day's first lesson card. */
+  /* Tapping a day selects it: only that day's sessions list
+     under the grid (or the no-lessons note for that day). */
   $$("#sheet [data-cal-day]").forEach(b =>
     b.addEventListener("click", () => {
-      const card = $('#sheet [data-cal-card="' + b.dataset.calDay +
-        '"]');
-      if (card) card.scrollIntoView({behavior:"smooth",
-        block:"center"});
+      calendarSelectedDay = b.dataset.calDay;
+      renderLessonCalendar();
+      const again = $('#sheet [data-cal-day="' +
+        calendarSelectedDay + '"]');
+      if (again) again.focus({preventScroll:true});
     }));
   bindSessionVideoCopy($("#sheet"), id => calendarSessionItems()
     .find(it => it.id === id));
