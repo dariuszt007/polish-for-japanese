@@ -997,7 +997,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-23.24";
+const BUILD_VERSION = "2026-12-26.1";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1438,6 +1438,14 @@ ja:{
   placeQuestionOf:"{cur} / {tot} 問目", placeTiebreak:"追加問題",
   placeQuit:"テストをやめる", placeQuitTitle:"テストを中断しますか？",
   placeQuitMsg:"中断したテストの結果は保存されません。ホーム画面やモードタブからいつでも再開できます。",
+  placeRule5:"テストはいつでも中断できます。アカウントに保存され、7日以内なら同じ問題からつづけられます。別の端末でも大丈夫です。",
+  placeResumeTitle:"中断したテストがあります",
+  placeResumePassed:"合格したレベル：{passed}",
+  placeResumeNone:"まだ合格したレベルはありません",
+  placeResumeNow:"現在：{level}ブロック、{cur} / {tot} 問目",
+  placeResumeBtn:"テストをつづける", placeRestartBtn:"最初からやり直す",
+  placeResumeNote:"中断したテストは7日間アカウントに保存され、別の端末でもつづけられます。結果は目安です。",
+  placeQuitMsgResume:"テストはアカウントに保存されます。7日以内なら、この問題からつづけられます。別の端末でも大丈夫です。",
   placeQuitYes:"はい、中断する", placeKeepGoing:"テストをつづける",
   placeKindGrammar:"文法", placeKindVocab:"単語", placeKindReading:"読解", placeKindListening:"リスニング",
   placeInstrGrammar:"正しい形・言葉を選んでください。",
@@ -1959,6 +1967,14 @@ en:{
   placeQuestionOf:"Question {cur} of {tot}", placeTiebreak:"Extra questions",
   placeQuit:"Stop the test", placeQuitTitle:"Stop the test?",
   placeQuitMsg:"A stopped test does not save a result. You can come back to it any time from the home screen or the Modes tab.",
+  placeRule5:"You can stop at any time — the test is saved to your account and for 7 days you can continue from the same question, also on another device.",
+  placeResumeTitle:"You have a test in progress",
+  placeResumePassed:"Passed levels: {passed}",
+  placeResumeNone:"No level passed yet",
+  placeResumeNow:"Now: block {level}, question {cur} of {tot}",
+  placeResumeBtn:"Continue the test", placeRestartBtn:"Start over",
+  placeResumeNote:"The unfinished test is saved to your account for 7 days — you can finish it on another device too. The test only advises.",
+  placeQuitMsgResume:"The test will be saved to your account. You can come back and continue from this question within 7 days, also on another device.",
   placeQuitYes:"Yes, stop", placeKeepGoing:"Keep going",
   placeKindGrammar:"Grammar", placeKindVocab:"Vocabulary", placeKindReading:"Reading", placeKindListening:"Listening",
   placeInstrGrammar:"Choose the correct form or word.",
@@ -2480,6 +2496,14 @@ pl:{
   placeQuestionOf:"Pytanie {cur} z {tot}", placeTiebreak:"Pytania dodatkowe",
   placeQuit:"Przerwij test", placeQuitTitle:"Przerwać test?",
   placeQuitMsg:"Przerwany test nie zapisze wyniku. Możesz wrócić do niego w każdej chwili ze strony głównej lub zakładki Tryby.",
+  placeRule5:"Możesz przerwać test w każdej chwili — zapisze się na Twoim koncie i przez 7 dni możesz kontynuować od tego samego pytania, także na innym urządzeniu.",
+  placeResumeTitle:"Masz przerwany test",
+  placeResumePassed:"Zaliczone poziomy: {passed}",
+  placeResumeNone:"Żaden poziom jeszcze niezaliczony",
+  placeResumeNow:"Teraz: blok {level}, pytanie {cur} z {tot}",
+  placeResumeBtn:"Kontynuuj test", placeRestartBtn:"Zacznij od nowa",
+  placeResumeNote:"Przerwany test jest zapisany na Twoim koncie przez 7 dni — możesz dokończyć go także na innym urządzeniu. Test tylko doradza.",
+  placeQuitMsgResume:"Test zapisze się na Twoim koncie. Możesz wrócić i kontynuować od tego pytania przez 7 dni, także na innym urządzeniu.",
   placeQuitYes:"Tak, przerwij", placeKeepGoing:"Kontynuuj test",
   placeKindGrammar:"Gramatyka", placeKindVocab:"Słownictwo", placeKindReading:"Czytanie", placeKindListening:"Słuchanie",
   placeInstrGrammar:"Wybierz poprawną formę lub słowo.",
@@ -8121,6 +8145,8 @@ const state = {
   modesThemeGroup: null,   // open collapsible theme group in Tryby (session only)
   placement: null,         // running placement/skip test (in-memory)
   placementResult: null,   // {level, date, at, mode, target, passedAll, blocks}
+  placementDraft: null,    // unfinished placement/skip test, resumable 7 days
+  placementDraftLoaded: false, // account draft read OK (else never overwrite it)
   onboarding: null,        // {choice:"zero"|"test"|"skip", date, at}
   startLevel: null,        // chosen start level (path anchor)
   startUnit: null,         // chosen start unit id, e.g. "B1-U6" (mid-level start)
@@ -8902,6 +8928,8 @@ function enterStudentPreview(session){
     finalTests: clonePlain(state.finalTests),
     stats: { ...state.stats }, settings: { ...state.settings },
     placementResult: clonePlain(state.placementResult),
+    placementDraft: clonePlain(state.placementDraft),
+    placementDraftLoaded: state.placementDraftLoaded,
     onboarding: clonePlain(state.onboarding),
     startLevel: state.startLevel, startUnit: state.startUnit,
     teacherNews: clonePlain(state.teacherNews),
@@ -8934,6 +8962,7 @@ function enterStudentPreview(session){
     writingTasks:0, conversationScenarios:0, examTests:0,
     examPassed:0 };
   state.placementResult = null; state.onboarding = null;
+  state.placementDraft = null; state.placementDraftLoaded = true;
   state.startLevel = null; state.startUnit = null;
   state.teacherNews = { seen:{}, initSets:true, initLessons:true,
                         loaded:true };
@@ -8981,6 +9010,8 @@ function exitStudentPreview(){
   state.finalTest = null;
   state.stats = snap.stats; state.settings = snap.settings;
   state.placementResult = snap.placementResult;
+  state.placementDraft = snap.placementDraft || null;
+  state.placementDraftLoaded = !!snap.placementDraftLoaded;
   state.onboarding = snap.onboarding;
   state.startLevel = snap.startLevel; state.startUnit = snap.startUnit;
   state.teacherNews = snap.teacherNews;
@@ -15612,7 +15643,13 @@ function renderExamResult(){
    mistake never ends the test. No time limit, no correct answers
    shown during the test. Logged-in only (student/teacher); the
    result, the welcome-screen choice and the chosen start level
-   persist in Firestore users/{uid} (no localStorage). The test only
+   persist in Firestore users/{uid} (no localStorage). An unfinished
+   test also persists there (placementDraft, saved after every
+   answer): the learner can stop, close the page or switch device
+   and continue from the same question within 7 days of the last
+   answer, with the levels passed so far shown on the home/Modes
+   card and on the resume screen; starting over discards the draft.
+   The test only
    advises: after a failed skip test the learner may still start
    from the chosen higher level. Opening lessons out of curiosity
    never triggers the test and nothing is blocked. The path itself
@@ -15873,9 +15910,139 @@ function newPlacement(mode, targetLevel, targetUnit){
       : PLACE_LEVELS.slice(),
     levelIdx:0, block:[], qIdx:0, selected:null, text:"", tiebreak:false,
     blockCorrect:0, tieCorrect:0, blockTotal:0, listeningDialogue:null,
-    usedIds:new Set(), blocks:{},
+    usedIds:new Set(), blocks:{}, startedAt:Date.now(),
     kindStats:{}, result:null, selectedLevel:null, playing:false };
 }
+/* ---- unfinished test: saved on the account, resumable 7 days ----
+   The whole running state is stored in users/{uid}.placementDraft
+   after every answer (and when a block is drawn or the test is
+   stopped), so closing the page or switching device loses nothing:
+   the learner continues from the same question, with the same
+   drawn block, scores and used-question set. Listening lines are
+   stored as objects — Firestore rejects arrays inside arrays.
+   A draft older than 7 days from its last answer is discarded and
+   the test starts from the beginning. Finishing or starting over
+   clears the draft. */
+const PLACE_DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
+function placeSerializeQuestion(q){
+  return { id:q.id || "", level:q.level || "", kind:q.kind,
+    prompt:q.prompt || "", promptJa:q.promptJa || null,
+    text:q.text || null,
+    options:q.options ? q.options.slice() : null,
+    answer:typeof q.answer === "number" ? q.answer : null,
+    answerText:q.answerText || null,
+    lines:q.lines ? q.lines.map(l =>
+      ({who:l[0] || "", text:l[1] || "", extra:l[2] || ""})) : null,
+    dialogue:q.dialogue || null };
+}
+function placeRestoreQuestion(q){
+  return { id:q.id, level:q.level, kind:q.kind, prompt:q.prompt || "",
+    promptJa:q.promptJa || undefined, text:q.text || undefined,
+    options:q.options || undefined,
+    answer:typeof q.answer === "number" ? q.answer : undefined,
+    answerText:q.answerText || undefined,
+    lines:q.lines ? q.lines.map(l => [l.who || "", l.text || "",
+                                      l.extra || ""]) : undefined,
+    dialogue:q.dialogue || undefined };
+}
+function placeDraftFromState(P){
+  return { v:1, mode:P.mode, targetLevel:P.targetLevel || null,
+    targetUnit:P.targetUnit || null, levels:P.levels.slice(),
+    levelIdx:P.levelIdx, block:P.block.map(placeSerializeQuestion),
+    qIdx:P.qIdx, selected:P.selected, text:P.text || "",
+    tiebreak:!!P.tiebreak, blockCorrect:P.blockCorrect,
+    tieCorrect:P.tieCorrect, blockTotal:P.blockTotal,
+    listeningDialogue:P.listeningDialogue || null,
+    usedIds:Array.from(P.usedIds), blocks:clonePlain(P.blocks),
+    kindStats:clonePlain(P.kindStats),
+    startedAt:P.startedAt || Date.now(), updatedAt:Date.now() };
+}
+function placePersistDraft(){
+  const P = state.placement;
+  if (!P || P.phase !== "question" || !P.block.length) return;
+  state.placementDraft = placeDraftFromState(P);
+  state.placementDraftLoaded = true;
+  saveProgress(true);
+}
+function placeClearDraft(){
+  state.placementDraft = null;
+  state.placementDraftLoaded = true;
+}
+function validPlaceDraft(d){
+  if (!d || typeof d !== "object") return null;
+  if (d.mode !== "full" && d.mode !== "skip") return null;
+  if (!Array.isArray(d.levels) || !d.levels.length ||
+      !d.levels.every(lv => lv === "A0" || PLACE_LEVELS.includes(lv)))
+    return null;
+  if (!Number.isInteger(d.levelIdx) || d.levelIdx < 0 ||
+      d.levelIdx >= d.levels.length) return null;
+  if (!Array.isArray(d.block) || !d.block.length ||
+      !Number.isInteger(d.qIdx) || d.qIdx < 0 ||
+      d.qIdx >= d.block.length) return null;
+  const kinds = ["grammar","vocab","reading","listening",
+                 "typing","grammarTyping"];
+  if (!d.block.every(q => q && kinds.includes(q.kind) &&
+      (q.options ? Array.isArray(q.options) &&
+                   typeof q.answer === "number"
+                 : typeof q.answerText === "string" && q.answerText)))
+    return null;
+  if (!Number.isFinite(d.updatedAt) ||
+      Date.now() - d.updatedAt > PLACE_DRAFT_TTL ||
+      d.updatedAt > Date.now() + 24 * 60 * 60 * 1000) return null;
+  return d;
+}
+/* The resumable draft, or null (an expired one is dropped here). */
+function placeCurrentDraft(){
+  const d = validPlaceDraft(state.placementDraft);
+  if (!d && state.placementDraft) state.placementDraft = null;
+  return d;
+}
+function placeDraftPassed(d){
+  return d.levels.filter(lv => d.blocks && d.blocks[lv] &&
+                               d.blocks[lv].passed);
+}
+/* "Passed levels: A1–A2 · Now: block B1, question 6 of 10" — the
+   progress so far, shown wherever continuing is offered. */
+function placeDraftInfoText(d){
+  const passed = placeDraftPassed(d);
+  const passedText = passed.length
+    ? t("placeResumePassed").replace("{passed}",
+        passed.length === 1 ? passed[0]
+          : passed[0] + "–" + passed[passed.length - 1])
+    : t("placeResumeNone");
+  const nowText = t("placeResumeNow")
+    .replace("{level}", d.levels[d.levelIdx])
+    .replace("{cur}", d.qIdx + 1).replace("{tot}", d.block.length) +
+    (d.tiebreak ? " · " + t("placeTiebreak") : "");
+  return passedText + " · " + nowText + ".";
+}
+function resumePlacementDraft(){
+  const d = placeCurrentDraft();
+  if (!d) return false;
+  if (isGuest()){ openPlacementLock(); return false; }
+  if (d.mode === "skip") state.modeFrom = null;
+  state.placement = { phase:"question", mode:d.mode,
+    targetLevel:d.targetLevel || null,
+    targetUnit:d.targetUnit || null,
+    levels:d.levels.slice(), levelIdx:d.levelIdx,
+    block:d.block.map(placeRestoreQuestion), qIdx:d.qIdx,
+    selected:typeof d.selected === "number" ? d.selected : null,
+    text:d.text || "", tiebreak:!!d.tiebreak,
+    blockCorrect:d.blockCorrect || 0, tieCorrect:d.tieCorrect || 0,
+    blockTotal:d.blockTotal || d.block.length,
+    listeningDialogue:d.listeningDialogue || null,
+    usedIds:new Set(d.usedIds || []), blocks:d.blocks || {},
+    kindStats:d.kindStats || {}, startedAt:d.startedAt || Date.now(),
+    result:null, selectedLevel:null, playing:false };
+  switchView("placement");
+  return true;
+}
+/* Stopping, closing the page or switching apps mid-test saves the
+   exact question (including a half-typed answer) on the account. */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") placePersistDraft();
+});
+window.addEventListener("pagehide", placePersistDraft);
 function placeBeginBlock(P){
   const level = P.levels[P.levelIdx];
   P.tiebreak = false; P.blockCorrect = 0; P.tieCorrect = 0;
@@ -15884,19 +16051,47 @@ function placeBeginBlock(P){
   P.block = placeDrawBlock(P, level, false);
   P.blockTotal = P.block.length;
   P.phase = "question";
+  if (state.placement === P) placePersistDraft();
 }
 function startPlacement(mode, targetLevel, targetUnit){
   if (isGuest()){ openPlacementLock(); return; }
   if (mode === "skip") state.modeFrom = null;  // quit returns to the path
+  /* An unfinished test on the account comes first: the same skip
+     test resumes straight away, anything else offers continuing it
+     (with the progress so far) or starting over. */
+  const draft = placeCurrentDraft();
+  if (draft){
+    if (mode === "skip" && draft.mode === "skip" &&
+        draft.targetLevel === (targetLevel || null) &&
+        draft.targetUnit === (targetUnit || null) &&
+        resumePlacementDraft()) return;
+    state.placement = { phase:"resume",
+      pending:{mode, targetLevel:targetLevel || null,
+               targetUnit:targetUnit || null} };
+    switchView("placement");
+    return;
+  }
   state.placement = newPlacement(mode, targetLevel, targetUnit);
   /* The skip modal already explained the check test, so it starts
      right away; the full test first shows its rules. */
   if (mode === "skip") placeBeginBlock(state.placement);
   switchView("placement");
 }
+/* Start over: the saved unfinished test is discarded and the
+   requested test begins fresh (the full test shows its rules). */
+function restartPlacement(mode, targetLevel, targetUnit){
+  placeClearDraft();
+  state.placement = newPlacement(mode, targetLevel, targetUnit);
+  if (mode === "skip") placeBeginBlock(state.placement);
+  else saveProgress(true);
+  if (state.view !== "placement") switchView("placement");
+  else { renderPlacement(); scrollTopNow(); }
+}
 function retakePlacement(){
   const P = state.placement;
-  const mode = P ? P.mode : "full", target = P ? P.targetLevel : null;
+  const mode = P && P.mode ? P.mode : "full";
+  const target = P ? P.targetLevel : null;
+  placeClearDraft();
   state.placement = newPlacement(mode, target, P ? P.targetUnit : null);
   placeBeginBlock(state.placement);
   if (state.view !== "placement") switchView("placement");
@@ -15918,7 +16113,8 @@ function placeAnswerNext(){
   else if (correct) P.blockCorrect++;
   P.selected = null; P.text = "";
   if (P.qIdx < P.block.length - 1){
-    P.qIdx++; renderPlacement(); scrollTopNow(); return;
+    P.qIdx++; placePersistDraft();
+    renderPlacement(); scrollTopNow(); return;
   }
   const level = P.levels[P.levelIdx];
   if (!P.tiebreak){
@@ -15932,6 +16128,7 @@ function placeAnswerNext(){
                          tiebreak:null, passed:false};
       P.tiebreak = true; P.tieCorrect = 0; P.qIdx = 0; P.text = "";
       P.block = placeDrawBlock(P, level, true);
+      placePersistDraft();
       renderPlacement(); scrollTopNow(); return;
     }
     P.blocks[level] = {correct:P.blockCorrect, total:P.blockTotal,
@@ -15966,6 +16163,7 @@ function placeFinish(P, failedLevel){
     at:Date.now(), mode:P.mode, target:P.targetLevel,
     targetUnit:P.targetUnit || null, passedAll, blocks:P.blocks };
   bypassModesBefore(resultLevel);
+  placeClearDraft();   // finished: nothing left to resume
   saveProgress(true);
   renderPlacement();
   scrollTopNow();
@@ -16017,6 +16215,7 @@ function startFromUnit(unitId){
 /* ---- welcome screen on the first login of a new account ---- */
 function shouldShowWelcome(){
   return !isGuest() && !state.onboarding && !state.placementResult &&
+    !placeCurrentDraft() &&
     state.user.xp === 0 && state.completedLessons.size === 0 &&
     state.completedUnits.size === 0 &&
     !new URLSearchParams(location.search).get("join");
@@ -16043,7 +16242,8 @@ function welcomeChoice(choice){
    the last result and date), where the test can still be retaken. */
 function placementCardHtml(where){
   const res = state.placementResult;
-  if (where === "home" && res) return "";
+  const draft = isGuest() ? null : placeCurrentDraft();
+  if (where === "home" && res && !draft) return "";
   if (isPending() || isRejected())
     return '<div class="card placecard"><div class="placecard-main">' +
       "<h3>" + t(isPending() ? "pendingTitle" :
@@ -16057,6 +16257,14 @@ function placementCardHtml(where){
       t("googleLogin") + '</button>' +
       '<button class="btn ghost" data-open-auth>' + t("emailLogin") +
       "</button></div>";
+  if (draft)
+    return '<div class="card placecard"><div class="placecard-main">' +
+      "<h3>" + t("placeResumeTitle") + "</h3><p>" +
+      esc(placeDraftInfoText(draft)) + " " + t("placeResumeNote") +
+      '</p></div><button class="btn purple" data-placement-resume>' +
+      t("placeResumeBtn") + "</button>" +
+      '<button class="btn ghost" data-placement-restart>' +
+      t("placeRestartBtn") + "</button></div>";
   return '<div class="card placecard"><div class="placecard-main">' +
     "<h3>" + t("placeTitle") + "</h3><p>" +
     (res ? t("placeLastResult").replace("{level}", res.level)
@@ -16073,6 +16281,18 @@ function bindPlacementCard(root, from){
       state.setupOpen = false;
       state.modeFrom = from || "modes";
       startPlacement("full", null);
+    }));
+  root.querySelectorAll("[data-placement-resume]").forEach(b =>
+    b.addEventListener("click", () => {
+      state.setupOpen = false;
+      state.modeFrom = from || "modes";
+      if (!resumePlacementDraft()) startPlacement("full", null);
+    }));
+  root.querySelectorAll("[data-placement-restart]").forEach(b =>
+    b.addEventListener("click", () => {
+      state.setupOpen = false;
+      state.modeFrom = from || "modes";
+      restartPlacement("full", null);
     }));
   root.querySelectorAll("[data-open-auth]").forEach(b =>
     b.addEventListener("click", openAuth));
@@ -16204,6 +16424,7 @@ function renderPlacement(){
   const P = state.placement, el = $("#view-placement");
   if (!P){ el.innerHTML = ""; return; }
   if (P.phase === "welcome") return renderPlaceWelcome(el);
+  if (P.phase === "resume") return renderPlaceResume(el, P);
   if (P.phase === "intro") return renderPlaceIntro(el, P);
   if (P.phase === "result") return renderPlaceResult(el, P);
   renderPlaceQuestion(el, P);
@@ -16225,6 +16446,43 @@ function renderPlaceWelcome(el){
   $$("#view-placement [data-welcome]").forEach(b =>
     b.addEventListener("click", () => welcomeChoice(b.dataset.welcome)));
 }
+/* Unfinished test on the account: progress so far, continue from
+   the same question, or discard it and start the requested test. */
+function renderPlaceResume(el, P){
+  const draft = placeCurrentDraft();
+  if (!draft){
+    const pend = P.pending || {mode:"full"};
+    restartPlacement(pend.mode, pend.targetLevel, pend.targetUnit);
+    return;
+  }
+  el.innerHTML =
+    (state.modeFrom ? modeBackHtml() : "") +
+    '<div class="placewrap"><h1>' + t("placeResumeTitle") + "</h1>" +
+    '<div class="card"><p style="margin:0 0 8px;font-weight:900;' +
+    'line-height:1.7">' + esc(placeDraftInfoText(draft)) + "</p>" +
+    '<p class="sub" style="margin:0">' + t("placeResumeNote") +
+    "</p></div>" +
+    '<div class="placebtns">' +
+    '<button class="btn purple block" id="placeResumeBtn">' +
+      t("placeResumeBtn") + "</button>" +
+    '<button class="btn ghost block" id="placeRestartBtn">' +
+      t("placeRestartBtn") + "</button>" +
+    (state.modeFrom ? "" :
+      '<button class="btn ghost block" id="placeResumeBack">' +
+        t("backHome") + "</button>") + "</div></div>";
+  $("#placeResumeBtn").addEventListener("click", () => {
+    if (!resumePlacementDraft())
+      restartPlacement(P.pending.mode, P.pending.targetLevel,
+                       P.pending.targetUnit);
+  });
+  $("#placeRestartBtn").addEventListener("click", () =>
+    restartPlacement(P.pending.mode, P.pending.targetLevel,
+                     P.pending.targetUnit));
+  bindModeBack(el);
+  const back = $("#placeResumeBack");
+  if (back) back.addEventListener("click", () =>
+    switchView(P.pending.mode === "skip" ? "path" : "home"));
+}
 function renderPlaceIntro(el, P){
   const res = state.placementResult;
   el.innerHTML =
@@ -16235,7 +16493,7 @@ function renderPlaceIntro(el, P){
       t("placeLastResult").replace("{level}", res.level)
         .replace("{date}", placeDateLabel(res.date)) + "</p>" : "") +
     '<div class="card">' +
-    [1,2,3,4].map(n => '<p class="placerule"><b>' + n + ".</b> " +
+    [1,2,3,4,5].map(n => '<p class="placerule"><b>' + n + ".</b> " +
       t("placeRule" + n) + "</p>").join("") +
     "</div>" +
     '<div class="placebtns">' +
@@ -16362,7 +16620,9 @@ function renderPlaceQuestion(el, P){
   $("#placeNextBtn").addEventListener("click", placeAnswerNext);
   $("#placeQuitBtn").addEventListener("click", () => {
     openModal("<h3>" + t("placeQuitTitle") + "</h3>" +
-      '<p class="sub">' + t("placeQuitMsg") + "</p>" +
+      '<p class="sub">' + t("placeQuitMsgResume") + "</p>" +
+      '<p class="sub" style="font-weight:900">' +
+      esc(placeDraftInfoText(placeDraftFromState(P))) + "</p>" +
       '<div class="placebtns">' +
       '<button class="btn" id="placeKeepBtn">' + t("placeKeepGoing") +
       '</button><button class="btn red" id="placeQuitYesBtn">' +
@@ -16370,6 +16630,7 @@ function renderPlaceQuestion(el, P){
     $("#placeKeepBtn").addEventListener("click", closeModal);
     $("#placeQuitYesBtn").addEventListener("click", () => {
       closeModal(); stopPlacementAudio();
+      placePersistDraft();   // resumable from this question, 7 days
       const dest = P.mode === "skip" ? "path" : (state.modeFrom || "home");
       state.setupOpen = false; state.modeFrom = null;
       switchView(dest);
@@ -22315,6 +22576,8 @@ function serializeProgress(){
                 wordSort: ["alpha","difficulty"].includes(state.settings.wordSort)
                   ? state.settings.wordSort : null },
     placement: state.placementResult || null,
+    ...(state.placementDraftLoaded
+      ? { placementDraft: state.placementDraft || null } : {}),
     onboarding: state.onboarding || null,
     startLevel: state.startLevel || null,
     startUnit: state.startUnit || null,
@@ -22457,6 +22720,13 @@ function applyUserData(data, fbUser, userDocOk){
   if (data.placement && (PLACE_LEVELS.includes(data.placement.level) ||
       data.placement.level === "A0"))
     state.placementResult = data.placement;
+  /* Unfinished placement test from the account (any device), valid
+     7 days from the last answer. Only when the document was really
+     read: a failed read must not clear the stored draft on save. */
+  if (userDocOk !== false){
+    state.placementDraft = validPlaceDraft(data.placementDraft);
+    state.placementDraftLoaded = true;
+  }
   if (data.onboarding && data.onboarding.choice)
     state.onboarding = data.onboarding;
   if (data.startLevel && (PLACE_LEVELS.includes(data.startLevel) ||
@@ -23103,6 +23373,7 @@ function resetSessionState(){
   state.currentLessonId = null;
   state.placement = null;
   state.placementResult = null;
+  state.placementDraft = null; state.placementDraftLoaded = false;
   state.onboarding = null;
   state.startLevel = null;
   state.startUnit = null;
