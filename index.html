@@ -757,6 +757,11 @@ textarea.field.groupmsgfield{min-height:76px}
 .statuspill.done{background:color-mix(in srgb,var(--green) 18%,var(--card));color:var(--green-d)}
 .statuspill.todo{background:var(--card2);color:var(--muted)}
 .privacynote{color:var(--muted);font-weight:700;font-size:13px;line-height:1.65;margin:12px 0 0}
+/* per-student advancement conditions in group progress (collapsed) */
+.condtoggle{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:0 4px 6px;cursor:pointer;color:var(--ink);font:inherit;font-weight:800;font-size:14px}
+.condtoggle .condcount{color:var(--muted);font-weight:900}
+.levelprogress.condpanel{margin:0 0 12px}
+.condpanel .condnote{color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.6;margin:0}
 </style>
 </head>
 <body>
@@ -997,7 +1002,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-26.1";
+const BUILD_VERSION = "2026-12-26.2";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1249,11 +1254,14 @@ ja:{
   materialPracticeSub:"この教材の単語をモードで練習できます。", backToMaterials:"教材一覧に戻る", backToMaterial:"教材に戻る",
   materialsNotActive:"教材機能はまだ有効ではありません。先生が新しいFirestoreルールを公開する必要があります。",
   materialWords:"語", materialLinksCount:"リンク", materialNeedGroup:"共有するグループを1つ以上選んでください。",
-  groupProgress:"グループの進捗", progressPrivacy:"グループの先生は、学習パス・XP・最終学習日と、先生の教材・セットの結果を見ることができます。他の生徒には見えません。",
+  groupProgress:"グループの進捗", progressPrivacy:"グループの先生は、学習パス・XP・最終学習日、レベル修了条件の進み具合と、先生の教材・セットの結果を見ることができます。他の生徒には見えません。",
   progressNotActive:"進捗表示はまだ有効ではありません。先生が新しいFirestoreルールを公開する必要があります。",
   progressNoData:"まだデータがありません（生徒が次にログインすると表示されます）",
   progressLast:"最終学習", progressToday:"今日", progressYesterday:"昨日", progressDaysAgo:"{n}日前", progressNoActivity:"まだ学習記録がありません",
   progressPath:"学習パス", progressMine:"先生の教材とセット", progressSessions:"レッスンセッション（PIN／QR）",
+  progressAdvance:"レベル{level}の修了条件",
+  progressAdvanceNone:"条件のデータはまだありません（生徒が次にログインすると表示されます）",
+  progressAdvanceBypass:"事前に認定済み（レベル判定テスト／途中から開始）",
   progressDone:"完了", progressNotDone:"まだ", progressBest:"最高", progressAttempts:"{n}回挑戦",
   progressNoItems:"このグループに共有された教材・セットはまだありません。",
   progressGroupItems:"グループの教材とセット", progressDid:"完了した生徒", progressDidNot:"まだの生徒",
@@ -1778,11 +1786,14 @@ en:{
   materialPracticeSub:"Practise this material's words in a mode.", backToMaterials:"Back to materials", backToMaterial:"Back to material",
   materialsNotActive:"Materials are not active yet. The teacher must first publish the new Firestore rules.",
   materialWords:"words", materialLinksCount:"links", materialNeedGroup:"Choose at least one group to share with.",
-  groupProgress:"Group progress", progressPrivacy:"The group teacher can see your progress: learning path, XP, last activity and your results on the teacher's lessons and sets. Other students cannot see it.",
+  groupProgress:"Group progress", progressPrivacy:"The group teacher can see your progress: learning path, XP, last activity, your level advancement conditions and your results on the teacher's lessons and sets. Other students cannot see it.",
   progressNotActive:"Group progress is not active yet. The teacher must first publish the new Firestore rules.",
   progressNoData:"No data yet — it will appear after the student's next login",
   progressLast:"last active", progressToday:"today", progressYesterday:"yesterday", progressDaysAgo:"{n} days ago", progressNoActivity:"no activity yet",
   progressPath:"Learning path", progressMine:"My lessons and sets", progressSessions:"Lesson sessions (PIN/QR)",
+  progressAdvance:"Level {level} advancement conditions",
+  progressAdvanceNone:"No condition data yet — it will appear after the student's next login",
+  progressAdvanceBypass:"credited in advance (placement test or mid-level start)",
   progressDone:"Done", progressNotDone:"Not yet", progressBest:"best", progressAttempts:"attempts: {n}",
   progressNoItems:"No lesson materials or sets shared with this group yet.",
   progressGroupItems:"Group lesson materials and sets", progressDid:"Did it", progressDidNot:"Not done yet",
@@ -2307,11 +2318,14 @@ pl:{
   materialPracticeSub:"Powtórz słowa z tego materiału w wybranym trybie.", backToMaterials:"Wróć do materiałów", backToMaterial:"Wróć do materiału",
   materialsNotActive:"Materiały nie są jeszcze aktywne. Nauczyciel musi najpierw opublikować nowe reguły Firestore.",
   materialWords:"słów", materialLinksCount:"linków", materialNeedGroup:"Wybierz co najmniej jedną grupę do udostępnienia.",
-  groupProgress:"Postępy grupy", progressPrivacy:"Nauczyciel grupy widzi Twoje postępy: ścieżkę nauki, XP, ostatnią aktywność oraz wyniki jego lekcji i zestawów. Inni uczniowie ich nie widzą.",
+  groupProgress:"Postępy grupy", progressPrivacy:"Nauczyciel grupy widzi Twoje postępy: ścieżkę nauki, XP, ostatnią aktywność, warunki przejścia poziomu oraz wyniki jego lekcji i zestawów. Inni uczniowie ich nie widzą.",
   progressNotActive:"Podgląd postępów nie jest jeszcze aktywny. Nauczyciel musi najpierw opublikować nowe reguły Firestore.",
   progressNoData:"Brak danych — pojawią się po następnym zalogowaniu ucznia",
   progressLast:"ostatnio", progressToday:"dziś", progressYesterday:"wczoraj", progressDaysAgo:"{n} dni temu", progressNoActivity:"brak aktywności",
   progressPath:"Ścieżka nauki", progressMine:"Moje lekcje i zestawy", progressSessions:"Sesje na lekcji (PIN/QR)",
+  progressAdvance:"Warunki przejścia poziomu {level}",
+  progressAdvanceNone:"Brak danych o warunkach — pojawią się po następnym zalogowaniu ucznia",
+  progressAdvanceBypass:"zaliczone z góry (test sprawdzający albo start od wyższego miejsca)",
   progressDone:"Zrobione", progressNotDone:"Jeszcze nie", progressBest:"najlepszy wynik", progressAttempts:"podejść: {n}",
   progressNoItems:"Brak materiałów i zestawów udostępnionych tej grupie.",
   progressGroupItems:"Materiały i zestawy grupy", progressDid:"Zrobili", progressDidNot:"Nie zrobili",
@@ -19326,7 +19340,10 @@ async function maybeOfferGroupJoin(fromScan){
    A student who belongs to a group publishes a small summary of their
    own progress to teacherGroups/{code}/progress/{uid} — one doc per
    group they belong to: nickname, path level + current unit, completed
-   lessons, XP, streak, last study date, and results{sets,lessons}
+   lessons, XP, streak, last study date, the four advancement
+   conditions of the current level (advance: lessons, Modes points,
+   SRS review, final test — the same numbers the student sees on the
+   path), and results{sets,lessons}
    with the aggregated outcome of practising the teacher's shared sets
    and lesson materials (best %, attempts, last %). Only the group
    owner (the teacher) reads the collection; students never see each
@@ -19347,6 +19364,26 @@ function noteProgressError(e){
   if (e && e.code === "permission-denied") state.progressDenied = true;
   else console.warn("group progress", e);
 }
+/* The four advancement conditions of the student's current level,
+   flattened for the group progress doc so the teacher sees exactly
+   what the student sees on the path. Plain numbers/booleans only;
+   it rides in the same progress doc, so no Firestore rule change. */
+function advanceSummaryPayload(level){
+  const adv = levelAdvanceStats(level);
+  return { level,
+    lessonsDone: adv.lessons.done, lessonsTotal: adv.lessons.total,
+    modesPoints: adv.modes.points, modesMax: adv.modes.maxPoints,
+    modesNeed: adv.modes.needPoints, modesKinds: adv.modes.kinds,
+    modesPct: adv.modes.pct, modesComplete: adv.modes.complete,
+    srsDone: adv.srs.done, srsTotal: adv.srs.total,
+    srsNeed: adv.srs.need, srsPct: adv.srs.pct,
+    srsComplete: adv.srs.complete,
+    testPassed: adv.test.passed, testBest: adv.test.best,
+    testAttempts: adv.test.attempts,
+    testCooldownUntil: adv.test.cooldownUntil || null,
+    readyForTest: adv.readyForTest,
+    bypass: adv.modes.bypass };
+}
 function progressSummaryPayload(){
   const u = currentUnit();
   return { uid: state.auth.uid, nickname: groupMemberName(),
@@ -19354,6 +19391,7 @@ function progressSummaryPayload(){
     completedLessons: state.completedLessons.size,
     totalLessons: totalLessonsCount(),
     xp: state.user.xp, streak: effectiveStreak(),
+    advance: advanceSummaryPayload(u.level),
     lastStudyDate: state.user.lastStudyDate || null };
 }
 function publishGroupProgress(immediate){
@@ -19648,6 +19686,95 @@ function groupMemberUids(g){
   });
   return uids;
 }
+/* Advancement conditions per student, collapsed under their row so
+   the group list stays compact; expanded rows are session-only.
+   The numbers come from the student's published advance summary and
+   are sanitised like every other progress-doc field. */
+const openCondRows = new Set();
+const condCount = v => Math.max(0, Math.round(numOr0(v)));
+const condPct = v => Math.max(0, Math.min(100, Math.round(numOr0(v))));
+function advanceOf(doc){
+  return doc && doc.advance && typeof doc.advance === "object"
+    ? doc.advance : null;
+}
+function advanceMetCount(doc){
+  const a = advanceOf(doc);
+  if (!a) return null;
+  let n = 0;
+  if (condCount(a.lessonsTotal) > 0 &&
+      condCount(a.lessonsDone) >= condCount(a.lessonsTotal)) n++;
+  if (a.modesComplete === true) n++;
+  if (a.srsComplete === true) n++;
+  if (a.testPassed === true) n++;
+  return n;
+}
+function advanceConditionsHtml(doc){
+  const a = advanceOf(doc);
+  if (!a)
+    return '<div class="levelprogress condpanel"><p class="condnote">' +
+      t("progressAdvanceNone") + "</p></div>";
+  const lessonsDone = condCount(a.lessonsDone);
+  const lessonsTotal = condCount(a.lessonsTotal);
+  const lPct = lessonsTotal
+    ? condPct(lessonsDone / lessonsTotal * 100) : 0;
+  const mPoints = condCount(a.modesPoints);
+  const mNeed = condCount(a.modesNeed);
+  const mPct = mNeed ? condPct(mPoints / mNeed * 100) : 100;
+  const sDone = condCount(a.srsDone), sNeed = condCount(a.srsNeed);
+  const sPct = sNeed ? condPct(sDone / sNeed * 100) : 100;
+  const cooldown = typeof a.testCooldownUntil === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(a.testCooldownUntil)
+    ? a.testCooldownUntil : null;
+  const testLabel = a.testPassed === true
+    ? t("pathTestPassed").replace("{pct}", condCount(a.testBest))
+    : cooldown
+      ? t("pathTestCooldown")
+          .replace("{date}", placeDateLabel(cooldown))
+      : a.readyForTest === true ? t("pathTestReady") : t("pathTestWait");
+  const bypass = a.bypass === true;
+  return '<div class="levelprogress condpanel">' +
+    (bypass ? '<p class="condnote" style="margin-bottom:8px">' +
+      t("progressAdvanceBypass") + "</p>" : "") +
+    '<div class="lprow"><span>' + t("pathBarLessons") + " " +
+      lessonsDone + "/" + lessonsTotal + "</span><span>" + lPct +
+      "%</span></div>" +
+    '<div class="bar"><i style="width:' + lPct + '%"></i></div>' +
+    '<div class="lprow"><span>' + t("pathBarModes") + " " + mPoints +
+      "/" + condCount(a.modesMax) + " " + t("pathBarPoints") + " (" +
+      condPct(a.modesPct) + "%)</span><span>" +
+      (a.modesComplete === true && !bypass
+        ? t("pathModesDone") + " · " : "") +
+      t("pathBarGoal").replace("{need}", mNeed) + " · " +
+      t("pathBarKinds").replace("{n}", condCount(a.modesKinds)) +
+      "</span></div>" +
+    '<div class="bar modes"><i style="width:' + mPct + '%"></i></div>' +
+    '<div class="lprow"><span>' + t("pathBarSrs") + " " + sDone +
+      "/" + condCount(a.srsTotal) + " " + t("wordsCount") + " (" +
+      condPct(a.srsPct) + "%)</span><span>" +
+      (a.srsComplete === true && !bypass
+        ? t("pathSrsDone") + " · " : "") +
+      t("pathBarGoalSrs").replace("{need}", sNeed) + "</span></div>" +
+    '<div class="bar modes"><i style="width:' + sPct + '%"></i></div>' +
+    '<div class="lprow"><span>' + t("pathBarTest") +
+      "</span><span>" + testLabel + "</span></div></div>";
+}
+function studentConditionsHtml(g, uid, doc){
+  if (!doc) return "";
+  const key = g.code + "|" + uid;
+  const open = openCondRows.has(key);
+  const a = advanceOf(doc);
+  const level = a && LEVEL_ORDER.includes(a.level) ? a.level
+    : LEVEL_ORDER.includes(doc.pathLevel) ? doc.pathLevel : "A1";
+  const met = advanceMetCount(doc);
+  return '<button type="button" class="condtoggle" data-cond-toggle="' +
+      esc(key) + '" aria-expanded="' + open + '"><span>' +
+      t("progressAdvance").replace("{level}", level) + "</span>" +
+      (met == null ? ""
+        : '<span class="condcount">' + met + "/4</span>") +
+      '<span class="setrowchev">' + (open ? "▾" : "▸") +
+      "</span></button>" +
+    (open ? advanceConditionsHtml(doc) : "");
+}
 function groupProgressHtml(g){
   const gp = state.groupProgress;
   const docs = gp.byGroup[g.code];
@@ -19678,7 +19805,8 @@ function groupProgressHtml(g){
                 summary + "</small></button>" +
               '<button class="btn ghost small" data-remove-member="' +
                 esc(g.code) + "|" + esc(uid) + '">' + t("removeMember") +
-                "</button></div>";
+                "</button></div>" +
+              studentConditionsHtml(g, uid, doc);
           }).join("")
         : '<p class="sub" style="margin:12px 0 0">' + t("noMembers") + "</p>") +
     '<div class="proghead"><b>' + t("progressGroupItems") + "</b></div>" +
@@ -19700,6 +19828,13 @@ function groupProgressHtml(g){
         "</p>");
 }
 function bindGroupProgress(root){
+  root.querySelectorAll("[data-cond-toggle]").forEach(b =>
+    b.addEventListener("click", () => {
+      const key = b.dataset.condToggle;
+      if (openCondRows.has(key)) openCondRows.delete(key);
+      else openCondRows.add(key);
+      updateGroupProgressBoxes();
+    }));
   root.querySelectorAll("[data-student-progress]").forEach(b =>
     b.addEventListener("click", () => {
       const [code, uid] = b.dataset.studentProgress.split("|");
