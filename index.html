@@ -84,6 +84,13 @@ input[type="checkbox"]{min-height:0}
 .studentpreviewbar{display:flex;align-items:center;gap:10px;background:var(--purple);color:#fff;border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:10px;box-shadow:0 4px 0 var(--purple-d)}
 .studentpreviewbar b{flex:1;min-width:0;font-size:14px;font-weight:900;line-height:1.35}
 .studentpreviewbar button{flex:none;background:#fff;color:var(--purple-d);font-weight:900;font-size:13.5px;border-radius:10px;padding:9px 12px;min-height:40px}
+/* shown in the top bar until Firebase Auth confirms the account,
+   instead of a misleading "Guest / 0 XP" flash on reopen */
+.connectingbar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:13px 18px;box-shadow:var(--shadow)}
+.connectingbar b{font-size:15.5px;font-weight:900;color:var(--navy)}
+@media(prefers-color-scheme:dark){.connectingbar b{color:var(--ink)}}
+.connectingspin{flex:none;width:20px;height:20px;border-radius:50%;border:3px solid var(--card2);border-top-color:var(--blue);animation:connectingspin .8s linear infinite}
+@keyframes connectingspin{to{transform:rotate(360deg)}}
 /* lesson calendar (top-bar calendar icon, same sheet as bell/account) */
 .calhead{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
 .calhead b{flex:1;text-align:center;font-size:17px;font-weight:900;text-transform:capitalize}
@@ -1002,7 +1009,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-26.2";
+const BUILD_VERSION = "2026-12-27.1";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1366,7 +1373,7 @@ ja:{
   authErrProvider:"このログイン方法はまだ有効になっていません。Firebaseコンソールで有効にしてください。",
   authErrDomain:"このドメインはFirebaseで許可されていません。Authorized domainsに追加してください。",
   authErrGeneric:"ログインできませんでした。もう一度お試しください。",
-  authWorking:"ログイン中…", signedOut:"ログアウトしました", newVersionBanner:"新しいバージョンがあります。タップして更新",
+  authWorking:"ログイン中…", authConnecting:"アカウントに接続しています…", signedOut:"ログアウトしました", newVersionBanner:"新しいバージョンがあります。タップして更新",
   sessionNotFound:"このクラスセッションが見つかりませんでした。先生に新しいQRコードを確認してください。",
   studentResults:"生徒の結果", noStudentResults:"まだ結果がありません。生徒が参加すると、ここに表示されます。",
   refresh:"更新", resultsLoading:"結果を読み込み中…",
@@ -1898,7 +1905,7 @@ en:{
   authErrProvider:"This login method is not enabled yet. Enable it in the Firebase console.",
   authErrDomain:"This domain is not authorized in Firebase. Add it under Authorized domains.",
   authErrGeneric:"Could not log in. Please try again.",
-  authWorking:"Logging in…", signedOut:"Signed out", newVersionBanner:"New version — tap to refresh",
+  authWorking:"Logging in…", authConnecting:"Connecting to your account…", signedOut:"Signed out", newVersionBanner:"New version — tap to refresh",
   sessionNotFound:"This class session was not found. Ask your teacher for a new QR code.",
   studentResults:"Student results", noStudentResults:"No results yet. They will appear here when students join.",
   refresh:"Refresh", resultsLoading:"Loading results…",
@@ -2430,7 +2437,7 @@ pl:{
   authErrProvider:"Ta metoda logowania nie jest jeszcze włączona. Włącz ją w konsoli Firebase.",
   authErrDomain:"Ta domena nie jest autoryzowana w Firebase. Dodaj ją w Authorized domains.",
   authErrGeneric:"Nie udało się zalogować. Spróbuj ponownie.",
-  authWorking:"Logowanie…", signedOut:"Wylogowano", newVersionBanner:"Nowa wersja — dotknij, aby odświeżyć",
+  authWorking:"Logowanie…", authConnecting:"Łączenie z kontem…", signedOut:"Wylogowano", newVersionBanner:"Nowa wersja — dotknij, aby odświeżyć",
   sessionNotFound:"Nie znaleziono tej sesji klasowej. Poproś nauczyciela o nowy kod QR.",
   studentResults:"Wyniki uczniów", noStudentResults:"Brak wyników. Pojawią się tutaj, gdy uczniowie dołączą.",
   refresh:"Odśwież", resultsLoading:"Wczytywanie wyników…",
@@ -8259,6 +8266,12 @@ const wordsForSets = ids => ids.flatMap(id => { const s=getSet(id); return s ? s
    approves it (the change applies at the next sign-in). ---- */
 const GUEST_LIKE_ROLES = ["guest", "pending", "rejected"];
 const isGuest = () => GUEST_LIKE_ROLES.includes(state.auth.role);
+/* True from page open until Firebase Auth answers (handleAuthUser
+   sets auth.ready). While connecting, the top bar shows the
+   "Connecting to your account…" bar and no guest name / 0 XP /
+   guest banner appears — a signed-in learner reopening the page
+   must not look signed out for the first moments. */
+const authConnecting = () => !state.auth.ready;
 const isPending = () => state.auth.role === "pending";
 const isRejected = () => state.auth.role === "rejected";
 /* Adding an own word and starring a word into "My words" both need a
@@ -9071,7 +9084,11 @@ function renderChrome(){
         '<button id="exitStudentPreviewBtn">' +
         t("backToTeacher") + "</button></div>"
       : "") +
-    '<div class="toprow">' +
+    (authConnecting()
+      ? '<div class="connectingbar" role="status" aria-live="polite">' +
+        '<span class="connectingspin" aria-hidden="true"></span><b>' +
+        t("authConnecting") + "</b></div>"
+      : '<div class="toprow">' +
       '<div class="avatar">' + esc(u.nickname.slice(0,1).toUpperCase()) + '</div>' +
       '<div class="who"><b>' + esc(u.nickname) + '</b><span>' + t("level") + " " + u.level + '</span></div>' +
       '<span class="levelbadge">' + u.level + '</span>' +
@@ -9086,13 +9103,16 @@ function renderChrome(){
     '</div>' +
     '<div class="progresswrap"><div class="plabel"><span>' + lp.level + '</span><span>' +
       lp.done + "/" + lp.total + " " + t("lessons") + '</span></div>' +
-      '<div class="bar"><i style="width:' + lp.pct + '%"></i></div></div>';
+      '<div class="bar"><i style="width:' + lp.pct + '%"></i></div></div>');
   const exitPreviewBtn = $("#exitStudentPreviewBtn");
   if (exitPreviewBtn)
     exitPreviewBtn.addEventListener("click", exitStudentPreview);
-  $("#loginBtn").addEventListener("click", openAuth);
+  /* Absent while the connecting bar is up. */
+  const loginBtn = $("#loginBtn");
+  if (loginBtn) loginBtn.addEventListener("click", openAuth);
   syncTopbarH();
-  $("#calendarBtn").addEventListener("click", openLessonCalendar);
+  const calendarBtn = $("#calendarBtn");
+  if (calendarBtn) calendarBtn.addEventListener("click", openLessonCalendar);
   const bellBtn = $("#teacherNewsBtn");
   if (bellBtn) bellBtn.addEventListener("click", openTeacherNews);
 }
@@ -9181,6 +9201,9 @@ function accessBannerHtml(){
   return "";
 }
 function statusBanners(){
+  /* No guest / offline banner until Auth answers: the connecting
+     bar in the top bar covers this moment. */
+  if (authConnecting()) return "";
   let html = "";
   if (!firebaseReady())
     html += '<div class="banner"><b>' + t("firebaseOffTitle") + "</b>" +
@@ -9396,7 +9419,8 @@ function renderHome(){
                      u.lessons.find(l => l.titlePl);
   const myWords = visibleWords().filter(w => state.myVocab.has(w.id)).slice(0,4);
   $("#view-home").innerHTML =
-    "<h1>" + t("hello") + (LANG==="ja"?"、":", ") + esc(state.user.nickname) + "</h1>" +
+    "<h1>" + t("hello") + (authConnecting() ? ""
+      : (LANG==="ja"?"、":", ") + esc(state.user.nickname)) + "</h1>" +
     '<p class="sub">' + t("appSub") + " · A0–C2</p>" + statusBanners() +
 
     '<div class="hero"><div class="kicker">' + t("continueKicker") + "</div>" +
@@ -24009,6 +24033,18 @@ function initFirebase(){
       .catch(() => {});
     fbDb = firebase.firestore();
     fbAuth.onAuthStateChanged(handleAuthUser);
+    /* If Auth never answers (offline, blocked network), do not leave
+       the "Connecting to your account…" bar up forever: fall back to
+       the guest view. A late auth event still replaces it through
+       handleAuthUser. */
+    setTimeout(() => {
+      if (!state.auth.ready && !inStudentPreview()){
+        state.auth.ready = true;
+        renderChrome();
+        if (["home","path","grammar"].includes(state.view))
+          switchView(state.view);
+      }
+    }, 8000);
     loadPublicSets();
   }catch(e){
     console.warn("Firebase init", e);
