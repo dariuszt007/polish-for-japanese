@@ -67,7 +67,11 @@ input[type="checkbox"]{min-height:0}
 /* ---------- top bar ---------- */
 .topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);padding:14px 0 12px;margin-bottom:6px}
 .toprow{display:flex;align-items:center;gap:10px}
-.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
+.topspacer{flex:1;min-width:0}
+/* signed-in account button: one circle with the first letter of the
+   name at the right end of the top bar; a guest gets the labelled
+   Log in button instead (no "Guest" text, no G circle) */
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none;padding:0}
 .who{min-width:0;flex:1}
 .who b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who span{font-size:12px;color:var(--muted)}
@@ -1009,7 +1013,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-27.1";
+const BUILD_VERSION = "2026-12-27.2";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -9089,17 +9093,26 @@ function renderChrome(){
         '<span class="connectingspin" aria-hidden="true"></span><b>' +
         t("authConnecting") + "</b></div>"
       : '<div class="toprow">' +
-      '<div class="avatar">' + esc(u.nickname.slice(0,1).toUpperCase()) + '</div>' +
-      '<div class="who"><b>' + esc(u.nickname) + '</b><span>' + t("level") + " " + u.level + '</span></div>' +
       '<span class="levelbadge">' + u.level + '</span>' +
       '<span class="statpill">' + ICONS.star + u.xp + ' ' + t("xp") + '</span>' +
       '<span class="statpill">' + ICONS.flame + effectiveStreak() + '</span>' +
+      '<span class="topspacer"></span>' +
       teacherNewsBellHtml() +
       '<button class="bellbtn" id="calendarBtn" aria-label="' +
         esc(t("lessonCalendar")) + '" title="' +
         esc(t("lessonCalendar")) + '">' + ICONS.calendar + '</button>' +
-      '<button class="loginbtn" id="loginBtn">' +
-        (state.auth.role === "guest" ? t("login") : t("account")) + '</button>' +
+      /* One account control at the right end: a guest sees the
+         labelled Log in button (no "Guest" name, no G circle);
+         signed in, it is a circle with the first letter of the
+         name, opening the account sheet (name, e-mail, settings,
+         sign out) — the same openAuth as the old Konto button. */
+      (state.auth.role === "guest"
+        ? '<button class="loginbtn" id="loginBtn">' + t("login") + '</button>'
+        : '<button class="avatar" id="loginBtn" aria-label="' +
+          esc(t("account") + ": " + u.nickname) + '" title="' +
+          esc(t("account") + ": " + u.nickname) + '">' +
+          esc((u.nickname.trim().slice(0,1) || "?").toUpperCase()) +
+          '</button>') +
     '</div>' +
     '<div class="progresswrap"><div class="plabel"><span>' + lp.level + '</span><span>' +
       lp.done + "/" + lp.total + " " + t("lessons") + '</span></div>' +
