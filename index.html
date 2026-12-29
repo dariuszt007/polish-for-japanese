@@ -1032,7 +1032,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-27.5";
+const BUILD_VERSION = "2026-12-29.1";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1484,7 +1484,7 @@ ja:{
   placeResumeBtn:"テストをつづける", placeRestartBtn:"最初からやり直す",
   placeResumeNote:"中断したテストは7日間アカウントに保存され、別の端末でもつづけられます。結果は目安です。",
   placeQuitMsgResume:"テストはアカウントに保存されます。7日以内なら、この問題からつづけられます。別の端末でも大丈夫です。",
-  placeQuitYes:"はい、中断する", placeKeepGoing:"テストをつづける",
+  placeQuitYes:"中断する", placeKeepGoing:"テストをつづける",
   placeKindGrammar:"文法", placeKindVocab:"単語", placeKindReading:"読解", placeKindListening:"リスニング",
   placeInstrGrammar:"正しい形・言葉を選んでください。",
   placeInstrVocab:"この単語の意味は？",
@@ -2016,7 +2016,7 @@ en:{
   placeResumeBtn:"Continue the test", placeRestartBtn:"Start over",
   placeResumeNote:"The unfinished test is saved to your account for 7 days — you can finish it on another device too. The test only advises.",
   placeQuitMsgResume:"The test will be saved to your account. You can come back and continue from this question within 7 days, also on another device.",
-  placeQuitYes:"Yes, stop", placeKeepGoing:"Keep going",
+  placeQuitYes:"Interrupt", placeKeepGoing:"Keep going",
   placeKindGrammar:"Grammar", placeKindVocab:"Vocabulary", placeKindReading:"Reading", placeKindListening:"Listening",
   placeInstrGrammar:"Choose the correct form or word.",
   placeInstrVocab:"What does this word mean?",
@@ -2548,7 +2548,7 @@ pl:{
   placeResumeBtn:"Kontynuuj test", placeRestartBtn:"Zacznij od nowa",
   placeResumeNote:"Przerwany test jest zapisany na Twoim koncie przez 7 dni — możesz dokończyć go także na innym urządzeniu. Test tylko doradza.",
   placeQuitMsgResume:"Test zapisze się na Twoim koncie. Możesz wrócić i kontynuować od tego pytania przez 7 dni, także na innym urządzeniu.",
-  placeQuitYes:"Tak, przerwij", placeKeepGoing:"Kontynuuj test",
+  placeQuitYes:"Przerwij", placeKeepGoing:"Kontynuuj test",
   placeKindGrammar:"Gramatyka", placeKindVocab:"Słownictwo", placeKindReading:"Czytanie", placeKindListening:"Słuchanie",
   placeInstrGrammar:"Wybierz poprawną formę lub słowo.",
   placeInstrVocab:"Co znaczy to słowo?",
