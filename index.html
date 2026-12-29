@@ -533,6 +533,16 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .grammar-card h2{margin-bottom:2px}
 .lesson-illustration{margin:18px auto 4px;max-width:620px}
 .lesson-illustration img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:18px;background:#fff}
+/* Step 5 labels: HTML text pills (Polish + Japanese) pinned to the
+   exact place on each lesson diagram, with a dot and a thin line.
+   Text lives in the page, never in the generated image, so Polish
+   diacritics and Japanese are always correct. */
+.lesson-illustration .ill-wrap{position:relative;container-type:inline-size}
+.lesson-illustration .ill-line{position:absolute;height:2px;background:rgba(20,33,61,.75);transform-origin:0 50%;z-index:2;pointer-events:none}
+.lesson-illustration .ill-dot{position:absolute;width:9px;height:9px;border-radius:50%;background:#d62828;border:2px solid #fff;box-shadow:0 0 0 1px rgba(20,33,61,.5);transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+.lesson-illustration .ill-tag{position:absolute;transform:translate(-50%,-50%);z-index:4;background:rgba(255,255,255,.95);border:1.5px solid rgba(20,40,80,.55);border-radius:999px;padding:.18em .65em;text-align:center;line-height:1.3;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.2);color:#14213d;font-size:12px;font-size:clamp(10.5px,3.4cqw,15px);pointer-events:none}
+.lesson-illustration .ill-tag b{display:block;font-weight:900}
+.lesson-illustration .ill-tag span{display:block;font-size:.88em;font-weight:700;color:#465064}
 .lesson-illustration figcaption{margin-top:10px;text-align:center;line-height:1.65}
 .lesson-illustration .ill-pl{display:block;font-weight:900;color:var(--ink);font-size:15.5px}
 .lesson-illustration .ill-ja,.lesson-illustration .ill-en{display:block;color:var(--muted);font-weight:700;font-size:14.5px}
@@ -1095,7 +1105,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-30.5";
+const BUILD_VERSION = "2026-12-30.6";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -12149,12 +12159,72 @@ const LESSON_ILLUSTRATIONS = {
     en: "The body: head, arms and hands, belly and legs."
   }
 };
+/* Educational illustration labels, step 5 (approved 2026-12-30):
+   learning labels as HTML text exactly at the place they name, in
+   Polish and Japanese, with a dot on the feature and a thin line
+   to the pill. No text inside the generated image, so no letter
+   errors are possible. Every position below was checked visually
+   against the actual diagram; only places that are certain are
+   labelled. The map diagram has no shop, post office or station
+   building, so it labels the route directions of its lesson
+   (prosto, w lewo, w prawo) plus park, most and rzeka instead of
+   guessing buildings. On the body diagram ząb, plecy and serce
+   are not visible from the front, so they are not labelled.
+   Entry: [Polish, Japanese, dot x%, dot y%, pill x%, pill y%].
+   Diagrams are square, so percent x and y share one scale. */
+const LESSON_ILLUSTRATION_LABELS = {
+  "A0-U2-L4": [
+    ["czerwony","赤い",15,67,15,59],["niebieski","青い",30,67,30,75],
+    ["zielony","緑の",45,67,45,59],["żółty","黄色い",60,67,60,75],
+    ["czarny","黒い",75,67,75,59],["biały","白い",91,67,89,75]
+  ],
+  "A1-U3-L3": [
+    ["dzień","昼",17,24,17,43],["noc","夜",79,24,79,43],
+    ["godzina","時間",50,50,50,82]
+  ],
+  "A2-U6-L4": [
+    ["Idę do szkoły","学校へ行きます",42,40,36,26],
+    ["Wracam ze szkoły","学校から帰ります",40,75,36,63]
+  ],
+  "A2-U8-L2": [
+    ["na stole","テーブルの上",27,32,17,8],
+    ["pod stołem","テーブルの下",74,44,72,10],
+    ["obok krzesła","椅子のそば",36,82,20,55],
+    ["w pudełku","箱の中",72,70,74,54]
+  ],
+  "A2-U8-L1": [
+    ["kuchnia","台所",31,17,31,33],["łazienka","浴室",79,18,73,35],
+    ["sypialnia","寝室",22,76,39,61],["salon","居間",86,71,67,52]
+  ],
+  "A2-U6-L5": [
+    ["park","公園",25,18,25,9],["prosto","まっすぐ",52,31,36,31],
+    ["w lewo","左へ",11,57,22,50],["w prawo","右へ",56,60,57,69],
+    ["most","橋",79,65,79,56],["rzeka","川",62,88,62,80]
+  ],
+  "A2-U7-L1": [
+    ["głowa","頭",42,15,17,13],["oko","目",44,27,15,27],
+    ["ucho","耳",36,30,15,40],["nos","鼻",50,32,85,27],
+    ["usta","口",50,37,85,40],["ręka","手",25,59,13,59],
+    ["brzuch","お腹",50,54,86,54],["noga","脚",57,79,85,79]
+  ]
+};
 function lessonIllustrationHtml(lessonId){
   const ill = LESSON_ILLUSTRATIONS[lessonId];
   if (!ill) return "";
   const alt = LANG === "pl" ? ill.pl : LANG === "en" ? ill.en : ill.ja;
-  return '<figure class="lesson-illustration"><img src="' + ill.src +
+  const labels = (LESSON_ILLUSTRATION_LABELS[lessonId] || []).map(function(l){
+    const dx = l[4] - l[2], dy = l[5] - l[3];
+    const len = Math.sqrt(dx * dx + dy * dy);
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    return '<span class="ill-line" aria-hidden="true" style="left:' + l[2] + "%;top:" + l[3] +
+      "%;width:" + len.toFixed(2) + "%;transform:rotate(" + ang.toFixed(1) + 'deg)"></span>' +
+      '<span class="ill-dot" aria-hidden="true" style="left:' + l[2] + "%;top:" + l[3] + '%"></span>' +
+      '<span class="ill-tag" style="left:' + l[4] + "%;top:" + l[5] + '%"><b lang="pl">' +
+      esc(l[0]) + '</b><span lang="ja">' + esc(l[1]) + "</span></span>";
+  }).join("");
+  return '<figure class="lesson-illustration"><div class="ill-wrap"><img src="' + ill.src +
     '" alt="' + esc(alt) + '" width="480" height="480" loading="lazy" decoding="async">' +
+    labels + "</div>" +
     "<figcaption>" +
     '<span class="ill-pl" lang="pl">' + esc(ill.pl) + "</span>" +
     '<span class="ill-ja" lang="ja">' + esc(ill.ja) + "</span>" +
