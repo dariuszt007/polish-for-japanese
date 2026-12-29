@@ -710,6 +710,30 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .blockrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:11px 15px;margin:9px 0;background:var(--card);flex-wrap:wrap}
 .blockrow b{font-family:Sora}
 .blockrow .bscore{margin-left:auto;font-weight:800;color:var(--muted)}
+.placereview{margin-top:22px;text-align:left}
+.placereview>h2{margin:0 0 6px}
+.placereview-summary{color:var(--muted);font-weight:800;line-height:1.6;margin:0 0 14px}
+.placereview-block{margin:22px 0 10px;font-size:19px}
+.placereview-tie{margin:16px 0 8px;color:var(--purple);font-size:15px}
+.placereview-card{margin:10px 0;padding:16px}
+.placereview-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.placereview-head .mark{font-size:20px;line-height:1}
+.placereview-head b{font-family:Sora}
+.placereview-head .kind{margin-left:auto;color:var(--purple);font-weight:900;font-size:12.5px;background:color-mix(in srgb,var(--purple) 12%,var(--card));border-radius:99px;padding:4px 11px}
+.placereview-q{font-size:17px;font-weight:800;line-height:1.65;margin:8px 0;overflow-wrap:anywhere}
+.placereview-read{line-height:1.8;margin:0 0 12px;overflow-wrap:anywhere}
+.placereview-answers{display:grid;gap:8px;margin-top:12px}
+.placereview-answer{border:2px solid var(--line);border-radius:13px;padding:10px 13px;line-height:1.55;overflow-wrap:anywhere}
+.placereview-answer small{display:block;color:var(--muted);font-weight:900;margin-bottom:2px}
+.placereview-answer.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--card))}
+.placereview-answer.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.placereview-explain{margin-top:12px;background:var(--card2);border-radius:13px;padding:12px 14px;line-height:1.75;font-weight:700;overflow-wrap:anywhere}
+.placereview-explain small{display:block;color:var(--muted);font-weight:900;margin-bottom:3px}
+.placereview-transcript{display:grid;gap:8px;margin-top:10px}
+.placereview-line{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.placereview-line b{font-size:12.5px;color:var(--muted)}
+.placereview-line p{margin:2px 0;line-height:1.6;overflow-wrap:anywhere}
+.placereview-line .ja{color:var(--muted);font-size:14px}
 /* teacher lesson materials */
 textarea.field{resize:vertical;line-height:1.65;min-height:120px}
 .linkeditrow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px}
@@ -1032,7 +1056,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-29.1";
+const BUILD_VERSION = "2026-12-30.1";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1509,6 +1533,19 @@ ja:{
   placeRetake:"もう一度テストする",
   placeBlocksTitle:"ブロックごとの結果", placePassed:"合格", placeNotPassed:"不合格",
   placeTiebreakScore:"追加問題 {correct}/{total}",
+  placeReviewBtn:"答えを見る", placeReviewMyBtn:"自分の答えを見る",
+  placeReviewTitle:"答え合わせ", placeReviewSummary:"{correct} / {total} 問正解",
+  placeReviewBlock:"{level} ブロック", placeYourAnswer:"あなたの答え",
+  placeReviewCorrect:"正解", placeReviewWrong:"不正解",
+  placeExplanation:"解説", placeTranscript:"音声のスクリプト",
+  placeReviewHide:"答えを閉じる", placeReviewBack:"戻る",
+  placeReviewTopic:"関連レッスン", placeReviewExample:"例",
+  placeExplainVocab:"「{word}」は「{meaning}」という意味です。例：{example}（{exampleJa}）",
+  placeExplainTyping:"正解は「{word}」です。意味は「{meaning}」です。例：{example}（{exampleJa}）",
+  placeExplainGrammar:"正解は「{answer}」です。{sentence}",
+  placeExplainReading:"本文にはこう書かれています：「{sentence}」",
+  placeExplainListening:"音声ではこう言っています：「{sentence}」",
+  placeExplainGeneric:"正解は「{answer}」です。",
   placeStartedToast:"{level}レベルから学習を始めます。それ以前のレッスンは完了として記録され、いつでも見直せます。",
   placeStartedA1Toast:"A1レベルから始めます。がんばってください！",
   placeStartedA0Toast:"A0レベルから始めます。がんばってください！",
@@ -2041,6 +2078,19 @@ en:{
   placeRetake:"Take the test again",
   placeBlocksTitle:"Block results", placePassed:"passed", placeNotPassed:"not passed",
   placeTiebreakScore:"extra questions {correct}/{total}",
+  placeReviewBtn:"See answers", placeReviewMyBtn:"See my answers",
+  placeReviewTitle:"Answer review", placeReviewSummary:"{correct} of {total} correct",
+  placeReviewBlock:"Block {level}", placeYourAnswer:"Your answer",
+  placeReviewCorrect:"Correct", placeReviewWrong:"Incorrect",
+  placeExplanation:"Explanation", placeTranscript:"Recording transcript",
+  placeReviewHide:"Hide answers", placeReviewBack:"Back",
+  placeReviewTopic:"Related lesson", placeReviewExample:"Example",
+  placeExplainVocab:"“{word}” means “{meaning}”. Example: {example}",
+  placeExplainTyping:"The correct word is “{word}”, meaning “{meaning}”. Example: {example}",
+  placeExplainGrammar:"The correct form is “{answer}”. {sentence}",
+  placeExplainReading:"The text says: “{sentence}”",
+  placeExplainListening:"In the recording you can hear: “{sentence}”",
+  placeExplainGeneric:"The correct answer is “{answer}”.",
   placeStartedToast:"You are starting at level {level}. Earlier lessons are marked as completed and remain available.",
   placeStartedA1Toast:"You are starting at level A1. Good luck!",
   placeStartedA0Toast:"You are starting at level A0. Good luck!",
@@ -2573,6 +2623,19 @@ pl:{
   placeRetake:"Zrób test jeszcze raz",
   placeBlocksTitle:"Wynik bloków", placePassed:"zaliczony", placeNotPassed:"niezaliczony",
   placeTiebreakScore:"dogrywka {correct}/{total}",
+  placeReviewBtn:"Zobacz odpowiedzi", placeReviewMyBtn:"Zobacz moje odpowiedzi",
+  placeReviewTitle:"Przegląd odpowiedzi", placeReviewSummary:"Poprawnych: {correct} z {total}",
+  placeReviewBlock:"Blok {level}", placeYourAnswer:"Twoja odpowiedź",
+  placeReviewCorrect:"Poprawna", placeReviewWrong:"Błędna",
+  placeExplanation:"Wyjaśnienie", placeTranscript:"Tekst nagrania",
+  placeReviewHide:"Ukryj odpowiedzi", placeReviewBack:"Wróć",
+  placeReviewTopic:"Powiązana lekcja", placeReviewExample:"Przykład",
+  placeExplainVocab:"„{word}” znaczy „{meaning}”. Przykład: {example}",
+  placeExplainTyping:"Poprawne słowo to „{word}”, czyli „{meaning}”. Przykład: {example}",
+  placeExplainGrammar:"Poprawna forma to „{answer}”. {sentence}",
+  placeExplainReading:"W tekście jest napisane: „{sentence}”",
+  placeExplainListening:"W nagraniu słychać: „{sentence}”",
+  placeExplainGeneric:"Poprawna odpowiedź to „{answer}”.",
   placeStartedToast:"Zaczynasz naukę od poziomu {level}. Wcześniejsze lekcje są oznaczone jako ukończone i nadal dostępne.",
   placeStartedA1Toast:"Zaczynasz od poziomu A1. Powodzenia!",
   placeStartedA0Toast:"Zaczynasz od poziomu A0. Powodzenia!",
@@ -15882,10 +15945,17 @@ function renderExamResult(){
    result, the welcome-screen choice and the chosen start level
    persist in Firestore users/{uid} (no localStorage). An unfinished
    test also persists there (placementDraft, saved after every
-   answer): the learner can stop, close the page or switch device
-   and continue from the same question within 7 days of the last
-   answer, with the levels passed so far shown on the home/Modes
-   card and on the resume screen; starting over discards the draft.
+   answer, together with every answer given so far): the learner
+   can stop, close the page or switch device and continue from
+   the same question within 7 days of the last answer, with the
+   levels passed so far shown on the home/Modes card and on the
+   resume screen; starting over discards the draft. Answered
+   questions can be reviewed (correct/incorrect, the learner's
+   answer, the correct answer and, for a mistake, a short
+   explanation from the question/lesson material; listening shows
+   the transcript) from the interrupted-test card, and after
+   finishing from the result screen — the answers then persist in
+   the saved placement result on the account.
    The test only
    advises: after a failed skip test the learner may still start
    from the chosen higher level. Opening lessons out of curiosity
@@ -15946,13 +16016,16 @@ function placePool(level){
   tests.forEach(test => {
     (test.G || []).forEach((q, i) => grammar.push({
       id:test.id + "-g" + i, level, kind:"grammar",
-      prompt:q[0], options:q[1].slice(), answer:q[2] }));
+      prompt:q[0], options:q[1].slice(), answer:q[2],
+      explainJa:q[3] || "" }));
     ((test.R && test.R.qs) || []).forEach((q, i) => reading.push({
       id:test.id + "-r" + i, level, kind:"reading", text:test.R.text,
-      prompt:q[0], options:q[1].slice(), answer:q[2] }));
+      prompt:q[0], options:q[1].slice(), answer:q[2],
+      explainJa:q[3] || "" }));
     ((test.L && test.L.qs) || []).forEach((q, i) => listening.push({
       id:test.id + "-l" + i, level, kind:"listening", lines:test.L.lines,
-      prompt:q[0], options:q[1].slice(), answer:q[2] }));
+      prompt:q[0], options:q[1].slice(), answer:q[2],
+      explainJa:q[3] || "" }));
   });
   return {grammar, reading, listening};
 }
@@ -15974,7 +16047,10 @@ function placeVocabQuestion(level, usedIds){
     if (distractors.length < 3) continue;
     const options = shuffle([w.ja].concat(distractors));
     return { id:"vocab:" + w.id, level, kind:"vocab", prompt:w.pl,
-             options, answer:options.indexOf(w.ja) };
+             options, answer:options.indexOf(w.ja), wordId:w.id,
+             examplePl:w.examplePl || "", exampleJa:w.exampleJa || "",
+             explainJa:"「" + w.pl + "」（" + w.kana + "）は「" + w.ja +
+               "」です。例：" + w.examplePl + "（" + w.exampleJa + "）" };
   }
   return null;
 }
@@ -16019,7 +16095,10 @@ function placeTypedVocabQuestion(level, usedIds, askedPl){
     !usedIds.has("place-typing:" + w.pl.toLowerCase())))[0];
   if (!w) return null;
   return { id:"place-typing:" + w.pl.toLowerCase(), level,
-           kind:"typing", prompt:w.ja, answerText:w.pl };
+           kind:"typing", prompt:w.ja, answerText:w.pl, wordId:w.id,
+           examplePl:w.examplePl || "", exampleJa:w.exampleJa || "",
+           explainJa:"正解は「" + w.pl + "」（" + w.kana + "）です。意味は「" +
+             w.ja + "」です。例：" + w.examplePl + "（" + w.exampleJa + "）" };
 }
 /* Typed grammar: a lesson fill-in answered by typing the form
    instead of choosing it. The Japanese hint stays (it pins down
@@ -16037,7 +16116,7 @@ function placeTypedGrammarQuestion(level, usedIds){
   return { id:e.id, level, kind:"grammarTyping", prompt:e.prompt,
     promptJa:(e.promptJa || "")
       .replace(/\s*—\s*[^—]*選んでください$/, ""),
-    answerText:e.answer };
+    answerText:e.answer, explainJa:e.explanationJa || "" };
 }
 /* A0 has no exam bank: grammar choice and listening come from its
    lesson exercises, like in the A0 final test. */
@@ -16049,7 +16128,8 @@ function placeA0Pool(){
       grammar.push({ id:e.id, level:"A0", kind:"grammar",
         prompt:e.prompt, promptJa:e.promptJa,
         options:e.options.slice(),
-        answer:e.options.indexOf(e.answer) });
+        answer:e.options.indexOf(e.answer),
+        explainJa:e.explanationJa || "" });
     if (e.type === "listening" && e.speakText && e.options &&
         e.options.indexOf(e.answer) >= 0){
       const k = e.speakText.toLowerCase();
@@ -16058,7 +16138,8 @@ function placeA0Pool(){
       listening.push({ id:e.id, level:"A0", kind:"listening",
         lines:[["", e.speakText, ""]], prompt:"",
         options:e.options.slice(),
-        answer:e.options.indexOf(e.answer) });
+        answer:e.options.indexOf(e.answer),
+        explainJa:e.explanationJa || "" });
     }
   });
   return {grammar, reading:[], listening};
@@ -16148,7 +16229,8 @@ function newPlacement(mode, targetLevel, targetUnit){
     levelIdx:0, block:[], qIdx:0, selected:null, text:"", tiebreak:false,
     blockCorrect:0, tieCorrect:0, blockTotal:0, listeningDialogue:null,
     usedIds:new Set(), blocks:{}, startedAt:Date.now(),
-    kindStats:{}, result:null, selectedLevel:null, playing:false };
+    kindStats:{}, answers:[], reviewOpen:false,
+    result:null, selectedLevel:null, playing:false };
 }
 /* ---- unfinished test: saved on the account, resumable 7 days ----
    The whole running state is stored in users/{uid}.placementDraft
@@ -16168,8 +16250,11 @@ function placeSerializeQuestion(q){
     options:q.options ? q.options.slice() : null,
     answer:typeof q.answer === "number" ? q.answer : null,
     answerText:q.answerText || null,
-    lines:q.lines ? q.lines.map(l =>
-      ({who:l[0] || "", text:l[1] || "", extra:l[2] || ""})) : null,
+    explainJa:q.explainJa || null, wordId:q.wordId || null,
+    examplePl:q.examplePl || null, exampleJa:q.exampleJa || null,
+    lines:q.lines ? q.lines.map(l => Array.isArray(l)
+      ? {who:l[0] || "", text:l[1] || "", extra:l[2] || ""}
+      : {who:l.who || "", text:l.text || "", extra:l.extra || ""}) : null,
     dialogue:q.dialogue || null };
 }
 function placeRestoreQuestion(q){
@@ -16178,8 +16263,12 @@ function placeRestoreQuestion(q){
     options:q.options || undefined,
     answer:typeof q.answer === "number" ? q.answer : undefined,
     answerText:q.answerText || undefined,
-    lines:q.lines ? q.lines.map(l => [l.who || "", l.text || "",
-                                      l.extra || ""]) : undefined,
+    explainJa:q.explainJa || undefined, wordId:q.wordId || undefined,
+    examplePl:q.examplePl || undefined,
+    exampleJa:q.exampleJa || undefined,
+    lines:q.lines ? q.lines.map(l => Array.isArray(l)
+      ? [l[0] || "", l[1] || "", l[2] || ""]
+      : [l.who || "", l.text || "", l.extra || ""]) : undefined,
     dialogue:q.dialogue || undefined };
 }
 function placeDraftFromState(P){
@@ -16192,6 +16281,7 @@ function placeDraftFromState(P){
     listeningDialogue:P.listeningDialogue || null,
     usedIds:Array.from(P.usedIds), blocks:clonePlain(P.blocks),
     kindStats:clonePlain(P.kindStats),
+    answers:clonePlain(P.answers || []),
     startedAt:P.startedAt || Date.now(), updatedAt:Date.now() };
 }
 function placePersistDraft(){
@@ -16204,6 +16294,34 @@ function placePersistDraft(){
 function placeClearDraft(){
   state.placementDraft = null;
   state.placementDraftLoaded = true;
+}
+function placeCorrectText(q){
+  if (!q) return "";
+  return q.options && typeof q.answer === "number"
+    ? String(q.options[q.answer] || "") : String(q.answerText || "");
+}
+/* One answered question, stored in the draft while the test runs
+   and in the saved result after it finishes, so the learner can
+   review what was right, what was wrong and why. */
+function placeAnswerRecord(P, q, given, ok){
+  return { level:q.level || P.levels[P.levelIdx], kind:q.kind,
+    tiebreak:!!P.tiebreak, ok:!!ok, given:String(given || ""),
+    correct:placeCorrectText(q), q:placeSerializeQuestion(q) };
+}
+/* Sanitised answer records from a stored draft/result (older
+   drafts saved before the review existed simply have none). */
+function placeValidAnswers(list){
+  if (!Array.isArray(list)) return [];
+  const kinds = ["grammar","vocab","reading","listening",
+                 "typing","grammarTyping"];
+  return list.filter(r => r && r.q && kinds.includes(r.q.kind) &&
+      typeof r.given === "string" && typeof r.ok === "boolean")
+    .slice(0, 200)
+    .map(r => ({ level:r.level || r.q.level || "", kind:r.q.kind,
+      tiebreak:!!r.tiebreak, ok:r.ok, given:r.given,
+      correct:typeof r.correct === "string" ? r.correct
+        : placeCorrectText(placeRestoreQuestion(r.q)),
+      q:placeRestoreQuestion(r.q) }));
 }
 function validPlaceDraft(d){
   if (!d || typeof d !== "object") return null;
@@ -16269,7 +16387,10 @@ function resumePlacementDraft(){
     blockTotal:d.blockTotal || d.block.length,
     listeningDialogue:d.listeningDialogue || null,
     usedIds:new Set(d.usedIds || []), blocks:d.blocks || {},
-    kindStats:d.kindStats || {}, startedAt:d.startedAt || Date.now(),
+    kindStats:d.kindStats || {},
+    answers:placeValidAnswers(d.answers).map(r =>
+      Object.assign({}, r, { q:placeSerializeQuestion(r.q) })),
+    reviewOpen:false, startedAt:d.startedAt || Date.now(),
     result:null, selectedLevel:null, playing:false };
   switchView("placement");
   return true;
@@ -16346,6 +16467,10 @@ function placeAnswerNext(){
   const ks = P.kindStats[q.kind] ||
     (P.kindStats[q.kind] = {correct:0, total:0});
   ks.total++; if (correct) ks.correct++;
+  if (!Array.isArray(P.answers)) P.answers = [];
+  P.answers.push(placeAnswerRecord(P, q,
+    typed ? String(P.text || "").trim() : q.options[P.selected],
+    correct));
   if (P.tiebreak){ if (correct) P.tieCorrect++; }
   else if (correct) P.blockCorrect++;
   P.selected = null; P.text = "";
@@ -16398,7 +16523,8 @@ function placeFinish(P, failedLevel){
   P.phase = "result";
   state.placementResult = { level:resultLevel, date:todayStr(),
     at:Date.now(), mode:P.mode, target:P.targetLevel,
-    targetUnit:P.targetUnit || null, passedAll, blocks:P.blocks };
+    targetUnit:P.targetUnit || null, passedAll, blocks:P.blocks,
+    answers:clonePlain(P.answers || []) };
   bypassModesBefore(resultLevel);
   placeClearDraft();   // finished: nothing left to resume
   saveProgress(true);
@@ -16500,6 +16626,9 @@ function placementCardHtml(where){
       esc(placeDraftInfoText(draft)) + " " + t("placeResumeNote") +
       '</p></div><button class="btn purple" data-placement-resume>' +
       t("placeResumeBtn") + "</button>" +
+      (placeValidAnswers(draft.answers).length
+        ? '<button class="btn" data-placement-review>' +
+          t("placeReviewBtn") + "</button>" : "") +
       '<button class="btn ghost" data-placement-restart>' +
       t("placeRestartBtn") + "</button></div>";
   return '<div class="card placecard"><div class="placecard-main">' +
@@ -16524,6 +16653,12 @@ function bindPlacementCard(root, from){
       state.setupOpen = false;
       state.modeFrom = from || "modes";
       if (!resumePlacementDraft()) startPlacement("full", null);
+    }));
+  root.querySelectorAll("[data-placement-review]").forEach(b =>
+    b.addEventListener("click", () => {
+      state.setupOpen = false;
+      state.modeFrom = from || "modes";
+      openPlacementReviewDraft(from || "modes");
     }));
   root.querySelectorAll("[data-placement-restart]").forEach(b =>
     b.addEventListener("click", () => {
@@ -16656,6 +16791,289 @@ function playPlacementAudio(slow){
   };
   step(0);
 }
+
+/* ---- answer review: what was right, what was wrong and why ---- */
+function placeFindWord(q, correct){
+  const levels = DB.levels.slice().sort((a, b) =>
+    (b.level === q.level) - (a.level === q.level));
+  let pl = "", ja = "";
+  if (q.kind === "vocab"){ pl = q.prompt; ja = correct; }
+  else if (q.kind === "typing"){ pl = correct; ja = q.prompt; }
+  else if (q.kind === "listening" && q.lines && q.lines.length){
+    pl = q.lines[0][1]; ja = correct;
+  }
+  for (const L of levels) for (const u of L.units)
+    for (const l of u.lessons) for (const w of l.vocabulary){
+      if (q.wordId && w.id === q.wordId) return w;
+      if (pl && ja && w.pl === pl && w.ja === ja) return w;
+    }
+  return null;
+}
+const placeTokens = str => String(str || "").toLowerCase()
+  .split(/[^a-ząćęłńóśźż0-9]+/i).filter(w => w.length >= 3);
+/* Whole-word match, so a short form like "do" does not match
+   every lesson that merely contains those letters. */
+function placeContainsWord(text, word){
+  if (!text || !word || String(word).length < 3) return false;
+  const escRe = String(word).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp("(^|[^a-ząćęłńóśźż])" + escRe +
+    "([^a-ząćęłńóśźż]|$)", "i").test(String(text));
+}
+/* The lesson a grammar question belongs to: directly for lesson
+   exercises, otherwise the best-matching lesson of the level
+   (correct form in its examples/table/mistakes, prompt words in
+   its title/keywords), so the explanation can name the topic and
+   show a lesson example. */
+function placeLessonForQuestion(q, correct){
+  const m = String(q.id || "").match(/^((?:A0|A1|A2|B1|B2|C1|C2)-U\d+-L\d+)-ex\d+$/);
+  if (m){
+    const found = findLesson(m[1]);
+    if (found) return { lesson:found.lesson, example:null };
+  }
+  const L = DB.levels.find(x => x.level === q.level);
+  if (!L) return null;
+  const promptTokens = placeTokens(q.prompt);
+  let best = null, bestScore = 0, bestExample = null;
+  L.units.forEach(u => u.lessons.forEach(lesson => {
+    const g = lesson.grammar;
+    let score = 0, example = null;
+    g.examples.forEach(e => {
+      if (correct && e.highlight === correct){ score += 50; example = e; }
+      else if (placeContainsWord(e.pl, correct)){
+        score += 20; if (!example) example = e;
+      }
+    });
+    g.commonMistakes.forEach(mi => {
+      if (placeContainsWord(mi.correct, correct)) score += 20;
+    });
+    g.formTable.rows.forEach(row => {
+      if (correct && row.some(c => String(c).trim() === correct))
+        score += 15;
+    });
+    const hay = (g.titlePl + " " + g.keywords).toLowerCase();
+    promptTokens.forEach(tok => { if (hay.includes(tok)) score += 4; });
+    if (correct && correct.length >= 4 &&
+        g.explanationJa.includes(correct)) score += 8;
+    if (score > bestScore){
+      bestScore = score; best = lesson; bestExample = example;
+    }
+  }));
+  return best && bestScore >= 12
+    ? { lesson:best, example:bestExample } : null;
+}
+function placeRelevantSentence(candidates, correct, prompt){
+  const list = (candidates || []).filter(Boolean);
+  if (!list.length) return "";
+  const wanted = new Set(placeTokens(correct).concat(placeTokens(prompt)));
+  let best = list[0], bestScore = -1;
+  list.forEach(sentence => {
+    let score = correct && sentence.toLowerCase()
+      .includes(String(correct).toLowerCase()) ? 30 : 0;
+    placeTokens(sentence).forEach(tok => {
+      if (wanted.has(tok)) score += 3;
+    });
+    if (score > bestScore){ bestScore = score; best = sentence; }
+  });
+  return best;
+}
+function placeFillTemplate(key, values){
+  let out = t(key);
+  Object.entries(values).forEach(([k, v]) => {
+    out = out.split("{" + k + "}").join(v || "");
+  });
+  return out;
+}
+/* Short explanation of a mistake, in the page language: Japanese
+   from the question/lesson material itself, Polish/English built
+   from the same material (meaning + example, completed sentence
+   + related lesson, the sentence in the text/recording). */
+function placeReviewExplanation(rec){
+  const q = rec.q, correct = rec.correct;
+  if (LANG === "ja" && q.explainJa) return q.explainJa;
+  const word = placeFindWord(q, correct);
+  const examplePl = q.examplePl || (word && word.examplePl) || "";
+  const exampleJa = q.exampleJa || (word && word.exampleJa) || "";
+  if (q.kind === "vocab")
+    return placeFillTemplate("placeExplainVocab",
+      { word:q.prompt, meaning:correct,
+        example:examplePl || q.prompt, exampleJa });
+  if (q.kind === "typing")
+    return placeFillTemplate("placeExplainTyping",
+      { word:correct, meaning:q.prompt,
+        example:examplePl || correct, exampleJa });
+  if (q.kind === "grammar" || q.kind === "grammarTyping"){
+    const prompt = String(q.prompt || "");
+    const found = placeLessonForQuestion(q, correct);
+    const lessonExample = found && (found.example ||
+      found.lesson.grammar.examples.find(e =>
+        placeContainsWord(e.pl, correct)));
+    /* A form-table prompt ("9:00 · ＿＿＿ · 9時に") is not a sentence:
+       explain with the lesson example instead. */
+    const sentence = lessonExample && prompt.includes("·")
+      ? lessonExample.pl
+      : /___|＿＿＿/.test(prompt)
+        ? prompt.replace(/___|＿＿＿/g, correct)
+            .replace(/\s+([.!?])/g, "$1")
+        : (prompt && prompt !== correct ? prompt : correct);
+    let out = placeFillTemplate("placeExplainGrammar",
+      { answer:correct, sentence });
+    if (found){
+      const g = found.lesson.grammar;
+      out += " " + t("placeReviewTopic") + ": " +
+        (LANG === "ja" ? g.titleJa : g.titlePl) + ".";
+      const ex = found.example || g.examples.find(e =>
+        placeContainsWord(e.pl, correct));
+      if (ex && ex.pl !== sentence)
+        out += " " + t("placeReviewExample") + ": " + ex.pl +
+          (LANG === "ja" && ex.ja ? "（" + ex.ja + "）" : "");
+    }
+    return out;
+  }
+  if (q.kind === "reading"){
+    const sentences = String(q.text || "")
+      .match(/[^.!?]+[.!?]+/g) || [q.text || ""];
+    return placeFillTemplate("placeExplainReading",
+      { sentence:placeRelevantSentence(
+          sentences.map(x => x.trim()), correct, q.prompt) });
+  }
+  if (q.kind === "listening"){
+    const lines = (q.lines || []).map(l => l[1]).filter(Boolean);
+    let out = placeFillTemplate("placeExplainListening",
+      { sentence:placeRelevantSentence(lines, correct, q.prompt) });
+    if (word && examplePl)
+      out += " " + t("placeReviewExample") + ": " + examplePl +
+        (LANG === "ja" && exampleJa ? "（" + exampleJa + "）" : "");
+    return out;
+  }
+  return placeFillTemplate("placeExplainGeneric", { answer:correct });
+}
+function placeReviewQuestionHtml(rec, num){
+  const q = rec.q;
+  let body = "";
+  if (q.kind === "reading")
+    body = (q.text ? '<p class="placereview-read">' + esc(q.text) +
+        "</p>" : "") +
+      '<p class="placereview-q">' + esc(q.prompt) + "</p>";
+  else if (q.kind === "listening")
+    body = '<p class="placereview-q">' +
+      esc(q.prompt || t("placeInstrListening")) + "</p>";
+  else
+    body = '<p class="placereview-q">' +
+      esc(q.prompt || q.promptJa || "") + "</p>" +
+      (q.prompt && q.promptJa
+        ? '<p class="sub">' + esc(q.promptJa) + "</p>" : "");
+  const transcript = !rec.ok && q.kind === "listening" &&
+      q.lines && q.lines.length
+    ? '<div class="placereview-transcript"><small>' +
+      t("placeTranscript") + "</small>" +
+      q.lines.map(l => '<div class="placereview-line">' +
+        (l[0] ? "<b>" + esc(l[0]) + "</b>" : "") +
+        "<p>" + esc(l[1]) + "</p>" +
+        (l[2] ? '<p class="ja">' + esc(l[2]) + "</p>" : "") +
+        "</div>").join("") + "</div>"
+    : "";
+  return '<div class="card placereview-card">' +
+    '<div class="placereview-head"><span class="mark">' +
+      (rec.ok ? "✅" : "❌") + "</span><b>" + num + ".</b>" +
+      '<span class="passchip ' + (rec.ok ? "ok" : "bad") + '">' +
+      t(rec.ok ? "placeReviewCorrect" : "placeReviewWrong") +
+      '</span><span class="kind">' + placeKindLabel(q.kind) +
+      "</span></div>" + body +
+    '<div class="placereview-answers">' +
+    '<div class="placereview-answer ' + (rec.ok ? "ok" : "bad") +
+      '"><small>' + t("placeYourAnswer") + "</small>" +
+      esc(rec.given || "—") + "</div>" +
+    '<div class="placereview-answer ok"><small>' +
+      t("correctAnswer") + "</small>" + esc(rec.correct) +
+      "</div></div>" +
+    (!rec.ok
+      ? '<div class="placereview-explain"><small>' +
+        t("placeExplanation") + "</small>" +
+        esc(placeReviewExplanation(rec)) + transcript + "</div>"
+      : "") +
+    "</div>";
+}
+/* All answered questions, grouped by level block (tie-break
+   questions under their own subheading inside the block). */
+function placeReviewHtml(answers){
+  const records = placeValidAnswers(answers);
+  if (!records.length) return "";
+  const correct = records.filter(r => r.ok).length;
+  const groups = [];
+  records.forEach(rec => {
+    let group = groups[groups.length - 1];
+    if (!group || group.level !== rec.level){
+      group = { level:rec.level, records:[] };
+      groups.push(group);
+    }
+    group.records.push(rec);
+  });
+  let num = 0;
+  return '<div class="placereview" id="placeReviewSection">' +
+    "<h2>" + t("placeReviewTitle") + "</h2>" +
+    '<p class="placereview-summary">' +
+    t("placeReviewSummary").replace("{correct}", correct)
+      .replace("{total}", records.length) + "</p>" +
+    groups.map(group => {
+      const groupCorrect = group.records.filter(r => r.ok).length;
+      let tieShown = false;
+      return '<h3 class="placereview-block">' +
+        t("placeReviewBlock").replace("{level}", group.level) +
+        " · " + groupCorrect + "/" + group.records.length + "</h3>" +
+        group.records.map(rec => {
+          num++;
+          const tieHead = rec.tiebreak && !tieShown
+            ? '<h4 class="placereview-tie">' + t("placeTiebreak") +
+              "</h4>" : "";
+          if (rec.tiebreak) tieShown = true;
+          return tieHead + placeReviewQuestionHtml(rec, num);
+        }).join("");
+    }).join("") + "</div>";
+}
+function placeResultReviewHtml(P){
+  if (!P.answers || !placeValidAnswers(P.answers).length) return "";
+  return '<div class="placebtns">' +
+    '<button class="btn purple block" id="placeReviewBtn">' +
+    t(P.reviewOpen ? "placeReviewHide" : "placeReviewMyBtn") +
+    "</button></div>" +
+    (P.reviewOpen ? placeReviewHtml(P.answers) : "");
+}
+function bindPlaceResultReview(P){
+  const btn = $("#placeReviewBtn");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    P.reviewOpen = !P.reviewOpen;
+    renderPlacement();
+    if (P.reviewOpen){
+      const section = $("#placeReviewSection");
+      if (section) section.scrollIntoView(
+        { behavior:"smooth", block:"start" });
+    }
+  });
+}
+/* Review of an interrupted test, opened from its card on the home
+   screen / Modes tab: answered questions only, then continue. */
+function openPlacementReviewDraft(from){
+  const draft = placeCurrentDraft();
+  if (!draft || !placeValidAnswers(draft.answers).length) return;
+  state.placement = { phase:"review", mode:draft.mode,
+    answers:draft.answers, reviewFrom:from || state.modeFrom || "home" };
+  switchView("placement");
+}
+function renderPlaceReview(el, P){
+  el.innerHTML =
+    '<div class="placewrap">' + placeReviewHtml(P.answers) +
+    '<div class="placebtns">' +
+    '<button class="btn purple block" id="placeReviewContinue">' +
+      t("placeResumeBtn") + "</button>" +
+    '<button class="btn ghost block" id="placeReviewBack">' +
+      t("placeReviewBack") + "</button></div></div>";
+  $("#placeReviewContinue").addEventListener("click", () => {
+    if (!resumePlacementDraft()) startPlacement("full", null);
+  });
+  $("#placeReviewBack").addEventListener("click", () =>
+    switchView(P.reviewFrom === "modes" ? "modes" : "home"));
+}
 /* ---- rendering ---- */
 function renderPlacement(){
   const P = state.placement, el = $("#view-placement");
@@ -16663,6 +17081,7 @@ function renderPlacement(){
   if (P.phase === "welcome") return renderPlaceWelcome(el);
   if (P.phase === "resume") return renderPlaceResume(el, P);
   if (P.phase === "intro") return renderPlaceIntro(el, P);
+  if (P.phase === "review") return renderPlaceReview(el, P);
   if (P.phase === "result") return renderPlaceResult(el, P);
   renderPlaceQuestion(el, P);
 }
@@ -16930,11 +17349,13 @@ function renderPlaceResult(el, P){
             : t("placeStartFrom").replace("{level}", P.targetLevel)) +
         "</button>" +
       '<button class="btn ghost block" id="placeBackPathBtn">' +
-        t("backToPath") + "</button></div></div>";
+        t("backToPath") + "</button></div>" +
+      placeResultReviewHtml(P) + "</div>";
     $("#placeStartBtn").addEventListener("click",
       () => tu ? startFromUnit(tu.id) : startFromLevel(P.targetLevel));
     $("#placeBackPathBtn").addEventListener("click",
       () => switchView("path"));
+    bindPlaceResultReview(P);
     return;
   }
   if (P.mode === "skip"){
@@ -16960,7 +17381,8 @@ function renderPlaceResult(el, P){
       '<button class="btn ghost block" id="placeRetakeBtn">' +
         t("placeRetake") + "</button>" +
       '<button class="btn ghost block" id="placeBackPathBtn">' +
-        t("backToPath") + "</button></div></div>";
+        t("backToPath") + "</button></div>" +
+      placeResultReviewHtml(P) + "</div>";
     $("#placeRecBtn").addEventListener("click",
       () => startFromLevel(R.level));
     $("#placeAnywayBtn").addEventListener("click",
@@ -16968,6 +17390,7 @@ function renderPlaceResult(el, P){
     $("#placeRetakeBtn").addEventListener("click", retakePlacement);
     $("#placeBackPathBtn").addEventListener("click",
       () => switchView("path"));
+    bindPlaceResultReview(P);
     return;
   }
   const passedLevels = P.levels.filter(lv =>
@@ -17006,7 +17429,8 @@ function renderPlaceResult(el, P){
     '<button class="btn ghost block" id="placeStartA1Btn">' +
       t("placeStartA1") + "</button>" +
     '<button class="btn ghost block" id="placeRetakeBtn">' +
-      t("placeRetake") + "</button></div></div>";
+      t("placeRetake") + "</button></div>" +
+    placeResultReviewHtml(P) + "</div>";
   $("#placeStartBtn").addEventListener("click",
     () => startFromLevel(P.selectedLevel));
   $$("#view-placement [data-place-level]").forEach(b =>
@@ -17016,6 +17440,7 @@ function renderPlaceResult(el, P){
   $("#placeStartA1Btn").addEventListener("click",
     () => startFromLevel("A0"));
   $("#placeRetakeBtn").addEventListener("click", retakePlacement);
+  bindPlaceResultReview(P);
 }
 /* PLACEMENT-MODULE-END */
 
