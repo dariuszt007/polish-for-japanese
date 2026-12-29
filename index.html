@@ -179,6 +179,7 @@ h2 .more{margin-left:auto;font-size:13px;color:var(--blue);font-weight:800;paddi
 .btn.purple{background:var(--purple);box-shadow:0 4px 0 var(--purple-d)}
 .btn.amber{background:var(--amber);box-shadow:0 4px 0 var(--amber-d);color:#3d2a00}
 .btn.blue{background:var(--blue);box-shadow:0 4px 0 var(--blue-d)}
+.btn.orange{background:#ea580c;box-shadow:0 4px 0 #9a3412}
 .btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
 .btn.block{width:100%}
 .btn.small{min-height:40px;padding:8px 14px;font-size:13.5px}
@@ -249,6 +250,7 @@ label.flabel{display:block;font-weight:800;font-size:13px;margin:16px 0 7px}
 .modecard::after{content:"";position:absolute;right:-34px;bottom:-44px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.16)}
 .mc-green{background:linear-gradient(140deg,#17a86c,#1db97a)}
 .mc-purple{background:linear-gradient(140deg,#6847c4,#8a6ae0)}
+.mc-orange{background:linear-gradient(140deg,#c2410c,#ea580c)}
 .mc-amber{background:linear-gradient(140deg,#e08e00,#f5b53f)}
 .mc-blue{background:linear-gradient(140deg,#1f6ac4,#3f97ec)}
 .mc-red{background:linear-gradient(140deg,#c21847,#e63950)}
@@ -393,6 +395,18 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .qprompt .q{font-size:clamp(32px,8vw,48px);font-weight:650;font-family:Sora}
 .qprompt .qjp{font-size:clamp(28px,7vw,42px);font-weight:900}
 .qprompt p{color:var(--muted);font-weight:700}
+/* picture mode (step 3): picture prompt, picture choices, and the
+   Polish + Japanese caption shown only after answering */
+.picprompt img{display:block;width:min(220px,58vw);height:min(220px,58vw);object-fit:contain;margin:0 auto;border:1px solid var(--line);border-radius:22px;background:#fff}
+.choices.picchoices{grid-template-columns:1fr 1fr}
+.choices.picchoices .choice{padding:14px 8px;min-height:56px}
+.choices.picchoices .choice.picchoice{padding:10px;min-height:0}
+.choice.picchoice img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#fff}
+.feedback .pic-answer{margin:12px auto 0;width:132px}
+.feedback .pic-answer img{display:block;width:132px;height:132px;object-fit:contain;border:1px solid var(--line);border-radius:16px;background:#fff}
+.feedback .pic-answer figcaption{margin-top:8px;line-height:1.5}
+.feedback .pic-answer .ill-pl{display:block;font-weight:900;color:var(--ink);font-size:17px}
+.feedback .pic-answer .ill-ja,.feedback .pic-answer .ill-en{display:block;color:var(--muted);font-weight:700;font-size:15px}
 .kbwarn{max-width:620px;margin:0 auto 16px;background:#fff3d6;border:2px solid var(--amber);color:#7a5200;border-radius:16px;padding:14px 18px;font-weight:900;text-align:center;font-size:16px}
 @media(prefers-color-scheme:dark){.kbwarn{background:#4a3a12;color:#ffd166}}
 .kbwarn.pulse{animation:pulse .4s ease 2}
@@ -400,7 +414,7 @@ button.pathlevel:focus-visible,button.node-label:focus-visible{outline:3px solid
 .diakey{flex:1 1 30px;min-width:30px;min-height:44px;border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;font-size:19px;font-weight:900;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .diakey:active{background:var(--amber);border-color:var(--amber);color:#fff}
 @keyframes pulse{50%{transform:scale(1.03)}}
-.feedback{text-align:center;font-weight:900;font-size:18px;min-height:30px;margin:16px 0 4px}
+.feedback{text-align:center;font-weight:900;font-size:18px;min-height:30px;margin:16px 0 4px;scroll-margin-bottom:110px}
 .feedback.ok{color:var(--green-d)} .feedback.ng{color:var(--red-d)}
 .listenbtn{width:110px;height:110px;border-radius:50%;background:var(--blue);box-shadow:0 6px 0 var(--blue-d);color:#fff;display:grid;place-items:center;margin:6px auto 8px}
 .listenbtn svg{width:48px;height:48px}
@@ -1081,7 +1095,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-30.3";
+const BUILD_VERSION = "2026-12-30.4";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1113,6 +1127,7 @@ ja:{
   startReview:"復習をはじめる", noDue:"今日の復習は完了しました。よくできました！",
   modes:"学習モード", modeStudy:"ひとりで学習", modeStudySub:"フラッシュカードで覚える",
   modeQuiz:"クイズ", modeQuizSub:"制限時間つき・速さでボーナス",
+  modePictures:"絵で覚える", modePicturesSub:"絵に合う単語と、単語に合う絵を選ぶ（A0〜A2）",
   modeTyping:"タイピング", modeTypingSub:"ポーランド語を入力する",
   modeListening:"リスニング", modeListeningSub:"聞いて意味を選ぶ",
   modeListenDlg:"会話リスニング", modeListenDlgSub:"会話を聞いて質問に答える",
@@ -1187,6 +1202,7 @@ ja:{
   chooseMode:"モードを選ぶ", chooseSet:"単語セットを選ぶ", allSets:"すべてのセット", start:"スタート",
   tapToFlip:"タップして裏返す", showPronunciation:"読み方を表示", hidePronunciation:"読み方を隠す", know:"わかる", dontKnow:"わからない",
   quizQ:"意味を選んでください", typingQ:"ポーランド語で入力してください",
+  pictureWordQ:"絵に合うポーランド語を選んでください", picturePicQ:"単語に合う絵を選んでください",
   kbWarn:"キーボードを英語に切り替えてください", check:"答え合わせ", correct:"正解！", wrong:"残念…",
   diaAlmost:"惜しい！ポーランド語の特殊文字を確認してください：",
   correctAnswer:"正解は", next:"次へ", listeningQ:"聞こえた単語の意味を選んでください", replay:"もう一度聞く",
@@ -1658,6 +1674,7 @@ en:{
   startReview:"Start review", noDue:"Today's review is done. Well done!",
   modes:"Learning modes", modeStudy:"Study alone", modeStudySub:"Learn with flashcards",
   modeQuiz:"Quiz", modeQuizSub:"Timed, bonus points for speed",
+  modePictures:"Pictures", modePicturesSub:"Match words and pictures (A0–A2)",
   modeTyping:"Typing", modeTypingSub:"Type the Polish word",
   modeListening:"Listening", modeListeningSub:"Listen and choose the meaning",
   modeListenDlg:"Listening: dialogues", modeListenDlgSub:"Listen to dialogues and answer questions",
@@ -1732,6 +1749,7 @@ en:{
   chooseMode:"Choose a mode", chooseSet:"Choose a word set", allSets:"All sets", start:"Start",
   tapToFlip:"Tap to flip", showPronunciation:"Show pronunciation", hidePronunciation:"Hide pronunciation", know:"I know it", dontKnow:"Don't know",
   quizQ:"Choose the meaning", typingQ:"Type it in Polish",
+  pictureWordQ:"Choose the Polish word for the picture", picturePicQ:"Choose the picture for the word",
   kbWarn:"キーボードを英語に切り替えてください", check:"Check", correct:"Correct!", wrong:"Not quite…",
   diaAlmost:"Almost! Check the Polish diacritics:",
   correctAnswer:"Correct answer:", next:"Next", listeningQ:"Choose the meaning of the word you hear", replay:"Play again",
@@ -2203,6 +2221,7 @@ pl:{
   startReview:"Zacznij powtórkę", noDue:"Dzisiejsza powtórka skończona. Brawo!",
   modes:"Tryby nauki", modeStudy:"Nauka solo", modeStudySub:"Fiszki do zapamiętywania",
   modeQuiz:"Quiz", modeQuizSub:"Na czas, punkty za szybkość",
+  modePictures:"Obrazki", modePicturesSub:"Wybierz słowo do obrazka i obrazek do słowa (A0–A2)",
   modeTyping:"Pisanie", modeTypingSub:"Wpisz polskie słowo",
   modeListening:"Słuchanie", modeListeningSub:"Posłuchaj i wybierz znaczenie",
   modeListenDlg:"Słuchanie: dialogi", modeListenDlgSub:"Posłuchaj dialogów i odpowiedz na pytania",
@@ -2277,6 +2296,7 @@ pl:{
   chooseMode:"Wybierz tryb", chooseSet:"Wybierz zestaw słów", allSets:"Wszystkie zestawy", start:"Start",
   tapToFlip:"Dotknij, aby odwrócić", showPronunciation:"Pokaż wymowę", hidePronunciation:"Ukryj wymowę", know:"Umiem", dontKnow:"Nie umiem",
   quizQ:"Wybierz znaczenie", typingQ:"Wpisz po polsku",
+  pictureWordQ:"Wybierz polskie słowo do obrazka", picturePicQ:"Wybierz obrazek do słowa",
   kbWarn:"キーボードを英語に切り替えてください", check:"Sprawdź", correct:"Dobrze!", wrong:"Niestety…",
   diaAlmost:"Prawie dobrze — sprawdź polskie znaki:",
   correctAnswer:"Poprawna odpowiedź:", next:"Dalej", listeningQ:"Wybierz znaczenie usłyszanego słowa", replay:"Odtwórz ponownie",
@@ -8691,11 +8711,11 @@ function unitState(u){
    (XP stays a score only).
    The Modes pool of a level is its distinct tasks: every lesson
    word of the level once (solved in any word mode: study solo,
-   quiz, word typing, word listening, speaking), its listening
+   quiz, pictures, word typing, word listening, speaking), its listening
    dialogues, its conversation scenarios and its text-writing
    tasks. A task counts once, but production weighs more: solved
    by typing, speaking, text writing or conversation it is worth
-   2 points, solved by choosing (study, quiz, listening, dialogue
+   2 points, solved by choosing (study, quiz, pictures, listening, dialogue
    questions) 1 point, and a task first solved by choosing can
    still be upgraded to 2 points by solving it in production
    later. The maximum is 2 points per task, so choice-only work
@@ -8709,8 +8729,14 @@ function unitState(u){
    Nobody loses a level already reached: a learner with progress
    in a higher level is never pulled back
    (hasProgressBeyondLevel). */
-const MODE_KINDS = ["study","quiz","typing","listening","speaking",
+const MODE_KINDS = ["study","quiz","pictures","typing","listening","speaking",
                     "listenDlg","writing","conversation"];
+/* Picture tasks (illustrations step 3, approved 2026-12-30) exist
+   only for A0-A2, where the illustrated concrete words are taught.
+   B1 keeps selected illustrations for a later step; B2-C2 stay
+   without illustrations, and the placement / final tests never
+   use pictures. */
+const PICTURE_LEVELS = ["A0","A1","A2"];
 const MODE_PRODUCTION_KINDS = ["typing","speaking","writing","conversation"];
 const modeTaskWeight = kind =>
   MODE_PRODUCTION_KINDS.includes(kind) ? 2 : 1;
@@ -9152,6 +9178,7 @@ const ICONS = {
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>',
   speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/></svg>',
   layers:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3 22 8l-10 5L2 8z"/><path d="M2 13l10 5 10-5"/></svg>',
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5.5-5.5 3 3L17 11l3 3.5"/></svg>',
   zap:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>',
   keyboard:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>',
   headphones:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="7" rx="2" fill="#fff" stroke="none"/><rect x="16.5" y="14" width="4.5" height="7" rx="2" fill="#fff" stroke="none"/></svg>',
@@ -9177,6 +9204,7 @@ const NAV = [
 const MODES = [
   { id:"study",    key:"modeStudy",     sub:"modeStudySub",     icon:"layers",     cls:"mc-green",  btn:"" },
   { id:"quiz",     key:"modeQuiz",      sub:"modeQuizSub",      icon:"zap",        cls:"mc-purple", btn:"purple" },
+  { id:"pictures", key:"modePictures",  sub:"modePicturesSub",  icon:"image",      cls:"mc-orange", btn:"orange" },
   { id:"typing",   key:"modeTyping",    sub:"modeTypingSub",    icon:"keyboard",   cls:"mc-amber",  btn:"amber" },
   { id:"listening",key:"modeListening", sub:"modeListeningSub", icon:"headphones", cls:"mc-blue",   btn:"blue" },
   { id:"speaking", key:"modeSpeaking",  sub:"modeSpeakingSub",  icon:"mic",        cls:"mc-red",    btn:"red" },
@@ -9609,7 +9637,9 @@ function openModeSetup(mode, from, keepSet){
   /* A word mode opens on the student's current path level; keepSet is
      for opening a teacher set from the bell, which must stay chosen. */
   if (!keepSet && state.auth.role !== "teacher")
-    state.setup.setId = currentPathLevel().toLowerCase();
+    state.setup.setId = mode === "pictures" &&
+        !PICTURE_LEVELS.includes(currentPathLevel())
+      ? "all" : currentPathLevel().toLowerCase();
   state.setupOpen = true;
   state.modeFrom = from || "modes";
   switchView("modes");
@@ -11200,15 +11230,24 @@ function renderModes(){
   }
   const m = MODES.find(x => x.id === state.setup.mode) || MODES[0];
   const speaking = m.id === "speaking";
+  const pictures = m.id === "pictures";
   /* Every word mode (study, quiz, typing, listening, speaking) offers
      the same two groups: lesson levels from the path — All / My words /
-     A1-C2 with word counts — and theme sets. A selected level the role
-     may not use (guest above A0, student above their path level and
-     not unlocked for this session) falls back to the path level. */
+     A1-C2 with word counts — and theme sets. Picture mode is narrower:
+     only All (A0-A2 mixed) and the A0 / A1 / A2 levels, because the
+     illustrated words live there; no theme sets, no My words, nothing
+     from B1 up. A selected level the role may not use (guest above A0,
+     student above their path level and not unlocked for this session)
+     falls back to the path level (All for pictures above A2). */
+  if (pictures && !["all","a0","a1","a2"].includes(state.setup.setId))
+    state.setup.setId = PICTURE_LEVELS.includes(currentPathLevel())
+      ? currentPathLevel().toLowerCase() : "all";
   if (LEVEL_ORDER.map(lv => lv.toLowerCase()).includes(state.setup.setId)){
     const lv = state.setup.setId.toUpperCase();
     if (!canAccessLevel(lv) || modeLevelSoftLocked(lv))
-      state.setup.setId = currentPathLevel().toLowerCase();
+      state.setup.setId = pictures &&
+          !PICTURE_LEVELS.includes(currentPathLevel())
+        ? "all" : currentPathLevel().toLowerCase();
   }
   /* Chip counts match the pool this mode will draw from: typing and
      speaking exclude C1/C2 "Rozpoznawaj" words. */
@@ -11227,16 +11266,23 @@ function renderModes(){
         .filter(w => state.myVocab.has(w.id) && !isRecognizeWord(w))
         .map(w => w.id)).size
     : state.myVocab.size;
-  const levelChips =
-    '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
-      t("all") + countBadge(allCount) + "</button>" +
-    '<button class="chip' + (state.setup.setId==="my"?" active":"") + '" data-set="my">' +
-      t("myOnly") + countBadge(myCount) + "</button>" +
-    LEVEL_ORDER.map(lv =>
-      '<button class="chip' + (state.setup.setId===lv.toLowerCase()?" active":"") +
-      (modeLevelSoftLocked(lv) ? " softlocked" : "") +
-      '" data-level-set="' + lv + '">' + lv + modeLevelLockIcon(lv) +
-      countBadge(counts[lv.toLowerCase()] || 0) + "</button>").join("");
+  const levelChips = pictures
+    ? '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
+        t("all") + countBadge(picturePool("all").length) + "</button>" +
+      PICTURE_LEVELS.map(lv =>
+        '<button class="chip' + (state.setup.setId===lv.toLowerCase()?" active":"") +
+        (modeLevelSoftLocked(lv) ? " softlocked" : "") +
+        '" data-level-set="' + lv + '">' + lv + modeLevelLockIcon(lv) +
+        countBadge(picturePool(lv.toLowerCase()).length) + "</button>").join("")
+    : '<button class="chip' + (state.setup.setId==="all"?" active":"") + '" data-set="all">' +
+        t("all") + countBadge(allCount) + "</button>" +
+      '<button class="chip' + (state.setup.setId==="my"?" active":"") + '" data-set="my">' +
+        t("myOnly") + countBadge(myCount) + "</button>" +
+      LEVEL_ORDER.map(lv =>
+        '<button class="chip' + (state.setup.setId===lv.toLowerCase()?" active":"") +
+        (modeLevelSoftLocked(lv) ? " softlocked" : "") +
+        '" data-level-set="' + lv + '">' + lv + modeLevelLockIcon(lv) +
+        countBadge(counts[lv.toLowerCase()] || 0) + "</button>").join("");
   const themeChipBtn = s =>
     '<button class="chip' + (state.setup.setId===s.id?" active":"") +
     '" data-set="' + s.id + '">' + esc(setName(s)) + countBadge(s.words.length) +
@@ -11248,8 +11294,8 @@ function renderModes(){
     "<h2>" + t("chooseSet") + "</h2>" +
     filterGroupHtml(t("filterLevelGroup"), levelChips) +
     modeSoftLockNoteHtml() +
-    themeGroupsHtml(allSets(), state.setup.setId, state.modesThemeGroup,
-      themeChipBtn) +
+    (pictures ? "" : themeGroupsHtml(allSets(), state.setup.setId,
+      state.modesThemeGroup, themeChipBtn)) +
     '<button class="btn block ' + m.btn + '" id="startModeBtn" style="margin-top:10px">' +
       t(m.key) + " · " + t("start") + "</button>";
   bindModeBack($("#view-modes"));
@@ -11273,13 +11319,14 @@ function renderModes(){
     const doStart = () => startPlay(m.id, [state.setup.setId],
       {order:"random", fromSetup:true,
        words: speaking ? speakingPool(state.setup.setId)
+             : pictures ? picturePool(state.setup.setId)
                        : modePool(state.setup.setId, m.id)});
     const lv = LEVEL_ORDER.map(x => x.toLowerCase()).includes(state.setup.setId)
       ? state.setup.setId.toUpperCase() : null;
     if (lv) guardModeLevel(lv, doStart); else doStart();
   });
 }
-/* ---------------- play engine: study / quiz / typing / listening / speaking ---------------- */
+/* ---------------- play engine: study / quiz / pictures / typing / listening / speaking ---------------- */
 let playTimer = null;
 function stopTimer(){ if (playTimer){ clearInterval(playTimer); playTimer = null; } }
 const SESSION_SIZE = 10;
@@ -11323,7 +11370,7 @@ function playHead(){
   return '<div class="playhead"><button class="iconbtn" id="quitPlay" aria-label="' + t("close") + '">✕</button>' +
     '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
     '<span class="scorepill">' + (p.i+1) + " / " + p.words.length + "</span>" +
-    (p.mode === "quiz" || p.mode === "speaking"
+    (p.mode === "quiz" || p.mode === "pictures" || p.mode === "speaking"
       ? '<span class="scorepill">' + p.score + "</span>" : "") + "</div>";
 }
 function bindQuit(){
@@ -11387,6 +11434,40 @@ function modePool(setId, mode){
     if (seen.has(k)) return false;
     seen.add(k); return true;
   });
+}
+/* Picture mode pool (step 3): lesson words of A0-A2 that have a
+   step-2 illustration, each Polish headword once. "all" mixes the
+   A0-A2 levels this role may practise (guest: A0 only; soft-locked
+   levels stay out until unlocked, like the other word modes); a
+   level id ("a0".."a2") is that level's illustrated words, counted
+   on the setup chips even while locked, like the other modes. */
+function picturePool(setId){
+  const level = PICTURE_LEVELS.map(lv => lv.toLowerCase()).includes(setId)
+    ? setId.toUpperCase() : null;
+  const seen = new Set();
+  return lessonWordsAll().filter(w => {
+    const lv = wordLevel(w);
+    if (!PICTURE_LEVELS.includes(lv) || !wordIllustration(w)) return false;
+    if (level ? lv !== level
+              : !(canAccessLevel(lv) && modeWordAllowed(w))) return false;
+    const k = w.pl.toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+}
+/* Distractors for a picture task come from the same illustrated
+   pool the session drew from, so every option can be shown as a
+   picture and no word from a higher level sneaks in. */
+function pictureChoicesFor(word, pool){
+  const seen = new Set([word.pl.toLowerCase()]);
+  const out = [];
+  for (const w of shuffle(pool)){
+    if (out.length >= 3) break;
+    const k = w.pl.toLowerCase();
+    if (seen.has(k) || !wordIllustration(w)) continue;
+    seen.add(k); out.push(w);
+  }
+  return shuffle([word].concat(out));
 }
 /* Speaking repeats example sentences, so its pool additionally drops
    repeated sentences. */
@@ -11529,24 +11610,50 @@ function renderQuestion(){
     $("#dontKnowBtn").addEventListener("click", () => gradeSrs(w, false));
     speak(w.pl);
   }
-  else if (p.mode === "quiz" || p.mode === "listening"){
-    const choices = choicesFor(w);
+  else if (p.mode === "quiz" || p.mode === "listening" ||
+           p.mode === "pictures"){
+    /* Picture tasks alternate within the session: picture -> choose
+       the Polish word, then Polish word -> choose the picture. No
+       caption is visible before answering; the Polish + Japanese
+       caption appears with the feedback (answerChoice). Scoring and
+       the 10-second timer are exactly the quiz's. */
+    const pictures = p.mode === "pictures";
+    const picToWord = pictures && p.i % 2 === 0;
+    const ill = pictures ? wordIllustration(w) : null;
+    const choices = pictures
+      ? pictureChoicesFor(w, (p.sourceWords && p.sourceWords.length >= 4)
+          ? p.sourceWords : picturePool("all"))
+      : choicesFor(w);
     const prompt = p.mode === "quiz"
       ? '<div class="qprompt"><div class="q">' + stressedPlHtml(w.pl) + "</div><p>" + t("quizQ") + "</p></div>"
+      : picToWord
+      ? '<div class="qprompt picprompt"><img src="' + ill.src +
+        '" alt="' + esc(w.pl) + '" width="280" height="280" decoding="async"><p>' +
+        t("pictureWordQ") + "</p></div>"
+      : pictures
+      ? '<div class="qprompt"><div class="q">' + stressedPlHtml(w.pl) + "</div><p>" + t("picturePicQ") + "</p></div>"
       : '<div class="qprompt"><button class="listenbtn" id="listenBtn" aria-label="' + t("replay") + '">' +
         ICONS.speaker + "</button><p>" + t("listeningQ") + "</p></div>";
+    const choicesHtml = pictures && !picToWord
+      ? '<div class="choices picchoices">' + choices.map(c =>
+          '<button class="choice picchoice" data-choice="' + esc(c.id) +
+          '" aria-label="' + esc(c.pl) + '"><img src="' +
+          wordIllustration(c).src + '" alt="' + esc(c.pl) +
+          '" width="280" height="280" decoding="async"></button>').join("") + "</div>"
+      : '<div class="choices' + (pictures ? " picchoices" : "") + '">' +
+        choices.map(c =>
+          '<button class="choice" data-choice="' + esc(c.id) + '">' +
+          esc(pictures ? c.pl : c.ja) + "</button>").join("") + "</div>";
     el.innerHTML = playHead() +
-      (p.mode === "quiz" ? '<div class="timerbar"><i id="timerFill" style="width:100%"></i></div>' : "") +
-      prompt +
-      '<div class="choices">' + choices.map(c =>
-        '<button class="choice" data-choice="' + esc(c.id) + '">' + esc(c.ja) + "</button>").join("") +
-      '</div><div class="feedback" id="feedback"></div>';
+      (p.mode === "quiz" || pictures ? '<div class="timerbar"><i id="timerFill" style="width:100%"></i></div>' : "") +
+      prompt + choicesHtml +
+      '<div class="feedback" id="feedback"></div>';
     if (p.mode === "listening"){
       $("#listenBtn").addEventListener("click", () => speak(w.pl));
       speak(w.pl);
     }
     let remain = 10000; const t0 = Date.now();
-    if (p.mode === "quiz"){
+    if (p.mode === "quiz" || pictures){
       playTimer = setInterval(() => {
         remain = 10000 - (Date.now() - t0);
         const fill = $("#timerFill");
@@ -11555,7 +11662,8 @@ function renderQuestion(){
       }, 50);
     }
     $$("#view-play [data-choice]").forEach(b => b.addEventListener("click", () => {
-      const left = p.mode === "quiz" ? Math.max(0, 10000 - (Date.now() - t0)) : 0;
+      const left = (p.mode === "quiz" || pictures)
+        ? Math.max(0, 10000 - (Date.now() - t0)) : 0;
       answerChoice(b.dataset.choice, w, left);
     }));
   }
@@ -11867,19 +11975,28 @@ function answerChoice(choiceId, w, msLeft){
     b.disabled = true;
   });
   const fb = $("#feedback");
+  /* Picture mode: the picture with its Polish + Japanese caption is
+     revealed only now, after the answer, and stays a little longer
+     than quiz feedback so it can be read. */
+  const caption = p.mode === "pictures" ? pictureAnswerHtml(w) : "";
   if (ok){
     p.correct++;
-    const gained = p.mode === "quiz" ? 100 + Math.round(msLeft/10000*100) : 100;
+    const gained = (p.mode === "quiz" || p.mode === "pictures")
+      ? 100 + Math.round(msLeft/10000*100) : 100;
     p.score += gained;
     if (p.mode === "listening") state.stats.listeningCorrect++;
-    fb.textContent = t("correct") + " +" + gained; fb.className = "feedback ok";
+    fb.innerHTML = esc(t("correct") + " +" + gained) + caption;
+    fb.className = "feedback ok";
   } else {
-    fb.textContent = t("wrong") + " " + t("correctAnswer") + " " + w.ja + "（" + w.pl + "）";
+    fb.innerHTML = esc(t("wrong") + " " + t("correctAnswer") + " " +
+      (p.mode === "pictures" ? w.pl : w.ja + "（" + w.pl + "）")) + caption;
     fb.className = "feedback ng";
   }
+  if (p.mode === "pictures" && fb.scrollIntoView)
+    fb.scrollIntoView({ block:"nearest" });
   gradeSrsSilent(w, ok);
   speak(w.pl);
-  setTimeout(nextQuestion, 1400);
+  setTimeout(nextQuestion, p.mode === "pictures" ? 2600 : 1400);
 }
 function nextQuestion(){
   const p = state.play; if (!p) return;
@@ -12002,8 +12119,9 @@ function lessonIllustrationHtml(lessonId){
    (plus English in the English UI). Cropped from three generated
    sheets; small WebP data URIs keep the single-file page
    self-contained. They render only where the word itself is being
-   learned: the word card in A0-A1 lessons, the Słowa word card and
-   study flashcards — never in the placement test, the final level
+   learned: the word card in A0-A1 lessons, the Słowa word card,
+   study flashcards and — since step 3 — the picture tasks in
+   Modes (A0-A2). Never in the placement test, the final level
    test, lesson exercises or the quiz / typing / listening modes,
    where a picture could hint at an answer. Matching is by exact
    headword, so inflected forms do not borrow a picture; the two
@@ -12094,6 +12212,16 @@ function flashIllustrationHtml(w, back){
   return '<figure class="flash-ill"><img src="' + ill.src +
     '" alt="' + esc(w.pl) + '" width="280" height="280" decoding="async">' +
     (back ? wordIllustrationCaptionHtml(w, ill) : "") + "</figure>";
+}
+/* Picture mode feedback: the picture again, now with the Polish +
+   Japanese caption (plus English in the English UI). Shown only
+   after answering, never as part of the question. */
+function pictureAnswerHtml(w){
+  const ill = wordIllustration(w);
+  if (!ill) return "";
+  return '<figure class="pic-answer"><img src="' + ill.src +
+    '" alt="' + esc(w.pl) + '" width="280" height="280" decoding="async">' +
+    wordIllustrationCaptionHtml(w, ill) + "</figure>";
 }
 function grammarHtml(g, level, lessonId){
   const table = g.formTable && g.formTable.rows.length
@@ -22697,7 +22825,7 @@ function renderMaterial(){
     (words.length
       ? "<h2>" + t("materialPractice") + "</h2>" +
         '<p class="sub">' + t("materialPracticeSub") + "</p>" +
-        '<div class="grid4">' + MODES.map(m =>
+        '<div class="grid4">' + MODES.filter(m => m.id !== "pictures").map(m =>
           '<button class="modecard ' + m.cls + '" data-material-mode="' +
           m.id + '">' + ICONS[m.icon] + "<b>" + t(m.key) + "</b><span>" +
           esc(lesson.attachedSet.name) + "</span></button>").join("") +
