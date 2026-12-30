@@ -925,6 +925,16 @@ textarea.field.groupmsgfield{min-height:76px}
       nauczyciel / odrzuć, lista użytkowników, cofanie dostępu, zmiana
       roli i wstępna akceptacja adresu e-mail. Nauczyciel bez dokumentu
       w "admins" nie może akceptować kont ani tworzyć nauczycieli.
+      Tylko administrator widzi też przy każdej swojej grupie
+      (Panel Nauczyciela -> Grupy) przycisk "Dodaj ucznia": wybiera
+      z listy zaakceptowanych uczniów spoza grupy (imię, e-mail,
+      poziom) i dodaje ich jednym kliknięciem, bez kodu — uczeń
+      widzi grupę w "Moje grupy". Konto oczekujące na akceptację
+      nie pojawia się na tej liście, a nauczyciel bez uprawnień
+      administratora nie widzi przycisku ani listy (jego uczniowie
+      dołączają kodem/QR jak dotychczas). Zapis idzie do dokumentu
+      własnej grupy administratora, więc reguł Firestore nie trzeba
+      zmieniać.
       Nowe konto (Google/e-mail) po zalogowaniu jest "oczekujące": ma
       dostęp jak gość (tylko A0, bez grup, materiałów i Panelu), dopóki
       administrator go nie zaakceptuje. Dopóki nowe reguły Firestore nie
@@ -1105,7 +1115,7 @@ const FIREBASE_CONFIG = {
    automatycznie w bezpiecznym momencie — nigdy w trakcie ćwiczeń —
    więc uczeń z ikoną na ekranie głównym zawsze widzi najnowszą
    wersję bez ręcznego odświeżania. <<< */
-const BUILD_VERSION = "2026-12-30.6";
+const BUILD_VERSION = "2026-12-30.7";
 let fbAuth = null, fbDb = null, saveTimer = null;
 const firebaseConfigured = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const firebaseReady = () => !!(firebaseConfigured() && window.firebase && fbAuth && fbDb);
@@ -1275,6 +1285,10 @@ ja:{
   groupCodeInvalid:"コードは3〜24文字で、英字・数字・ハイフンが使えます。",
   membersLabel:"生徒", noGroups:"まだグループがありません。", noMembers:"生徒はまだいません。コードを伝えると参加できます。",
   removeMember:"グループから外す", memberRemoved:"生徒をグループから外しました。",
+  addStudentBtn:"生徒を追加", addStudentTitle:"グループに生徒を追加",
+  addStudentSub:"このグループにまだ入っていない、承認済みの生徒を選んでください。追加すると、生徒はコードを入力しなくても「マイグループ」にこのグループが表示されます。",
+  addStudentNone:"このグループの外に承認済みの生徒はいません。先に「管理者」タブでアカウントを承認してください。",
+  addStudentConfirm:"グループに追加", studentsAdded:"{n}人の生徒をグループに追加しました。",
   renameGroup:"名前を変更", deleteGroup:"グループを削除",
   deleteGroupConfirm:"グループを削除しますか？このグループに共有したセットは生徒に見えなくなります。",
   groupDeleted:"グループを削除しました。", groupRenamed:"グループ名を変更しました。", copyCode:"コードをコピー",
@@ -1822,6 +1836,10 @@ en:{
   groupCodeInvalid:"The code may have 3-24 characters: letters, digits and hyphens.",
   membersLabel:"Students", noGroups:"You have no groups yet.", noMembers:"No students yet - give them the code to join.",
   removeMember:"Remove from group", memberRemoved:"Student removed from the group.",
+  addStudentBtn:"Add student", addStudentTitle:"Add students to the group",
+  addStudentSub:"Choose approved students who are not in this group yet. Once added, the student sees the group in “My groups” without entering a code.",
+  addStudentNone:"There are no approved students outside this group. Approve the account first in the Administrator tab.",
+  addStudentConfirm:"Add to group", studentsAdded:"Students added to the group: {n}.",
   renameGroup:"Rename", deleteGroup:"Delete group",
   deleteGroupConfirm:"Delete this group? Students will lose access to sets shared with this group.",
   groupDeleted:"Group deleted.", groupRenamed:"Group name changed.", copyCode:"Copy code",
@@ -2369,6 +2387,10 @@ pl:{
   groupCodeInvalid:"Kod może mieć 3–24 znaki: litery, cyfry i myślnik.",
   membersLabel:"Uczniowie", noGroups:"Nie masz jeszcze żadnej grupy.", noMembers:"Brak uczniów — podaj kod, aby dołączyli.",
   removeMember:"Usuń z grupy", memberRemoved:"Uczeń usunięty z grupy.",
+  addStudentBtn:"Dodaj ucznia", addStudentTitle:"Dodaj uczniów do grupy",
+  addStudentSub:"Wybierz zaakceptowanych uczniów, którzy nie są jeszcze w tej grupie. Po dodaniu uczeń zobaczy grupę w „Moje grupy” bez wpisywania kodu.",
+  addStudentNone:"Brak zaakceptowanych uczniów poza tą grupą. Najpierw zaakceptuj konto w zakładce Administrator.",
+  addStudentConfirm:"Dodaj do grupy", studentsAdded:"Dodano uczniów do grupy: {n}.",
   renameGroup:"Zmień nazwę", deleteGroup:"Usuń grupę",
   deleteGroupConfirm:"Usunąć grupę? Uczniowie stracą dostęp do zestawów udostępnionych tej grupie.",
   groupDeleted:"Grupa usunięta.", groupRenamed:"Nazwa grupy zmieniona.", copyCode:"Kopiuj kod",
@@ -20307,6 +20329,195 @@ async function removeGroupMember(code, uid){
   if (g){ g.members = (g.members || []).filter(m => m !== uid);
           if (g.memberNames) delete g.memberNames[uid]; }
 }
+/* ---- administrator adds approved students to a group ----
+   Only the administrator (state.auth.admin) gets the "Add student"
+   button on a group card in Teacher Panel -> Groups and the list
+   behind it; a teacher who is not the administrator sees neither
+   and students keep joining his groups by code/QR as before.
+   The list is approved students only (accessRequests status
+   "approved", role "student") who are not in the group yet:
+   pending/rejected/revoked accounts and teachers never appear, so
+   an account must be approved in the Administrator tab first.
+   Adding writes members/memberNames on the administrator's own
+   group document — the same write the group owner already makes
+   when renaming the group or removing a member, so no Firestore
+   rules change is needed. The student then finds the group through
+   the members array-contains query in "My groups", with its shared
+   sets, materials and sessions, without entering a code.
+   Level: accessRequests carries no level, so it comes from the
+   student's progress document in any of the administrator's groups,
+   else from a best-effort read of users/{uid} (startLevel /
+   placement) that the rules may keep owner-only; unknown shows
+   as "—" instead of a guessed level. */
+function approvedStudentsOutsideGroup(g){
+  const memberUids = new Set(groupMemberUids(g));
+  return state.admin.requests
+    .filter(r => r.status === "approved" && r.role === "student" &&
+                 r.uid && r.uid !== state.auth.uid &&
+                 !memberUids.has(r.uid))
+    .sort((a, b) => String(a.name || a.email || "")
+      .localeCompare(String(b.name || b.email || "")));
+}
+function studentLevelFromProgress(uid){
+  for (const docs of Object.values(state.groupProgress.byGroup)){
+    const doc = docs && docs[uid];
+    if (!doc) continue;
+    if (LEVEL_ORDER.includes(doc.pathLevel)) return doc.pathLevel;
+    if (doc.advance && LEVEL_ORDER.includes(doc.advance.level))
+      return doc.advance.level;
+  }
+  return null;
+}
+async function studentLevelsFor(recs){
+  const levels = {}, missing = [];
+  recs.forEach(r => {
+    const lv = studentLevelFromProgress(r.uid);
+    if (lv) levels[r.uid] = lv; else missing.push(r);
+  });
+  if (missing.length && firebaseReady() && !groupsLocal())
+    await Promise.all(missing.map(async r => {
+      try{
+        const doc = await fbDb.collection("users").doc(r.uid).get();
+        if (!doc.exists) return;
+        const d = doc.data() || {};
+        const lv = LEVEL_ORDER.includes(d.startLevel) ? d.startLevel
+          : d.placement && LEVEL_ORDER.includes(d.placement.level)
+            ? d.placement.level
+            : LEVEL_ORDER.includes(d.level) ? d.level : null;
+        if (lv) levels[r.uid] = lv;
+      }catch(e){ /* users/{uid} may stay owner-only: level unknown */ }
+    }));
+  return levels;
+}
+async function addStudentsToGroup(code, recs){
+  const g = DB.teacherGroups.find(x => x.code === code);
+  if (!g || !recs.length) return 0;
+  const nameOf = r => String(r.name || "").trim() ||
+    (r.email ? r.email.split("@")[0] : t("studentNick"));
+  if (groupsLocal()){
+    const local = DB.localGroups[code];
+    if (!local) return 0;
+    local.members = local.members || [];
+    local.memberNames = local.memberNames || {};
+    recs.forEach(r => {
+      if (!local.members.includes(r.uid)) local.members.push(r.uid);
+      local.memberNames[r.uid] = nameOf(r);
+    });
+  } else {
+    const upd = {
+      members: firebase.firestore.FieldValue
+        .arrayUnion(...recs.map(r => r.uid)),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+    recs.forEach(r => { upd["memberNames." + r.uid] = nameOf(r); });
+    await fbDb.collection("teacherGroups").doc(code).update(upd);
+  }
+  g.members = g.members || [];
+  g.memberNames = g.memberNames || {};
+  recs.forEach(r => {
+    if (!g.members.includes(r.uid)) g.members.push(r.uid);
+    g.memberNames[r.uid] = nameOf(r);
+  });
+  return recs.length;
+}
+async function openAddStudentModal(code){
+  if (!state.auth.admin) return;
+  const g = DB.teacherGroups.find(x => x.code === code);
+  if (!g) return;
+  const head = '<button class="iconbtn close" data-close aria-label="' +
+      t("close") + '">✕</button>' +
+    "<h3>" + t("addStudentTitle") + "</h3>" +
+    '<p class="sub"><b>' + esc(g.name) + "</b> — " +
+      t("addStudentSub") + "</p>";
+  openModal(head + '<div id="addStudentBody"><p class="sub">' +
+    t("resultsLoading") + "</p></div>");
+  bindClose();
+  await Promise.all([loadAdminData(), loadGroupProgress(false)]);
+  /* The modal may have been closed or replaced while loading. */
+  if (!document.getElementById("addStudentBody")) return;
+  const gNow = DB.teacherGroups.find(x => x.code === code);
+  if (!gNow){ closeModal(); return; }
+  if (state.admin.denied || !state.admin.loaded){
+    openModal(head + '<p class="err">' +
+      t(state.admin.denied ? "adminNotActive" : "saveFailed") + "</p>" +
+      '<button class="btn block" data-close>' + t("close") + "</button>");
+    bindClose();
+    return;
+  }
+  const recs = approvedStudentsOutsideGroup(gNow);
+  const levels = await studentLevelsFor(recs);
+  if (!document.getElementById("addStudentBody")) return;
+  if (!recs.length){
+    openModal(head + '<p class="sub">' + t("addStudentNone") + "</p>" +
+      '<button class="btn block" data-close>' + t("close") + "</button>");
+    bindClose();
+    return;
+  }
+  openModal(head +
+    '<div class="checkgrid" id="addStudentList" ' +
+      'style="margin-top:12px;max-height:46vh;overflow:auto;' +
+      'padding-right:2px">' +
+    recs.map(r =>
+      '<label class="checkitem">' +
+        '<input type="checkbox" data-add-student-uid="' + esc(r.uid) +
+        '"><span>' + esc(r.name || r.email || "") + "<small>" +
+        esc(r.email || "") + " · " + t("level") +
+        (LANG === "ja" ? "：" : ": ") + esc(levels[r.uid] || "—") +
+        "</small></span></label>").join("") +
+    "</div>" +
+    '<p class="err" id="addStudentErr"></p>' +
+    '<div class="grid2" style="margin-top:6px">' +
+      '<button class="btn ghost" data-close>' + t("cancel") + "</button>" +
+      '<button class="btn navy" id="addStudentConfirm" disabled>' +
+        t("addStudentConfirm") + "</button></div>");
+  bindClose();
+  const confirmBtn = $("#addStudentConfirm");
+  const boxes = Array.from(
+    document.querySelectorAll("#addStudentList [data-add-student-uid]"));
+  const refreshConfirm = () => {
+    const n = boxes.filter(b => b.checked).length;
+    confirmBtn.disabled = !n;
+    confirmBtn.textContent = t("addStudentConfirm") +
+      (n ? " (" + n + ")" : "");
+  };
+  boxes.forEach(b => b.addEventListener("change", () => {
+    b.closest(".checkitem").classList.toggle("sel", b.checked);
+    refreshConfirm();
+  }));
+  confirmBtn.addEventListener("click", async () => {
+    const chosen = recs.filter(r =>
+      boxes.some(b => b.checked && b.dataset.addStudentUid === r.uid));
+    if (!chosen.length) return;
+    const err = $("#addStudentErr");
+    if (err) err.textContent = "";
+    confirmBtn.disabled = true;
+    boxes.forEach(b => { b.disabled = true; });
+    try{
+      const n = await addStudentsToGroup(code, chosen);
+      closeModal();
+      toast(t("studentsAdded").replace("{n}", n));
+      /* Keep unsent group-message drafts across the re-render. */
+      const box = $("#groupsBox"), drafts = {};
+      if (box) box.querySelectorAll("[data-send-group-msg]")
+        .forEach(x => {
+          const el = document.getElementById(
+            "groupMsg-" + x.dataset.sendGroupMsg);
+          if (el && el.value) drafts[x.dataset.sendGroupMsg] = el.value;
+        });
+      captureMaterialDraft();
+      renderTeacherGroups();
+      Object.keys(drafts).forEach(c => {
+        const el = document.getElementById("groupMsg-" + c);
+        if (el) el.value = drafts[c];
+      });
+    }catch(e){
+      noteGroupsError(e);
+      if (err) err.textContent = state.groupsDenied
+        ? t("groupsNotActive") : t("saveFailed");
+      boxes.forEach(b => { b.disabled = false; });
+      refreshConfirm();
+    }
+  });
+}
 async function joinGroup(rawCode){
   if (inStudentPreview()) return {error: t("studentPreviewNote")};
   const code = normalizeGroupCode(rawCode);
@@ -21164,6 +21375,10 @@ function renderTeacherGroups(){
               '<span class="groupcode">' + esc(g.code) + "</span> · " +
               t("membersLabel") + ' <span id="groupCount-' + esc(g.code) +
               '">' + groupMemberUids(g).length + "</span></small></b>" +
+            (state.auth.admin
+              ? '<button class="btn navy small" data-add-student="' +
+                  esc(g.code) + '">' + t("addStudentBtn") + "</button>"
+              : "") +
             '<button class="btn ghost small" data-copy-code="' + esc(g.code) +
               '">' + t("copyCode") + "</button>" +
             '<button class="btn ghost small" data-rename-group="' + esc(g.code) +
@@ -21181,6 +21396,11 @@ function renderTeacherGroups(){
         "</div>").join("")
       : '<p class="sub" style="margin-top:14px">' + t("noGroups") + "</p>");
   bindGroupProgress(box);
+  /* Administrator only: the button itself is rendered only for
+     state.auth.admin, so a non-admin teacher never sees it. */
+  box.querySelectorAll("[data-add-student]").forEach(b =>
+    b.addEventListener("click", () =>
+      openAddStudentModal(b.dataset.addStudent)));
   box.querySelectorAll("[data-send-group-msg]").forEach(b =>
     b.addEventListener("click", async () => {
       const code = b.dataset.sendGroupMsg;
